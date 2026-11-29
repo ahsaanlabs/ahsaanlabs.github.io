@@ -312,9 +312,9 @@ footer .foot .statement{font:700 clamp(1.4rem,1.1rem + 1.2vw,2.1rem)/1.15 var(--
 
 /* ===== dark hero band with the Neural Lattice ===== */
 .hero{background:radial-gradient(55% 65% at 75% 45%,var(--accent-soft),transparent 70%),var(--bg)}
-.lattice-wrap{position:relative;aspect-ratio:1/1;width:min(100%,640px,calc(100svh - 150px));justify-self:center}
+.lattice-wrap{position:relative;aspect-ratio:1/1;width:min(100%,600px,calc(100svh - 150px));justify-self:center}
 .lat-a{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
-.lattice-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.lattice-wrap canvas{position:absolute;left:-14%;top:-14%;width:128%;height:128%}
 .lattice-wrap .tick{position:absolute;font:500 10.5px var(--f-mono);letter-spacing:.18em;color:var(--text-3)}
 .lattice-wrap .t1{left:2%;top:48%;transform:rotate(-90deg);transform-origin:left top}
 .lattice-wrap .t2{left:50%;top:3%;transform:translateX(-50%)}
