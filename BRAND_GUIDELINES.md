@@ -11,7 +11,7 @@
 Scientific, plain and warm. Short sentences. Show the number instead of describing it. No hype, no invented statistics, no testimonials we do not have.
 
 ## Logo
-Five nodes forming an "A": the apex in Intelligence Teal, the crossbar nodes in Champagne, the base in the text colour, with thin connecting strokes. Inline SVG in `index.html`. Minimum size 20 px. Keep clear space of one node diameter around it.
+Five nodes forming an "A": the apex in cyan, the crossbar nodes in gold, the base nodes in violet, joined by a cyan-to-gold gradient stroke. Inline SVG in `index.html`. Minimum size 20 px. Keep clear space of one node diameter around it.
 
 ## Colour
 Same family as the founder's portfolio (cyan, violet, gold), so both sites feel connected. All values live in `assets/tokens.css`; never hard-code colours in components.
@@ -42,7 +42,7 @@ Shown as the first thing in the hero: a pill with the Pakistan flag, "Pakistan's
 Fluid sizes `--t-h1`, `--t-h2`, `--t-h3`. One font request to Google Fonts with only these weights.
 
 ## Layout and motion
-- Hairline rules (`--line`) instead of heavy cards; whitespace does the separating.
+- Glass cards with thin borders; alternating tinted bands with a faint grid separate sections.
 - Section pattern: mono eyebrow with number (`01 Why Ahsaan Labs`), large headline, short lead.
 - Motion only when it explains something (signal flowing along a weight) or reveals content on scroll. All motion is off under `prefers-reduced-motion`.
 - Digital effects with a purpose: particle network in the hero and community panel (reacts to the pointer), signal dots flowing along weights, sliding convolution window, scrolling formula strip, auto-playing learning framework. All stop under `prefers-reduced-motion` and when off-screen.
