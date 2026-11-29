@@ -5,9 +5,8 @@
 
   /* ---------- configuration (edit here) ---------- */
   var SITE = {
-    claimTop: "Pakistan's 1st",
-    claimSub: 'Interactive, open-source AI visualization platform',
-    concepts: ['z = Σ wᵢxᵢ + b', 'σ(z) = 1 / (1 + e⁻ᶻ)', '∂L/∂w = δ · a', 'ReLU(z) = max(0, z)', 'softmax(zᵢ) = e^zᵢ / Σ e^zⱼ', 'out = ⌊(n + 2p − f)/s⌋ + 1', 'hₜ = tanh(W xₜ + U hₜ₋₁ + b)', 'cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ c̃ₜ', 'w ← w − η · ∂L/∂w', 'L = −Σ y log ŷ', 'params = (f·f·c + 1)·k', 'zₜ = σ(W_z · [hₜ₋₁, xₜ])'],
+    claimTop: "Pakistan's first",
+    claimSub: 'interactive, open-source AI visualization platform',
     socials: [
       { name: 'GitHub', url: 'https://github.com/asifahsaan', d: 'M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z' },
       { name: 'LinkedIn', url: 'https://www.linkedin.com/in/asifahsaan', d: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z' }
@@ -31,7 +30,6 @@
   });
   links.addEventListener('click', function (e) { if (e.target.tagName === 'A') { links.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); } });
   $('#claimTop').textContent = SITE.claimTop; $('#claimSub').textContent = SITE.claimSub;
-  var mq = SITE.concepts.map(function (c) { return '<span>' + c + '</span>'; }).join(''); $('#marq').innerHTML = mq + mq;
 
   /* ---------- reveal on scroll ---------- */
   if (reduce || !('IntersectionObserver' in window)) document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
@@ -43,12 +41,6 @@
   var typed = $('#typed');
   if (typed) { if (reduce || !('IntersectionObserver' in window)) typed.classList.add('in'); else { var to = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { typed.classList.add('in'); to.disconnect(); } }, { threshold: .5 }); to.observe(typed); } }
 
-  /* ---------- spotlight that follows the pointer on cards ---------- */
-  document.addEventListener('pointermove', function (e) {
-    var c = e.target.closest && e.target.closest('.lab,.app'); if (!c) return;
-    var r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  });
-
   /* ---------- particle network (hero + community panel), like the portfolio ---------- */
   function particles(canvas, density, maxN) {
     if (!canvas) return;
@@ -59,7 +51,7 @@
       var n = Math.round(Math.min(maxN, W * H / density));
       P = Array.from({ length: n }, function (_, i) { return { x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, v: i % 7 === 0 }; });
     }
-    function cols() { var s = getComputedStyle(document.documentElement); return [s.getPropertyValue('--accent').trim(), s.getPropertyValue('--accent-2').trim()]; }
+    function cols() { var s = getComputedStyle(document.documentElement); return [s.getPropertyValue('--particle-line').trim(), s.getPropertyValue('--particle').trim()]; }
     var host = canvas.parentElement;
     host.addEventListener('pointermove', function (e) { var r = canvas.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; });
     host.addEventListener('pointerleave', function () { m.x = m.y = -999; });
@@ -76,9 +68,9 @@
         }
         for (i = 0; i < P.length; i++) {
           p = P[i];
-          for (var j = i + 1; j < P.length; j++) { var q = P[j], d = Math.hypot(p.x - q.x, p.y - q.y); if (d < 130) { x.strokeStyle = c[0]; x.globalAlpha = (1 - d / 130) * .32; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke(); } }
-          var md = Math.hypot(p.x - m.x, p.y - m.y); if (md < 160) { x.strokeStyle = c[1]; x.globalAlpha = (1 - md / 160) * .5; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(m.x, m.y); x.stroke(); }
-          x.globalAlpha = .75; x.fillStyle = p.v ? c[1] : c[0]; x.beginPath(); x.arc(p.x, p.y, p.v ? 2.8 : 2, 0, 7); x.fill();
+          for (var j = i + 1; j < P.length; j++) { var q = P[j], d = Math.hypot(p.x - q.x, p.y - q.y); if (d < 130) { x.strokeStyle = c[0]; x.globalAlpha = 1 - d / 130; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(q.x, q.y); x.stroke(); } }
+          var md = Math.hypot(p.x - m.x, p.y - m.y); if (md < 160) { x.strokeStyle = c[0]; x.globalAlpha = 1 - md / 160; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(m.x, m.y); x.stroke(); }
+          x.globalAlpha = 1; x.fillStyle = c[1]; x.beginPath(); x.arc(p.x, p.y, 1.8, 0, 7); x.fill();
         }
         x.globalAlpha = 1;
       }
@@ -203,7 +195,6 @@
     panel.innerHTML = '<div class="anim" style="display:grid;gap:16px"><div class="fw-progress">' + FW.map(function (_, j) { return '<i class="' + (j <= i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
       '<div class="big">0' + (i + 1) + '</div><h3>' + s[0] + '</h3><p>' + s[1] + '</p>' +
       '<p class="where"><b>' + (s[3] === 'Live' ? 'Where you find it' : 'Coming next') + ':</b> ' + s[2] + '</p></div>';
-    panel.querySelector('.big').classList.add('grad');
   }
   show(0);
   var fwEl = $('#fw'), auto = null, inView = false;

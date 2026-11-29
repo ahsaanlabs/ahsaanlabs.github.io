@@ -1,26 +1,25 @@
 /* Ahsaan Labs design tokens. Single source for colour, type, spacing, motion.
-   Palette shared with the founder's portfolio (cyan · violet · gold), so the two sites feel like one family.
+   Neutral graphite base + ONE accent (emerald). No gradient text.
    Dark is the default; [data-theme=light] overrides. Labs will import this file too. */
 :root{
-  /* brand palette */
-  --c-ink:#0B1118; --c-ink-2:#101923; --c-ink-3:#152232;
-  --c-cyan:#5CC0E6; --c-violet:#8B6CF0; --c-gold:#F0B429; --c-green:#3DDC97;
-  --c-snow:#EEF3F8; --c-mist:#93A4B5;
-  --c-pk:#01411C; /* Pakistan flag green */
+  /* palette */
+  --c-ink:#0A0F17; --c-ink-2:#111823; --c-ink-3:#18212E;
+  --c-emerald:#10B981; --c-emerald-hi:#34D399; --c-emerald-lo:#059669;
+  --c-snow:#E6EAF0; --c-mist:#8A96A6;
+  --c-pk:#01411C; /* Pakistan flag green, flag only */
 
   /* semantic (dark) */
   --bg:var(--c-ink); --surface:var(--c-ink-2); --surface-2:var(--c-ink-3);
-  --glass:rgba(255,255,255,.045); --glass-2:rgba(255,255,255,.08);
-  --text:var(--c-snow); --text-2:var(--c-mist); --text-3:#6F8194;
-  --accent:var(--c-cyan); --accent-2:var(--c-violet); --accent-ink:#ffffff; --highlight:var(--c-gold);
-  --grad:linear-gradient(100deg,var(--accent),var(--accent-2) 55%,var(--highlight));
-  --grad-btn:linear-gradient(120deg,var(--accent),var(--accent-2));
-  --glow:rgba(92,192,230,.16); --glow-2:rgba(139,108,240,.15);
-  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
-  --focus:#5CC0E6;
+  --glass:rgba(255,255,255,.03); --glass-2:rgba(255,255,255,.06);
+  --text:var(--c-snow); --text-2:var(--c-mist); --text-3:#667385;
+  --accent:var(--c-emerald); --accent-hover:var(--c-emerald-hi); --accent-ink:#04130D;
+  --accent-soft:rgba(16,185,129,.12);
+  --particle:rgba(230,234,240,.55); --particle-line:rgba(230,234,240,.14);
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
+  --focus:#34D399;
 
-  /* scientific visualisation (readable in both themes) */
-  --viz-pos:#5CC0E6; --viz-neg:#F2877E; --viz-neutral:#6F8194; --viz-input:#A48CF5; --viz-hidden:#5CC0E6; --viz-output:#F0B429; --viz-node:#101923;
+  /* scientific visualisation: muted, readable in both themes */
+  --viz-pos:#10B981; --viz-neg:#E5716A; --viz-neutral:#667385; --viz-input:#8EA2BF; --viz-hidden:#10B981; --viz-output:#D7DEE8; --viz-node:#111823; --viz-signal:#34D399;
 
   /* type */
   --f-display:"Space Grotesk",Inter,system-ui,sans-serif;
@@ -28,30 +27,30 @@
   --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
   --t-xs:.78rem; --t-sm:.875rem; --t-md:1rem; --t-lg:1.125rem;
   --t-h3:clamp(1.15rem,1rem + .6vw,1.4rem);
-  --t-h2:clamp(1.9rem,1.3rem + 2.6vw,3.1rem);
-  --t-h1:clamp(2.6rem,1.4rem + 5.2vw,5.4rem);
+  --t-h2:clamp(1.9rem,1.3rem + 2.4vw,3rem);
+  --t-h1:clamp(2.6rem,1.4rem + 5vw,5.2rem);
 
   /* space, radius, shadow */
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:72px; --s-9:112px;
-  --r-1:6px; --r-2:12px; --r-3:20px; --r-pill:999px;
-  --shadow-1:0 20px 50px -24px rgba(0,0,0,.75);
-  --shadow-glow:0 10px 30px -10px var(--accent-2);
+  --r-1:6px; --r-2:10px; --r-3:16px; --r-pill:999px;
+  --shadow-1:0 20px 50px -28px rgba(0,0,0,.8);
 
   /* motion */
-  --ease:cubic-bezier(.2,.7,.2,1); --d-fast:160ms; --d-med:320ms; --d-slow:800ms;
+  --ease:cubic-bezier(.2,.7,.2,1); --d-fast:160ms; --d-med:300ms; --d-slow:700ms;
 
   /* layout */
   --maxw:1180px; --nav-h:68px;
 }
 [data-theme=light]{
-  --bg:#F6F8FB; --surface:#FFFFFF; --surface-2:#EEF2F7;
-  --glass:rgba(255,255,255,.75); --glass-2:rgba(255,255,255,.95);
-  --text:#0E1A27; --text-2:#55677A; --text-3:#6F7F90;
-  --accent:#1D7FA6; --accent-2:#6A47D6; --highlight:#B97D00;
-  --glow:rgba(29,127,166,.13); --glow-2:rgba(106,71,214,.10);
-  --line:rgba(15,30,50,.10); --line-2:rgba(15,30,50,.20);
-  --focus:#1D7FA6;
-  --viz-pos:#1D7FA6; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#6A47D6; --viz-hidden:#1D7FA6; --viz-output:#B97D00; --viz-node:#FFFFFF;
-  --shadow-1:0 18px 40px -24px rgba(15,30,50,.35);
+  --bg:#F7F8FA; --surface:#FFFFFF; --surface-2:#F0F2F5;
+  --glass:rgba(10,15,23,.02); --glass-2:rgba(10,15,23,.05);
+  --text:#0B1220; --text-2:#4B5565; --text-3:#6B7584;
+  --accent:#047857; --accent-hover:#059669; --accent-ink:#FFFFFF;
+  --accent-soft:rgba(4,120,87,.10);
+  --particle:rgba(11,18,32,.40); --particle-line:rgba(11,18,32,.10);
+  --line:rgba(11,18,32,.09); --line-2:rgba(11,18,32,.18);
+  --focus:#047857;
+  --viz-pos:#047857; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#5B6B82; --viz-hidden:#047857; --viz-output:#1F2937; --viz-node:#FFFFFF; --viz-signal:#059669;
+  --shadow-1:0 18px 40px -26px rgba(11,18,32,.3);
 }
 @media (prefers-reduced-motion:reduce){:root{--d-fast:0ms;--d-med:0ms;--d-slow:0ms}}
