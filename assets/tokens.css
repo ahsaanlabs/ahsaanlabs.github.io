@@ -1,6 +1,6 @@
 /* Ahsaan Labs design tokens. Single source for colour, type, spacing, motion.
    Midnight base, teal accent (also used for highlights), pale mint as a third logo/diagram tone. No gradient text.
-   Dark is the default; [data-theme=light] overrides. Labs will import this file too. */
+   Light (white) is the default theme; dark is optional via the toggle. Labs will import this file too. */
 :root{
   /* palette */
   --c-midnight:#0B111B; --c-navy:#101A28; --c-navy-2:#162235;
@@ -46,13 +46,13 @@
   --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F3F5F8;
   --glass:rgba(15,23,34,.025); --glass-2:rgba(15,23,34,.05);
   --text:#0F1722; --text-2:#4A5666; --text-3:#6B7685;
-  --accent:#0C7A57; --accent-hover:#0A6A4B; --accent-ink:#FFFFFF;
-  --accent-soft:rgba(12,122,87,.10);
-  --highlight:#0C7A57; --mint:#5FB894;
+  --accent:#0D9488; --accent-hover:#0F766E; --accent-ink:#FFFFFF;
+  --accent-soft:rgba(13,148,136,.10);
+  --highlight:#0D9488; --mint:#5EC4B6;
   --particle:rgba(15,23,34,.38); --particle-line:rgba(15,23,34,.10);
   --line:rgba(15,23,34,.10); --line-2:rgba(15,23,34,.20);
-  --focus:#0C7A57;
-  --viz-pos:#0C8A62; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#3466C7; --viz-hidden:#0C8A62; --viz-output:#0F5A43; --viz-node:#FFFFFF; --viz-signal:#0C8A62;
+  --focus:#0D9488;
+  --viz-pos:#0D9488; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#3466C7; --viz-hidden:#0D9488; --viz-output:#115E59; --viz-node:#FFFFFF; --viz-signal:#14B8A6;
   --shadow-1:0 18px 40px -26px rgba(15,23,34,.3);
 }
 @media (prefers-reduced-motion:reduce){:root{--d-fast:0ms;--d-med:0ms;--d-slow:0ms}}

@@ -20,7 +20,7 @@
   $('#themeBtn').addEventListener('click', function () {
     var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('theme', t); } catch (e) { }
+    try { localStorage.setItem('al-theme', t); } catch (e) { }
   });
   var menu = $('#menuBtn'), links = $('#navLinks');
   menu.addEventListener('click', function () {

@@ -11,9 +11,11 @@
 Scientific, plain and warm. Short sentences. Show the number instead of describing it. No hype, no invented statistics, no testimonials we do not have.
 
 ## Logo
-Five nodes forming an "A" in three tones: apex node teal, crossbar nodes pale mint, base nodes and strokes in the text colour. Inline SVG. Minimum size 20 px.
+Five nodes forming an "A" in three tones: apex node teal, crossbar nodes pale mint, base nodes and strokes in the text colour. Inline SVG, animated: three faint orbits with electrons circling the A (nav, footer, legal pages, hero). Minimum size 20 px.
 
 ## Colour
+The site opens in the **white (light) theme** by default; dark is optional from the toggle (saved as `al-theme`).
+
 Midnight base and **teal** as the only accent (also used for highlights). All values live in `assets/tokens.css`; never hard-code colours.
 
 | Token | Dark | Light | Use |
@@ -22,9 +24,9 @@ Midnight base and **teal** as the only accent (also used for highlights). All va
 | `--surface` | #101A28 deep navy | #FFFFFF | Cards, panels |
 | `--text` | #F1F3ED warm white | #0F1722 | Headings and body |
 | `--text-2` | #A5B1C0 slate | #4A5666 | Secondary text |
-| `--accent` | #79E7BE teal | #0C7A57 | Buttons, links, live values |
-| `--highlight` | #79E7BE teal | #0C7A57 | "Made Visible.", "Open to the World.", "Pakistan's 1st", network output values |
-| `--mint` | #C3F5E1 | #5FB894 | Logo crossbar nodes, output nodes in diagrams |
+| `--accent` | #79E7BE teal | #0D9488 teal | Buttons, links, live values |
+| `--highlight` | #79E7BE teal | #0D9488 | "Made Visible.", "Open to the World.", "Pakistan's 1st", network output values |
+| `--mint` | #C3F5E1 | #5EC4B6 | Logo crossbar nodes, output nodes in diagrams |
 
 Rules: no gradient or multi-colour text inside a sentence; the highlight colour is used for one phrase at a time. Diagrams: input blue `--viz-input`, hidden teal `--viz-hidden`, output pale mint `--viz-output`, negative weights soft red `--viz-neg`.
 
