@@ -10,7 +10,7 @@
 - SEO: meta descriptions, canonical URLs, Open Graph/Twitter tags, JSON-LD, `sitemap.xml`, social preview image.
 - Docs: `AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `BRAND_GUIDELINES.md`, `MEDIA_REQUIREMENTS.md`, `PERFORMANCE_REPORT.md`.
 ### Changed
-- Clean professional look: graphite base with one emerald accent, no gradient text; hero keeps a subtle moving-dots network; quiet Pakistan's first line; animated lab previews, auto-playing learning framework, timeline for What's New.
+- Clean professional look: midnight base, teal accent, champagne highlights, three-colour logo, no gradient text; hero keeps a subtle moving-dots network; quiet Pakistan's 1st line (champagne); animated lab previews, auto-playing learning framework, timeline for What's New.
 - Sign-in pop-up, bar and chip: no emoji; the chip is hidden on the home page.
 
 ## 2026-11-29

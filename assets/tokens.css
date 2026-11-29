@@ -1,25 +1,26 @@
 /* Ahsaan Labs design tokens. Single source for colour, type, spacing, motion.
-   Neutral graphite base + ONE accent (emerald). No gradient text.
+   Midnight base, teal accent, champagne for a few highlights. No gradient text.
    Dark is the default; [data-theme=light] overrides. Labs will import this file too. */
 :root{
   /* palette */
-  --c-ink:#0A0F17; --c-ink-2:#111823; --c-ink-3:#18212E;
-  --c-emerald:#10B981; --c-emerald-hi:#34D399; --c-emerald-lo:#059669;
-  --c-snow:#E6EAF0; --c-mist:#8A96A6;
+  --c-midnight:#0B111B; --c-navy:#101A28; --c-navy-2:#162235;
+  --c-teal:#79E7BE; --c-teal-hi:#9AF0CF; --c-champagne:#D9B77B;
+  --c-white:#F1F3ED; --c-slate:#A5B1C0;
   --c-pk:#01411C; /* Pakistan flag green, flag only */
 
   /* semantic (dark) */
-  --bg:var(--c-ink); --surface:var(--c-ink-2); --surface-2:var(--c-ink-3);
-  --glass:rgba(255,255,255,.03); --glass-2:rgba(255,255,255,.06);
-  --text:var(--c-snow); --text-2:var(--c-mist); --text-3:#667385;
-  --accent:var(--c-emerald); --accent-hover:var(--c-emerald-hi); --accent-ink:#04130D;
-  --accent-soft:rgba(16,185,129,.12);
-  --particle:rgba(230,234,240,.55); --particle-line:rgba(230,234,240,.14);
-  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
-  --focus:#34D399;
+  --bg:var(--c-midnight); --surface:var(--c-navy); --surface-2:var(--c-navy-2);
+  --glass:rgba(241,243,237,.03); --glass-2:rgba(241,243,237,.06);
+  --text:var(--c-white); --text-2:var(--c-slate); --text-3:#7C8898;
+  --accent:var(--c-teal); --accent-hover:var(--c-teal-hi); --accent-ink:#06130E;
+  --accent-soft:rgba(121,231,190,.12);
+  --highlight:var(--c-champagne);
+  --particle:rgba(241,243,237,.5); --particle-line:rgba(241,243,237,.13);
+  --line:rgba(241,243,237,.09); --line-2:rgba(241,243,237,.17);
+  --focus:#79E7BE;
 
-  /* scientific visualisation: muted, readable in both themes */
-  --viz-pos:#10B981; --viz-neg:#E5716A; --viz-neutral:#667385; --viz-input:#8EA2BF; --viz-hidden:#10B981; --viz-output:#D7DEE8; --viz-node:#111823; --viz-signal:#34D399;
+  /* scientific visualisation (readable in both themes) */
+  --viz-pos:#79E7BE; --viz-neg:#F2877E; --viz-neutral:#7C8898; --viz-input:#8FB8FF; --viz-hidden:#79E7BE; --viz-output:#D9B77B; --viz-node:#101A28; --viz-signal:#79E7BE;
 
   /* type */
   --f-display:"Space Grotesk",Inter,system-ui,sans-serif;
@@ -42,15 +43,16 @@
   --maxw:1180px; --nav-h:68px;
 }
 [data-theme=light]{
-  --bg:#F7F8FA; --surface:#FFFFFF; --surface-2:#F0F2F5;
-  --glass:rgba(10,15,23,.02); --glass-2:rgba(10,15,23,.05);
-  --text:#0B1220; --text-2:#4B5565; --text-3:#6B7584;
-  --accent:#047857; --accent-hover:#059669; --accent-ink:#FFFFFF;
-  --accent-soft:rgba(4,120,87,.10);
-  --particle:rgba(11,18,32,.40); --particle-line:rgba(11,18,32,.10);
-  --line:rgba(11,18,32,.09); --line-2:rgba(11,18,32,.18);
-  --focus:#047857;
-  --viz-pos:#047857; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#5B6B82; --viz-hidden:#047857; --viz-output:#1F2937; --viz-node:#FFFFFF; --viz-signal:#059669;
-  --shadow-1:0 18px 40px -26px rgba(11,18,32,.3);
+  --bg:#F6F5F0; --surface:#FFFFFF; --surface-2:#EEEDE6;
+  --glass:rgba(15,23,34,.02); --glass-2:rgba(15,23,34,.05);
+  --text:#0F1722; --text-2:#4A5666; --text-3:#6B7685;
+  --accent:#0C7A57; --accent-hover:#0A6A4B; --accent-ink:#FFFFFF;
+  --accent-soft:rgba(12,122,87,.10);
+  --highlight:#8A6528;
+  --particle:rgba(15,23,34,.38); --particle-line:rgba(15,23,34,.10);
+  --line:rgba(15,23,34,.10); --line-2:rgba(15,23,34,.20);
+  --focus:#0C7A57;
+  --viz-pos:#0C8A62; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#3466C7; --viz-hidden:#0C8A62; --viz-output:#9A7330; --viz-node:#FFFFFF; --viz-signal:#0C8A62;
+  --shadow-1:0 18px 40px -26px rgba(15,23,34,.3);
 }
 @media (prefers-reduced-motion:reduce){:root{--d-fast:0ms;--d-med:0ms;--d-slow:0ms}}

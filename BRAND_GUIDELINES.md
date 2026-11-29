@@ -11,23 +11,24 @@
 Scientific, plain and warm. Short sentences. Show the number instead of describing it. No hype, no invented statistics, no testimonials we do not have.
 
 ## Logo
-Five nodes forming an "A": the apex node in emerald, the other nodes and strokes in the text colour. Inline SVG. Minimum size 20 px.
+Five nodes forming an "A" in three colours: apex node teal, crossbar nodes champagne, base nodes and strokes in the text colour. Inline SVG. Minimum size 20 px.
 
 ## Colour
-Clean and neutral with **one accent**. All values live in `assets/tokens.css`; never hard-code colours.
+Midnight base, **teal** as the accent, **champagne** for a few highlights. All values live in `assets/tokens.css`; never hard-code colours.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `--bg` | #0A0F17 graphite | #F7F8FA | Page |
-| `--surface` | #111823 | #FFFFFF | Cards, panels |
-| `--text` | #E6EAF0 | #0B1220 | Headings and body |
-| `--text-2` | #8A96A6 | #4B5565 | Secondary text |
-| `--accent` | #10B981 emerald | #047857 | Buttons, links, live values only |
+| `--bg` | #0B111B midnight | #F6F5F0 | Page |
+| `--surface` | #101A28 deep navy | #FFFFFF | Cards, panels |
+| `--text` | #F1F3ED warm white | #0F1722 | Headings and body |
+| `--text-2` | #A5B1C0 slate | #4A5666 | Secondary text |
+| `--accent` | #79E7BE teal | #0C7A57 | Buttons, links, live values |
+| `--highlight` | #D9B77B champagne | #8A6528 | Only: "Made Visible.", "Open to the World.", "Pakistan's 1st", network output values |
 
-Rules: headings and sentences stay one colour (no gradient or multi-colour text). The accent is never used for decoration. Scientific diagrams use muted `--viz-*` colours (input slate-blue, hidden emerald, output light grey, negative weights soft red).
+Rules: no gradient or multi-colour text inside a sentence; champagne is used for one phrase at a time. Diagrams: input blue `--viz-input`, hidden teal `--viz-hidden`, output champagne `--viz-output`, negative weights soft red `--viz-neg`.
 
-## Pakistan's first
-One quiet line above the headline: a small flag and "Pakistan's first interactive, open-source AI visualization platform" in small mono caps. Text is set in `SITE.claimTop` / `SITE.claimSub` in `assets/site.js`.
+## Pakistan's 1st
+One quiet line above the headline: a small flag, "Pakistan's 1st" in champagne, then "interactive, open-source AI visualization platform" in slate. Text is set in `SITE.claimTop` / `SITE.claimSub` in `assets/site.js`.
 
 ## Typography
 - **Space Grotesk 500/600:** headlines and brand.
