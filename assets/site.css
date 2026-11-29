@@ -63,15 +63,15 @@ section{position:relative;padding:clamp(72px,9vw,var(--s-9)) 0}
 .sec-head.center{margin-left:auto;margin-right:auto;text-align:center;justify-items:center}
 
 /* hero */
-.hero{min-height:100svh;display:flex;align-items:center;padding:100px 0 48px;isolation:isolate;overflow:hidden}
+.hero{min-height:100svh;display:flex;align-items:center;padding:clamp(84px,11svh,104px) 0 clamp(20px,4svh,40px);isolation:isolate;overflow:hidden}
 .hero .wrap{width:100%}
 #particles{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,5vw,64px);align-items:center}
-.hero h1{font-size:var(--t-h1);line-height:1;letter-spacing:-.04em;margin:var(--s-5) 0}
-.hero .lead{margin-bottom:var(--s-3)}
-.hero .sub{color:var(--text);font-weight:600;margin-bottom:var(--s-6)}
+.hero h1{font-size:min(var(--t-h1),10.5svh);line-height:1;letter-spacing:-.04em;margin:clamp(10px,2.4svh,24px) 0}
+.hero .lead{margin-bottom:var(--s-3);font-size:clamp(.98rem,2.2svh,1.22rem)}
+.hero .sub{color:var(--text);font-weight:600;margin-bottom:clamp(14px,3.2svh,32px)}
 .cta-row{display:flex;gap:12px;flex-wrap:wrap}
-.trust{margin-top:var(--s-6);display:flex;gap:10px;flex-wrap:wrap}
+.trust{margin-top:clamp(12px,3svh,32px);display:flex;gap:10px;flex-wrap:wrap}
 .trust span{font:500 var(--t-xs) var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);border:1px solid var(--line);background:var(--glass);border-radius:var(--r-pill);padding:6px 12px;display:inline-flex;align-items:center;gap:8px}
 .trust span:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent)}
 @keyframes ping{50%{opacity:.35}}
@@ -312,8 +312,8 @@ footer .foot .statement{font:700 clamp(1.4rem,1.1rem + 1.2vw,2.1rem)/1.15 var(--
 
 /* ===== dark hero band with the Neural Lattice ===== */
 .hero{background:radial-gradient(55% 65% at 75% 45%,var(--accent-soft),transparent 70%),var(--bg)}
-.lattice-wrap{position:relative;aspect-ratio:1/1;width:min(100%,470px,62svh);justify-self:center}
-.lat-a{position:absolute;left:50%;top:50%;width:40%;height:40%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none;filter:drop-shadow(0 0 10px var(--accent-soft))}
+.lattice-wrap{position:relative;aspect-ratio:1/1;width:min(100%,640px,calc(100svh - 150px));justify-self:center}
+.lat-a{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
 .lattice-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
 .lattice-wrap .tick{position:absolute;font:500 10.5px var(--f-mono);letter-spacing:.18em;color:var(--text-3)}
 .lattice-wrap .t1{left:2%;top:48%;transform:rotate(-90deg);transform-origin:left top}
@@ -335,3 +335,5 @@ footer .foot .statement{font:700 clamp(1.4rem,1.1rem + 1.2vw,2.1rem)/1.15 var(--
 .srail a.on:before{left:-16px;width:9px;height:9px;margin-top:-4.5px;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .srail a.on i{opacity:1;transform:none;color:var(--accent)}
 @media(min-width:1320px){.srail{display:flex}}
+
+@media(min-width:981px){.hero{height:100svh;min-height:560px}}

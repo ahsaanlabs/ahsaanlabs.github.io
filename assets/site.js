@@ -273,7 +273,7 @@
   /* ---------- Neural Lattice: a slowly turning 3D grid of neurons with signals ---------- */
   (function () {
     var cv = document.getElementById('lattice'); if (!cv) return;
-    var x = cv.getContext('2d'), W = 0, H = 0, N = 5, P = [], run = true, t0 = performance.now(), tilt = { x: 0, y: 0 };
+    var x = cv.getContext('2d'), W = 0, H = 0, N = 4, P = [], run = true, t0 = performance.now(), tilt = { x: 0, y: 0 };
     for (var i = 0; i < N; i++) for (var j = 0; j < N; j++) for (var k = 0; k < N; k++)
       P.push({ x: i / (N - 1) - .5, y: j / (N - 1) - .5, z: k / (N - 1) - .5, i: i, j: j, k: k, ph: Math.random() * 6.28 });
     var C = [[-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]];
@@ -283,7 +283,7 @@
     function proj(p, a, b) {
       var cx = Math.cos(a), sx = Math.sin(a), cy = Math.cos(b), sy = Math.sin(b);
       var X = p[0] * cx - p[2] * sx, Z = p[0] * sx + p[2] * cx, Y = p[1] * cy - Z * sy; Z = p[1] * sy + Z * cy;
-      var f = 2.6 / (2.6 + Z), s = Math.min(W, H) * .62;
+      var f = 2.6 / (2.6 + Z), s = Math.min(W, H) * .54;
       return [W / 2 + X * s * f, H / 2 + Y * s * f, f, Z];
     }
     var host = cv.parentElement.parentElement;
