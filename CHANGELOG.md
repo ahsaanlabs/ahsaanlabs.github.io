@@ -10,6 +10,7 @@
 - SEO: meta descriptions, canonical URLs, Open Graph/Twitter tags, JSON-LD, `sitemap.xml`, social preview image.
 - Docs: `AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `BRAND_GUIDELINES.md`, `MEDIA_REQUIREMENTS.md`, `PERFORMANCE_REPORT.md`.
 ### Changed
+- Navigation: prominent "Asif Ahsaan" portfolio link (monogram, teal outline) set apart from the menu; also first item in the phone menu and on the legal pages.
 - Clean professional look: midnight base, teal accent, champagne highlights, three-colour logo, no gradient text; hero keeps a subtle moving-dots network; quiet Pakistan's 1st line (champagne); animated lab previews, auto-playing learning framework, timeline for What's New.
 - Atomic A logo with orbiting electrons at the live-network card; learning framework rail with a sliding, glowing dot (desktop); white (light) theme is now the default for everyone; teal accent in both themes; animated atom logo in nav and footer; fixed invisible text on Launch Lab buttons on hover.
 - Sign-in pop-up, bar and chip: no emoji; the chip is hidden on the home page.
