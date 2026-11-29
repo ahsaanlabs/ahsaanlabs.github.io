@@ -16,6 +16,7 @@
   --accent-soft:rgba(121,231,190,.12);
   --highlight:var(--c-teal); --mint:var(--c-mint);
   --particle:rgba(241,243,237,.5); --particle-line:rgba(241,243,237,.13);
+  --lat-line:214,245,233; --lat-node:225,240,234; --lat-glow:121,231,190; --lat-blur:14;
   --line:rgba(241,243,237,.09); --line-2:rgba(241,243,237,.17);
   --focus:#79E7BE;
 
@@ -50,6 +51,7 @@
   --accent-soft:rgba(13,148,136,.10);
   --highlight:#0D9488; --mint:#5EC4B6;
   --particle:rgba(15,23,34,.38); --particle-line:rgba(15,23,34,.10);
+  --lat-line:15,23,34; --lat-node:15,23,34; --lat-glow:13,148,136; --lat-blur:6;
   --line:rgba(15,23,34,.10); --line-2:rgba(15,23,34,.20);
   --focus:#0D9488;
   --viz-pos:#0D9488; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#3466C7; --viz-hidden:#0D9488; --viz-output:#115E59; --viz-node:#FFFFFF; --viz-signal:#14B8A6;

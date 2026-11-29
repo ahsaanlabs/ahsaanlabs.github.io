@@ -10,6 +10,7 @@
 - SEO: meta descriptions, canonical URLs, Open Graph/Twitter tags, JSON-LD, `sitemap.xml`, social preview image.
 - Docs: `AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `BRAND_GUIDELINES.md`, `MEDIA_REQUIREMENTS.md`, `PERFORMANCE_REPORT.md`.
 ### Changed
+- Hero follows the page theme (white with dark lattice in light mode, glowing in dark mode); smaller Neural Lattice so the hero fits a laptop screen; atomic A with orbiting electrons at the centre of the lattice.
 - Distinctive identity: dark hero band with the Neural Lattice (a turning 3D grid of neurons with signals passing input to output); live network moved into the Why section; numbered section rail on wide screens; all four labs now share the site header (atom logo, lab switcher, Asif Ahsaan link), footer and teal accent. Rollback point: git tag pre-lattice.
 - Navigation: prominent "Asif Ahsaan" portfolio link (monogram, teal outline) set apart from the menu; also first item in the phone menu and on the legal pages.
 - Clean professional look: midnight base, teal accent, champagne highlights, three-colour logo, no gradient text; hero keeps a subtle moving-dots network; quiet Pakistan's 1st line (champagne); animated lab previews, auto-playing learning framework, timeline for What's New.

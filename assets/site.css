@@ -63,7 +63,7 @@ section{position:relative;padding:clamp(72px,9vw,var(--s-9)) 0}
 .sec-head.center{margin-left:auto;margin-right:auto;text-align:center;justify-items:center}
 
 /* hero */
-.hero{min-height:100svh;display:flex;align-items:center;padding:120px 0 72px;isolation:isolate;overflow:hidden}
+.hero{min-height:100svh;display:flex;align-items:center;padding:100px 0 48px;isolation:isolate;overflow:hidden}
 .hero .wrap{width:100%}
 #particles{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,5vw,64px);align-items:center}
@@ -311,9 +311,9 @@ footer .foot .statement{font:700 clamp(1.4rem,1.1rem + 1.2vw,2.1rem)/1.15 var(--
 @media(max-width:880px){.nav-cta .pf{display:none}.nav-links a.pfm{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:600}}
 
 /* ===== dark hero band with the Neural Lattice ===== */
-.hero.theme-dark{background:radial-gradient(60% 70% at 75% 45%,rgba(121,231,190,.10),transparent 70%),var(--bg)}
-.hero.theme-dark .btn.ghost{background:transparent}
-.lattice-wrap{position:relative;aspect-ratio:1/1;width:100%;max-width:600px;justify-self:center}
+.hero{background:radial-gradient(55% 65% at 75% 45%,var(--accent-soft),transparent 70%),var(--bg)}
+.lattice-wrap{position:relative;aspect-ratio:1/1;width:min(100%,470px,62svh);justify-self:center}
+.lat-a{position:absolute;left:50%;top:50%;width:40%;height:40%;transform:translate(-50%,-50%);overflow:visible;pointer-events:none;filter:drop-shadow(0 0 10px var(--accent-soft))}
 .lattice-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
 .lattice-wrap .tick{position:absolute;font:500 10.5px var(--f-mono);letter-spacing:.18em;color:var(--text-3)}
 .lattice-wrap .t1{left:2%;top:48%;transform:rotate(-90deg);transform-origin:left top}
@@ -334,5 +334,4 @@ footer .foot .statement{font:700 clamp(1.4rem,1.1rem + 1.2vw,2.1rem)/1.15 var(--
 .srail a.on{color:var(--text)}
 .srail a.on:before{left:-16px;width:9px;height:9px;margin-top:-4.5px;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .srail a.on i{opacity:1;transform:none;color:var(--accent)}
-.srail.over-dark{--text:#F1F3ED;--text-3:#7C8898;--line-2:rgba(241,243,237,.2)}
 @media(min-width:1320px){.srail{display:flex}}

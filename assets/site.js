@@ -294,11 +294,12 @@
       if (run) {
         var t = (now - t0) / 1000, a = (reduce ? .6 : t * .12) + tilt.x, b = -.42 + tilt.y + (reduce ? 0 : Math.sin(t * .2) * .06);
         x.clearRect(0, 0, W, H);
+        var cs = getComputedStyle(cv), LL = cs.getPropertyValue('--lat-line').trim(), LN = cs.getPropertyValue('--lat-node').trim(), LG = cs.getPropertyValue('--lat-glow').trim(), BL = +cs.getPropertyValue('--lat-blur') || 10;
         // cube frame (glowing)
-        x.lineWidth = 1.2; x.shadowColor = 'rgba(121,231,190,.9)';
+        x.lineWidth = 1.2; x.shadowColor = 'rgba(' + LG + ',.9)';
         for (var e = 0; e < EDGES.length; e++) {
           var A = proj(C[EDGES[e][0]], a, b), B = proj(C[EDGES[e][1]], a, b);
-          x.shadowBlur = 14; x.strokeStyle = 'rgba(214,245,233,' + (.35 + .35 * (A[2] + B[2] - 1.6)) + ')';
+          x.shadowBlur = BL; x.strokeStyle = 'rgba(' + LL + ',' + (.35 + .35 * (A[2] + B[2] - 1.6)) + ')';
           x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke();
         }
         x.shadowBlur = 0;
@@ -312,12 +313,12 @@
           var p = Q[n].p, q = Q[n].q, key = p.j + ',' + p.k, glow = 0;
           if (key in hot) { var dd = Math.abs(hot[key] - p.i); glow = Math.max(0, 1 - dd * 1.4); }
           var base = .25 + .45 * (q[2] - .7), r = (1.4 + 1.8 * q[2]) + glow * 3.5;
-          if (glow > .05) { x.shadowBlur = 22 * glow; x.shadowColor = 'rgba(121,231,190,1)'; }
-          x.fillStyle = glow > .05 ? 'rgba(235,255,247,' + (.6 + .4 * glow) + ')' : 'rgba(225,240,234,' + Math.max(.18, base + .15 * Math.sin(t * 1.5 + p.ph)) + ')';
+          if (glow > .05) { x.shadowBlur = BL * 1.6 * glow; x.shadowColor = 'rgba(' + LG + ',1)'; }
+          x.fillStyle = glow > .05 ? 'rgba(' + LG + ',' + (.7 + .3 * glow) + ')' : 'rgba(' + LN + ',' + Math.max(.18, base + .15 * Math.sin(t * 1.5 + p.ph)) + ')';
           x.beginPath(); x.arc(q[0], q[1], r, 0, 6.29); x.fill(); x.shadowBlur = 0;
         }
         // faint links from glowing nodes to the next layer
-        x.lineWidth = 1; x.strokeStyle = 'rgba(121,231,190,.28)';
+        x.lineWidth = 1; x.strokeStyle = 'rgba(' + LG + ',.3)';
         for (var s2 = 0; s2 < sig.length; s2++) {
           var S = sig[s2], col = Math.min(N - 2, Math.floor((now - S.s) / 2400 * (N - 1)));
           var p1 = proj([col / (N - 1) - .5, S.j / (N - 1) - .5, S.k / (N - 1) - .5], a, b);
