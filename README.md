@@ -27,4 +27,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Ideas, bug reports and new labs are welc
 
 MIT, see [LICENSE](LICENSE).
 
-Created by [Asif Ahsan](https://asifahsaan.github.io/), Lecturer in Machine Learning and AI.
+Created by [Asif Ahsaan](https://asifahsaan.github.io/), Lecturer in Machine Learning and AI.

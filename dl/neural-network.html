@@ -395,7 +395,7 @@ body{padding-top:10px}
 </style>
 </head>
 <body>
-<div class="topnav"><a href="../">← Ahsaan Labs</a> · <a href="https://asifahsaan.github.io/">Asif Ahsan</a></div>
+<div class="topnav"><a href="../">← Ahsaan Labs</a> · <a href="https://asifahsaan.github.io/">Asif Ahsaan</a></div>
 <header>
   <div><div class="kick">Artificial Intelligence · Interactive lab · Module 1</div><h1 id="h1">Neural Network Lab: any network, step by step</h1></div>
   <div class="tabs" id="tabs">
@@ -548,7 +548,7 @@ const PH_NAMES={S:'Setup',F:'Forward',B:'Backward',U:'Update',C:'Check'};
 function cfgRows(cfg){const rows=[];for(const [k,v] of Object.entries(cfg)){if(k==='tok'||k==='gran')continue;if(v&&typeof v==='object'&&!Array.isArray(v))continue;
   const t=Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x).slice(0,140):String(v);rows.push(`<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`);}return rows.join('');}
 function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
-  let h=`<h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsan · asifahsaan.github.io/ahsaanlabs</div>`;
+  let h=`<h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · asifahsaan.github.io/ahsaanlabs</div>`;
   h+=`<h2>The example</h2><table class="pt">${cfgRows(cfg)}</table>`;
   if(o.concepts&&steps.gloss&&steps.gloss.length)h+=`<h2>Concepts</h2>`+steps.gloss.map(cardHTML).join('');
   if(o.calc){h+=`<h2>Step-by-step calculations (${steps.length} steps)</h2>`;
@@ -589,15 +589,15 @@ async function htmlToPng(html,wpx,scale){const f=await pptxFrame(),d=f.contentDo
 const plainTxt=s=>String(s||'').replace(/\$([^$]*)\$/g,'$1').replace(/\\(?:left|right|textcolor\{[^}]*\}|mathbf|text|small|quad|qquad|,|;|!)/g,' ').replace(/\\([a-zA-Z]+)/g,(m,a)=>({delta:'δ',sigma:'σ',tanh:'tanh',odot:'⊙',cdot:'·',times:'×',theta:'θ',eta:'η',partial:'∂',sum:'Σ',ln:'ln',max:'max',tilde:'~'}[a]||'')).replace(/[{}^_]/g,'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
 const fitBox=(img,bw,bh)=>{const r=Math.min(bw/img.w,bh/img.h);return{w:img.w*r,h:img.h*r};};
 async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C_URL);
-  const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.title=document.title;pptx.author='Asif Ahsan';
-  pptx.defineSlideMaster({title:'VL',background:{color:'FFFFFF'},objects:[{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:'2B7A9B'}}},{text:{text:'Ahsaan Labs · Asif Ahsan · asifahsaan.github.io/ahsaanlabs',options:{x:0.35,y:7.12,w:8,h:0.28,fontSize:9,color:'888888',fontFace:'Arial'}}}],slideNumber:{x:12.5,y:7.12,fontSize:9,color:'888888',fontFace:'Arial'}});
+  const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.title=document.title;pptx.author='Asif Ahsaan';
+  pptx.defineSlideMaster({title:'VL',background:{color:'FFFFFF'},objects:[{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:'2B7A9B'}}},{text:{text:'Ahsaan Labs · Asif Ahsaan · asifahsaan.github.io/ahsaanlabs',options:{x:0.35,y:7.12,w:8,h:0.28,fontSize:9,color:'888888',fontFace:'Arial'}}}],slideNumber:{x:12.5,y:7.12,fontSize:9,color:'888888',fontFace:'Arial'}});
   const sel=steps.map((s,i)=>({s,i})).filter(({s})=>(s.ph==='S'&&o.setup)||(s.ph==='F'&&o.fwd)||(s.ph==='B'&&o.bwd)||((s.ph==='U'||s.ph==='C')&&o.upd));
   const total=sel.length+(o.concepts?(steps.gloss||[]).length:0)+(o.title?1:0);let done=0;const tick=m=>{done++;prog&&prog(done,total,m);};
   if(o.title){const sl=pptx.addSlide({masterName:'VL'});sl.addText(document.title.split('·')[0].trim(),{x:.6,y:1.2,w:12,h:1,fontSize:36,bold:true,color:'1E5873',fontFace:'Arial'});
     sl.addText('Step-by-step visual lecture',{x:.6,y:2.2,w:12,h:.5,fontSize:20,color:'555555',fontFace:'Arial'});
     const rows=Object.entries(S.cfg).filter(([k,v])=>k!=='tok'&&k!=='gran'&&!(v&&typeof v==='object'&&!Array.isArray(v))).slice(0,10).map(([k,v])=>[{text:k,options:{bold:true,color:'6b7280',fontSize:12}},{text:(Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x):String(v)).slice(0,90),options:{fontSize:12}}]);
     if(rows.length)sl.addTable(rows,{x:.6,y:3.0,w:12,colW:[2.2,9.8],fontFace:'Arial',border:{type:'solid',color:'E5E7EB',pt:.5}});
-    sl.addText('Asif Ahsan · Lecturer, Machine Learning & AI',{x:.6,y:6.5,w:12,h:.4,fontSize:14,color:'2B7A9B',fontFace:'Arial'});tick('title');}
+    sl.addText('Asif Ahsaan · Lecturer, Machine Learning & AI',{x:.6,y:6.5,w:12,h:.4,fontSize:14,color:'2B7A9B',fontFace:'Arial'});tick('title');}
   if(o.concepts)for(const c of (steps.gloss||[])){const sl=pptx.addSlide({masterName:'VL'});sl.addText(plainTxt(c.title),{x:.4,y:.3,w:12.5,h:.7,fontSize:26,bold:true,color:'1E5873',fontFace:'Arial'});
     sl.addText('CONCEPT',{x:.4,y:.18,w:4,h:.25,fontSize:10,color:'B58B00',bold:true,fontFace:'Arial'});
     const im=await htmlToPng(`<div class="lcard" style="border:0"><p style="font-size:20px"><b>What it is:</b> ${rt(c.what)}</p><p style="font-size:20px;margin-top:14px"><b>Why we use it:</b> ${rt(c.why)}</p></div>`,1150,1.6);
