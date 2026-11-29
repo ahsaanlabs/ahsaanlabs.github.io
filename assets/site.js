@@ -178,6 +178,8 @@
     ['Challenge', 'Test yourself: predict the next value before you click, then check.', 'Lab challenges.', 'Planned']
   ];
   var list = $('#fwList'), panel = $('#fwPanel'), cur = 0;
+  var rail = document.createElement('i'); rail.className = 'fw-rail'; rail.setAttribute('aria-hidden', 'true');
+  var dot = document.createElement('i'); dot.className = 'fw-dot'; dot.setAttribute('aria-hidden', 'true');
   FW.forEach(function (s, i) {
     var b = document.createElement('button');
     b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'fw' + i;
@@ -188,15 +190,19 @@
   });
   function show(i, focus) {
     cur = i;
-    [].forEach.call(list.children, function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
-    if (focus) list.children[i].focus();
+    [].forEach.call(list.querySelectorAll('button'), function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+    var btn = document.getElementById('fw' + i);
+    if (focus) btn.focus();
+    dot.style.top = (btn.offsetTop + btn.offsetHeight / 2 - 5.5) + 'px';
     var s = FW[i];
     panel.setAttribute('aria-labelledby', 'fw' + i);
     panel.innerHTML = '<div class="anim" style="display:grid;gap:16px"><div class="fw-progress">' + FW.map(function (_, j) { return '<i class="' + (j <= i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
       '<div class="big">0' + (i + 1) + '</div><h3>' + s[0] + '</h3><p>' + s[1] + '</p>' +
       '<p class="where"><b>' + (s[3] === 'Live' ? 'Where you find it' : 'Coming next') + ':</b> ' + s[2] + '</p></div>';
   }
+  list.appendChild(rail); list.appendChild(dot);
   show(0);
+  addEventListener('resize', function () { show(cur); });
   var fwEl = $('#fw'), auto = null, inView = false;
   function stopAuto() { if (auto) { clearInterval(auto); auto = null; } fwEl.classList.add('paused'); }
   if (!reduce && 'IntersectionObserver' in window) {

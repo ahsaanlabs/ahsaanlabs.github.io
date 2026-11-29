@@ -11,6 +11,7 @@
 - Docs: `AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `BRAND_GUIDELINES.md`, `MEDIA_REQUIREMENTS.md`, `PERFORMANCE_REPORT.md`.
 ### Changed
 - Clean professional look: midnight base, teal accent, champagne highlights, three-colour logo, no gradient text; hero keeps a subtle moving-dots network; quiet Pakistan's 1st line (champagne); animated lab previews, auto-playing learning framework, timeline for What's New.
+- Atomic A logo with orbiting electrons at the live-network card; learning framework rail with a sliding, glowing dot (desktop); light theme background is now white.
 - Sign-in pop-up, bar and chip: no emoji; the chip is hidden on the home page.
 
 ## 2026-11-29

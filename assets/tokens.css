@@ -43,8 +43,8 @@
   --maxw:1180px; --nav-h:68px;
 }
 [data-theme=light]{
-  --bg:#F6F5F0; --surface:#FFFFFF; --surface-2:#EEEDE6;
-  --glass:rgba(15,23,34,.02); --glass-2:rgba(15,23,34,.05);
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F3F5F8;
+  --glass:rgba(15,23,34,.025); --glass-2:rgba(15,23,34,.05);
   --text:#0F1722; --text-2:#4A5666; --text-3:#6B7685;
   --accent:#0C7A57; --accent-hover:#0A6A4B; --accent-ink:#FFFFFF;
   --accent-soft:rgba(12,122,87,.10);

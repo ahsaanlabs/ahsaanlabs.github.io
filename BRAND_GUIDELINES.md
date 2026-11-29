@@ -18,7 +18,7 @@ Midnight base and **teal** as the only accent (also used for highlights). All va
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `--bg` | #0B111B midnight | #F6F5F0 | Page |
+| `--bg` | #0B111B midnight | #FFFFFF | Page |
 | `--surface` | #101A28 deep navy | #FFFFFF | Cards, panels |
 | `--text` | #F1F3ED warm white | #0F1722 | Headings and body |
 | `--text-2` | #A5B1C0 slate | #4A5666 | Secondary text |
@@ -41,5 +41,7 @@ Fluid sizes `--t-h1`, `--t-h2`, `--t-h3`. One font request to Google Fonts with 
 - Thin-bordered cards; alternating faintly tinted bands separate sections.
 - Section pattern: mono eyebrow with number (`01 Why Ahsaan Labs`), large headline, short lead.
 - Motion only when it explains something (signal flowing along a weight) or reveals content on scroll. All motion is off under `prefers-reduced-motion`.
+- Atomic logo at the live-network card corner: the A with three electron orbits (0°, 60°, 120°) and two slow planet rings (desktop only).
+- Learning framework (desktop): a vertical rail with a glowing dot that slides to the active step; the active step glows softly.
 - Allowed motion: the moving-dots network behind the hero and community panel (one neutral colour, reacts to the pointer), signal dots along weights in lab previews, scroll reveals, auto-playing learning framework. No scan lines, marquees, rotating badges or glow blobs. Everything stops under `prefers-reduced-motion`.
 - No emoji in interface text, no stock robots or AI-generated faces.
