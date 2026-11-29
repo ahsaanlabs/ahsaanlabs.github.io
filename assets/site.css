@@ -334,6 +334,7 @@ footer .foot .statement{font:700 clamp(1.4rem,1.1rem + 1.2vw,2.1rem)/1.15 var(--
 .srail a.on{color:var(--text)}
 .srail a.on:before{left:-16px;width:9px;height:9px;margin-top:-4.5px;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .srail a.on i{opacity:1;transform:none;color:var(--accent)}
-@media(min-width:1320px){.srail{display:flex}}
+@media(min-width:1240px){.srail{display:flex}}
+@media(max-width:1319px){.srail{left:12px}.srail a i{display:none}.srail a.on span{color:var(--accent)}}
 
 @media(min-width:981px){.hero{height:100svh;min-height:560px}}
