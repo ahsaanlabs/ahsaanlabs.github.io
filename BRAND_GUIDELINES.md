@@ -14,20 +14,26 @@ Scientific, plain and warm. Short sentences. Show the number instead of describi
 Five nodes forming an "A": the apex in Intelligence Teal, the crossbar nodes in Champagne, the base in the text colour, with thin connecting strokes. Inline SVG in `index.html`. Minimum size 20 px. Keep clear space of one node diameter around it.
 
 ## Colour
-All values live in `assets/tokens.css`. Never hard-code colours in components.
+Same family as the founder's portfolio (cyan, violet, gold), so both sites feel connected. All values live in `assets/tokens.css`; never hard-code colours in components.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
-| `--bg` | #0B111B Midnight | #F6F5F0 | Page |
-| `--surface` | #101A28 Deep Navy | #FFFFFF | Cards, panels |
-| `--text` | #F1F3ED Warm White | #0F1722 | Body text |
-| `--text-2` | #A5B1C0 Slate | #4A5666 | Secondary text |
-| `--accent` | #79E7BE Intelligence Teal | #0C7A57 | Primary action, live values |
-| `--highlight` | #D9B77B Champagne | #8A6528 | One phrase per view, output values |
+| `--bg` | #0B1118 | #F6F8FB | Page |
+| `--surface` | #101923 | #FFFFFF | Cards, panels |
+| `--text` | #EEF3F8 | #0E1A27 | Body text |
+| `--text-2` | #93A4B5 | #55677A | Secondary text |
+| `--accent` | #5CC0E6 cyan | #1D7FA6 | Links, live values |
+| `--accent-2` | #8B6CF0 violet | #6A47D6 | Gradients, secondary glow |
+| `--highlight` | #F0B429 gold | #B97D00 | Outputs, one phrase per view |
+| `--c-green` | #3DDC97 | same | "Live" indicators |
+| `--c-pk` | #01411C | same | Pakistan flag only |
 
-Light-mode accent and highlight are darker so they pass WCAG AA on the light background.
+`--grad` (cyan → violet → gold) is used for one key phrase per heading and for primary buttons.
 
-**Scientific visualization:** inputs `--viz-input` (blue), hidden `--viz-hidden` (teal), outputs `--viz-output` (champagne), positive weights `--viz-pos`, negative weights `--viz-neg`. The same meaning in every lab and both themes.
+**Scientific visualization:** inputs `--viz-input` (violet), hidden `--viz-hidden` (cyan), outputs `--viz-output` (gold), positive weights `--viz-pos`, negative weights `--viz-neg`. Same meaning in every lab and both themes.
+
+## Pakistan's 1st
+Shown as the first thing in the hero: a pill with the Pakistan flag, "Pakistan's 1st" in large animated gradient text and the full line below it, with a rotating gradient border; repeated in the rotating seal on the live-network card. Text is set in `SITE.claimTop` / `SITE.claimSub` in `assets/site.js`.
 
 ## Typography
 - **Space Grotesk 500/600:** headlines and brand.
@@ -39,4 +45,5 @@ Fluid sizes `--t-h1`, `--t-h2`, `--t-h3`. One font request to Google Fonts with 
 - Hairline rules (`--line`) instead of heavy cards; whitespace does the separating.
 - Section pattern: mono eyebrow with number (`01 Why Ahsaan Labs`), large headline, short lead.
 - Motion only when it explains something (signal flowing along a weight) or reveals content on scroll. All motion is off under `prefers-reduced-motion`.
-- No gradient text, no glow blobs, no emoji in interface text, no stock robots or AI-generated faces.
+- Digital effects with a purpose: particle network in the hero and community panel (reacts to the pointer), signal dots flowing along weights, sliding convolution window, scrolling formula strip, auto-playing learning framework. All stop under `prefers-reduced-motion` and when off-screen.
+- No emoji in interface text, no stock robots or AI-generated faces.

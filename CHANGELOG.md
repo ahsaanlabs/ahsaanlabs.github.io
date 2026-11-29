@@ -10,6 +10,7 @@
 - SEO: meta descriptions, canonical URLs, Open Graph/Twitter tags, JSON-LD, `sitemap.xml`, social preview image.
 - Docs: `AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `BRAND_GUIDELINES.md`, `MEDIA_REQUIREMENTS.md`, `PERFORMANCE_REPORT.md`.
 ### Changed
+- Palette now matches the portfolio (cyan, violet, gold); digital hero with interactive particle network, prominent Pakistan's 1st badge and rotating seal, formula marquee, animated lab previews, auto-playing framework, card spotlights, timeline for What's New.
 - Sign-in pop-up, bar and chip: no emoji; the chip is hidden on the home page.
 
 ## 2026-11-29
