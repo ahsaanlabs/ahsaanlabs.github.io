@@ -64,9 +64,20 @@
   </div>
 </header>
 
+<nav class="srail" id="srail" aria-label="Sections">
+  <a href="#why" data-s="why"><span>01</span><i>Why</i></a>
+  <a href="#labs" data-s="labs"><span>02</span><i>Labs</i></a>
+  <a href="#method" data-s="method"><span>03</span><i>Method</i></a>
+  <a href="#applications" data-s="applications"><span>04</span><i>Applications</i></a>
+  <a href="#about" data-s="about"><span>05</span><i>Founder</i></a>
+  <a href="#community" data-s="community"><span>06</span><i>Community</i></a>
+  <a href="#notify" data-s="notify"><span>07</span><i>Updates</i></a>
+  <a href="#whats-new" data-s="whats-new"><span>08</span><i>What's new</i></a>
+</nav>
+
 <main id="main">
 
-<section class="hero">
+<section class="hero theme-dark" id="top">
   <canvas id="particles" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
@@ -76,12 +87,28 @@
       <p class="sub rv">Built for curious minds. Open to everyone.</p>
       <div class="cta-row rv">
         <a class="btn primary" href="#labs">Explore the Labs <span class="arr" aria-hidden="true">→</span></a>
-        <a class="btn ghost" href="#community">Build With Us</a>
+        <a class="btn ghost" href="#try">Try a live network</a>
       </div>
       <div class="trust rv"><span>Free</span><span>Interactive</span><span>Open Source</span></div>
     </div>
 
-    <div class="demo-wrap rv">
+    <div class="lattice-wrap rv" aria-hidden="true">
+      <canvas id="lattice"></canvas>
+      <span class="tick t1">INPUT</span><span class="tick t2">HIDDEN</span><span class="tick t3">OUTPUT</span>
+    </div>
+  </div>
+</section>
+
+<section id="why" class="band">
+  <div class="wrap identity">
+    <div class="copy">
+      <p class="eyebrow rv"><b>01</b> Why Ahsaan Labs</p>
+      <h2 class="rv">AI shouldn't be a black box.</h2>
+      <p class="rv">Artificial intelligence is shaping the world around us. Understanding it shouldn't require memorizing equations without knowing what they mean.</p>
+      <p class="rv">Ahsaan Labs brings algorithms to life through mathematics, visualization and experimentation. Every number a network computes is on screen, and you can change it.</p>
+      <p class="rv try-hint"><b>Try it:</b> drag a slider or pick a weight. The network on the right recomputes every value, exactly as the full lab does.</p>
+    </div>
+    <div class="demo-wrap rv" id="try">
       <svg class="atom" viewBox="0 0 340 340" aria-hidden="true">
         <circle class="core" cx="170" cy="170" r="120"/><circle class="ring" cx="170" cy="170" r="160"/><circle class="ring" cx="170" cy="170" r="120"/>
         <g class="spin" style="animation-duration:38s"><circle class="p" cx="170" cy="10" r="3.2"/><circle class="p" cx="330" cy="170" r="2.4"/></g>
@@ -109,25 +136,6 @@
           <div class="acts"><button id="rand">Randomize</button><button id="reset">Restore defaults</button></div>
           <a class="link" href="dl/neural-network.html">Open the full Neural Network Lab <span aria-hidden="true">→</span></a>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="why" class="band">
-  <div class="wrap identity">
-    <div class="copy">
-      <p class="eyebrow rv"><b>01</b> Why Ahsaan Labs</p>
-      <h2 class="rv">AI shouldn't be a black box.</h2>
-      <p class="rv">Artificial intelligence is shaping the world around us. Understanding it shouldn't require memorizing equations without knowing what they mean.</p>
-      <p class="rv">Ahsaan Labs brings algorithms to life through mathematics, visualization and experimentation. Every number a network computes is on screen, and you can change it.</p>
-    </div>
-    <div class="box-eq rv">
-      <p class="q">Behind every prediction is an equation</p>
-      <div class="bb">
-        <div class="side black"><span class="lab">elsewhere</span><span>input → ? → 0.62</span></div>
-        <div class="to" aria-hidden="true">→</div>
-        <div class="side clear typed" id="typed"><span class="lab">at ahsaan labs</span><span class="ln">z = <b>0.8</b>·0.6 + <b>(−0.4)</b>·0.2 + 0.1</span><span class="ln">z = 0.5</span><span class="ln">a = σ(0.5) = 1 / (1 + e<sup>−0.5</sup>)</span><span class="ln y">a = 0.6225</span></div>
       </div>
     </div>
   </div>

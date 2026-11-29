@@ -53,7 +53,7 @@ const _renderTrain=renderTrain;renderTrain=function(){_renderTrain();const cfg=S
 /* ---------- gradient check extras: influence of every input ---------- */
 const _renderCheck=renderCheck;renderCheck=function(){_renderCheck();const cfg=S.cfg,{g}=backward(cfg),nrm=v=>Math.sqrt(v.reduce((s,x)=>s+x*x,0));
   const dx=g.ds.map(ds=>cfg.Wxh[0].map((_,i)=>cfg.Wxh.reduce((s,row,j)=>s+row[i]*ds[j],0))),vals=dx.map(nrm),mx=Math.max(1e-12,...vals);
-  $('#influence').innerHTML=vals.map((v,t)=>`<div class="b"><span style="width:150px">${cfg.tok?`input ${t+1}: “${esc(cfg.tok.vocab[cfg.tok.seq[t]])}”`:`input $x_${t+1}$`}</span><div class="tr"><div class="fl" style="width:${(v/mx*100).toFixed(1)}%;background:#2B7A9B"></div></div><span style="width:92px;text-align:right">${v.toExponential(2)}</span></div>`).join('');
+  $('#influence').innerHTML=vals.map((v,t)=>`<div class="b"><span style="width:150px">${cfg.tok?`input ${t+1}: “${esc(cfg.tok.vocab[cfg.tok.seq[t]])}”`:`input $x_${t+1}$`}</span><div class="tr"><div class="fl" style="width:${(v/mx*100).toFixed(1)}%;background:#0D9488"></div></div><span style="width:92px;text-align:right">${v.toExponential(2)}</span></div>`).join('');
   document.querySelectorAll('#influence span').forEach(el=>{if(el.textContent.includes('$'))el.innerHTML=rt(el.textContent);});};
 /* ---------- custom editor: words / letters ---------- */
 function setMsg(t,bad){$('#cmsg').innerHTML=bad?`<span class="warn">${esc(t)}</span>`:`<span class="okk">${esc(t)}</span>`;}

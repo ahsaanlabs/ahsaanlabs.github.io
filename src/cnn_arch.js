@@ -68,12 +68,12 @@
         w = sd + dx;
         nodeSvg = `<polygon points="${x},${y0} ${x + dx},${y0 - dy} ${x + sd + dx},${y0 - dy} ${x + sd},${y0}" fill="${col[1]}" stroke="#fff" stroke-width="1"/>` +
           `<polygon points="${x + sd},${y0} ${x + sd + dx},${y0 - dy} ${x + sd + dx},${y0 + sd - dy} ${x + sd},${y0 + sd}" fill="${col[2]}" stroke="#fff" stroke-width="1"/>` +
-          `<rect x="${x}" y="${y0}" width="${sd}" height="${sd}" fill="${col[0]}" stroke="#fff" stroke-width="1"/>` + (sel ? `<rect x="${x - 4}" y="${y0 - dy - 4}" width="${sd + dx + 8}" height="${sd + dy + 8}" rx="6" fill="none" stroke="#2B7A9B" stroke-width="3"/>` : '');
+          `<rect x="${x}" y="${y0}" width="${sd}" height="${sd}" fill="${col[0]}" stroke="#fff" stroke-width="1"/>` + (sel ? `<rect x="${x - 4}" y="${y0 - dy - 4}" width="${sd + dx + 8}" height="${sd + dy + 8}" rx="6" fill="none" stroke="#0D9488" stroke-width="3"/>` : '');
       } else {
         const isFlat = r.type === 'flatten', soft = r.act === 'softmax', col = soft ? '#16A34A' : '#F59E0B';
         const hh = Math.min(250, 70 + 55 * Math.log10(Math.max(2, o.len)) * 1.0), ww = isFlat ? 16 : 40; w = ww; const y0 = cy - hh / 2;
         nodeSvg = `<rect x="${x}" y="${y0}" width="${ww}" height="${hh}" rx="${isFlat ? 4 : 8}" fill="${isFlat ? '#FCD9A6' : '#fff'}" stroke="${col}" stroke-width="3"/>` +
-          (isFlat ? '' : [y0 + 24, y0 + 56, y0 + hh - 56, y0 + hh - 24].map((yy, k) => (k === 1 && hh > 140) ? `<text x="${x + ww / 2}" y="${yy + 6}" text-anchor="middle" font-size="16" fill="${col}">⋮</text>` : (k === 2 && hh <= 140) ? '' : `<circle cx="${x + ww / 2}" cy="${yy}" r="9" fill="#fff" stroke="${col}" stroke-width="2.5"/>`).join('')) + (sel ? `<rect x="${x - 5}" y="${y0 - 5}" width="${ww + 10}" height="${hh + 10}" rx="9" fill="none" stroke="#2B7A9B" stroke-width="3"/>` : '');
+          (isFlat ? '' : [y0 + 24, y0 + 56, y0 + hh - 56, y0 + hh - 24].map((yy, k) => (k === 1 && hh > 140) ? `<text x="${x + ww / 2}" y="${yy + 6}" text-anchor="middle" font-size="16" fill="${col}">⋮</text>` : (k === 2 && hh <= 140) ? '' : `<circle cx="${x + ww / 2}" cy="${yy}" r="9" fill="#fff" stroke="${col}" stroke-width="2.5"/>`).join('')) + (sel ? `<rect x="${x - 5}" y="${y0 - 5}" width="${ww + 10}" height="${hh + 10}" rx="9" fill="none" stroke="#0D9488" stroke-width="3"/>` : '');
       }
       const sh = r.outShape ? (r.outShape.kind === 'vol' ? `${r.outShape.n}×${r.outShape.n}×${r.outShape.c}` : String(r.outShape.len)) : 'invalid';
       const node = { x, w, cxm: x + w / 2, r };

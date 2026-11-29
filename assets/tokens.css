@@ -55,4 +55,15 @@
   --viz-pos:#0D9488; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#3466C7; --viz-hidden:#0D9488; --viz-output:#115E59; --viz-node:#FFFFFF; --viz-signal:#14B8A6;
   --shadow-1:0 18px 40px -26px rgba(15,23,34,.3);
 }
+.theme-dark{
+  --bg:#0B111B; --surface:#101A28; --surface-2:#162235;
+  --glass:rgba(241,243,237,.03); --glass-2:rgba(241,243,237,.06);
+  --text:#F1F3ED; --text-2:#A5B1C0; --text-3:#7C8898;
+  --accent:#79E7BE; --accent-hover:#9AF0CF; --accent-ink:#06130E; --accent-soft:rgba(121,231,190,.12);
+  --highlight:#79E7BE; --mint:#C3F5E1;
+  --particle:rgba(241,243,237,.5); --particle-line:rgba(241,243,237,.13);
+  --line:rgba(241,243,237,.09); --line-2:rgba(241,243,237,.17); --focus:#79E7BE;
+  --viz-pos:#79E7BE; --viz-neg:#F2877E; --viz-input:#8FB8FF; --viz-hidden:#79E7BE; --viz-output:#C3F5E1; --viz-node:#101A28; --viz-signal:#79E7BE;
+  color:var(--text);
+}
 @media (prefers-reduced-motion:reduce){:root{--d-fast:0ms;--d-med:0ms;--d-slow:0ms}}

@@ -9,6 +9,7 @@
 /*KATEX_CSS*/
 <style>
 /*COMMON_CSS*/
+/*INCLUDE:shell.css*/
 /* ---- CNN lab additions ---- */
 body{padding-top:10px}
 .topnav{font-size:12.5px;margin-bottom:6px;color:var(--mut)}.topnav a{color:var(--acc);text-decoration:none;font-weight:600}
@@ -54,7 +55,7 @@ body{padding-top:10px}
 .cbgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1000px){.cbgrid{grid-template-columns:1fr}}
 .cbh3{font-size:17px;margin:14px 0 6px}
 .cbtw{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
-.cbt{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}.cbt th{background:#4A6FC0;color:#fff;text-align:left;padding:8px 10px;font-size:12.5px}.cbt td{padding:7px 10px;border-top:1px solid #E7ECF3;vertical-align:top}.cbt tr[data-i]{cursor:pointer}.cbt tr[data-i]:nth-child(even){background:#F3F6FB}.cbt tr[data-i]:hover{background:#E8F0FB}.cbt tr.on{background:#DDEBFB!important;outline:2px solid #2B7A9B;outline-offset:-2px}.cbt tr.bad td{color:#C0392B}.cbt tr.tot td{background:#EEF2F7;font-weight:600}
+.cbt{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}.cbt th{background:#4A6FC0;color:#fff;text-align:left;padding:8px 10px;font-size:12.5px}.cbt td{padding:7px 10px;border-top:1px solid #E7ECF3;vertical-align:top}.cbt tr[data-i]{cursor:pointer}.cbt tr[data-i]:nth-child(even){background:#F3F6FB}.cbt tr[data-i]:hover{background:#E8F0FB}.cbt tr.on{background:#DDEBFB!important;outline:2px solid #0D9488;outline-offset:-2px}.cbt tr.bad td{color:#C0392B}.cbt tr.tot td{background:#EEF2F7;font-weight:600}
 .pbar{display:inline-block;width:70px;height:8px;background:#EEF1F5;border-radius:4px;overflow:hidden;vertical-align:middle}.pbar i{display:block;height:100%;background:#D9730D}
 .cbdetail{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;box-shadow:0 6px 24px rgba(15,23,42,.06);position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto}
 .cbdetail h3{margin:0 0 6px}.cbdetail .katex-display{overflow-x:auto;overflow-y:hidden;margin:.5em 0;font-size:.95em}.cbdetail .why{font-size:13.5px;color:#33414d}
@@ -67,7 +68,7 @@ body{padding-top:10px}
 </style>
 </head>
 <body>
-<div class="topnav"><a href="../">← Ahsaan Labs</a> · <a href="https://asifahsaan.github.io/">Asif Ahsaan</a></div>
+/*INCLUDE:shell_top.html*/
 <header>
   <div><div class="kick">Artificial Intelligence · Interactive lab · Module 2</div><h1 id="h1">CNN Lab: convolution, ReLU, pooling and softmax, step by step</h1></div>
   <div class="tabs" id="tabs">
@@ -86,7 +87,7 @@ body{padding-top:10px}
       <div class="stagewrap"><div class="stage" id="stage"><svg id="svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div></div>
       <div class="legend">
         <span><i style="background:#64748B;border-color:#64748B"></i>Input pixel (brighter = larger)</span>
-        <span><b class="sw" style="background:#2B7A9B"></b>positive / <b class="sw" style="background:#E07B39"></b>negative value</span>
+        <span><b class="sw" style="background:#0D9488"></b>positive / <b class="sw" style="background:#E07B39"></b>negative value</span>
         <span><i style="background:#DDF3E4;border-color:#2E9E6B"></i>After ReLU</span>
         <span><i style="background:#EBE3FA;border-color:#7C4DDB"></i>Pooled / FC</span>
         <span><i style="background:#FFF1C9;border-color:#E0A100"></i>Loss</span>
@@ -243,7 +244,7 @@ const cls=(cfg,c)=>cfg.names&&cfg.names[c]?cfg.names[c]:`class ${c+1}`;
 /* ================= layout (SVG) ================= */
 let geo={},cellEls={},fcEdges=[],VW=1000,VH=560,LAY=null;
 const SV='http://www.w3.org/2000/svg';
-const COL={X:'#64748B',W:'#2B7A9B',B:'#2B7A9B',Z:'#2B7A9B',A:'#2E9E6B',P:'#7C4DDB',v:'#7C4DDB',u:'#7C4DDB',p:'#7C4DDB',L:'#E0A100'};
+const COL={X:'#64748B',W:'#0D9488',B:'#0D9488',Z:'#0D9488',A:'#2E9E6B',P:'#7C4DDB',v:'#7C4DDB',u:'#7C4DDB',p:'#7C4DDB',L:'#E0A100'};
 function makeLayout(){
   const cfg=S.cfg,sh=shapes(cfg),{Hp,Wp,k,oh,ow,ph,pw,F,C,p,s,q}=sh,n=F*ph*pw;
   const VHmax=560;const top=96,bot=22,mx=18;let gap=34;
@@ -323,7 +324,7 @@ function paint(){
   // FC edges
   const V=th.V,mxV=Math.max(.05,...V.flat().map(Math.abs));
   for(const [nn,cc] of fcEdges){const ln=$(`#fe-${nn}-${cc}`),w=V[cc][nn];const on=cur.edges==='all'||cur.edges===`u:${cc}`;
-    ln.style.stroke=on&&back?ERR:(w>=0?'#2B7A9B':'#E07B39');ln.style.strokeWidth=(.6+2.6*Math.abs(w)/mxV)+(on?1.2:0);ln.style.opacity=on?.95:.16;
+    ln.style.stroke=on&&back?ERR:(w>=0?'#0D9488':'#E07B39');ln.style.strokeWidth=(.6+2.6*Math.abs(w)/mxV)+(on?1.2:0);ln.style.opacity=on?.95:.16;
     ln.classList.toggle('flow',!!on);ln.classList.toggle('rev',!!on&&back);}
   // overlays
   const ov=cur.ov;let oh_='';
@@ -377,7 +378,7 @@ function trainReset(){TR.cfg=clone(S.cfg);TR.start=clone(S.cfg);TR.ep=0;TR.hist=
 function trainResetIfNeeded(){if(!TR.cfg)trainReset();}
 function trainN(n){for(let i=0;i<n;i++){const {g}=backward(TR.cfg);TR.cfg=applyG(TR.cfg,g,S.cfg.eta);TR.ep++;TR.hist.push(forward(TR.cfg).L);}renderTrain();}
 function stopTrainPlay(){if(trainTimer){clearInterval(trainTimer);trainTimer=null;$('#tplay').textContent='▶ Run';}}
-function miniGrid(w,mx){return`<span class="mini" style="grid-template-columns:repeat(${w[0].length},30px)">${w.flat().map(v=>{const a=Math.min(1,Math.abs(v)/mx);return`<i style="background:${v>=0?`rgba(43,122,155,${.1+.6*a})`:`rgba(224,123,57,${.1+.6*a})`}">${v.toFixed(2)}</i>`}).join('')}</span>`;}
+function miniGrid(w,mx){return`<span class="mini" style="grid-template-columns:repeat(${w[0].length},30px)">${w.flat().map(v=>{const a=Math.min(1,Math.abs(v)/mx);return`<i style="background:${v>=0?`rgba(13,148,136,${.1+.6*a})`:`rgba(224,123,57,${.1+.6*a})`}">${v.toFixed(2)}</i>`}).join('')}</span>`;}
 function renderTrain(){const cfg=S.cfg;$('#tetav').textContent=cfg.eta.toFixed(2);$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;
   const m=forward(TR.cfg);
   $('#tbars').innerHTML=m.p.map((x,c)=>`<div class="b"><span style="width:110px;font-size:12px">${esc(cls(cfg,c))}</span><div class="track"><div class="fill" style="width:${(x*100).toFixed(1)}%"></div>${c===cfg.target?`<div class="tg" style="left:98.5%"></div>`:''}</div><span style="width:64px;text-align:right">${x.toFixed(4)}</span></div>`).join('');
@@ -504,6 +505,7 @@ function init(){initConcepts();
 }
 init();
 </script>
+/*INCLUDE:shell_foot.html*/
 <script src="../labs-auth.js" defer></script>
 </body>
 </html>

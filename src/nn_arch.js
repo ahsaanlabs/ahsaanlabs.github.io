@@ -1,7 +1,7 @@
 /* ================= Neural Network: Architecture tab (one split node per neuron: z | a, function badge on top) =================
    Fully dynamic: any number of layers and neurons. Density, spacing, labels and step granularity adapt to the size. */
 (function () {
-  const AC = { x: '#475569', hid: '#2B7A9B', out: '#7C3AED', sig: '#F5B50A', tan: '#10B981', relu: '#F97316', box: '#E8EEF6', gray: '#94A3B8', loss: '#B7791F', g: '#C0392B', pos: '#2B7A9B', neg: '#E07B39', bias: '#F472B6' };
+  const AC = { x: '#475569', hid: '#0D9488', out: '#7C3AED', sig: '#F5B50A', tan: '#10B981', relu: '#F97316', box: '#E8EEF6', gray: '#94A3B8', loss: '#B7791F', g: '#C0392B', pos: '#0D9488', neg: '#E07B39', bias: '#F472B6' };
   const MKS = { p: AC.pos, n: AC.neg, g: AC.g, l: AC.loss, e: '#334155' };
   const NA = { sel: null, zoom: null, vals: true, g: { on: false, back: false, s: 0, play: null }, m: null, gr: null, inside: null };
   const NF = v => { const r = Math.round(v * 10000) / 10000; return String(Object.is(r, -0) ? 0 : r); };

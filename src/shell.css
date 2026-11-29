@@ -1,0 +1,17 @@
+/* shared Ahsaan Labs shell (same identity as the home page) */
+.al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
+.al-shell a{text-decoration:none}
+.al-brand{display:flex;align-items:center;gap:8px;font-weight:700;color:#0F1722!important;font-size:15px;letter-spacing:-.01em}
+.al-brand svg{width:34px;height:34px;margin:-4px -2px}
+.al-labs{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.al-labs a{padding:7px 12px;border-radius:999px;color:#4A5666!important;font-weight:600}
+.al-labs a:hover{background:#F3F5F8;color:#0F1722!important}
+.al-labs a[aria-current=page]{background:rgba(13,148,136,.10);color:#0D9488!important}
+.al-pf{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 4px;border-radius:999px;border:1px solid rgba(13,148,136,.55);background:rgba(13,148,136,.08);color:#0F1722!important;font-weight:600;white-space:nowrap}
+.al-pf span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0D9488;color:#fff;font-size:10.5px;font-weight:700}
+.al-pf b{color:#0D9488}
+.al-foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin-top:34px;padding:18px 4px 0;border-top:1px solid #E3E7EC;font-size:13px;color:#4A5666}
+.al-foot b{color:#0F1722}.al-foot span{color:#0D9488;font-weight:600}
+.al-foot nav{display:flex;gap:16px;flex-wrap:wrap}.al-foot a{color:#4A5666;text-decoration:none}.al-foot a:hover{color:#0D9488}
+.al-foot .al-c{font-size:12px;color:#6B7685}
+@media(max-width:760px){.al-labs{order:3;width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap}.al-pf{margin-left:auto}}

@@ -1,5 +1,5 @@
 /* ================= RNN Architecture tab: clickable cell, guided forward/backward, unrolled in time ================= */
-const AC={h:'#2B7A9B',x:'#475569',out:'#7C3AED',sig:'#F5B50A',tan:'#10B981',op:'#3B82F6',box:'#E8EEF6',bias:'#F472B6',edge:'#334155',g:'#C0392B',loss:'#B7791F',gray:'#94A3B8'};
+const AC={h:'#0D9488',x:'#475569',out:'#7C3AED',sig:'#F5B50A',tan:'#10B981',op:'#3B82F6',box:'#E8EEF6',bias:'#F472B6',edge:'#334155',g:'#C0392B',loss:'#B7791F',gray:'#94A3B8'};
 const RA={mode:'cell',t:0,open:new Set(),sel:null,zoom:null,vals:true,g:{on:false,back:false,s:0,play:null},m:null,gr:null,inside:null};
 const MK={x:AC.x,h:AC.h,o:AC.out,e:AC.edge,g:AC.g,l:AC.loss};
 const vs=v=>'['+v.slice(0,3).map(f2).join(', ')+(v.length>3?', …':'')+']';
@@ -91,7 +91,7 @@ function expRCell(t,ox,left,right,shrink){
 function cmpRCell(t,ox,left,right){
   const m=RA.m,cfg=S.cfg,ht=m.h[t+1],oh=oHere(t),tt=t+1;let s=`<g transform="translate(${ox},0)">`;
   s+=`<g class="part cmp${RA.t===t?' sel':''}" data-act="expand" data-t="${t}"><title>Click to expand this cell</title><rect class="cellbox" x="50" y="40" width="140" height="350" rx="26"/>`+
-   `<text x="120" y="195" text-anchor="middle" font-size="22" font-weight="700" fill="#33414d">RNN</text><text x="120" y="222" text-anchor="middle" font-size="16" fill="#51606c">t = ${tt}</text><text x="120" y="262" text-anchor="middle" font-size="12" fill="#1E5873">▸ click to expand</text></g>`;
+   `<text x="120" y="195" text-anchor="middle" font-size="22" font-weight="700" fill="#33414d">RNN</text><text x="120" y="222" text-anchor="middle" font-size="16" fill="#51606c">t = ${tt}</text><text x="120" y="262" text-anchor="middle" font-size="12" fill="#115E59">▸ click to expand</text></g>`;
   s+=Ln([[left?62:0,250],[50,250]],'h',null,true,3)+(left?circ(45,250,17,AC.h,null,lab('h','t-1'))+chip(vs(m.h[t]),45,284,'middle'):'');
   s+=Ln([[190,70],[right?222:240,70]],'h',null,true,3)+(right?circ(240,70,17,AC.h,null,lab('h','t'))+chip(vs(ht),240,102,'middle'):chip(vs(ht),215,54,'end'));
   s+=Ln([[120,426],[120,390]],'x',null,true,3)+circ(120,445,19,AC.x,null,lab('x','t'))+chip(xLabel(t),150,449,'start');

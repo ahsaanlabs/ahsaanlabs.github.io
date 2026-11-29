@@ -1,4 +1,4 @@
-:root{--acc:#2B7A9B;--tint:#DCEEF5;--edge:#1E5873;--err:#C0392B;--errtint:#FDE8E6;--ink:#1d2229;--mut:#6b7280;--card:#F5F5F1;--line:#DEDED8;--ghost:#EFEFEA}
+:root{--acc:#0D9488;--tint:#CCFBF1;--edge:#115E59;--err:#C0392B;--errtint:#FDE8E6;--ink:#1d2229;--mut:#6b7280;--card:#F5F5F1;--line:#DEDED8;--ghost:#EFEFEA}
 *{box-sizing:border-box}
 html,body{margin:0;background:#fff;color:var(--ink);font-family:"IBM Plex Sans",Arial,sans-serif}
 body{padding:14px 18px 40px;max-width:1500px;margin:0 auto}
@@ -27,7 +27,7 @@ button.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .node.given{border-color:#9aa0a6}
 .node.ghost{background:var(--ghost);border-color:#D6D6D0;color:#a6a6a0}
 .node.done{background:var(--tint);border-color:var(--edge)}
-.node.active{background:var(--acc);color:#fff;border-color:var(--edge);box-shadow:0 0 0 0.396cqw rgba(43,122,155,.28)}
+.node.active{background:var(--acc);color:#fff;border-color:var(--edge);box-shadow:0 0 0 0.396cqw rgba(13,148,136,.28)}
 .node.err{background:var(--errtint);border-color:var(--err);color:var(--err);box-shadow:0 0 0 0.396cqw rgba(192,57,43,.2)}
 .chipbox{position:absolute;display:flex;flex-direction:column;align-items:center;gap:0.198cqw;font-size:1.135cqw;line-height:1.1}
 .chip{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:0.528cqw;padding:0.165cqw 0.528cqw;white-space:nowrap;color:#555}
@@ -36,7 +36,7 @@ button.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .chip.b{background:var(--errtint);border-color:#f0b9b3;color:var(--err)}
 .chip.new{border-color:var(--acc);color:var(--edge);font-weight:700;background:#fff}
 .chip.gh{opacity:.55}
-.chip.act{border-color:var(--acc);box-shadow:0 0 0 0.198cqw rgba(43,122,155,.3);color:var(--edge)}
+.chip.act{border-color:var(--acc);box-shadow:0 0 0 0.198cqw rgba(13,148,136,.3);color:var(--edge)}
 .chip.given{color:#444}
 .elab{position:absolute;transform:translate(-50%,-50%)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mut);margin:10px 2px 0}
@@ -89,7 +89,7 @@ svg.chart text{font-size:11px;fill:#6b7280;font-family:inherit}
 .layout.fl{grid-template-columns:1fr}
 .layout.fl #dock{display:none}
 .node{transition:background .45s,border-color .45s,color .45s,box-shadow .45s;background:#fff}
-.node.in{--c:#64748B;--t:#E6EAF0}.node.hid{--c:#2B7A9B;--t:#DCEEF5}.node.out{--c:#7C4DDB;--t:#EBE3FA}.node.loss{--c:#E0A100;--t:#FFF1C9}
+.node.in{--c:#64748B;--t:#E6EAF0}.node.hid{--c:#0D9488;--t:#CCFBF1}.node.out{--c:#7C4DDB;--t:#EBE3FA}.node.loss{--c:#E0A100;--t:#FFF1C9}
 .node.given{background:#fff;border-color:var(--c);color:var(--c)}
 .node.ghost{background:var(--ghost);border-color:#D6D6D0;color:#a6a6a0}
 .node.done{background:var(--t);border-color:var(--c);color:#222}
@@ -106,7 +106,7 @@ svg.chart text{font-size:11px;fill:#6b7280;font-family:inherit}
 .chip.hc{background:#DDF3E4;border-color:#A8DDB9;color:#1c6b3a}
 .chip.lc{background:#FFF2CC;border-color:#E8C766;color:#8a6500}
 .chip.tc{background:#EDE3FA;border-color:#C9B0F0;color:#5b2fa0}
-.chip.wp{border-color:#9CC9DB;color:#1E5873}
+.chip.wp{border-color:#9CC9DB;color:#115E59}
 .chip.wn{border-color:#F0BE9A;color:#B1500F}
 .chip.given.new,.chip.new{font-weight:700;background:#fff}
 .chip.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.25) both}
@@ -155,7 +155,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .arrowkey{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 0;padding:8px 12px;background:var(--card);border-radius:10px;font-size:13px}
 .arrowkey .akh{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--mut);width:100%}
 .arrowkey .ak{display:inline-flex;align-items:center;gap:7px}
-.arrowkey .aw{color:#1E5873;font-size:13.5px}
+.arrowkey .aw{color:#115E59;font-size:13.5px}
 /* PPTX dialog and slide image boxes */
 #pptxroot{position:fixed;inset:0;z-index:310;background:rgba(15,25,35,.55);display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Sans",Arial,sans-serif}
 .pxbox{background:#fff;border-radius:14px;padding:22px 26px;width:560px;max-width:94vw;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -163,13 +163,13 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .pxnote{font-size:13px;color:#6b7280;line-height:1.5}
 .pxopts{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:14px 0 8px;font-size:13.5px}
 .pxopts label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.pxcount{font-weight:700;color:#1E5873;margin:6px 0}
+.pxcount{font-weight:700;color:#115E59;margin:6px 0}
 .pxbar{height:8px;background:#E3E3DD;border-radius:5px;overflow:hidden;margin:8px 0}
-.pxbar div{height:100%;width:0;background:linear-gradient(90deg,#2B7A9B,#7C4DDB);transition:width .3s}
+.pxbar div{height:100%;width:0;background:linear-gradient(90deg,#0D9488,#7C4DDB);transition:width .3s}
 .pxmsg{font-size:13px;min-height:18px;color:#444}
 .pxbtns{display:flex;gap:10px;margin-top:10px}
 .pptxbox{font-family:"IBM Plex Sans",Arial,sans-serif;color:#1d2229;font-size:15px;line-height:1.5}
-.pptxbox .pres{background:#DCEEF5;border:1px solid #b7d9e6;border-radius:8px;padding:2px 10px}
+.pptxbox .pres{background:#CCFBF1;border:1px solid #b7d9e6;border-radius:8px;padding:2px 10px}
 .pptxbox .katex-display{margin:.45em 0;font-size:.95em}
 .pptxbox ul{margin:4px 0 4px 20px;padding:0;font-size:16px;line-height:1.5}
 .pptxbox .opkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 6px;font-size:13.5px}
@@ -185,7 +185,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage{width:740px;max-width:100%;margin:0 auto;background:#fff;padding:26px 30px;box-shadow:0 2px 14px rgba(0,0,0,.2);box-sizing:border-box;color:#1d2229}
 #pdfpage h1{font-size:24px;margin:0}
 #pdfpage .psub{color:#6b7280;font-size:12px;margin:2px 0 6px}
-#pdfpage h2{font-size:17px;border-bottom:2px solid #DCEEF5;padding-bottom:3px;margin:22px 0 8px;color:#2B7A9B}
+#pdfpage h2{font-size:17px;border-bottom:2px solid #CCFBF1;padding-bottom:3px;margin:22px 0 8px;color:#0D9488}
 #pdfpage table.pt{border-collapse:collapse;font-size:12px;width:100%}
 #pdfpage table.pt td{border-bottom:1px solid #eee;padding:3px 8px;vertical-align:top;word-break:break-all}
 #pdfpage table.pt td:first-child{color:#6b7280;width:90px;word-break:normal}
@@ -194,7 +194,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .pt2{font-size:16px;font-weight:700;margin:2px 0}
 #pdfpage .pp{font-size:11.5px;color:#6b7280;margin-bottom:4px}
 #pdfpage ul{margin:4px 0 4px 18px;padding:0;font-size:13px;line-height:1.5}
-#pdfpage .pres{background:#DCEEF5;border:1px solid #b7d9e6;border-radius:8px;padding:2px 10px;margin:6px 0;overflow:hidden}
+#pdfpage .pres{background:#CCFBF1;border:1px solid #b7d9e6;border-radius:8px;padding:2px 10px;margin:6px 0;overflow:hidden}
 #pdfpage .pres .katex-display{margin:.45em 0;font-size:.88em}
 #pdfpage .psay{font-size:12.5px;color:#444;margin-top:4px}
 #pdfpage .psvg{margin:6px 0;border:1px solid #e2e2dc;border-radius:8px;padding:4px;background:#fff}
@@ -224,11 +224,11 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 /* ===== v3: full-width diagram, collapsible book icon ===== */
 .layout{display:block!important}
 .stagewrap{max-width:none!important;min-width:0!important}
-#fab{position:fixed;z-index:70;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:grab;background:linear-gradient(135deg,#2B7A9B,#7C4DDB);box-shadow:0 10px 26px rgba(43,60,120,.38),0 2px 6px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;touch-action:none;transition:transform .2s,box-shadow .2s;animation:fabin .45s cubic-bezier(.2,.9,.3,1.35) both}
+#fab{position:fixed;z-index:70;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:grab;background:linear-gradient(135deg,#0D9488,#7C4DDB);box-shadow:0 10px 26px rgba(43,60,120,.38),0 2px 6px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;touch-action:none;transition:transform .2s,box-shadow .2s;animation:fabin .45s cubic-bezier(.2,.9,.3,1.35) both}
 #fab:hover{transform:scale(1.08)}
 #fab.drag{cursor:grabbing;transform:scale(1.12);box-shadow:0 18px 40px rgba(43,60,120,.48)}
-#fab::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(43,122,155,.55);animation:ring 2.2s ease-out infinite;pointer-events:none}
-#fab .badge{position:absolute;top:-5px;right:-5px;min-width:23px;height:23px;border-radius:12px;background:#fff;color:#1E5873;font:700 11.5px/23px "IBM Plex Sans",Arial,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:0 5px}
+#fab::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(13,148,136,.55);animation:ring 2.2s ease-out infinite;pointer-events:none}
+#fab .badge{position:absolute;top:-5px;right:-5px;min-width:23px;height:23px;border-radius:12px;background:#fff;color:#115E59;font:700 11.5px/23px "IBM Plex Sans",Arial,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:0 5px}
 @keyframes fabin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
 @keyframes ring{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.35);opacity:0}}
 .panel.opening{animation:popopen .38s cubic-bezier(.2,.9,.3,1.08) both}
@@ -238,7 +238,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .archbar .seg,.storytop .seg{display:inline-flex;flex-wrap:wrap;gap:3px;padding:4px;background:#EEF2F7;border:1px solid #DDE5EE;border-radius:14px;overflow:visible}
 .archbar .seg button,.storytop .seg button{border:0;background:transparent;color:#475569;font:600 13.5px/1 inherit;font-family:inherit;padding:10px 16px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s;white-space:nowrap}
 .archbar .seg button:hover:not(.on),.storytop .seg button:hover:not(.on){background:rgba(255,255,255,.85);color:#1b2430}
-.archbar .seg button.on,.storytop .seg button.on{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(43,122,155,.35)}
+.archbar .seg button.on,.storytop .seg button.on{background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.35)}
 .archbar .seg button:focus-visible,.storytop .seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .archbar label.note{display:inline-flex;align-items:center;gap:6px;background:#EEF2F7;border:1px solid #DDE5EE;border-radius:12px;padding:8px 12px;font-weight:600;cursor:pointer}
 .archbar label.note input{accent-color:var(--acc);width:15px;height:15px}

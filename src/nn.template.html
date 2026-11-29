@@ -9,6 +9,7 @@
 /*KATEX_CSS*/
 <style>
 /*COMMON_CSS*/
+/*INCLUDE:shell.css*/
 /* ---- Neural Network lab (generic architecture) ---- */
 body{padding-top:10px}
 .topnav{font-size:12.5px;margin-bottom:6px;color:var(--mut)}.topnav a{color:var(--acc);text-decoration:none;font-weight:600}
@@ -28,7 +29,7 @@ body{padding-top:10px}
 .chipg rect{fill:#fff;fill-opacity:.94;stroke:var(--line);stroke-width:1}
 .chipg.gr rect{fill:var(--errtint);stroke:#f0b9b3}
 .chipg.ac rect{stroke:var(--acc);stroke-width:1.8}
-.chipg text{font-size:10.5px;fill:#1E5873}.chipg.gr text{fill:var(--err);font-weight:600}
+.chipg text{font-size:10.5px;fill:#115E59}.chipg.gr text{fill:var(--err);font-weight:600}
 .chipg.ng text{fill:#B1500F}
 .chipg{transition:opacity .35s}
 .cust{display:block}
@@ -58,13 +59,13 @@ body{padding-top:10px}
 .archwrap{overflow:auto;background:radial-gradient(circle at 20% 0,#fff,#F6F9FC);border:1px solid var(--line);border-radius:16px;padding:6px}
 .archwrap svg{display:block;font-family:inherit}
 .archinfo{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;font-size:14.5px;position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto;box-shadow:0 6px 24px rgba(15,23,42,.06)}
-.archinfo h3{margin:0 0 6px;font-size:18px}.archinfo h4.ih{margin:2px 0 4px;font-size:15px;color:#1E5873}.tbadge{font-size:11px;background:var(--card);border-radius:6px;padding:2px 6px;color:var(--mut);vertical-align:middle}
+.archinfo h3{margin:0 0 6px;font-size:18px}.archinfo h4.ih{margin:2px 0 4px;font-size:15px;color:#115E59}.tbadge{font-size:11px;background:var(--card);border-radius:6px;padding:2px 6px;color:var(--mut);vertical-align:middle}
 .archinfo .read{background:#EAF4F8;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:13px}.archinfo .why{font-size:13px;color:#33414d}
 .archinfo .katex-display{overflow-x:auto;overflow-y:hidden;margin:.45em 0;font-size:.94em}
 .archinfo hr.sep{border:0;border-top:1px dashed #D5DCE5;margin:12px 0}
 .gstep .gk{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700}
 .gstep h3{font-size:21px;margin:2px 0 8px}
-.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.flow .fb{background:#EEF2F7;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}.flow .fb.to{background:#E3F4EA;color:#14532D}.flow .fa{color:#1E5873;font-size:18px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.flow .fb{background:#EEF2F7;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}.flow .fb.to{background:#E3F4EA;color:#14532D}.flow .fa{color:#115E59;font-size:18px}
 .gstep .gsay{font-size:15.5px;background:#FFF8E6;border-left:4px solid #F5B50A;border-radius:6px;padding:8px 12px}
 .archleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin-top:8px}.archleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 #archroot.guided .gbarx{display:flex}
@@ -81,9 +82,9 @@ body{padding-top:10px}
 #a-svg g,#a-svg path{transition:opacity .7s}
 #a-svg .part{cursor:pointer}
 #a-svg .part:hover{filter:drop-shadow(0 0 4px rgba(30,88,115,.55))}
-#a-svg .part.sel{filter:drop-shadow(0 0 5px #1E5873) drop-shadow(0 0 2px #1E5873)}
+#a-svg .part.sel{filter:drop-shadow(0 0 5px #115E59) drop-shadow(0 0 2px #115E59)}
 #a-svg .part.cmp .cellbox{fill:#E7EEF3;stroke:#9DB8C8}
-#a-svg .shrinkbtn{cursor:pointer}#a-svg .shrinkbtn rect{fill:#fff;stroke:#9DB8C8}#a-svg .shrinkbtn text{font-size:12px;fill:#1E5873;font-weight:600}
+#a-svg .shrinkbtn{cursor:pointer}#a-svg .shrinkbtn rect{fill:#fff;stroke:#9DB8C8}#a-svg .shrinkbtn text{font-size:12px;fill:#115E59;font-weight:600}
 @keyframes popin{0%{opacity:0;transform:scale(.3)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
 @keyframes drawln{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes flowd{to{stroke-dashoffset:-1}}
@@ -101,7 +102,7 @@ body{padding-top:10px}
 .ihead{display:flex;gap:12px;align-items:center;margin-bottom:10px;padding-right:80px}.ihead h3{margin:0;font-size:18px}.ilede{font-size:13.5px;color:#33414d;margin-top:2px}
 .isym{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25);border:3px solid #fff}
 .iflow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.ibox{flex:1 1 170px;background:#F6F9FC;border:1px solid #E1E7EF;border-radius:12px;padding:8px 10px;min-width:150px}.ibox.mid{flex:1.3 1 220px;background:#FFF8E6;border-color:#F0D9A8}
-.ik{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--mut);margin-bottom:4px}.iarr{align-self:center;color:#1E5873;font-size:20px}
+.ik{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--mut);margin-bottom:4px}.iarr{align-self:center;color:#115E59;font-size:20px}
 .ibox .vl{display:block;font-size:11px;font-weight:700;color:#64748B;margin-top:4px}
 .uv{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;font-weight:700;font-size:13.5px;border-left:4px solid var(--uc);padding:1px 8px;margin:2px 0;background:#fff;border-radius:4px}.uv i{font-style:normal;font-weight:500;color:var(--mut);font-size:11px}
 .ibox .katex-display{margin:.3em 0;font-size:.95em;overflow-x:auto}
@@ -118,7 +119,7 @@ body{padding-top:10px}
 .wkey{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12.5px;margin:8px 0;color:#33414d}.wkey b{margin-right:4px}
 .wkscroll{max-height:150px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px}
 .tnum{font-variant-numeric:tabular-nums}
-.wk{background:#F1F5F9;border-radius:8px;padding:2px 8px}.wk b{color:#1E5873}
+.wk{background:#F1F5F9;border-radius:8px;padding:2px 8px}.wk b{color:#115E59}
 #a-svg .capsule{fill:#F4F7FB;stroke:#D6DEE9;stroke-width:1.5;transition:opacity .7s}
 #a-svg .zl{font-size:11px}
 #svg .cellbox{fill:url(#none);fill:#F4F7FB;stroke:#D6DEE9;stroke-width:1.5}
@@ -146,7 +147,7 @@ body{padding-top:10px}
 </style>
 </head>
 <body>
-<div class="topnav"><a href="../">← Ahsaan Labs</a> · <a href="https://asifahsaan.github.io/">Asif Ahsaan</a></div>
+/*INCLUDE:shell_top.html*/
 <header>
   <div><div class="kick">Artificial Intelligence · Interactive lab · Module 1</div><h1 id="h1">Neural Network Lab: any network, step by step</h1></div>
   <div class="tabs" id="tabs">
@@ -165,10 +166,10 @@ body{padding-top:10px}
       <div class="stagewrap"><div class="stage" id="stage"><svg id="svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg></div></div>
       <div class="legend" id="legend">
         <span><i style="background:#E6EAF0;border-color:#64748B"></i>Input</span>
-        <span><i style="background:#DCEEF5;border-color:#2B7A9B"></i>Hidden</span>
+        <span><i style="background:#CCFBF1;border-color:#0D9488"></i>Hidden</span>
         <span><i style="background:#EBE3FA;border-color:#7C4DDB"></i>Output</span>
         <span><i style="background:#FFF1C9;border-color:#E0A100"></i>Loss</span>
-        <span><b class="sw" style="background:#2B7A9B"></b>weight &gt; 0</span>
+        <span><b class="sw" style="background:#0D9488"></b>weight &gt; 0</span>
         <span><b class="sw" style="background:#E07B39"></b>weight &lt; 0 (thickness = |w|)</span>
         <span><i style="background:var(--ghost);border-color:#D6D6D0"></i>Not reached yet</span>
         <span><i style="background:var(--errtint);border-color:var(--err)"></i>Red = error signal / gradient</span>
@@ -299,9 +300,9 @@ const S={cfg:defaultCfg(),i:0};let steps=[],tab='step';
 /* ================= steps ================= */
 /*INCLUDE:nn_build.js*/
 /* ================= diagram (SVG) ================= */
-let POS={},nodeEls={},edgeEls={},VH=500,GEO=null;const LC={in:'#64748B',hid:['#2B7A9B','#3B8F7A','#4B6CB7','#8A6D3B'],out:'#7C4DDB',loss:'#E0A100'};
+let POS={},nodeEls={},edgeEls={},VH=500,GEO=null;const LC={in:'#64748B',hid:['#0D9488','#3B8F7A','#4B6CB7','#8A6D3B'],out:'#7C4DDB',loss:'#E0A100'};
 const layerColor=l=>l===0?LC.in:l===NL?LC.out:LC.hid[(l-1)%4];
-const POSC='#2B7A9B',NEGC='#E07B39',LOSSC='#E0A100',SV='http://www.w3.org/2000/svg';
+const POSC='#0D9488',NEGC='#E07B39',LOSSC='#E0A100',SV='http://www.w3.org/2000/svg';
 function makeLayout(){const G=window.stepLayout();const svg=$('#svg');svg.setAttribute('viewBox',`0 0 ${G.WD} ${G.VH}`);svg.innerHTML='';}
 function setT(el,txt,color){if(el.textContent===txt)return;const first=!el.dataset.s;el.dataset.s=1;el.textContent=txt;if(color)el.setAttribute('fill',color);if(!first&&txt){el.classList.remove('flash');void el.getBoundingClientRect();el.classList.add('flash');}}
 function cum(i){const vis=new Set(),gv=new Set(),gw=new Set(),gb=new Set(),dn=new Set(),de=new Set();let upd=false,check=false;
@@ -435,6 +436,7 @@ function init(){initConcepts();
 }
 init();
 </script>
+/*INCLUDE:shell_foot.html*/
 <script src="../labs-auth.js" defer></script>
 </body>
 </html>

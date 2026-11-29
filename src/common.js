@@ -1,9 +1,9 @@
 /* ---------- shared helpers (Ahsaan Labs) ---------- */
 const R=String.raw, $=s=>document.querySelector(s);
-const ACC='#2B7A9B', EDGE='#1E5873', ERR='#C0392B', GHOST='#D6D6D0';
+const ACC='#0D9488', EDGE='#115E59', ERR='#C0392B', GHOST='#D6D6D0';
 const N=v=>{const a=Math.abs(v)<5e-5?0:v;return a.toFixed(4)};
 const Q=v=>`(${N(v)})`;
-const hl=v=>R`\textcolor{#1E5873}{\mathbf{${N(v)}}}`;
+const hl=v=>R`\textcolor{#115E59}{\mathbf{${N(v)}}}`;
 const cache=new Map();
 function K(tex,disp){const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
   try{h=katex.renderToString(tex,{displayMode:!!disp,throwOnError:false,strict:false})}catch(e){h=tex}cache.set(key,h);return h;}
@@ -73,7 +73,7 @@ function openPdf(){const old=document.getElementById('pdfroot');if(old)old.remov
 /* ---------- PPTX export (PptxGenJS + html2canvas loaded on demand from a CDN) ---------- */
 const PPTX_URL=['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'],H2C_URL=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
 async function loadScript(urls){for(const u of [].concat(urls)){const ok=await new Promise(r=>{if(document.querySelector(`script[data-u="${u}"]`))return r(true);const s=document.createElement('script');s.src=u;s.dataset.u=u;s.onload=()=>r(true);s.onerror=()=>{s.remove();r(false);};document.head.appendChild(s);});if(ok)return;}throw new Error('Could not load the PowerPoint library');}
-const SVGCSS='.chipbg{fill:#fff;stroke:#CFD8E3;stroke-width:1}.gbg{fill:#FDECEA;stroke:#E3A59D}.chip{font-size:11px;fill:#1f2937;font-weight:600}.gtx{fill:#8E2A1F}.zl{font-size:11px;letter-spacing:.16em;font-weight:700;fill:#8A97A8}.ntag{font-size:11px;font-weight:700;fill:#64748B}.tnum{font-variant-numeric:tabular-nums}.halo{paint-order:stroke;stroke:#fff;stroke-width:3.2px;stroke-linejoin:round}.chipg rect{fill:#fff;fill-opacity:.94;stroke:#DEDED8;stroke-width:1}.chipg.gr rect{fill:#FDE8E6;stroke:#f0b9b3}.chipg.ac rect{stroke:#2B7A9B;stroke-width:1.8}.chipg text{font-size:10.5px;fill:#1E5873}.chipg.gr text{fill:#C0392B;font-weight:600}.chipg.ng text{fill:#B1500F}text{font-family:Arial,Helvetica,sans-serif}';
+const SVGCSS='.chipbg{fill:#fff;stroke:#CFD8E3;stroke-width:1}.gbg{fill:#FDECEA;stroke:#E3A59D}.chip{font-size:11px;fill:#1f2937;font-weight:600}.gtx{fill:#8E2A1F}.zl{font-size:11px;letter-spacing:.16em;font-weight:700;fill:#8A97A8}.ntag{font-size:11px;font-weight:700;fill:#64748B}.tnum{font-variant-numeric:tabular-nums}.halo{paint-order:stroke;stroke:#fff;stroke-width:3.2px;stroke-linejoin:round}.chipg rect{fill:#fff;fill-opacity:.94;stroke:#DEDED8;stroke-width:1}.chipg.gr rect{fill:#FDE8E6;stroke:#f0b9b3}.chipg.ac rect{stroke:#0D9488;stroke-width:1.8}.chipg text{font-size:10.5px;fill:#115E59}.chipg.gr text{fill:#C0392B;font-weight:600}.chipg.ng text{fill:#B1500F}text{font-family:Arial,Helvetica,sans-serif}';
 function svgToPng(svgEl,width){return new Promise((res,rej)=>{const c=svgEl.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');const vb=c.getAttribute('viewBox').split(/\s+/).map(Number),w=vb[2],h=vb[3];c.setAttribute('width',w);c.setAttribute('height',h);
   c.insertAdjacentHTML('afterbegin',`<style>${SVGCSS}</style>`);const img=new Image();
   img.onload=()=>{const sc=width/w,cv=document.createElement('canvas');cv.width=width;cv.height=Math.round(h*sc);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);res({data:cv.toDataURL('image/png'),w:cv.width,h:cv.height});};
@@ -87,14 +87,14 @@ const plainTxt=s=>String(s||'').replace(/\$([^$]*)\$/g,'$1').replace(/\\(?:left|
 const fitBox=(img,bw,bh)=>{const r=Math.min(bw/img.w,bh/img.h);return{w:img.w*r,h:img.h*r};};
 async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C_URL);
   const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.title=document.title;pptx.author='Asif Ahsaan';
-  pptx.defineSlideMaster({title:'VL',background:{color:'FFFFFF'},objects:[{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:'2B7A9B'}}},{text:{text:'Ahsaan Labs · Asif Ahsaan · asifahsaan.github.io/ahsaanlabs',options:{x:0.35,y:7.12,w:8,h:0.28,fontSize:9,color:'888888',fontFace:'Arial'}}}],slideNumber:{x:12.5,y:7.12,fontSize:9,color:'888888',fontFace:'Arial'}});
+  pptx.defineSlideMaster({title:'VL',background:{color:'FFFFFF'},objects:[{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:'0D9488'}}},{text:{text:'Ahsaan Labs · Asif Ahsaan · asifahsaan.github.io/ahsaanlabs',options:{x:0.35,y:7.12,w:8,h:0.28,fontSize:9,color:'888888',fontFace:'Arial'}}}],slideNumber:{x:12.5,y:7.12,fontSize:9,color:'888888',fontFace:'Arial'}});
   const sel=steps.map((s,i)=>({s,i})).filter(({s})=>(s.ph==='S'&&o.setup)||(s.ph==='F'&&o.fwd)||(s.ph==='B'&&o.bwd)||((s.ph==='U'||s.ph==='C')&&o.upd));
   const total=sel.length+(o.concepts?(steps.gloss||[]).length:0)+(o.title?1:0);let done=0;const tick=m=>{done++;prog&&prog(done,total,m);};
   if(o.title){const sl=pptx.addSlide({masterName:'VL'});sl.addText(document.title.split('·')[0].trim(),{x:.6,y:1.2,w:12,h:1,fontSize:36,bold:true,color:'1E5873',fontFace:'Arial'});
     sl.addText('Step-by-step visual lecture',{x:.6,y:2.2,w:12,h:.5,fontSize:20,color:'555555',fontFace:'Arial'});
     const rows=Object.entries(S.cfg).filter(([k,v])=>k!=='tok'&&k!=='gran'&&!(v&&typeof v==='object'&&!Array.isArray(v))).slice(0,10).map(([k,v])=>[{text:k,options:{bold:true,color:'6b7280',fontSize:12}},{text:(Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x):String(v)).slice(0,90),options:{fontSize:12}}]);
     if(rows.length)sl.addTable(rows,{x:.6,y:3.0,w:12,colW:[2.2,9.8],fontFace:'Arial',border:{type:'solid',color:'E5E7EB',pt:.5}});
-    sl.addText('Asif Ahsaan · Lecturer, Machine Learning & AI',{x:.6,y:6.5,w:12,h:.4,fontSize:14,color:'2B7A9B',fontFace:'Arial'});tick('title');}
+    sl.addText('Asif Ahsaan · Lecturer, Machine Learning & AI',{x:.6,y:6.5,w:12,h:.4,fontSize:14,color:'0D9488',fontFace:'Arial'});tick('title');}
   if(o.concepts)for(const c of (steps.gloss||[])){const sl=pptx.addSlide({masterName:'VL'});sl.addText(plainTxt(c.title),{x:.4,y:.3,w:12.5,h:.7,fontSize:26,bold:true,color:'1E5873',fontFace:'Arial'});
     sl.addText('CONCEPT',{x:.4,y:.18,w:4,h:.25,fontSize:10,color:'B58B00',bold:true,fontFace:'Arial'});
     const im=await htmlToPng(`<div class="lcard" style="border:0"><p style="font-size:20px"><b>What it is:</b> ${rt(c.what)}</p><p style="font-size:20px;margin-top:14px"><b>Why we use it:</b> ${rt(c.why)}</p></div>`,1150,1.6);
@@ -109,7 +109,7 @@ async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C
     const wf=o.diagram?fitBox(wk,4.55,4.05):fitBox(wk,12.4,1.5);sl.addImage({data:wk.data,x:o.diagram?8.45:.45,y:o.diagram?1.3:1.4,w:wf.w,h:wf.h});
     const cb=await htmlToPng(`<div class="pres">${(s.res||[]).map(r=>K(r,true)).join('')}</div>`,1220,1.6),cf=fitBox(cb,12.5,o.diagram?1.8:3.7);
     const tall=o.diagram&&cb.h/cb.w*12.5>2.3;
-    if(!tall)sl.addImage({data:cb.data,x:.4,y:o.diagram?5.35:3.3,w:cf.w,h:cf.h});else sl.addText('The calculation continues on the next slide →',{x:.4,y:5.5,w:12.5,h:.4,fontSize:14,italic:true,color:'2B7A9B',fontFace:'Arial'});
+    if(!tall)sl.addImage({data:cb.data,x:.4,y:o.diagram?5.35:3.3,w:cf.w,h:cf.h});else sl.addText('The calculation continues on the next slide →',{x:.4,y:5.5,w:12.5,h:.4,fontSize:14,italic:true,color:'0D9488',fontFace:'Arial'});
     sl.addNotes(`${plainTxt(s.title)}\n\n${(s.what||[]).map(plainTxt).join('\n')}\n\nTeaching note: ${plainTxt(s.say)}`);
     if(tall){const s2=pptx.addSlide({masterName:'VL'});s2.addText(`${plainTxt(s.title)} (calculation)`,{x:.4,y:.3,w:12.5,h:.6,fontSize:20,bold:true,color:'1d2229',fontFace:'Arial'});const f2=fitBox(cb,12.5,6.0);s2.addImage({data:cb.data,x:.4,y:1.1,w:f2.w,h:f2.h});}
     tick('step');}

@@ -51,7 +51,7 @@
       var n = Math.round(Math.min(maxN, W * H / density));
       P = Array.from({ length: n }, function (_, i) { return { x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, v: i % 7 === 0 }; });
     }
-    function cols() { var s = getComputedStyle(document.documentElement); return [s.getPropertyValue('--particle-line').trim(), s.getPropertyValue('--particle').trim()]; }
+    function cols() { var s = getComputedStyle(canvas); return [s.getPropertyValue('--particle-line').trim(), s.getPropertyValue('--particle').trim()]; }
     var host = canvas.parentElement;
     host.addEventListener('pointermove', function (e) { var r = canvas.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; });
     host.addEventListener('pointerleave', function () { m.x = m.y = -999; });
@@ -269,6 +269,79 @@
 
   /* cards built by script also reveal on scroll */
   document.querySelectorAll('#apps .rv').forEach(function (el) { if (typeof io !== 'undefined' && io) io.observe(el); else el.classList.add('in'); });
+
+  /* ---------- Neural Lattice: a slowly turning 3D grid of neurons with signals ---------- */
+  (function () {
+    var cv = document.getElementById('lattice'); if (!cv) return;
+    var x = cv.getContext('2d'), W = 0, H = 0, N = 5, P = [], run = true, t0 = performance.now(), tilt = { x: 0, y: 0 };
+    for (var i = 0; i < N; i++) for (var j = 0; j < N; j++) for (var k = 0; k < N; k++)
+      P.push({ x: i / (N - 1) - .5, y: j / (N - 1) - .5, z: k / (N - 1) - .5, i: i, j: j, k: k, ph: Math.random() * 6.28 });
+    var C = [[-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]];
+    var EDGES = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    var sig = []; function spawn() { var j = Math.random() * N | 0, k = Math.random() * N | 0; sig.push({ j: j, k: k, s: performance.now() }); }
+    function size() { var r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
+    function proj(p, a, b) {
+      var cx = Math.cos(a), sx = Math.sin(a), cy = Math.cos(b), sy = Math.sin(b);
+      var X = p[0] * cx - p[2] * sx, Z = p[0] * sx + p[2] * cx, Y = p[1] * cy - Z * sy; Z = p[1] * sy + Z * cy;
+      var f = 2.6 / (2.6 + Z), s = Math.min(W, H) * .62;
+      return [W / 2 + X * s * f, H / 2 + Y * s * f, f, Z];
+    }
+    var host = cv.parentElement.parentElement;
+    host.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); tilt.x = ((e.clientX - r.left) / r.width - .5) * .5; tilt.y = ((e.clientY - r.top) / r.height - .5) * .3; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { run = e[0].isIntersecting; }).observe(cv);
+    var last = 0;
+    function frame(now) {
+      if (run) {
+        var t = (now - t0) / 1000, a = (reduce ? .6 : t * .12) + tilt.x, b = -.42 + tilt.y + (reduce ? 0 : Math.sin(t * .2) * .06);
+        x.clearRect(0, 0, W, H);
+        // cube frame (glowing)
+        x.lineWidth = 1.2; x.shadowColor = 'rgba(121,231,190,.9)';
+        for (var e = 0; e < EDGES.length; e++) {
+          var A = proj(C[EDGES[e][0]], a, b), B = proj(C[EDGES[e][1]], a, b);
+          x.shadowBlur = 14; x.strokeStyle = 'rgba(214,245,233,' + (.35 + .35 * (A[2] + B[2] - 1.6)) + ')';
+          x.beginPath(); x.moveTo(A[0], A[1]); x.lineTo(B[0], B[1]); x.stroke();
+        }
+        x.shadowBlur = 0;
+        // signals travel along a row (input -> output)
+        if (!reduce && now - last > 650) { spawn(); last = now; }
+        var hot = {};
+        sig = sig.filter(function (s) { var u = (now - s.s) / 2400; if (u > 1) return false; var col = u * (N - 1); hot[s.j + ',' + s.k] = col; return true; });
+        // nodes, far to near
+        var Q = P.map(function (p) { var q = proj([p.x, p.y, p.z], a, b); return { p: p, q: q }; }).sort(function (m, n) { return n.q[3] - m.q[3]; });
+        for (var n = 0; n < Q.length; n++) {
+          var p = Q[n].p, q = Q[n].q, key = p.j + ',' + p.k, glow = 0;
+          if (key in hot) { var dd = Math.abs(hot[key] - p.i); glow = Math.max(0, 1 - dd * 1.4); }
+          var base = .25 + .45 * (q[2] - .7), r = (1.4 + 1.8 * q[2]) + glow * 3.5;
+          if (glow > .05) { x.shadowBlur = 22 * glow; x.shadowColor = 'rgba(121,231,190,1)'; }
+          x.fillStyle = glow > .05 ? 'rgba(235,255,247,' + (.6 + .4 * glow) + ')' : 'rgba(225,240,234,' + Math.max(.18, base + .15 * Math.sin(t * 1.5 + p.ph)) + ')';
+          x.beginPath(); x.arc(q[0], q[1], r, 0, 6.29); x.fill(); x.shadowBlur = 0;
+        }
+        // faint links from glowing nodes to the next layer
+        x.lineWidth = 1; x.strokeStyle = 'rgba(121,231,190,.28)';
+        for (var s2 = 0; s2 < sig.length; s2++) {
+          var S = sig[s2], col = Math.min(N - 2, Math.floor((now - S.s) / 2400 * (N - 1)));
+          var p1 = proj([col / (N - 1) - .5, S.j / (N - 1) - .5, S.k / (N - 1) - .5], a, b);
+          for (var jj = 0; jj < N; jj += 2) { var p2 = proj([(col + 1) / (N - 1) - .5, jj / (N - 1) - .5, S.k / (N - 1) - .5], a, b); x.beginPath(); x.moveTo(p1[0], p1[1]); x.lineTo(p2[0], p2[1]); x.stroke(); }
+        }
+      }
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    addEventListener('resize', size); size(); requestAnimationFrame(frame);
+  })();
+
+  /* ---------- numbered section rail ---------- */
+  (function () {
+    var rail = document.getElementById('srail'); if (!rail || !('IntersectionObserver' in window)) return;
+    var links = [].slice.call(rail.querySelectorAll('a')), hero = document.querySelector('.hero');
+    var obs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.dataset.s === e.target.id); }); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    links.forEach(function (a) { var s = document.getElementById(a.dataset.s); if (s) obs.observe(s); });
+    new IntersectionObserver(function (e) {
+      var r = e[0]; rail.classList.toggle('over-dark', r.isIntersecting && r.intersectionRect.bottom > innerHeight / 2);
+      if (r.isIntersecting && r.intersectionRatio > .5) links.forEach(function (a) { a.classList.remove('on'); });
+    }, { threshold: [0, .5, 1] }).observe(hero);
+  })();
 
   /* ---------- GitHub stars ---------- */
   fetch('https://api.github.com/repos/asifahsaan/ahsaanlabs').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {

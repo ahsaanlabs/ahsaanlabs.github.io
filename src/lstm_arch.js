@@ -67,7 +67,7 @@ function cmpCell(t,ox,left,right){
   const M=A.m,ct=M.c[t+1],ht=M.h[t+1],tt=t+1,cp=M.c[t],hp=M.h[t],xv=S.cfg.x[t];let s=`<g transform="translate(${ox},0)">`;
   s+=`<g class="part cmp${A.t===t?' sel':''}" data-act="expand" data-t="${t}"><title>Click to expand this cell</title><rect class="cellbox" x="50" y="40" width="140" height="360" rx="26"/>`+
    `<text x="120" y="190" text-anchor="middle" font-size="24" font-weight="700" fill="#33414d">LSTM</text><text x="120" y="218" text-anchor="middle" font-size="16" fill="#51606c">t = ${tt}</text>`+
-   `<text x="120" y="262" text-anchor="middle" font-size="12" fill="#1E5873">▸ click to expand</text></g>`;
+   `<text x="120" y="262" text-anchor="middle" font-size="12" fill="#115E59">▸ click to expand</text></g>`;
   s+=Ln([[left?36:0,70],[50,70]],'c','f u',null,false,3)+Ln([[190,70],[right?204:240,70]],'g','u o',null,true,3)+(left?circ(20,70,16,AC.belt,'f u',null,lab('c','t-1'))+chip(vs(cp),20,42,'middle'):'');
   s+=Ln([[left?36:0,345],[50,345]],'h','f i u o',null,true,3)+Ln([[190,345],[right?204:240,345]],'o','o',null,true,3)+(left?circ(20,345,16,AC.h,'f i u o',null,lab('h','t-1'))+chip(vs(hp),20,378,'middle'):'');
   s+=Ln([[120,422],[120,400]],'x','f i u o',null,true,3)+circ(120,440,18,AC.x,'f i u o',null,lab('x','t'))+chip(vs(xv),146,444,'start');
