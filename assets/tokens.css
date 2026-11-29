@@ -1,0 +1,48 @@
+/* Ahsaan Labs design tokens. Single source for colour, type, spacing, motion.
+   Dark is the default; [data-theme=light] overrides. Labs will import this file too. */
+:root{
+  /* brand palette */
+  --c-midnight:#0B111B; --c-navy:#101A28; --c-navy-2:#162235;
+  --c-teal:#79E7BE; --c-teal-ink:#0C7A57; --c-white:#F1F3ED; --c-slate:#A5B1C0; --c-champagne:#D9B77B; --c-champagne-ink:#8A6528;
+
+  /* semantic (dark) */
+  --bg:var(--c-midnight); --surface:var(--c-navy); --surface-2:var(--c-navy-2);
+  --text:var(--c-white); --text-2:var(--c-slate); --text-3:#7C8898;
+  --accent:var(--c-teal); --accent-ink:#06130E; --highlight:var(--c-champagne);
+  --line:rgba(241,243,237,.10); --line-2:rgba(241,243,237,.18);
+  --focus:#79E7BE;
+
+  /* scientific visualisation (readable in both themes) */
+  --viz-pos:#79E7BE; --viz-neg:#F2877E; --viz-neutral:#7C8898; --viz-input:#8FB8FF; --viz-hidden:#79E7BE; --viz-output:#D9B77B; --viz-node:#162235;
+
+  /* type */
+  --f-display:"Space Grotesk",Inter,system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --t-xs:.78rem; --t-sm:.875rem; --t-md:1rem; --t-lg:1.125rem;
+  --t-h3:clamp(1.15rem,1rem + .6vw,1.4rem);
+  --t-h2:clamp(1.9rem,1.3rem + 2.6vw,3.1rem);
+  --t-h1:clamp(2.6rem,1.4rem + 5.4vw,5.6rem);
+
+  /* space, radius, shadow */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:72px; --s-9:120px;
+  --r-1:4px; --r-2:8px; --r-3:14px;
+  --shadow-1:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -18px rgba(0,0,0,.7);
+
+  /* motion */
+  --ease:cubic-bezier(.2,.7,.2,1); --d-fast:150ms; --d-med:320ms; --d-slow:700ms;
+
+  /* layout */
+  --maxw:1180px; --nav-h:64px;
+  /* breakpoints (for reference in media queries): 560px, 860px, 1100px */
+}
+[data-theme=light]{
+  --bg:#F6F5F0; --surface:#FFFFFF; --surface-2:#EEEDE6;
+  --text:#0F1722; --text-2:#4A5666; --text-3:#6B7685;
+  --accent:#0C7A57; --accent-ink:#FFFFFF; --highlight:var(--c-champagne-ink);
+  --line:rgba(15,23,34,.10); --line-2:rgba(15,23,34,.20);
+  --focus:#0C7A57;
+  --viz-pos:#0C8A62; --viz-neg:#C2453B; --viz-neutral:#8792A0; --viz-input:#3466C7; --viz-hidden:#0C8A62; --viz-output:#9A7330; --viz-node:#FFFFFF;
+  --shadow-1:0 12px 30px -20px rgba(15,23,34,.35);
+}
+@media (prefers-reduced-motion:reduce){:root{--d-fast:0ms;--d-med:0ms;--d-slow:0ms}}

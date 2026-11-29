@@ -1,0 +1,216 @@
+/* Ahsaan Labs home page: theme, mobile menu, reveal, live network demo,
+   learning framework, applications, subscribe form, GitHub stars. No dependencies. */
+(function () {
+  'use strict';
+
+  /* ---------- configuration (edit here) ---------- */
+  var SITE = {
+    claim: "Pakistan's 1st interactive, open-source AI visualization platform",
+    socials: [
+      { name: 'GitHub', url: 'https://github.com/asifahsaan', d: 'M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z' },
+      { name: 'LinkedIn', url: 'https://www.linkedin.com/in/asifahsaan', d: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z' }
+    ]
+  };
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- theme + menu ---------- */
+  $('#themeBtn').addEventListener('click', function () {
+    var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('theme', t); } catch (e) { }
+  });
+  var menu = $('#menuBtn'), links = $('#navLinks');
+  menu.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  });
+  links.addEventListener('click', function (e) { if (e.target.tagName === 'A') { links.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); } });
+  $('#claim').textContent = SITE.claim;
+
+  /* ---------- reveal on scroll ---------- */
+  if (reduce || !('IntersectionObserver' in window)) document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); });
+  else {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .08, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- number formatting: up to 4 decimals, no trailing zeros ---------- */
+  function nf(v) { var r = Math.round(v * 10000) / 10000; if (Object.is(r, -0)) r = 0; return String(r).replace('-', '−'); }
+  function sig(z) { return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z)); } /* overflow-safe */
+
+  /* ---------- live 2-2-1 network ----------
+     Naming matches the Neural Network lab: neurons z1,z2 (hidden), z3 (output);
+     weights numbered input by input: x1->z1 w1, x1->z2 w2, x2->z1 w3, x2->z2 w4, a1->z3 w5, a2->z3 w6. */
+  var DEF = { x: [0.6, 0.2], w: [0.8, 0.3, -0.4, 0.9, 1.2, -0.7], b: [0.1, -0.2, 0.05] };
+  var S = JSON.parse(JSON.stringify(DEF)), sel = 0;
+  var P = { x1: [70, 95], x2: [70, 205], h1: [260, 80], h2: [260, 220], y: [450, 150] };
+  var E = [['x1', 'h1'], ['x1', 'h2'], ['x2', 'h1'], ['x2', 'h2'], ['h1', 'y'], ['h2', 'y']];
+  function forward() {
+    var z1 = S.w[0] * S.x[0] + S.w[2] * S.x[1] + S.b[0], z2 = S.w[1] * S.x[0] + S.w[3] * S.x[1] + S.b[1];
+    var a1 = sig(z1), a2 = sig(z2), z3 = S.w[4] * a1 + S.w[5] * a2 + S.b[2];
+    return { z1: z1, z2: z2, a1: a1, a2: a2, z3: z3, y: sig(z3) };
+  }
+  var net = $('#net'), NS = 'http://www.w3.org/2000/svg';
+  function el(tag, at, parent) { var n = document.createElementNS(NS, tag); for (var k in at) n.setAttribute(k, at[k]); (parent || net).appendChild(n); return n; }
+  var edgeEls = [], hitEls = [], labEls = [], flowEls = [];
+  E.forEach(function (e, i) {
+    var a = P[e[0]], b = P[e[1]];
+    edgeEls.push(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'edge' }));
+    flowEls.push(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'flow' }));
+    var h = el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: 'edge-hit', tabindex: '-1' });
+    h.addEventListener('click', function () { select(i); });
+    hitEls.push(h);
+    var t = i < 4 ? 0.33 : 0.3, lx = a[0] + (b[0] - a[0]) * t, ly = a[1] + (b[1] - a[1]) * t - 8;
+    labEls.push(el('text', { x: lx, y: ly, class: 'wlab', 'text-anchor': 'middle' }));
+  });
+  var nodeEls = {}, valEls = {};
+  [['x1', 'x₁', 'input'], ['x2', 'x₂', 'input'], ['h1', 'z1 → a1', 'hidden'], ['h2', 'z2 → a2', 'hidden'], ['y', 'z3 → ŷ', 'output']].forEach(function (n) {
+    var p = P[n[0]], col = n[2] === 'input' ? 'var(--viz-input)' : n[2] === 'hidden' ? 'var(--viz-hidden)' : 'var(--viz-output)';
+    el('circle', { cx: p[0], cy: p[1], r: 30, fill: 'var(--viz-node)', stroke: col, class: 'node' });
+    nodeEls[n[0]] = el('circle', { cx: p[0], cy: p[1], r: 30, fill: col, opacity: 0 });
+    valEls[n[0]] = el('text', { x: p[0], y: p[1] + 4, class: 'nval' });
+    el('text', { x: p[0], y: p[1] + 48, class: 'nlab' }).textContent = n[1];
+  });
+
+  var wpick = $('#wpick');
+  S.w.forEach(function (_, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'w' + (i + 1);
+    b.addEventListener('click', function () { select(i); }); wpick.appendChild(b);
+  });
+  var x1 = $('#x1'), x2 = $('#x2'), ws = $('#wsel');
+  x1.addEventListener('input', function () { S.x[0] = +x1.value; draw(); });
+  x2.addEventListener('input', function () { S.x[1] = +x2.value; draw(); });
+  ws.addEventListener('input', function () { S.w[sel] = +ws.value; draw(); });
+  $('#reset').addEventListener('click', function () { S = JSON.parse(JSON.stringify(DEF)); sync(); draw(); });
+  $('#rand').addEventListener('click', function () { for (var i = 0; i < 6; i++) S.w[i] = Math.round((Math.random() * 4 - 2) * 20) / 20; sync(); draw(); });
+  function select(i) { sel = i; sync(); draw(); }
+  function sync() { x1.value = S.x[0]; x2.value = S.x[1]; ws.value = S.w[sel]; $('#wname').textContent = 'w' + (sel + 1); }
+
+  function term(wi, v) { var c = wi === sel ? ' class="on"' : ''; return '<span' + c + '>w' + (wi + 1) + '</span>·' + v; }
+  function draw() {
+    var f = forward();
+    $('#x1v').textContent = nf(S.x[0]); $('#x2v').textContent = nf(S.x[1]); $('#wv').textContent = nf(S.w[sel]);
+    E.forEach(function (e, i) {
+      var w = S.w[i], on = i === sel;
+      edgeEls[i].setAttribute('stroke', w >= 0 ? 'var(--viz-pos)' : 'var(--viz-neg)');
+      edgeEls[i].setAttribute('stroke-width', (1 + Math.min(Math.abs(w), 3) * 1.6).toFixed(2));
+      edgeEls[i].setAttribute('opacity', on ? 1 : .55);
+      edgeEls[i].classList.toggle('sel', on);
+      flowEls[i].style.display = reduce ? 'none' : '';
+      labEls[i].textContent = 'w' + (i + 1) + ' = ' + nf(w);
+      labEls[i].classList.toggle('sel', on);
+    });
+    [].forEach.call(wpick.children, function (b, i) { b.setAttribute('aria-pressed', String(i === sel)); });
+    var act = { x1: Math.abs(S.x[0]), x2: Math.abs(S.x[1]), h1: f.a1, h2: f.a2, y: f.y };
+    for (var k in act) nodeEls[k].setAttribute('opacity', (0.08 + 0.42 * act[k]).toFixed(3));
+    valEls.x1.textContent = nf(S.x[0]); valEls.x2.textContent = nf(S.x[1]);
+    valEls.h1.textContent = nf(f.a1); valEls.h2.textContent = nf(f.a2); valEls.y.textContent = nf(f.y);
+    var X1 = nf(S.x[0]), X2 = nf(S.x[1]);
+    var pv = function (v) { return v < 0 ? '(' + nf(v) + ')' : nf(v); };
+    var row = function (zn, ta, tb, bn, va, vb, b, z, an, a, out) {
+      return '<div class="row"><b>' + zn + '</b> = ' + ta + ' + ' + tb + ' + ' + bn + '</div>' +
+        '<div class="row sub">= ' + va + ' + ' + vb + ' + ' + pv(b) + ' = <b>' + nf(z) + '</b> → ' + (out ? '<span class="y">' : '') + an + ' = σ(' + nf(z) + ') = <b>' + nf(a) + '</b>' + (out ? '</span>' : '') + '</div>';
+    };
+    $('#inspect').innerHTML =
+      row('z1', term(0, 'x1'), term(2, 'x2'), 'b1', pv(S.w[0]) + '·' + pv(S.x[0]), pv(S.w[2]) + '·' + pv(S.x[1]), S.b[0], f.z1, 'a1', f.a1) +
+      row('z2', term(1, 'x1'), term(3, 'x2'), 'b2', pv(S.w[1]) + '·' + pv(S.x[0]), pv(S.w[3]) + '·' + pv(S.x[1]), S.b[1], f.z2, 'a2', f.a2) +
+      row('z3', term(4, 'a1'), term(5, 'a2'), 'b3', pv(S.w[4]) + '·' + nf(f.a1), pv(S.w[5]) + '·' + nf(f.a2), S.b[2], f.z3, 'ŷ', f.y, true);
+  }
+  sync(); draw();
+  window.__demo = { forward: forward, state: function () { return S; } }; /* used by tests */
+
+  /* ---------- learning framework ---------- */
+  var FW = [
+    ['Understand', 'Start with the idea in plain language: what the operation is for and what each symbol means, before any number appears.', 'Concept notes open every step in all four labs.', 'Live'],
+    ['Visualize', 'See the whole architecture and how information moves through it, then zoom into a single neuron or gate.', 'Architecture tab with a guided forward and backward pass and a look-inside view.', 'Live'],
+    ['Calculate', 'Follow one operation per step with the real numbers, colour-paired so you can see exactly what is multiplied with what.', 'Step-by-step tab and a numerical gradient check.', 'Live'],
+    ['Experiment', 'Change inputs, weights, activations or the whole architecture, and watch every downstream value recompute.', 'Custom tab in every lab; CNN architecture builder.', 'Live'],
+    ['Code', 'Read the same computation as Python, generated from the exact network on screen, so the maths and the code line up.', 'Python code view.', 'Planned'],
+    ['Apply', 'Connect the mechanism to systems that use it: imaging, forecasting, speech and language.', 'Applications on this page; real architectures such as AlexNet in the CNN builder.', 'Live'],
+    ['Challenge', 'Test yourself: predict the next value before you click, then check.', 'Lab challenges.', 'Planned']
+  ];
+  var list = $('#fwList'), panel = $('#fwPanel'), cur = 0;
+  FW.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'fw' + i;
+    b.innerHTML = '<span class="n">0' + (i + 1) + '</span><span>' + s[0] + '</span><span class="st">' + (s[3] === 'Live' ? 'in the labs' : 'planned') + '</span>';
+    b.addEventListener('click', function () { show(i); });
+    b.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); show((cur + 1) % FW.length, true); } if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); show((cur + FW.length - 1) % FW.length, true); } });
+    list.appendChild(b);
+  });
+  function show(i, focus) {
+    cur = i;
+    [].forEach.call(list.children, function (b, j) { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+    if (focus) list.children[i].focus();
+    var s = FW[i];
+    panel.setAttribute('aria-labelledby', 'fw' + i);
+    panel.innerHTML = '<div class="fw-progress">' + FW.map(function (_, j) { return '<i class="' + (j <= i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<div class="big">0' + (i + 1) + '</div><h3>' + s[0] + '</h3><p>' + s[1] + '</p>' +
+      '<p class="where"><b>' + (s[3] === 'Live' ? 'Where you find it' : 'Coming next') + ':</b> ' + s[2] + '</p>';
+  }
+  show(0);
+
+  /* ---------- applications ---------- */
+  var ICON = {
+    heart: '<path d="M3 12h4l2-5 3 10 2-6 2 3h5"/>',
+    scan: '<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M4 9h16" opacity=".5"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+    chart: '<path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    text: '<path d="M4 6h16M4 10h12M4 14h16M4 18h9"/>',
+    wave: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2M21 12h0"/>'
+  };
+  var APPS = [
+    ['heart', 'Healthcare', 'Patterns in heart rhythms and patient vital signs over time are modelled with recurrent networks.', 'dl/lstm.html', 'LSTM and GRU lab'],
+    ['scan', 'Medical imaging', 'Convolutional networks help screen X-rays, retinal photographs and pathology slides for signs of disease.', 'dl/cnn.html', 'CNN lab'],
+    ['gear', 'Manufacturing', 'Cameras on production lines use CNNs to spot surface defects, cracks and missing parts.', 'dl/cnn.html', 'CNN lab'],
+    ['chart', 'Financial forecasting', 'Sales, demand and price series are forecast with LSTMs that remember seasonal patterns.', 'dl/lstm.html', 'LSTM and GRU lab'],
+    ['eye', 'Computer vision', 'Recognising faces, objects and handwriting starts with filters that detect edges and textures.', 'dl/cnn.html', 'CNN lab'],
+    ['text', 'Language processing', 'Predicting the next character or word was the classic job of recurrent networks.', 'dl/rnn.html', 'RNN lab'],
+    ['wave', 'Speech recognition', 'Audio is a sequence; recurrent cells with gates turn it into text, step by step.', 'dl/lstm.html', 'LSTM and GRU lab']
+  ];
+  $('#apps').innerHTML = APPS.map(function (a) {
+    return '<div class="app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[a[0]] + '</svg><h3>' + a[1] + '</h3><p>' + a[2] + '</p><a class="link" href="' + a[3] + '">Explore in the ' + a[4] + ' <span aria-hidden="true">→</span></a></div>';
+  }).join('') + '<div class="app"><h3 class="muted" style="font-family:var(--f-mono);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">Start with the basics</h3><p>Every one of these builds on the same weighted sum and activation you can edit at the top of this page.</p><a class="link" href="dl/neural-network.html">Neural Network lab <span aria-hidden="true">→</span></a></div>';
+
+  /* ---------- socials ---------- */
+  $('#socials').innerHTML = SITE.socials.map(function (s) {
+    return '<a class="icon-btn" href="' + s.url + '" aria-label="' + s.name + '" rel="me noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + s.d + '"/></svg></a>';
+  }).join('');
+
+  /* ---------- subscribe: store the email in Firestore (no emails are sent yet) ---------- */
+  var form = $('#subForm'), msg = $('#subMsg'), btn = $('#subBtn');
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function say(t, cls) { msg.textContent = t; msg.className = 'form-msg ' + (cls || ''); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('#subEmail').value.trim().toLowerCase();
+    if (!EMAIL_RE.test(email) || email.length > 120) { say('Please enter a valid email address.', 'err'); $('#subEmail').focus(); return; }
+    if (!$('#subConsent').checked) { say('Please tick the box to agree to receive emails.', 'err'); return; }
+    var A = window.LabsAuth;
+    btn.disabled = true; say('Saving…');
+    var done = function () { btn.disabled = false; };
+    if (A && A.test) { /* local test mode: no network */
+      try { var l = JSON.parse(localStorage.getItem('labs_test_subs') || '[]'); if (l.indexOf(email) < 0) l.push(email); localStorage.setItem('labs_test_subs', JSON.stringify(l)); } catch (x) { }
+      say("You're on the list (test mode, saved only in this browser).", 'ok'); form.reset(); done(); return;
+    }
+    var fb = A && A.firebase && A.firebase();
+    if (!fb) { say('Subscriptions are not available right now. Please try again later.', 'err'); done(); return; }
+    fb.then(function (f) {
+      return f.fs.setDoc(f.fs.doc(f.db, 'subscribers', email), { email: email, source: 'home', status: 'pending', consent: true, ts: f.fs.serverTimestamp() });
+    }).then(function () {
+      say("You're on the list. We'll email you when a new lab is released.", 'ok'); form.reset();
+    }).catch(function (err) {
+      console.warn('subscribe failed', err);
+      say('Sorry, we could not save your email. Please try again in a moment.', 'err');
+    }).then(done);
+  });
+
+  /* ---------- GitHub stars ---------- */
+  fetch('https://api.github.com/repos/asifahsaan/ahsaanlabs').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (d && d.stargazers_count > 0) $('#starN').textContent = ' · ★ ' + d.stargazers_count;
+  }).catch(function () { });
+})();

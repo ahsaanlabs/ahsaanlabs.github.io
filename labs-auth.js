@@ -185,15 +185,15 @@
     if (!root.isConnected) return;
     var chip = root.querySelector('#authchip');
     var qtxt = '';
-    if (state.ok && state.user.role === 'teacher' && state.quota) qtxt = ' · ⬇ ' + state.quota.left + '/' + state.quota.limit + (state.quota.left === 0 && state.quota.resetsAt ? ' (' + untilTxt(state.quota.resetsAt) + ')' : '');
-    if (state.ok) chip.innerHTML = '<span>👤 ' + esc2(state.user.name) + ' · ' + state.user.role + qtxt + '</span><button id="authout">Sign out</button>';
+    if (state.ok && state.user.role === 'teacher' && state.quota) qtxt = ' · downloads ' + state.quota.left + '/' + state.quota.limit + (state.quota.left === 0 && state.quota.resetsAt ? ' (' + untilTxt(state.quota.resetsAt) + ')' : '');
+    if (state.ok) chip.innerHTML = '<span>' + esc2(state.user.name) + ' · ' + state.user.role + qtxt + '</span><button id="authout">Sign out</button>';
     else if (state.failOpen) chip.innerHTML = '';
-    else chip.innerHTML = '<span>' + (IS_LAB ? '🎁 Forward pass is free' : '🔒 Sign in') + '</span><button class="p" id="authin">Sign in</button>';
+    else chip.innerHTML = '<span>' + (IS_LAB ? 'Forward pass is free' : 'UOL sign-in') + '</span><button class="p" id="authin">Sign in</button>';
     var o = chip.querySelector('#authout'); if (o) o.onclick = signOut; var i = chip.querySelector('#authin'); if (i) i.onclick = function () { openModal(); };
     if (state.ok) closeModal();
     else if (state.msg && state.ready) openModal();
     if (IS_LAB) {
-      if (!state.ok && state.ready && !state.failOpen && !bar) { bar = document.createElement('div'); bar.id = 'authbar'; bar.innerHTML = '<span>🎁 <b>The start of the forward pass is free.</b> Sign in with your UOL Google account to continue and to use backpropagation, training and everything else.</span><button>Sign in</button>'; bar.querySelector('button').onclick = function () { openModal(); }; document.body.insertBefore(bar, document.body.firstChild); }
+      if (!state.ok && state.ready && !state.failOpen && !bar) { bar = document.createElement('div'); bar.id = 'authbar'; bar.innerHTML = '<span><b>The start of the forward pass is free.</b> Sign in with your UOL Google account to continue and to use backpropagation, training and everything else.</span><button>Sign in</button>'; bar.querySelector('button').onclick = function () { openModal(); }; document.body.insertBefore(bar, document.body.firstChild); }
       if ((state.ok || state.failOpen) && bar) { bar.remove(); bar = null; }
     }
   }

@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /ahsaanlabs/admin.html
+Sitemap: https://asifahsaan.github.io/ahsaanlabs/sitemap.xml

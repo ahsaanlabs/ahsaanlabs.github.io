@@ -60,5 +60,21 @@ service cloud.firestore {
       allow create, update: if id.size() >= 16 && id.size() <= 64
         && request.resource.data.keys().hasOnly(['firstSeen','lastSeen','lab']);
     }
+
+    // lab-update subscribers (home page form). Doc id = the email itself, so one doc per address.
+    // Anyone may add or refresh their own entry; only the admin can read, change status or delete.
+    match /subscribers/{email} {
+      allow read, delete: if isAdmin();
+      allow create, update: if (isAdmin() && request.resource.data.keys().hasOnly(['email','source','status','consent','ts','note']))
+        || (request.resource.data.keys().hasOnly(['email','source','status','consent','ts'])
+        && request.resource.data.email == email
+        && email.size() <= 120
+        && email.matches('^[^ @/]+@[^ @/]+[.][^ @/]{2,}$')
+        && request.resource.data.source is string && request.resource.data.source.size() <= 20
+        && request.resource.data.status == 'pending'
+        && request.resource.data.consent == true
+        && request.resource.data.ts == request.time
+        && (resource == null || resource.data.status == 'pending'));
+    }
   }
 }

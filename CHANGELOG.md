@@ -1,0 +1,25 @@
+# Changelog
+
+## Unreleased (branch `ahsaan-labs-v2`)
+### Added
+- New home page: "Intelligence, Made Visible." with a live 2-2-1 neural network (real forward pass, editable inputs and weights, equation inspector), lab catalogue with objectives, level, time and maths, the 7-step Ahsaan learning framework, applications, founder story, community, What's New, and a full footer.
+- Design tokens (`assets/tokens.css`), site styles and script; dark and light themes; mobile menu.
+- Lab-update subscription: emails stored in Firestore `subscribers` with consent. No emails are sent yet.
+- Admin dashboard: subscribers table and CSV export.
+- Terms of Use page; redesigned Privacy Policy (now covers subscriptions).
+- SEO: meta descriptions, canonical URLs, Open Graph/Twitter tags, JSON-LD, `sitemap.xml`, social preview image.
+- Docs: `AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `BRAND_GUIDELINES.md`, `MEDIA_REQUIREMENTS.md`, `PERFORMANCE_REPORT.md`.
+### Changed
+- Sign-in pop-up, bar and chip: no emoji; the chip is hidden on the home page.
+
+## 2026-11-29
+- Removed the privacy note from the sign-in pop-up.
+
+## 2026-11-24
+- CNN Architecture Builder.
+- Neural Network lab: modern step-by-step diagram; segmented controls in all labs.
+
+## 2026-11-23
+- Neural Network Architecture tab.
+- UOL Google sign-in, usage stats, admin dashboard, teacher download limits, guest limit (first 70 % of the forward pass).
+- Ahsaan Labs launched with the Neural Network, CNN, RNN and LSTM/GRU labs.
