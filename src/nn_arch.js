@@ -77,14 +77,87 @@
   const chip = (t, x, y, anc, rv) => NA.vals && !(NA.g.on && NA.g.back) ? chipH(t, x, y, anc, V(rv), false) : '';
   const gchip = (t, x, y, anc, rb) => NA.g.on && NA.g.back ? chipH(t, x, y, anc, VB(rb), true) : '';
   const PT = (nm, title, inner, ex = '') => `<g class="part ${ex}${NA.sel === nm && !NA.g.on ? ' sel' : ''}" data-p="${nm}"><title>${title}</title>${inner}</g>`;
-  /* ---------- layout (adapts to the size of the network) ---------- */
-  function layout() {
-    const I = info(), { sz, L } = I, lv = level(), maxN = Math.max(...sz);
-    const P = [{ PW: 52, PH: 52, gap: 164, sp: L >= 3 ? 260 : 310, tail: 200 }, { PW: 42, PH: 42, gap: 100, sp: 230, tail: 160 }, { PW: 34, PH: 34, gap: 66, sp: 200, tail: 130 }][lv];
-    const VH = Math.max(380, maxN * P.gap + 110), X0 = 70, cx = [X0]; for (let l = 1; l <= L; l++) cx[l] = X0 + l * P.sp;
-    const y = (l, j) => VH / 2 + (j - (sz[l] - 1) / 2) * P.gap, LX = cx[L] + P.PW / 2 + P.tail;
-    return Object.assign(I, P, { lv, VH, cx, y, LX, WD: LX + 120 });
+  /* ---------- layout (adapts to the size of the network) ----------
+     Spacing grows until every value has a free spot: first the rows get enough room for
+     everything drawn around a neuron, then weight chips are placed on their own edge,
+     preferring the source side, without touching any other box. If a network is too dense
+     for that, weights move to hover tooltips and a table (G.hideW). */
+  const LCACHE = {};
+  const chipW = chars => chars * 6.3 + 12;
+  const hits = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  function placeW(G, mode, wChars, bh) {
+    const { sz, L, cx, y, PW, lv } = G, R = PW / 2, fixed = [], ww = chipW(wChars);
+    for (let l = 0; l <= L; l++) for (let j = 0; j < sz[l]; j++) {
+      const x = cx[l], yy = y(l, j);
+      fixed.push([x - R - 3, yy - R - 3, x + R + 3, yy + R + 3]);
+      if (l === 0) continue;
+      const half = Math.max(32, actLabel(l).length * 7.5 + 16) / 2, vw = chipW(wChars);
+      fixed.push([x - half - 6 - vw, yy - R - 30, x + half + 6 + vw, yy - R - 4]);       /* z | function | a */
+      fixed.push([x - 48, yy + R + 5, x + 48, yy + R + 28]);                             /* bias */
+      if (mode === 'step') fixed.push([x - 50, yy + R + 31, x + 50, yy + R + 78]);       /* gradients */
+    }
+    const edges = [];
+    for (let l = 1; l <= L; l++) for (let j = 0; j < sz[l]; j++) for (let i = 0; i < sz[l - 1]; i++) {
+      const sx = cx[l - 1], sy = y(l - 1, i), tx = cx[l], ty = y(l, j);
+      edges.push({ l, j, i, sx, sy, tx, ty, steep: Math.abs(ty - sy) });
+    }
+    const orders = [edges, edges.slice().reverse(), edges.slice().sort((a, b) => b.steep - a.steep), edges.slice().sort((a, b) => a.steep - b.steep)];
+    const TS = []; for (let q = .16; q <= .845; q += .02) TS.push(q);
+    for (const order of orders) {
+      const used = [], pos = {}; let ok = true;
+      for (const e of order) {
+        let found = null;
+        for (const q of TS) {
+          const px = e.sx + (e.tx - e.sx) * q, py = e.sy + (e.ty - e.sy) * q;
+          const box = [px - ww / 2 - 2, py - bh / 2 - 1, px + ww / 2 + 2, py + bh / 2 + 1];
+          if (box[1] < 50 || fixed.some(f => hits(box, f)) || used.some(f => hits(box, f))) continue;
+          found = { x: px, y: py }; used.push(box); break;
+        }
+        if (!found) { ok = false; break; }
+        pos[e.l + ':' + e.j + ':' + e.i] = found;
+      }
+      if (ok) return pos;
+    }
+    return null;
   }
+  function layout(mode) {
+    mode = mode || 'arch';
+    const I = info(), { sz, L, cfg } = I, lv = level(), maxN = Math.max(...sz);
+    let longest = 6; cfg.W.forEach(a => a.forEach(r => r.forEach(w => { longest = Math.max(longest, NF(w).length); })));
+    const wChars = Math.max(11, String(I.W).length + 3 + Math.min(longest, 8));
+    const key = mode + '|' + sz.join('-') + '|' + cfg.act + '|' + cfg.out + '|' + wChars;
+    let base = LCACHE[key];
+    if (!base) {
+      const R = [26, 21, 17][lv];
+      /* vertical room per neuron: value row above, bias below, and (step tab) two gradient chips */
+      const need = lv === 2 ? 66 : mode === 'step' ? 2 * R + 112 : 2 * R + 66;
+      const gap0 = lv === 2 ? 66 : Math.max(need, lv === 0 ? 164 : need);
+      const sp0 = lv === 0 ? (L >= 3 ? 270 : 310) : lv === 1 ? 300 : 200;
+      const bh = (mode === 'step' || lv === 0) ? 41 : 20; /* weight chip, plus its gradient under it */
+      const tail = [200, 160, 130][lv];
+      const mk = (sp, gap) => {
+        const P = { PW: 2 * R, PH: 2 * R, gap, sp, tail };
+        const VH = Math.max(380, maxN * gap + 110), X0 = 70, cx = [X0]; for (let l = 1; l <= L; l++) cx[l] = X0 + l * sp;
+        const y = (l, j) => VH / 2 + (j - (sz[l] - 1) / 2) * gap, LX = cx[L] + R + tail;
+        return Object.assign({ sz, L }, P, { lv, VH, cx, y, LX, WD: LX + 120 });
+      };
+      if (lv < 2) {
+        outer: for (let grow = 0; grow <= 3; grow++) for (let extra = 0; extra <= 260; extra += 20) {
+          const G = mk(sp0 + extra, gap0 + grow * 24), pos = placeW(G, mode, wChars, bh);
+          if (pos) { base = Object.assign(G, { wpos: pos, bh, hideW: false }); break outer; }
+        }
+      }
+      if (!base) base = Object.assign(mk(sp0, gap0), { wpos: {}, bh, hideW: true });
+      LCACHE[key] = base;
+    }
+    return Object.assign({}, base, I);
+  }
+  /* an edge runs from the rim of one node to the rim of the next, so arrowheads do not pile up */
+  function rim(sx, sy, tx, ty, R) {
+    const len = Math.hypot(tx - sx, ty - sy) || 1, ux = (tx - sx) / len, uy = (ty - sy) / len;
+    return [sx + ux * R, sy + uy * R, tx - ux * (R + 2), ty - uy * (R + 2)];
+  }
+  const MARK = (id, c) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,1.2L10,5L0,8.8z" fill="${c}"/></marker>`;
   function neuronSVG(G, l, j, rvz, rva) {
     const { cfg, nIdx, cx, y, PW, lv, L } = G, n = nIdx[l][j], yy = y(l, j), R = PW / 2, m = NA.m, isOut = l === L, zv = m.z[l - 1][j], av = m.a[l][j], x = cx[l];
     const fs = lv === 0 ? 14 : lv === 1 ? 12.5 : 11, cy = yy - R - 17;
@@ -95,13 +168,14 @@
       s += chipH(`z${n}=${NF(zv)}`, x - bw / 2 - 5, cy + 4, 'end', V(rvz), false);
       s += chipH(`${isOut ? 'ŷ' + (j + 1) : 'a' + n}=${NF(av)}`, x + bw / 2 + 5, cy + 4, 'start', V(rva), false);
     }
-    if (lv === 0) s += chip(`b${n}=${NF(cfg.b[l - 1][j])}`, x, yy + R + 20, 'middle', rvz);
+    if (lv < 2) s += chip(`b${n}=${NF(cfg.b[l - 1][j])}`, x, yy + R + 20, 'middle', rvz);
     return s;
   }
   function draw() {
-    const G = layout(), { cfg, sz, L, nIdx, wIdx, cx, y, LX, PW, PH, lv } = G, m = NA.m, gr = NA.gr, bk = NA.g.on && NA.g.back, F = fwdSteps(), RV = F.rv;
+    const G = layout('arch'), { cfg, sz, L, nIdx, wIdx, cx, y, LX, PW, PH, lv } = G, m = NA.m, gr = NA.gr, bk = NA.g.on && NA.g.back, F = fwdSteps(), RV = F.rv;
     const BW = bk ? bwdSteps() : null, gid = (type, l) => { const st = BW.find(x => x.key[0] === type && (type === 'dy' || x.key[1] === l)); return st ? st.id : 0; };
     const ir = PW / 2;
+    let wchips = '';
     let s = '', mxw = .05; cfg.W.forEach(a => a.forEach(r => r.forEach(w => { mxw = Math.max(mxw, Math.abs(w)); })));
     const hdr = (l) => l === 0 ? 'INPUT' : l === L ? 'OUTPUT' : (sz.length > 3 ? 'HIDDEN ' + l : 'HIDDEN');
     for (let l = 0; l <= L; l++) s += `<text class="zl" x="${cx[l]}" y="26" text-anchor="middle">${hdr(l)}</text><text class="ntag" x="${cx[l]}" y="42" text-anchor="middle">${sz[l]} neuron${sz[l] > 1 ? 's' : ''}${l > 0 ? ' · ' + actName(l) : ''}</text>`;
@@ -109,12 +183,12 @@
     /* weights */
     for (let l = 1; l <= L; l++) for (let j = 0; j < sz[l]; j++) for (let i = 0; i < sz[l - 1]; i++) {
       const k = wIdx[l][j][i], w = cfg.W[l - 1][j][i], rvz = RV.z[l][j];
-      const x1 = l === 1 ? cx[0] + ir : cx[l - 1] + PW / 2, y1 = y(l - 1, i), x2 = cx[l] - PW / 2, y2 = y(l, j);
-      const dx = x2 - x1, dy = y2 - y1, wd = (lv === 2 ? .8 : 1.2) + (lv === 2 ? 2.2 : 3.6) * Math.abs(w) / mxw, col = w >= 0 ? 'p' : 'n';
-      const len = Math.hypot(dx, dy) || 1, dd0 = (l === 1 ? 50 : 84) + (j % 2) * 30, dd = Math.min(len * .7, (l > 1 && dy < 0) ? Math.max(dd0, (130 - PW / 2) / Math.max(.2, dx / len)) : dd0), px = x1 + dx / len * dd, py = y1 + dy / len * dd;
-      const showChip = lv === 0 || (lv === 1 && (NA.sel === 'w' + k || V(rvz) === 'enter'));
-      s += PT('w' + k, `weight w${k}`, Hit([[x1, y1], [x2, y2]], rvz) + Ln([[x1, y1], [x2 - 2, y2]], col, rvz, wd, lv < 2, .85) + (showChip ? chip(`w${k}=${NF(w)}`, px, py + 4, 'middle', rvz) : ''));
-      if (bk) { const rb = gid('dw', l); s += Gr([[x2 - 6, y2 + 6], [x1 + 6, y1 + 6]], rb, lv === 2 ? 1.6 : 2.4); if (lv === 0) s += gchip(`dw${k} = ${NF(gr.dW[l - 1][j][i])}`, px, py + 26, 'middle', rb); }
+      const [x1, y1, x2, y2] = rim(cx[l - 1], y(l - 1, i), cx[l], y(l, j), ir);
+      const wd = (lv === 2 ? .7 : 1) + (lv === 2 ? 1.4 : 2.2) * Math.abs(w) / mxw, col = w >= 0 ? 'p' : 'n';
+      const at = G.wpos[l + ':' + j + ':' + i], ty = at ? at.y - G.bh / 2 + 13 : 0;
+      s += PT('w' + k, `weight w${k} = ${NF(w)}`, Hit([[x1, y1], [x2, y2]], rvz) + Ln([[x1, y1], [x2, y2]], col, rvz, wd, lv < 2, .75));
+      if (at) wchips += PT('w' + k, `weight w${k} = ${NF(w)}`, chip(`w${k}=${NF(w)}`, at.x, ty, 'middle', rvz));
+      if (bk) { const rb = gid('dw', l); s += Gr([[x2 - 4, y2 + 5], [x1 + 4, y1 + 5]], rb, lv === 2 ? 1.4 : 2); if (at && lv === 0) wchips += gchip(`dw${k}=${NF(gr.dW[l - 1][j][i])}`, at.x, ty + (NA.vals ? 21 : 0), 'middle', rb); }
     }
     /* inputs */
     for (let i = 0; i < sz[0]; i++) s += PT('x', `input x${i + 1}`, `<g class="nd ${V(RV.x)}"><circle cx="${cx[0]}" cy="${y(0, i)}" r="${ir}" fill="${AC.x}" stroke="#fff" stroke-width="3"/><text x="${cx[0]}" y="${y(0, i) - 2}" text-anchor="middle" font-size="${lv === 2 ? 10 : 12}" font-weight="700" fill="#fff">x${i + 1}</text><text x="${cx[0]}" y="${y(0, i) + 11}" text-anchor="middle" font-size="${lv === 2 ? 8.5 : 10}" fill="#E2E8F0" class="tnum">${NF(cfg.x[i])}</text></g>`);
@@ -135,8 +209,8 @@
     const tt = `t = [${short(cfg.t, 4)}]`;
     s += PT('tg', 'the target', Ln([[LX, yt - 22], [LX, yl + lr + 4]], 'e', RV.tg, 2.2) + `<g class="nd ${V(RV.tg)}"><rect x="${LX - 52}" y="${yt - 20}" width="104" height="40" rx="12" fill="${AC.x}" stroke="#fff" stroke-width="3"/><text x="${LX}" y="${yt + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">target t</text></g>` + chip(tt, LX, yt + 40, 'middle', RV.tg));
     if (bk) { const rb = gid('dy', 0); s += Gr([[LX - lr - 4, yl + 12], [cx[L] + PW / 2 + 8, sz[L] > 12 ? yl + 12 : y(L, Math.floor((sz[L] - 1) / 2)) + 12]], rb, 3); }
-    const defs = `<defs>${Object.entries(MKS).map(([k, c]) => `<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
-    return { W: G.WD, H: G.VH, html: defs + s };
+    const defs = `<defs>${Object.entries(MKS).map(([k, c]) => MARK('ah-' + k, c)).join('')}</defs>`;
+    return { W: G.WD, H: G.VH, html: defs + s + wchips };
   }
   /* ---------- explanations ---------- */
   const bmc = v => R`\begin{bmatrix}${v.map(NF).join(R` \\ `)}\end{bmatrix}`;
@@ -277,12 +351,25 @@
     $('#a-info').innerHTML = gd ? guidedHTML() : (NA.sel ? nInfo(NA.sel) + (INS(NA.sel) ? `<button class="btn lookb" data-look="${NA.sel}">🔍 Look inside this ${NA.sel === 'loss' ? 'part' : 'node'}</button>` : '') : `<h3>Click any part</h3><p class="note">Every shape is clickable: the inputs, the weights, the round neuron nodes, the target and the loss. Click a neuron to look inside it.</p><p class="note">Press <b>▶ Forward, step by step</b> to build the network ${info().N <= 8 ? 'one neuron at a time' : 'one layer at a time'}, or <b>◀ Backward</b> to watch the error flow back.</p>`);
     root.classList.toggle('guided', gd);
   }
-  function fit(W, H) { W = W || NA._W || 960; H = H || NA._H || 480; const w = ($('#a-wrap') && $('#a-wrap').clientWidth) || 900, hh = Math.max(360, innerHeight - 250); return Math.max(.2, Math.min(1.25, (w - 8) / W, hh / H)); }
+  function fit(W, H) { W = W || NA._W || 960; H = H || NA._H || 480; const w = ($('#a-wrap') && $('#a-wrap').clientWidth) || 900, hh = Math.max(360, innerHeight - 250); return Math.max(.2, Math.min(1.25, (w - 16) / W, hh / H)); }
 
   /* ================= Step-by-step tab: same modern design, driven by the step engine ================= */
-  function stepLayout() { const G = layout(); NL = G.L; return G; }
+  /* dense networks: the numbers move to a table under the diagram */
+  function weightTable(G, th) {
+    const svg = document.getElementById('svg'); if (!svg) return;
+    const stage = svg.parentElement; let box = document.getElementById('wtable');
+    if (!G.hideW) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('details'); box.id = 'wtable'; box.className = 'edit'; box.open = false; stage.parentNode.insertBefore(box, stage.nextSibling); }
+    let rows = '';
+    for (let l = 1; l <= G.L; l++) for (let j = 0; j < G.sz[l]; j++) {
+      const n = G.nIdx[l][j];
+      rows += `<tr><td><b>z${n}</b> (layer ${l})</td><td>${th.W[l - 1][j].map((w, i) => `w${G.wIdx[l][j][i]}=${NF(w)}`).join(' &nbsp; ')}</td><td>b${n}=${NF(th.b[l - 1][j])}</td></tr>`;
+    }
+    box.innerHTML = `<summary>Weights and biases (this network is too dense to label every line; hover a line to see its weight)</summary><div style="overflow:auto;max-height:340px"><table style="border-collapse:collapse;font:13px/1.7 inherit;font-variant-numeric:tabular-nums;margin-top:8px;width:100%"><tr><th align="left">Neuron</th><th align="left">Incoming weights</th><th align="left">Bias</th></tr>${rows}</table></div>`;
+  }
+  function stepLayout() { const G = layout('step'); NL = G.L; return G; }
   function stepDiagram() {
-    const G = layout(), { cfg, sz, L, nIdx, wIdx, cx, y, LX, PW, lv } = G, R = PW / 2, i = S.i, cur = steps[i], cs = cum(i), back = cur.ph === 'B';
+    const G = layout('step'), { cfg, sz, L, nIdx, wIdx, cx, y, LX, PW, lv } = G, R = PW / 2, i = S.i, cur = steps[i], cs = cum(i), back = cur.ph === 'B';
     const bw = backward(cfg), g = bw.g, m = bw.m, cfg1 = apply(cfg, g, cfg.eta), m1 = forward(cfg1), th = cs.upd ? cfg1 : cfg, M = cs.check ? m1 : m, showG = !cs.check;
     const act = { n: new Set(cur.act.n), e: new Set(cur.act.e) }, opsE = cur.ops && cur.ops.edges, opsN = cur.ops && cur.ops.nodes;
     const mk = new Map(), marker = c => { if (!mk.has(c)) mk.set(c, 'sm' + mk.size); return mk.get(c); };
@@ -295,19 +382,21 @@
       return `<path class="ln${active ? ' enter' : ''}" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}" stroke-linecap="round"${arrow ? ` marker-end="url(#${marker(col)})"` : ''}/>` + (active ? `<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${wd}" stroke-linecap="round"/>` : '');
     };
     let chips = '';
-    /* weights */
+    /* weights: every weight keeps its value; its gradient appears right under it */
     for (let l = 1; l <= L; l++) for (let j = 0; j < sz[l]; j++) for (let ii = 0; ii < sz[l - 1]; ii++) {
       const id = `e:${l}:${j}:${ii}`, w = th.W[l - 1][j][ii];
-      const x1 = cx[l - 1] + R, y1 = y(l - 1, ii), x2 = cx[l] - R, y2 = y(l, j), dx = x2 - x1, dy = y2 - y1;
-      let col = w >= 0 ? AC.pos : AC.neg, wd = (lv === 2 ? .8 : 1.2) + (lv === 2 ? 2.2 : 3.6) * Math.abs(w) / mxw, op;
+      const [x1, y1, x2, y2] = rim(cx[l - 1], y(l - 1, ii), cx[l], y(l, j), R);
+      let col = w >= 0 ? AC.pos : AC.neg, wd = (lv === 2 ? .7 : 1) + (lv === 2 ? 1.4 : 2.2) * Math.abs(w) / mxw, op;
       const a = act.e.has(id);
-      if (a) { if (back) col = ERR; op = 1; wd += 1.6; } else if (cs.de.has(id) || cs.upd) op = .8; else op = .25;
-      const eo = opsE && opsE[id]; if (eo) { col = eo; op = 1; wd = Math.max(wd, 4.5); } else if (opsE) op = Math.min(op, .12);
-      s += edge(x1, y1, x2 - 2, y2, col, wd, op, a, a && back, lv < 2);
-      const len = Math.hypot(dx, dy) || 1, dd0 = (l === 1 ? 50 : 84) + (j % 2) * 30, dd = Math.min(len * .7, (l > 1 && dy < 0) ? Math.max(dd0, (130 - R) / Math.max(.2, dx / len)) : dd0), px = x1 + dx / len * dd, py = y1 + dy / len * dd;
-      const showC = lv === 0 || (lv === 1 && (a || eo));
-      if (showC) chips += chipH(`${tWshort(l, j, ii)}=${NF(w)}`, px, py + 4, 'middle', (a ? 'chip-ac ' : '') + (op < .5 ? 'chip-dim' : ''), false);
-      const gk = `gw:${l}:${j}:${ii}`; if (showG && cs.gw.has(gk) && (lv === 0 || a)) { const dg2 = Math.min(len * .92, dy > 12 ? Math.max(dd + 72, len * .6) : Math.max(dd + 72, len - 80)); chips += chipH(`d${tWshort(l, j, ii)}=${NF(g.dW[l - 1][j][ii])}`, x1 + dx / len * dg2, y1 + dy / len * dg2 + 4, 'middle', '', true); }
+      if (a) { if (back) col = ERR; op = 1; wd += 1.2; } else if (cs.de.has(id) || cs.upd) op = .75; else op = .25;
+      const eo = opsE && opsE[id]; if (eo) { col = eo; op = 1; wd = Math.max(wd, 3.6); } else if (opsE) op = Math.min(op, .12);
+      s += `<g><title>${tWshort(l, j, ii)} = ${NF(w)}</title>` + edge(x1, y1, x2, y2, col, wd, op, a, a && back, lv < 2) + `<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="rgba(0,0,0,0)" stroke-width="9" style="pointer-events:stroke"/></g>`;
+      const at = G.wpos[l + ':' + j + ':' + ii];
+      if (at) {
+        const ty = at.y - G.bh / 2 + 13;
+        chips += chipH(`${tWshort(l, j, ii)}=${NF(w)}`, at.x, ty, 'middle', (a || eo ? 'chip-ac ' : '') + (!a && !eo && opsE ? 'chip-dim' : ''), false);
+        if (showG && cs.gw.has(`gw:${l}:${j}:${ii}`)) chips += chipH(`d${tWshort(l, j, ii)}=${NF(g.dW[l - 1][j][ii])}`, at.x, ty + 21, 'middle', '', true);
+      }
     }
     /* inputs */
     for (let ii = 0; ii < sz[0]; ii++) {
@@ -327,7 +416,7 @@
         if (zs) chips += chipH(`z${n}=${NF(M.z[l - 1][j])}`, x - bwid / 2 - 5, cy + 4, 'end', a && !as ? 'chip-ac' : '', false);
         if (as) chips += chipH(`${isOut ? 'ŷ' + (j + 1) : 'a' + n}=${NF(M.a[l][j])}`, x + bwid / 2 + 5, cy + 4, 'start', a ? 'chip-ac' : '', false);
       }
-      if (lv === 0) chips += chipH(`b${n}=${NF(th.b[l - 1][j])}`, x, yy + R + 20, 'middle', '', false);
+      if (lv < 2) chips += chipH(`b${n}=${NF(th.b[l - 1][j])}`, x, yy + R + 20, 'middle', '', false);
       if (showG && lv < 2) {
         if (cs.gv.has(`da:${l}:${j}`)) chips += chipH(`${isOut ? 'δŷ' + (j + 1) : 'δa' + n}=${NF(g.da[l][j])}`, x, yy + R + 46, 'middle', '', true);
         if (cs.gv.has(`dz:${l}:${j}`)) chips += chipH(`δz${n}=${NF(g.dz[l - 1][j])}`, x, yy + R + 70, 'middle', '', true);
@@ -336,7 +425,7 @@
     /* loss and target */
     const yl = G.VH / 2, lr = lv === 2 ? 22 : 26, yt = yl + (lv === 2 ? 90 : 112);
     for (let k = 0; k < sz[L]; k++) {
-      const id = `eL:${k}`, a = act.e.has(id), op = a ? 1 : (cs.de.has(id) ? .8 : .25), x1 = cx[L] + R, y1 = y(L, k), x2 = LX - lr - 2, y2 = yl + (k - (sz[L] - 1) / 2) * 3;
+      const id = `eL:${k}`, a = act.e.has(id), op = a ? 1 : (cs.de.has(id) ? .8 : .25), [x1, y1, x2, y2] = rim(cx[L], y(L, k), LX, yl + (k - (sz[L] - 1) / 2) * 3, R);
       s += edge(x1, y1, x2, y2, back && a ? ERR : AC.loss, 2.4, op, a, a && back, lv < 2);
     }
     const ln = act.n.has('n:loss'), lno = opsN && opsN['n:loss'], lv_ = cs.vis.has('L');
@@ -344,7 +433,8 @@
     if (lv_) chips += chipH(`L=${NF(M.L)}`, LX, yl - lr - 14, 'middle', '', false);
     s += `<line x1="${LX}" x2="${LX}" y1="${yt - 22}" y2="${yl + lr + 4}" stroke="#334155" stroke-width="2" stroke-opacity=".5"/><g class="nd"><rect x="${LX - 52}" y="${yt - 20}" width="104" height="40" rx="12" fill="${AC.x}" stroke="#fff" stroke-width="3"/><text x="${LX}" y="${yt + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">target t</text></g>`;
     chips += chipH(`t = [${short(cfg.t, 4)}]`, LX, yt + 40, 'middle', '', false);
-    const defs = `<defs>${[...mk].map(([c, id]) => `<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
+    const defs = `<defs>${[...mk].map(([c, id]) => MARK(id, c)).join('')}</defs>`;
+    weightTable(G, th);
     return { W: G.WD, H: G.VH, html: defs + s + chips };
   }
   window.stepLayout = stepLayout; window.stepDiagram = stepDiagram;

@@ -81,7 +81,7 @@ function archSVG(){
   times.forEach((t,n)=>{const exp=A.mode==='cell'||A.open.has(t),left=n===0,right=n===times.length-1,w=exp?880:240;
     body+=exp?expCell(t,off,left,right,A.mode==='time'):cmpCell(t,off,left,right);off+=w;});
   const W=off+50,Hh=470;
-  const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
+  const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="9.5" markerHeight="9.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
   return{W,H:Hh,html:`${defs}${body}`};
 }
 function archInfo(nm,t,noHead){

@@ -104,7 +104,7 @@ function archRSVG(){
     if(prev){body+=`<path class="ln" d="M${prev} 70 L${prev+30} 70 L${prev+30} 250 L${off+(exp?0:0)} 250" fill="none" stroke="${AC.h}" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah-h)"/>`;}
     body+=exp?expRCell(t,off,left,right,RA.mode==='time'):cmpRCell(t,off,left,right);prev=off+w;off+=w+60;});
   const W=off+10,Hh=490;
-  const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
+  const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="9.5" markerHeight="9.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
   return{W,H:Hh,html:`${defs}${body}`};
 }
 /* ---------- explanations of the parts (side panel) ---------- */

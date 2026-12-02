@@ -877,11 +877,11 @@ function makeLayout(){
   for(let tt=1;tt<=T;tt++){const o=outs.includes(tt-1),cx=box[`x${tt}`].cx;
     A(`a:xg:${tt}`,cx,rowY.x-2,cx,rowY[botG]+c+3,tt===1?'x':'',cx+5,(rowY.x+rowY[botG]+c)/2);
     const hb=box[`h${tt-1}`]||box.h0;A(`a:hg:${tt}`,hb.x+hb.w,rowY.h+c+2,box[`${topG}${tt}`].x,rowY[topG]-2,'',0,0);
-    if(lstm){A(`a:gc:${tt}`,cx,rowY[topG]-2,cx,rowY.c+c+3,'',0,0);A(`a:cc:${tt}`,(box[`c${tt-1}`]||box.c0).x+(box[`c${tt-1}`]||box.c0).w+1,rowY.c+c/2,box[`c${tt}`].x-2,rowY.c+c/2,tt===1?'c highway':'',(box[`c${tt-1}`]||box.c0).x+(box[`c${tt-1}`]||box.c0).w+4,rowY.c+c/2-5);A(`a:ch:${tt}`,cx,rowY.c-2,cx,rowY.h+c+3,'',0,0);}
+    if(lstm){A(`a:gc:${tt}`,cx,rowY[topG]-2,cx,rowY.c+c+3,'',0,0);A(`a:cc:${tt}`,(box[`c${tt-1}`]||box.c0).x+(box[`c${tt-1}`]||box.c0).w+1,rowY.c+c/2,box[`c${tt}`].x-2,rowY.c+c/2,tt===1?'c highway':'',(box[`c${tt-1}`]||box.c0).x,rowY.c+c+12);A(`a:ch:${tt}`,cx,rowY.c-2,cx,rowY.h+c+3,'',0,0);}
     else{A(`a:gh:${tt}`,cx,rowY[topG]-2,cx,rowY.h+c+3,'',0,0);const pb=box[`h${tt-1}`]||box.h0;A(`a:hh:${tt}`,pb.x+pb.w+1,rowY.h+c/2,box[`h${tt}`].x-2,rowY.h+c/2,tt===1?'h highway':'',pb.x+pb.w+4,rowY.h+c/2-5);}
     if(o){A(`a:hu:${tt}`,cx,rowY.h-2,cx,rowY.u+c+3,'','','');A(`a:uy:${tt}`,cx,rowY.u-2,cx,rowY.y+c+3,'','','');A(`a:yl:${tt}`,cx,rowY.y-2,cx,rowY.l+c+3,'','','');}}
   const svg=$('#svg'),VWd=Math.max(1000,colX(T+1)+md*c+40);svg.setAttribute('viewBox',`0 0 ${VWd} ${VH}`);
-  let h=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a929a"/></marker></defs>`;
+  let h=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a929a"/></marker></defs>`;
   for(const t of texts)h+=`<text x="${t.x}" y="${t.y}" text-anchor="${t.a}" font-size="${t.s||(t.b?12:10.5)}" fill="${t.col||(t.b?'#444':'#6b7280')}" font-weight="${t.b?700:400}">${esc(t.t)}</text>`;
   h+='<g id="arrg">';for(const a of arrows)h+=`<line class="arr" id="${a.id}" x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round" marker-end="url(#ar)"/>${a.label?`<text x="${a.lx}" y="${a.ly}" font-size="9.5" fill="#115E59" font-weight="700">${esc(a.label)}</text>`:''}`;h+='</g>';
   for(const [key,r] of Object.entries(geo))h+=`<g class="cell" data-k="${key}"><title></title><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"/><text class="tv" x="${r.x+r.w/2}" y="${r.y+r.h/2}" text-anchor="middle" font-size="${Math.max(7.5,c*.32)}"></text><text class="tg" x="${r.x+r.w/2}" y="${r.y+r.h-Math.max(2,c*.09)}" text-anchor="middle" font-size="${Math.max(6.5,c*.25)}" fill="#C0392B" font-weight="700"></text></g>`;
@@ -1077,7 +1077,7 @@ function archSVG(){
   times.forEach((t,n)=>{const exp=A.mode==='cell'||A.open.has(t),left=n===0,right=n===times.length-1,w=exp?880:240;
     body+=exp?expCell(t,off,left,right,A.mode==='time'):cmpCell(t,off,left,right);off+=w;});
   const W=off+50,Hh=470;
-  const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
+  const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="9.5" markerHeight="9.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
   return{W,H:Hh,html:`${defs}${body}`};
 }
 function archInfo(nm,t,noHead){
