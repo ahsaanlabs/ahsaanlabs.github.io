@@ -284,9 +284,6 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .tg-card{position:fixed;z-index:2147480002;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:#0F1722;border-radius:16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);padding:18px 20px 16px;font:400 14.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;transition:top .28s ease,left .28s ease}
 .tg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .tg-count{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0D9488}
-.tg-lang{display:inline-flex;border:1px solid #E3E7EC;border-radius:999px;overflow:hidden}
-.tg-lang button{border:0;background:#fff;font:600 11.5px inherit;font-family:inherit;padding:4px 10px;cursor:pointer;color:#4A5666}
-.tg-lang button.on{background:#0D9488;color:#fff}
 .tg-card h4{margin:0 0 6px;font-size:18px;line-height:1.3}
 .tg-card p{margin:0}
 .tg-do{margin-top:10px;background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:8px 11px;font-weight:600;color:#115E59;font-size:13.5px}
@@ -314,8 +311,6 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @media(max-width:700px){.tg-card{left:12px!important;right:12px;width:auto;top:auto!important;bottom:12px;max-height:46vh}.tg-box{padding:24px 20px 18px}.tg-box h3{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.tg-dim,.tg-ring,.tg-card{transition:none}.tg-ring.click,.tg-box{animation:none}}
 @media print{.tg-dim,.tg-ring,.tg-card,.tg-hello,.tg-open{display:none!important}}
-.tg-hello .tg-lang button{border:0;border-radius:0;padding:5px 11px;font-size:11.5px}
-.tg-hello .tg-lang button.on{background:#0D9488;color:#fff}
 @media(min-width:701px){body.tg-stage #svg{max-height:max(260px,calc(100vh - 380px))}}
 /* keep the sign-in chip and bar out of the way while the tour or its pop-up is open */
 body.tg-live #authchip,body.tg-live #authbar{display:none!important}
@@ -1514,7 +1509,7 @@ init();
 /* ---------- guided tour engine (shared by labs) ----------
    LabTour.setup({id, name, prepare, steps}) shows the welcome pop-up (until the tour is
    finished or "Don't show this again" is ticked) and adds a "Tutorial" button to the header.
-   A step: {sel, title:[en,ur], text:[en,ur], click:true, act:[en,ur], lock:[en,ur], before(), wait} */
+   A step: {sel, title, text, click:true, act, lock, before(), wait} */
 (function () {
   'use strict';
   var store = {
@@ -1522,25 +1517,17 @@ init();
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
   };
   var UI = {
-    hello: ['Welcome to the {n}', '{n} mein khush amdeed'],
-    intro: ['New here? A short guided tour shows you where to click, what happens next and why. It takes about 3 minutes.', 'Pehli dafa aaye hain? Ek chhota guided tour batayega ke kahan click karna hai, phir kya hoga aur kyun. Lagbhag 3 minute lagte hain.'],
-    take: ['Take the tutorial', 'Tutorial shuru karein'], rec: ['Recommended', 'Behtar hai'],
-    own: ['Try on my own', 'Khud try karunga'], never: ["Don't show this again", 'Dobara na dikhayen'],
-    later: ['You can start it any time from the Tutorial button at the top.', 'Upar "Tutorial" button se kisi bhi waqt shuru kar sakte hain.'],
-    back: ['Back', 'Peeche'], next: ['Next', 'Agla'], done: ['Finish', 'Khatam'], skip: ['End tour', 'Tour band'],
-    skipStep: ['Skip step', 'Step chhorein'], step: ['Step {i} of {t}', 'Step {i} / {t}']
+    hello: 'Welcome to the {n}',
+    intro: 'New here? A short guided tour shows you where to click, what happens next and why. It takes about 3 minutes.',
+    take: 'Take the tutorial', rec: 'Recommended',
+    own: 'Try on my own', never: "Don't show this again",
+    later: 'You can start it any time from the Tutorial button at the top.',
+    back: 'Back', next: 'Next', done: 'Finish', skip: 'End tour',
+    skipStep: 'Skip step', step: 'Step {i} of {t}'
   };
-  var lang = store.get('al-tour-lang') === 'ur' ? 'ur' : 'en';
-  var tr = function (pair) { var v = typeof pair === 'function' ? pair() : pair; return v ? v[lang === 'ur' ? 1 : 0] : ''; };
+  var tr = function (v) { return (typeof v === 'function' ? v() : v) || ''; };
   var el = function (tag, cls, parent) { var n = document.createElement(tag); if (cls) n.className = cls; (parent || document.body).appendChild(n); return n; };
   var cfg = null, idx = 0, live = false, dims = [], ring = null, card = null, target = null, onClick = null, timer = null, shown = null;
-
-  function langBar() {
-    return '<span class="tg-lang" role="group" aria-label="Language"><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">English</button><button data-l="ur" class="' + (lang === 'ur' ? 'on' : '') + '">Roman Urdu</button></span>';
-  }
-  function bindLang(root, redraw) {
-    [].forEach.call(root.querySelectorAll('.tg-lang button'), function (b) { b.onclick = function () { lang = b.dataset.l; store.set('al-tour-lang', lang); redraw(); }; });
-  }
 
   /* ---- welcome pop-up ---- */
   function hello() {
@@ -1554,12 +1541,11 @@ init();
         '<h3>' + tr(UI.hello).replace('{n}', cfg.name) + '</h3><p>' + tr(UI.intro) + '</p>' +
         '<button class="pri tg-main">' + tr(UI.take) + '<span class="tg-rec">' + tr(UI.rec) + '</span></button>' +
         '<button class="tg-alt">' + tr(UI.own) + '</button>' +
-        '<div class="tg-foot"><label><input type="checkbox"' + (never ? ' checked' : '') + '> ' + tr(UI.never) + '</label>' + langBar() + '</div>' +
+        '<div class="tg-foot"><label><input type="checkbox"' + (never ? ' checked' : '') + '> ' + tr(UI.never) + '</label>' + '</div>' +
         '<div class="tg-foot" style="justify-content:center;margin-top:10px;font-size:12px">' + tr(UI.later) + '</div>';
       box.querySelector('input').onchange = function (e) { never = e.target.checked; };
       box.querySelector('.tg-main').onclick = function () { close(); start(); };
       box.querySelector('.tg-alt').onclick = close;
-      bindLang(box, draw);
       box.querySelector('.tg-main').focus();
     }
     function close() { if (never) store.set('al-tour-' + cfg.id, 'never'); document.body.classList.remove('tg-live'); wrap.remove(); document.removeEventListener('keydown', esc, true); }
@@ -1598,7 +1584,7 @@ init();
   }
   function drawCard() {
     var s = cfg.steps[idx], n = cfg.steps.length, last = idx === n - 1, lock = s.lock ? tr(s.lock) : '';
-    card.innerHTML = '<div class="tg-top"><span class="tg-count">' + tr(UI.step).replace('{i}', idx + 1).replace('{t}', n) + '</span>' + langBar() + '</div>' +
+    card.innerHTML = '<div class="tg-top"><span class="tg-count">' + tr(UI.step).replace('{i}', idx + 1).replace('{t}', n) + '</span>' + '</div>' +
       '<h4>' + tr(s.title) + '</h4><p>' + tr(s.text) + '</p>' +
       (s.click && s.act ? '<div class="tg-do">👉 ' + tr(s.act) + '</div>' : '') +
       (lock ? '<div class="tg-lock">' + lock + '</div>' : '') +
@@ -1611,7 +1597,6 @@ init();
     card.querySelector('.b').onclick = function () { show(idx - 1); };
     card.querySelector('.n').onclick = function () { if (last) stop(true); else show(idx + 1); };
     if (s.extra) card.querySelector('.x').onclick = function () { stop(true); s.extra.run(); };
-    bindLang(card, function () { drawCard(); place(); });
     ring.classList.toggle('click', !!s.click);
   }
   function unhook() { if (onClick) { document.removeEventListener('click', onClick, true); onClick = null; } clearTimeout(timer); }
@@ -1671,11 +1656,11 @@ init();
   window.LabTour = { setup: setup, start: start, hello: hello, stop: stop, state: function () { return { live: live, i: idx, n: cfg ? cfg.steps.length : 0 }; } };
 })();
 
-/* ---------- Neural Network lab: tour steps (English, Roman Urdu) ---------- */
+/* ---------- Neural Network lab: tour steps ---------- */
 (function () {
   if (!window.LabTour) return;
   var guest = function () { var A = window.LabsAuth; return !!(A && A.enabled && !A.state.ok && !A.state.failOpen); };
-  var lockTab = function () { return guest() ? ['This tab opens after you sign in with your UOL account.', 'Yeh tab UOL account se sign in karne ke baad khulta hai.'] : null; };
+  var lockTab = function () { return guest() ? 'This tab opens after you sign in with your UOL account.' : null; };
   var hidePanel = function () { var p = document.getElementById('panel'); if (p && p.style.display !== 'none') closePanel(); };
   var showPanel = function () { var p = document.getElementById('panel'); if (p && p.style.display === 'none') openPanel(); };
   var base = function () { try { stopPlay(); } catch (e) { } if (tab !== 'step') setTab('step'); };
@@ -1683,71 +1668,66 @@ init();
   var shrink = function (on) { document.body.classList.toggle('tg-stage', !!on); };
   var steps = [
     { sel: '#stage', before: function () { base(); hidePanel(); shrink(true); }, wait: 420,
-      title: ['This is your network', 'Yeh aap ka network hai'],
-      text: ['Read it from left to right: <b>inputs</b> (x1, x2), then the <b>hidden</b> neurons, then the <b>outputs</b>, and finally the <b>loss</b>, which says how wrong the answer is.',
-        'Isay baayen se daayen parhein: <b>inputs</b> (x1, x2), phir <b>hidden</b> neurons, phir <b>outputs</b>, aur aakhir mein <b>loss</b>, jo batata hai ke jawab kitna ghalat hai.'] },
+      title: 'This is your network',
+      text: 'Read it from left to right: <b>inputs</b> (x1, x2), then the <b>hidden</b> neurons, then the <b>outputs</b>, and finally the <b>loss</b>, which says how wrong the answer is.' },
     { sel: '#stage', before: function () { base(); hidePanel(); shrink(true); },
-      title: ['What the labels mean', 'Labels ka matlab'],
-      text: ['On each line is a <b>weight</b> (w1, w2…), under each neuron its <b>bias</b> (b). A neuron adds them up into <b>z</b>, passes z through a function (<b>σ</b>) and gets <b>a</b>, its output.',
-        'Har line par <b>weight</b> (w1, w2…) hai aur har neuron ke neeche us ka <b>bias</b> (b). Neuron inhein jama karke <b>z</b> banata hai, z ko function (<b>σ</b>) se guzarta hai aur <b>a</b> milta hai, yani us ka output.'] },
+      title: 'What the labels mean',
+      text: 'On each line is a <b>weight</b> (w1, w2…), under each neuron its <b>bias</b> (b). A neuron adds them up into <b>z</b>, passes z through a function (<b>σ</b>) and gets <b>a</b>, its output.' },
     { sel: '#legend', before: function () { shrink(true); },
-      title: ['Colours', 'Rang'],
-      text: ['Teal lines are positive weights, orange lines are negative; thicker means bigger. Grey means "not calculated yet". Red appears later, when errors travel backwards.',
-        'Teal lines positive weights hain, orange lines negative; moti line yani bara weight. Grey ka matlab "abhi hisaab nahi hua". Laal rang baad mein aata hai, jab error peeche ki taraf jata hai.'] },
+      title: 'Colours',
+      text: 'Teal lines are positive weights, orange lines are negative; thicker means bigger. Grey means "not calculated yet". Red appears later, when errors travel backwards.' },
     { sel: '#next', click: true, before: function () { shrink(true); base(); hidePanel(); go(0); },
-      title: ['Take your first step', 'Pehla step lein'],
-      text: ['The lab calculates <b>one thing at a time</b>. Each press of Next does exactly one calculation.', 'Lab <b>ek waqt mein ek cheez</b> calculate karti hai. Next ka har click sirf ek hisaab karta hai.'],
-      act: ['Click "Next ▶" now.', 'Ab "Next ▶" par click karein.'] },
+      title: 'Take your first step',
+      text: 'The lab calculates <b>one thing at a time</b>. Each press of Next does exactly one calculation.',
+      act: 'Click "Next ▶" now.' },
     { sel: '#next', click: true,
-      title: ['And again', 'Ek dafa aur'],
-      text: ['Watch the diagram: the active part glows and a new number appears.', 'Diagram dekhte rahein: jo hissa chal raha hai woh roshan hota hai aur naya number aata hai.'],
-      act: ['Click "Next ▶" once more.', '"Next ▶" par ek baar aur click karein.'] },
+      title: 'And again',
+      text: 'Watch the diagram: the active part glows and a new number appears.',
+      act: 'Click "Next ▶" once more.' },
     { sel: '#panel', before: function () { shrink(false); showPanel(); }, wait: 520,
-      title: ['The Explainer', 'Explainer'],
-      text: ['This window explains the current step: what happens, the formula with your numbers, and why. Drag it by its top bar so it never hides the diagram.',
-        'Yeh window mojooda step samjhati hai: kya ho raha hai, aap ke numbers ke saath formula, aur kyun. Upar wali patti se pakar kar ise kahin bhi le jayen.'] },
+      title: 'The Explainer',
+      text: 'This window explains the current step: what happens, the formula with your numbers, and why. Drag it by its top bar so it never hides the diagram.' },
     { sel: '#fmin', click: true, before: showPanel, wait: 480,
-      title: ['Hide it when you need space', 'Jagah chahiye to chhupa dein'],
-      text: ['The Explainer folds into a book icon at the corner.', 'Explainer kone mein kitaab wale icon mein band ho jata hai.'],
-      act: ['Click the "–" button.', '"–" button par click karein.'] },
+      title: 'Hide it when you need space',
+      text: 'The Explainer folds into a book icon at the corner.',
+      act: 'Click the "–" button.' },
     { sel: '#fab', click: true, before: hidePanel, wait: 480,
-      title: ['Bring it back', 'Wapas laayen'],
-      text: ['The book icon opens the explanation again. The number on it is your current step.', 'Kitaab wala icon samjhaan dobara kholta hai. Us par likha number aap ka mojooda step hai.'],
-      act: ['Click the book icon.', 'Kitaab wale icon par click karein.'] },
+      title: 'Bring it back',
+      text: 'The book icon opens the explanation again. The number on it is your current step.',
+      act: 'Click the book icon.' },
     { sel: '#play', before: hidePanel, wait: 380,
-      title: ['Let it play', 'Khud chalne dein'],
-      text: ['<b>Play</b> runs the steps one after another. Press it again to pause. <b>Prev</b> goes back whenever you miss something.', '<b>Play</b> steps ko ek ke baad ek chalata hai; dobara dabane se ruk jata hai. Kuch reh jaye to <b>Prev</b> se peeche jayen.'] },
+      title: 'Let it play',
+      text: '<b>Play</b> runs the steps one after another. Press it again to pause. <b>Prev</b> goes back whenever you miss something.' },
     { sel: '#slider',
-      title: ['Move to any step', 'Kisi bhi step par jayen'],
-      text: ['Drag the slider, or use the <b>← →</b> keys on your keyboard.', 'Slider ko kheinchein, ya keyboard ki <b>← →</b> keys use karein.'],
-      lock: function () { return guest() ? ['Without signing in you can see the first part of the forward pass.', 'Sign in ke baghair aap forward pass ka pehla hissa dekh sakte hain.'] : null; } },
+      title: 'Move to any step',
+      text: 'Drag the slider, or use the <b>← →</b> keys on your keyboard.',
+      lock: function () { return guest() ? 'Without signing in you can see the first part of the forward pass.' : null; } },
     { sel: '#jump',
-      title: ['The four stages of learning', 'Seekhne ke chaar marhale'],
-      text: ['<b>Forward</b>: calculate the prediction. <b>Backward</b>: find how much each weight caused the error. <b>Update</b>: change the weights. <b>Check</b>: see that the loss became smaller. These buttons jump straight to each stage.',
-        '<b>Forward</b>: prediction nikalna. <b>Backward</b>: pata karna ke error mein har weight ka kitna hissa hai. <b>Update</b>: weights badalna. <b>Check</b>: dekhna ke loss kam hua. Yeh buttons seedha us marhale par le jate hain.'] },
+      title: 'The four stages of learning',
+      text: '<b>Forward</b>: calculate the prediction. <b>Backward</b>: find how much each weight caused the error. <b>Update</b>: change the weights. <b>Check</b>: see that the loss became smaller. These buttons jump straight to each stage.' },
     { sel: '#gran',
-      title: ['Slow or fast', 'Aahista ya tez'],
-      text: ['"One neuron per step" is best the first time. "One layer per step" shows the same work as <b>matrices</b>.', 'Pehli dafa "one neuron per step" behtar hai. "One layer per step" wahi kaam <b>matrices</b> mein dikhata hai.'] },
+      title: 'Slow or fast',
+      text: '"One neuron per step" is best the first time. "One layer per step" shows the same work as <b>matrices</b>.' },
     { sel: '#tabs [data-t="arch"]', lock: lockTab,
-      title: ['Architecture', 'Architecture'],
-      text: ['The whole network on one screen, with a guided forward and backward pass. Click any neuron to look inside it.', 'Poora network ek screen par, forward aur backward ke guided steps ke saath. Kisi bhi neuron par click karke us ke andar dekhein.'] },
+      title: 'Architecture',
+      text: 'The whole network on one screen, with a guided forward and backward pass. Click any neuron to look inside it.' },
     { sel: '#tabs [data-t="check"]', lock: lockTab,
-      title: ['Gradient check', 'Gradient check'],
-      text: ['Proof that backpropagation is right: it compares each gradient with one measured numerically.', 'Saboot ke backpropagation sahi hai: har gradient ko numbers se naape gaye gradient se milaya jata hai.'] },
+      title: 'Gradient check',
+      text: 'Proof that backpropagation is right: it compares each gradient with one measured numerically.' },
     { sel: '#tabs [data-t="train"]', lock: lockTab,
-      title: ['Training', 'Training'],
-      text: ['Repeat forward, backward and update many times and watch the loss fall.', 'Forward, backward aur update bar bar chalayen aur loss ko girta dekhein.'] },
+      title: 'Training',
+      text: 'Repeat forward, backward and update many times and watch the loss fall.' },
     { sel: '#tabs [data-t="cust"]', lock: lockTab,
-      title: ['Build your own network', 'Apna network banayen'],
-      text: ['Choose layers, neurons, activations, inputs and targets. Everything you just learned then works on <b>your</b> network.', 'Layers, neurons, activations, inputs aur targets khud chunein. Jo abhi seekha, woh sab <b>aap ke</b> network par chalega.'] },
-    { title: function () { return ['You are ready', 'Aap tayyar hain']; },
+      title: 'Build your own network',
+      text: 'Choose layers, neurons, activations, inputs and targets. Everything you just learned then works on <b>your</b> network.' },
+    { title: function () { return 'You are ready'; },
       text: function () {
         return guest()
-          ? ['Try the first part of the forward pass now. <b>Sign in with your UOL account</b> to see the whole lab: backward pass, training and your own networks.', 'Ab forward pass ka pehla hissa khud try karein. Poori lab (backward pass, training, apna network) ke liye <b>UOL account se sign in</b> karein.']
-          : ['Press Next and follow the numbers. When a step is unclear, open the Explainer. The Tutorial button at the top replays this tour.', 'Next dabayen aur numbers ko follow karein. Koi step samajh na aaye to Explainer kholein. Upar "Tutorial" button se yeh tour dobara chal sakta hai.'];
+          ? 'Try the first part of the forward pass now. <b>Sign in with your UOL account</b> to see the whole lab: backward pass, training and your own networks.'
+          : 'Press Next and follow the numbers. When a step is unclear, open the Explainer. The Tutorial button at the top replays this tour.';
       } }
   ];
-  var signin = { label: ['Sign in', 'Sign in'], run: function () { var b = document.getElementById('authin'); if (b) b.click(); } };
+  var signin = { label: 'Sign in', run: function () { var b = document.getElementById('authin'); if (b) b.click(); } };
   Object.defineProperty(steps[steps.length - 1], 'extra', { get: function () { return guest() ? signin : null; } });
   LabTour.setup({
     id: 'nn', name: 'Neural Network Lab', steps: steps,

@@ -1,7 +1,7 @@
 /* ---------- guided tour engine (shared by labs) ----------
    LabTour.setup({id, name, prepare, steps}) shows the welcome pop-up (until the tour is
    finished or "Don't show this again" is ticked) and adds a "Tutorial" button to the header.
-   A step: {sel, title:[en,ur], text:[en,ur], click:true, act:[en,ur], lock:[en,ur], before(), wait} */
+   A step: {sel, title, text, click:true, act, lock, before(), wait} */
 (function () {
   'use strict';
   var store = {
@@ -9,25 +9,17 @@
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
   };
   var UI = {
-    hello: ['Welcome to the {n}', '{n} mein khush amdeed'],
-    intro: ['New here? A short guided tour shows you where to click, what happens next and why. It takes about 3 minutes.', 'Pehli dafa aaye hain? Ek chhota guided tour batayega ke kahan click karna hai, phir kya hoga aur kyun. Lagbhag 3 minute lagte hain.'],
-    take: ['Take the tutorial', 'Tutorial shuru karein'], rec: ['Recommended', 'Behtar hai'],
-    own: ['Try on my own', 'Khud try karunga'], never: ["Don't show this again", 'Dobara na dikhayen'],
-    later: ['You can start it any time from the Tutorial button at the top.', 'Upar "Tutorial" button se kisi bhi waqt shuru kar sakte hain.'],
-    back: ['Back', 'Peeche'], next: ['Next', 'Agla'], done: ['Finish', 'Khatam'], skip: ['End tour', 'Tour band'],
-    skipStep: ['Skip step', 'Step chhorein'], step: ['Step {i} of {t}', 'Step {i} / {t}']
+    hello: 'Welcome to the {n}',
+    intro: 'New here? A short guided tour shows you where to click, what happens next and why. It takes about 3 minutes.',
+    take: 'Take the tutorial', rec: 'Recommended',
+    own: 'Try on my own', never: "Don't show this again",
+    later: 'You can start it any time from the Tutorial button at the top.',
+    back: 'Back', next: 'Next', done: 'Finish', skip: 'End tour',
+    skipStep: 'Skip step', step: 'Step {i} of {t}'
   };
-  var lang = store.get('al-tour-lang') === 'ur' ? 'ur' : 'en';
-  var tr = function (pair) { var v = typeof pair === 'function' ? pair() : pair; return v ? v[lang === 'ur' ? 1 : 0] : ''; };
+  var tr = function (v) { return (typeof v === 'function' ? v() : v) || ''; };
   var el = function (tag, cls, parent) { var n = document.createElement(tag); if (cls) n.className = cls; (parent || document.body).appendChild(n); return n; };
   var cfg = null, idx = 0, live = false, dims = [], ring = null, card = null, target = null, onClick = null, timer = null, shown = null;
-
-  function langBar() {
-    return '<span class="tg-lang" role="group" aria-label="Language"><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">English</button><button data-l="ur" class="' + (lang === 'ur' ? 'on' : '') + '">Roman Urdu</button></span>';
-  }
-  function bindLang(root, redraw) {
-    [].forEach.call(root.querySelectorAll('.tg-lang button'), function (b) { b.onclick = function () { lang = b.dataset.l; store.set('al-tour-lang', lang); redraw(); }; });
-  }
 
   /* ---- welcome pop-up ---- */
   function hello() {
@@ -41,12 +33,11 @@
         '<h3>' + tr(UI.hello).replace('{n}', cfg.name) + '</h3><p>' + tr(UI.intro) + '</p>' +
         '<button class="pri tg-main">' + tr(UI.take) + '<span class="tg-rec">' + tr(UI.rec) + '</span></button>' +
         '<button class="tg-alt">' + tr(UI.own) + '</button>' +
-        '<div class="tg-foot"><label><input type="checkbox"' + (never ? ' checked' : '') + '> ' + tr(UI.never) + '</label>' + langBar() + '</div>' +
+        '<div class="tg-foot"><label><input type="checkbox"' + (never ? ' checked' : '') + '> ' + tr(UI.never) + '</label>' + '</div>' +
         '<div class="tg-foot" style="justify-content:center;margin-top:10px;font-size:12px">' + tr(UI.later) + '</div>';
       box.querySelector('input').onchange = function (e) { never = e.target.checked; };
       box.querySelector('.tg-main').onclick = function () { close(); start(); };
       box.querySelector('.tg-alt').onclick = close;
-      bindLang(box, draw);
       box.querySelector('.tg-main').focus();
     }
     function close() { if (never) store.set('al-tour-' + cfg.id, 'never'); document.body.classList.remove('tg-live'); wrap.remove(); document.removeEventListener('keydown', esc, true); }
@@ -85,7 +76,7 @@
   }
   function drawCard() {
     var s = cfg.steps[idx], n = cfg.steps.length, last = idx === n - 1, lock = s.lock ? tr(s.lock) : '';
-    card.innerHTML = '<div class="tg-top"><span class="tg-count">' + tr(UI.step).replace('{i}', idx + 1).replace('{t}', n) + '</span>' + langBar() + '</div>' +
+    card.innerHTML = '<div class="tg-top"><span class="tg-count">' + tr(UI.step).replace('{i}', idx + 1).replace('{t}', n) + '</span>' + '</div>' +
       '<h4>' + tr(s.title) + '</h4><p>' + tr(s.text) + '</p>' +
       (s.click && s.act ? '<div class="tg-do">👉 ' + tr(s.act) + '</div>' : '') +
       (lock ? '<div class="tg-lock">' + lock + '</div>' : '') +
@@ -98,7 +89,6 @@
     card.querySelector('.b').onclick = function () { show(idx - 1); };
     card.querySelector('.n').onclick = function () { if (last) stop(true); else show(idx + 1); };
     if (s.extra) card.querySelector('.x').onclick = function () { stop(true); s.extra.run(); };
-    bindLang(card, function () { drawCard(); place(); });
     ring.classList.toggle('click', !!s.click);
   }
   function unhook() { if (onClick) { document.removeEventListener('click', onClick, true); onClick = null; } clearTimeout(timer); }

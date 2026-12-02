@@ -2,7 +2,7 @@
 
 ## 2026-12-02
 ### Added
-- Neural Network lab: guided tour (welcome pop-up, 17 spotlight steps, click-to-continue, English / Roman Urdu, Tutorial button in the header).
+- Neural Network lab: guided tour (welcome pop-up, 17 spotlight steps, click-to-continue, Tutorial button in the header).
 ### Fixed
 - Diagrams: weights and biases always visible without overlap; smaller arrowheads.
 
