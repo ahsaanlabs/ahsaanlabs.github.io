@@ -2,6 +2,7 @@
 
 ## 2026-12-02
 ### Added
+- Neural Network lab: separate tours for building and running your own network (Custom network tab) and for the Architecture tab.
 - Neural Network lab: guided tour (welcome pop-up, 17 spotlight steps, click-to-continue, Tutorial button in the header).
 ### Fixed
 - Diagrams: weights and biases always visible without overlap; smaller arrowheads.

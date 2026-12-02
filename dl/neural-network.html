@@ -1509,7 +1509,9 @@ init();
 /* ---------- guided tour engine (shared by labs) ----------
    LabTour.setup({id, name, prepare, steps}) shows the welcome pop-up (until the tour is
    finished or "Don't show this again" is ticked) and adds a "Tutorial" button to the header.
-   A step: {sel, title, text, click:true, act, lock, before(), wait} */
+   A step: {sel (string or function), title, text, click:true, use:true (the target stays usable),
+   done() (advance when it becomes true), act, lock, before(), wait}.
+   LabTour.tab(key, tour) adds a tour for one tab of the lab; it is offered on the first visit */
 (function () {
   'use strict';
   var store = {
@@ -1527,24 +1529,25 @@ init();
   };
   var tr = function (v) { return (typeof v === 'function' ? v() : v) || ''; };
   var el = function (tag, cls, parent) { var n = document.createElement(tag); if (cls) n.className = cls; (parent || document.body).appendChild(n); return n; };
-  var cfg = null, idx = 0, live = false, dims = [], ring = null, card = null, target = null, onClick = null, timer = null, shown = null;
+  var main = null, tabs = {}, follow = null, cfg = null, idx = 0, live = false, dims = [], ring = null, card = null, target = null, onClick = null, timer = null, shown = null;
 
   /* ---- welcome pop-up ---- */
-  function hello() {
-    if (document.querySelector('.tg-hello')) return;
+  function hello(t) {
+    if (document.querySelector('.tg-hello') || live) return;
+    cfg = t || main;
     document.body.classList.add('tg-live');
     var wrap = el('div', 'tg-hello'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Tutorial');
     var box = el('div', 'tg-box', wrap), never = false;
     function draw() {
       var logo = document.querySelector('.al-brand svg');
       box.innerHTML = (logo ? logo.outerHTML.replace('<svg', '<svg class="tg-logo"') : '') +
-        '<h3>' + tr(UI.hello).replace('{n}', cfg.name) + '</h3><p>' + tr(UI.intro) + '</p>' +
+        '<h3>' + (cfg.title ? tr(cfg.title) : tr(UI.hello).replace('{n}', cfg.name)) + '</h3><p>' + tr(cfg.intro || UI.intro) + '</p>' +
         '<button class="pri tg-main">' + tr(UI.take) + '<span class="tg-rec">' + tr(UI.rec) + '</span></button>' +
         '<button class="tg-alt">' + tr(UI.own) + '</button>' +
         '<div class="tg-foot"><label><input type="checkbox"' + (never ? ' checked' : '') + '> ' + tr(UI.never) + '</label>' + '</div>' +
         '<div class="tg-foot" style="justify-content:center;margin-top:10px;font-size:12px">' + tr(UI.later) + '</div>';
       box.querySelector('input').onchange = function (e) { never = e.target.checked; };
-      box.querySelector('.tg-main').onclick = function () { close(); start(); };
+      var mine = cfg; box.querySelector('.tg-main').onclick = function () { close(); start(mine); };
       box.querySelector('.tg-alt').onclick = close;
       box.querySelector('.tg-main').focus();
     }
@@ -1555,18 +1558,19 @@ init();
   }
 
   /* ---- spotlight ---- */
+  function find(s) { var q = typeof s.sel === 'function' ? s.sel() : s.sel; return !q ? null : (typeof q === 'string' ? document.querySelector(q) : q); }
   function visible(n) { if (!n) return false; var r = n.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(n).visibility !== 'hidden'; }
   function place() {
     if (!live) return;
     var s = cfg.steps[idx], vw = innerWidth, vh = innerHeight, r = null;
-    target = s.sel ? document.querySelector(s.sel) : null;
+    target = find(s);
     if (visible(target)) { var b = target.getBoundingClientRect(); r = { l: Math.max(0, b.left - 6), t: Math.max(0, b.top - 6), r: Math.min(vw, b.right + 6), b: Math.min(vh, b.bottom + 6) }; }
     var set = function (n, l, t, w, h) { n.style.left = l + 'px'; n.style.top = t + 'px'; n.style.width = Math.max(0, w) + 'px'; n.style.height = Math.max(0, h) + 'px'; };
     if (r) {
       set(dims[0], 0, 0, vw, r.t); set(dims[1], 0, r.b, vw, vh - r.b); set(dims[2], 0, r.t, r.l, r.b - r.t); set(dims[3], r.r, r.t, vw - r.r, r.b - r.t);
       ring.style.display = ''; set(ring, r.l, r.t, r.r - r.l - 4, r.b - r.t - 4);
       /* a step that only explains must not let clicks through */
-      ring.style.pointerEvents = s.click ? 'none' : 'auto';
+      ring.style.pointerEvents = s.click || s.use || s.done ? 'none' : 'auto';
     } else {
       set(dims[0], 0, 0, vw, vh); [1, 2, 3].forEach(function (i) { set(dims[i], 0, 0, 0, 0); }); ring.style.display = 'none';
     }
@@ -1586,7 +1590,7 @@ init();
     var s = cfg.steps[idx], n = cfg.steps.length, last = idx === n - 1, lock = s.lock ? tr(s.lock) : '';
     card.innerHTML = '<div class="tg-top"><span class="tg-count">' + tr(UI.step).replace('{i}', idx + 1).replace('{t}', n) + '</span>' + '</div>' +
       '<h4>' + tr(s.title) + '</h4><p>' + tr(s.text) + '</p>' +
-      (s.click && s.act ? '<div class="tg-do">👉 ' + tr(s.act) + '</div>' : '') +
+      (s.act ? '<div class="tg-do">👉 ' + tr(s.act) + '</div>' : '') +
       (lock ? '<div class="tg-lock">' + lock + '</div>' : '') +
       '<div class="tg-bar">' + cfg.steps.map(function (_, i) { return '<i class="' + (i <= idx ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
       '<div class="tg-nav"><button class="skip">' + tr(UI.skip) + '</button>' +
@@ -1599,7 +1603,7 @@ init();
     if (s.extra) card.querySelector('.x').onclick = function () { stop(true); s.extra.run(); };
     ring.classList.toggle('click', !!s.click);
   }
-  function unhook() { if (onClick) { document.removeEventListener('click', onClick, true); onClick = null; } clearTimeout(timer); }
+  function unhook() { if (onClick) { ['click', 'change', 'input'].forEach(function (n) { document.removeEventListener(n, onClick, true); }); onClick = null; } clearTimeout(timer); }
   function show(i) {
     unhook();
     idx = Math.max(0, Math.min(cfg.steps.length - 1, i));
@@ -1608,52 +1612,65 @@ init();
     drawCard();
     setTimeout(function () {
       if (!live || shown !== mine) return;
-      var t = s.sel && document.querySelector(s.sel);
+      var t = find(s);
       if (visible(t) && getComputedStyle(t).position !== 'fixed' && !t.closest('.floating')) {
         var b = t.getBoundingClientRect(), phone = innerWidth <= 700;
         var want = phone || b.height > innerHeight * .6 ? 80 : Math.max(80, (innerHeight - b.height) / 2);
         window.scrollBy({ top: b.top - want, behavior: 'instant' });
       }
       place();
-      if (s.click) {
-        onClick = function (e) {
-          var tg = document.querySelector(s.sel);
-          if (tg && tg.contains(e.target)) { unhook(); timer = setTimeout(function () { if (live && shown === mine) show(idx + 1); }, s.after || 900); }
-        };
-        document.addEventListener('click', onClick, true);
-      }
+      /* follow the user's own actions: move on when the step is done, and re-place after redraws */
+      onClick = function (e) {
+        if (card.contains(e.target)) return;
+        var tg = find(s), inside = tg && tg.contains(e.target);
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (!live || shown !== mine) return;
+          if ((s.click && inside && e.type === 'click') || (s.done && s.done())) show(idx + 1); else place();
+        }, s.after || (s.click ? 900 : 600));
+      };
+      ['click', 'change', 'input'].forEach(function (n) { document.addEventListener(n, onClick, true); });
     }, s.wait || 60);
   }
   function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); stop(false); } }
-  function start() {
-    if (live) return; live = true;
+  function start(t) {
+    if (live) return; live = true; cfg = t || main;
     document.body.classList.add('tg-live');
     dims = [0, 1, 2, 3].map(function () { return el('div', 'tg-dim'); });
     ring = el('div', 'tg-ring'); card = el('div', 'tg-card'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Tutorial step');
     addEventListener('resize', place); addEventListener('scroll', place, true); document.addEventListener('keydown', onKey, true);
     try { if (cfg.prepare) cfg.prepare(); } catch (e) { console.warn(e); }
     show(0);
+    /* pages redraw and resize under the tour: keep the spotlight on its target */
+    follow = setInterval(place, 350);
   }
   function stop(finished) {
-    live = false; unhook();
+    live = false; unhook(); clearInterval(follow);
     document.body.classList.remove('tg-live');
     removeEventListener('resize', place); removeEventListener('scroll', place, true); document.removeEventListener('keydown', onKey, true);
     dims.concat([ring, card]).forEach(function (n) { if (n) n.remove(); });
     if (finished) store.set('al-tour-' + cfg.id, 'done');
     try { if (cfg.finish) cfg.finish(); } catch (e) { console.warn(e); }
   }
+  function here() { return (main && main.tabName && tabs[main.tabName()]) || null; }
+  function seen(t) { var v = store.get('al-tour-' + t.id); return v === 'done' || v === 'never'; }
   function setup(c) {
-    cfg = c;
+    main = cfg = c;
     var head = document.querySelector('.al-shell');
     if (head) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tg-open'; b.textContent = '? Tutorial';
-      b.onclick = function () { start(); };
+      b.onclick = function () { start(here() || main); };
       head.insertBefore(b, head.querySelector('.al-pf'));
     }
-    var seen = store.get('al-tour-' + c.id);
-    if (seen !== 'done' && seen !== 'never') setTimeout(hello, 700);
+    if (!seen(c)) setTimeout(function () { hello(here() || main); }, 700);
+    /* first visit to a tab that has its own tour */
+    document.addEventListener('click', function (e) {
+      if (live || !(e.target.closest && e.target.closest('#tabs .tab'))) return;
+      setTimeout(function () { var t = here(); if (t && !live && !seen(t)) hello(t); }, 600);
+    });
   }
-  window.LabTour = { setup: setup, start: start, hello: hello, stop: stop, state: function () { return { live: live, i: idx, n: cfg ? cfg.steps.length : 0 }; } };
+  function tab(key, t) { tabs[key] = t; }
+  window.LabTour = { setup: setup, tab: tab, start: function (key) { start(typeof key === 'string' ? tabs[key] : key); }, hello: hello, stop: stop, state: function () { return { live: live, i: idx, n: cfg ? cfg.steps.length : 0, id: cfg && cfg.id }; } };
 })();
 
 /* ---------- Neural Network lab: tour steps ---------- */
@@ -1727,9 +1744,67 @@ init();
           : 'Press Next and follow the numbers. When a step is unclear, open the Explainer. The Tutorial button at the top replays this tour.';
       } }
   ];
+  var build = { label: 'Build my own network', run: function () { setTab('cust'); LabTour.start('cust'); } };
   var signin = { label: 'Sign in', run: function () { var b = document.getElementById('authin'); if (b) b.click(); } };
-  Object.defineProperty(steps[steps.length - 1], 'extra', { get: function () { return guest() ? signin : null; } });
+  Object.defineProperty(steps[steps.length - 1], 'extra', { get: function () { return guest() ? signin : build; } });
+
+  /* ---------- Custom network tab: build a network and run it ---------- */
+  var $q = function (q) { return document.querySelector(q); };
+  var last = function () { return S.cfg.sizes.length - 1; };
+  var toCust = function () { try { stopPlay(); } catch (e) { } if (tab !== 'cust') setTab('cust'); };
+  var cust = {
+    id: 'nn-custom', title: 'Build your own network',
+    intro: 'This short tour builds a 2-3-1 network with you, step by step, and then runs it.',
+    prepare: toCust,
+    steps: [
+      { sel: '#p-cust > .row', before: toCust, title: 'Three parts, then run', text: 'You choose the <b>architecture</b>, then the <b>input and target</b>, then the <b>weights</b>. After that you run it. Nothing here can break the lab: <b>Reset</b> brings back the lecture example.' },
+      { sel: '#cpre', use: true, title: 'Ready-made examples', text: 'Short of time? Pick an example here and the whole network is filled in for you. For now, we will build our own.' },
+      { sel: '#cs1', use: true, done: function () { return S.cfg.sizes[1] === 3; }, title: 'Hidden neurons', text: 'This is the number of neurons in the first hidden layer.', act: 'Change it to 3, then press Enter.' },
+      { sel: function () { return $q('#cs' + last()); }, use: true, done: function () { return S.cfg.sizes[last()] === 1; }, title: 'Output neurons', text: 'One output is enough for a yes/no kind of answer.', act: 'Change "Outputs" to 1, then press Enter.' },
+      { sel: '#c-sizes', use: true, title: 'More layers', text: '<b>+ hidden layer</b> adds a layer and the button beside it removes one. Up to 6 neurons per layer. Our network is now 2-3-1.' },
+      { sel: '#c-act', use: true, title: 'How the network behaves', text: '<b>Hidden activation</b>: the function each neuron uses. <b>Output and loss</b>: what kind of answer and how error is measured. <b>Learning rate</b>: how big each correction is. <b>Detail</b>: one neuron or one layer per step.' },
+      { sel: '#c-io', use: true, title: 'Input and target', text: '<b>Input x</b> is what you feed the network. <b>Target t</b> is the answer you want it to give.', act: 'Type your own numbers (or keep these).' },
+      { sel: '#c-w', use: true, title: 'Weights and biases', text: 'One block per layer. Each <b>row is one neuron</b>: its incoming weights, and its <b>bias</b> in the last column. Edit any of them.' },
+      { sel: '#crand', click: true, title: 'Or let chance decide', text: 'Real networks start with random weights.', act: 'Click "Randomise weights".' },
+      { sel: '#cgo', click: true, title: 'Run your network', text: 'This takes your network to the Step by step tab.', act: 'Click "▶ See it step by step".' },
+      { sel: '#next', click: true, wait: 400, before: function () { if (tab !== 'step') { setTab('step'); go(0); } if (document.getElementById('panel').style.display !== 'none') closePanel(); }, title: 'It is running', text: 'This is <b>your</b> network on the diagram. Each Next is one calculation.', act: 'Click "Next ▶".' },
+      { sel: '#play', title: 'Or watch it all', text: '<b>Play</b> runs every step. Use the Forward, Backward and Update buttons below to jump between stages.' },
+      { sel: '#tabs [data-t="train"]', title: 'Then train it', text: 'The <b>Training</b> tab repeats forward, backward and update many times, so you can watch the loss fall towards zero.' },
+      { title: 'You built a network', text: 'Come back to <b>Custom network</b> any time to try another shape. The <b>? Tutorial</b> button on that tab replays this tour.' }
+    ],
+    finish: function () { try { if (tab === 'step') { go(0); if (document.getElementById('panel').style.display === 'none') openPanel(); } } catch (e) { } }
+  };
+
+  /* ---------- Architecture tab ---------- */
+  var runMode = function (r) { var b = $q('#a-run [data-r="' + r + '"]'); if (b && !b.classList.contains('on')) b.click(); };
+  var closeLook = function () { var o = document.getElementById('a-ov'); if (o && o.classList.contains('on')) o.click(); };
+  var toArch = function (r) { return function () { try { stopPlay(); } catch (e) { } if (tab !== 'arch') setTab('arch'); closeLook(); if (r != null) runMode(r); }; };
+  var arch = {
+    id: 'nn-arch', title: 'The Architecture tab',
+    intro: 'See the whole network on one screen, look inside a neuron, and watch the forward and backward pass travel through it.',
+    prepare: toArch(0),
+    steps: [
+      { sel: '#a-wrap', before: toArch(0), wait: 400, title: 'The whole network', text: 'Every neuron is one round node <b>z</b>. Above it: z, the activation function and the output a. Below it: the bias. On the lines: the weights.' },
+      { sel: '#a-svg [data-p="n1"] g.nd', click: true, before: toArch(0), wait: 400, title: 'Look inside a neuron', text: 'Every shape here can be clicked.', act: 'Click the neuron z1.' },
+      { sel: '#a-ov', use: true, wait: 700, title: 'Inside neuron z1', text: 'Here is exactly what this neuron receives, how it adds it up, and what its function does to the result.' },
+      { sel: '#a-run [data-r="1"]', click: true, before: toArch(0), wait: 400, title: 'Forward, step by step', text: 'Now let the data travel through the network.', act: 'Click "▶ Forward, step by step".' },
+      { sel: '#g-next', click: true, before: toArch(1), wait: 400, title: 'Move forward', text: 'Each press lights up the next calculation.', act: 'Click "Next ▶".' },
+      { sel: '#a-info', before: toArch(1), wait: 300, title: 'What just happened', text: 'The side panel says where the numbers came from, where they are going, and shows the formula.' },
+      { sel: '#a-gbar', use: true, before: toArch(1), title: 'Your controls', text: '<b>Back</b>, <b>Next</b>, <b>Play</b> and <b>Restart</b>. Each dot is one step; click a dot to jump there. The ← → keys work too.' },
+      { sel: '#a-run [data-r="2"]', click: true, before: toArch(null), title: 'Backward', text: 'Next, the error travels back and finds how much each weight is responsible.', act: 'Click "◀ Backward, step by step".' },
+      { sel: '#g-next', click: true, before: toArch(2), wait: 400, title: 'Follow the error', text: 'Red shows the error moving from the loss towards the inputs.', act: 'Click "Next ▶".' },
+      { sel: '#a-run [data-r="0"]', click: true, before: toArch(null), title: 'Back to exploring', text: 'Leave the guided mode when you want to click around freely.', act: 'Click "Explore all".' },
+      { sel: function () { var b = $q('#a-zp'); return b && b.parentElement; }, use: true, before: toArch(0), title: 'Zoom', text: 'Big network? Zoom in and out, or fit it to the screen. The <b>numbers</b> checkbox hides the values.' },
+      { sel: '#a-key', before: toArch(0), title: 'Which weight is which', text: 'This list shows where every weight w1, w2, … comes from and where it goes.' },
+      { title: 'That is the Architecture tab', text: 'It always shows the network you built in <b>Custom network</b>.' }
+    ],
+    finish: function () { closeLook(); if (tab === 'arch') runMode(0); }
+  };
+  LabTour.tab('cust', cust);
+  LabTour.tab('arch', arch);
   LabTour.setup({
+    tabName: function () { return tab; },
+    intro: 'New here? A short guided tour shows you where to click, what happens next and why. It takes about 3 minutes. The Architecture and Custom network tabs have their own tours.',
     id: 'nn', name: 'Neural Network Lab', steps: steps,
     prepare: function () { base(); go(0); },
     finish: function () { shrink(false); try { stopPlay(); } catch (e) { } go(0); showPanel(); }
