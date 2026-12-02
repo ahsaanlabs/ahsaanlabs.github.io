@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased (branch `ahsaan-labs-v2`)
+## 2026-12-02
+### Added
+- Neural Network lab: guided tour (welcome pop-up, 17 spotlight steps, click-to-continue, English / Roman Urdu, Tutorial button in the header).
+### Fixed
+- Diagrams: weights and biases always visible without overlap; smaller arrowheads.
+
+## Earlier (branch `ahsaan-labs-v2`)
 ### Added
 - New home page: "Intelligence, Made Visible." with a live 2-2-1 neural network (real forward pass, editable inputs and weights, equation inspector), lab catalogue with objectives, level, time and maths, the 7-step Ahsaan learning framework, applications, founder story, community, What's New, and a full footer.
 - Design tokens (`assets/tokens.css`), site styles and script; dark and light themes; mobile menu.
