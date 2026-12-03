@@ -7,82 +7,205 @@
 <title>Admin · Ahsaan Labs</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#F4F7FB;--card:#fff;--tx:#1b2430;--mut:#64748B;--line:#DDE5EE;--a:#2B7A9B;--v:#7C4DDB;--g:#16A34A;--o:#D9730D}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px;background:#fff;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:20px}header .sp{flex:1}header a{color:var(--a);text-decoration:none;font-weight:600}
-main{max-width:1180px;margin:0 auto;padding:22px}
-.btn{font:600 13px system-ui;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}.btn.p{background:var(--a);color:#fff;border-color:var(--a)}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.kpi b{display:block;font-size:30px;line-height:1.1}.kpi span{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
-h2{font-size:17px;margin:0 0 10px}table{border-collapse:collapse;width:100%;font-size:13.5px}th{text-align:left;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid #EEF2F7}
-.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#EAF4F8;color:#1E5873}.tag.teacher{background:#E8F7EE;color:#14532D}.tag.student{background:#EEF0FF;color:#3730A3}.tag.guest{background:#F1F5F9;color:#475569}.tag.admin{background:#FFF3E0;color:#9A4B00}
-.chart{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}.chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;min-width:0}.chart .bar{width:100%;border-radius:4px 4px 0 0}.chart small{font-size:10px;color:var(--mut)}
-.leg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.scroll{overflow:auto;max-height:420px}.note{color:var(--mut);font-size:13px}.center{text-align:center;padding:60px 20px}
+:root{--bg:#F6F8FA;--card:#fff;--tx:#0F1722;--mut:#5F6B7A;--line:#E3E7EC;--a:#0D9488;--a-soft:#E6F6F4;--b:#3466C7;--w:#B45309}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:19px}header .sp{flex:1}header a{color:var(--a);text-decoration:none;font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:20px 22px 50px}
+.btn{font:600 13px inherit;font-family:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;color:var(--tx)}
+.btn:hover{border-color:var(--a)}.btn.p{background:var(--a);color:#fff;border-color:var(--a)}.btn.s{padding:4px 10px;font-size:12px}
+select,input[type=search]{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--tx)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.filters label{font-size:12.5px;color:var(--mut);font-weight:600;display:flex;gap:6px;align-items:center}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px}.kpi span{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}.kpi b{display:block;font-size:27px;line-height:1.25;font-variant-numeric:tabular-nums}.kpi i{font-style:normal;font-size:12px;color:var(--mut)}
+h2{font-size:16px;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}h2 .sp{flex:1}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}th{text-align:left;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+td{padding:7px 8px;border-bottom:1px solid #EEF2F7;vertical-align:top}tr.u{cursor:pointer}tr.u:hover{background:var(--a-soft)}
+.num{text-align:right}th.num{text-align:right}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#EEF2F7;color:#475569}.tag.teacher{background:#E6F6F4;color:#115E59}.tag.student{background:#EAF0FC;color:#274B91}.tag.admin{background:#FEF3E2;color:#92400E}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.scroll{overflow:auto;max-height:430px}.note{color:var(--mut);font-size:12.5px}.center{text-align:center;padding:60px 20px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:6px}.chart div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.chart i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--a);min-height:0}.chart.b i{background:var(--b)}.chart small{font-size:10px;color:var(--mut);height:14px}
+.bar{display:inline-block;height:7px;border-radius:4px;background:var(--a);vertical-align:middle;margin-right:6px}
+#ov{position:fixed;inset:0;background:rgba(15,23,34,.5);display:none;z-index:20;overflow:auto;padding:24px}#ov.on{display:block}
+#sheet{background:#fff;border-radius:16px;max-width:900px;margin:0 auto;padding:22px 24px}
 </style>
 </head>
 <body>
 <header><h1>Ahsaan Labs · Admin</h1><span class="sp"></span><span id="who" class="note"></span><button class="btn" id="out" style="display:none">Sign out</button><a href="./">← Labs</a></header>
 <main id="m"><div class="center note">Loading…</div></main>
+<div id="ov" role="dialog" aria-modal="true" aria-label="User report"><div id="sheet"></div></div>
 <script src="labs-auth.js"></script>
 <script>
 (function(){
+'use strict';
 var $=function(s){return document.querySelector(s)};
 var A=window.LabsAuth,M=$('#m');
+var LABS=['neural-network','cnn','rnn','lstm'],NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU'};
+var F={days:30,role:'all',q:'',sort:'time'},D=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function fmt(d){if(!d)return'';var x=d.toDate?d.toDate():d;return x.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}
-function sample(){var now=Date.now(),labs=['neural-network','cnn','rnn','lstm','hub'],ev=[],users=[],names=['Sara Khan|sara@cs.uol.edu.pk|teacher','Ali Raza|ali@student.uol.edu.pk|student','Hina Malik|hina@student.uol.edu.pk|student','Dr. Omar|omar@cs.uol.edu.pk|teacher','Zain Ahmed|zain@student.uol.edu.pk|student'];
- names.forEach(function(n,i){var p=n.split('|');users.push({id:'u'+i,name:p[0],email:p[1],role:p[2],loginCount:3+i*2,firstLogin:new Date(now-86400000*(10-i)),lastLogin:new Date(now-3600000*(i+1))});});
- for(var i=0;i<260;i++){var t=['visit','visit','visit','run','login','download'][i%6],r=t==='visit'&&i%3?'guest':['teacher','student','student'][i%3];ev.push({type:t,lab:labs[i%5],detail:t==='download'?(i%2?'pptx:':'pdf:')+labs[i%4]:'',role:r,ts:new Date(now-i*3.2e6)});}
- return{subs:[{email:'reader.one@example.com',source:'home',status:'pending',ts:new Date(now-86400000)},{email:'reader.two@example.com',source:'home',status:'pending',ts:new Date(now-3600000)}],vis:128,usr:5,tea:2,stu:3,log:31,run:44,dl:12,users:users,events:ev,plans:{u3:{downloads:10,hours:5}}};}
-async function real(){var f=await A.firebase(),db=f.db,fs=f.fs,C=function(n){return fs.collection(db,n)};
- var cnt=async function(q){return(await fs.getCountFromServer(q)).data().count};
- var E=function(t){return fs.query(C('events'),fs.where('type','==',t))},R=function(r){return fs.query(C('users'),fs.where('role','==',r))};
- var r=await Promise.all([cnt(C('visitors')),cnt(C('users')),cnt(R('teacher')),cnt(R('student')),cnt(E('login')),cnt(E('run')),cnt(E('download'))]);
- var users=(await fs.getDocs(fs.query(C('users'),fs.orderBy('lastLogin','desc'),fs.limit(500)))).docs.map(function(d){var x=d.data();x.id=d.id;return x});
- var events=(await fs.getDocs(fs.query(C('events'),fs.orderBy('ts','desc'),fs.limit(1000)))).docs.map(function(d){return d.data()});
- var plans={};try{(await fs.getDocs(C('plans'))).docs.forEach(function(d){plans[d.id]=d.data()})}catch(e){}
- var subs=null;try{subs=(await fs.getDocs(fs.query(C('subscribers'),fs.orderBy('ts','desc'),fs.limit(5000)))).docs.map(function(d){return d.data()})}catch(e){console.warn('subscribers not readable (publish the new firestore.rules)',e)}
- return{vis:r[0],usr:r[1],tea:r[2],stu:r[3],log:r[4],run:r[5],dl:r[6],users:users,events:events,plans:plans,subs:subs};}
-function day(d){return (d.toDate?d.toDate():d).toISOString().slice(0,10)}
-function planCell(u,pl){if(u.role!=='teacher')return'<span class="note">no downloads</span>';var p=pl[u.id];var txt=p?(p.downloads+' per '+p.hours+'h'):'2 per 5h <span class="note">(default)</span>';return txt+' <button class="btn setplan" data-uid="'+esc(u.id)+'" data-name="'+esc(u.name)+'" style="padding:3px 9px;font-size:12px">Change</button>';}
-var LAST=null;
-function render(D){LAST=D;
- var kp=[['Subscribers',D.subs?D.subs.length:'–'],['Unique visitors',D.vis],['Signed-in users',D.usr],['Teachers',D.tea],['Students',D.stu],['Logins',D.log],['Lab runs',D.run],['Downloads',D.dl]];
- var days=[];for(var i=13;i>=0;i--)days.push(new Date(Date.now()-i*864e5).toISOString().slice(0,10));
- var by={};days.forEach(function(d){by[d]={visit:0,login:0,download:0,run:0}});
- var labs={};D.events.forEach(function(e){if(!e.ts)return;var d=day(e.ts);if(by[d]&&by[d][e.type]!=null)by[d][e.type]++;var l=labs[e.lab]=labs[e.lab]||{visit:0,run:0,download:0,login:0};if(l[e.type]!=null)l[e.type]++;});
- var mx=Math.max(1,Math.max.apply(null,days.map(function(d){return by[d].visit+by[d].login+by[d].download})));
- var col={visit:'#94A3B8',login:'#2B7A9B',download:'#D9730D'};
- var chart=days.map(function(d){var b=by[d];return'<div class="c" title="'+d+': '+b.visit+' visits, '+b.login+' logins, '+b.download+' downloads">'+['download','login','visit'].map(function(k){return'<div class="bar" style="height:'+(b[k]/mx*120)+'px;background:'+col[k]+'"></div>'}).join('')+'<small>'+d.slice(8)+'</small></div>'}).join('');
- var labRows=Object.keys(labs).sort().map(function(k){var l=labs[k];return'<tr><td>'+esc(k)+'</td><td>'+l.visit+'</td><td>'+l.run+'</td><td>'+l.download+'</td></tr>'}).join('');
- var urows=D.users.map(function(u){return'<tr><td>'+esc(u.name)+'</td><td>'+esc(u.email)+'</td><td><span class="tag '+esc(u.role)+'">'+esc(u.role)+'</span></td><td>'+(u.loginCount||0)+'</td><td>'+fmt(u.firstLogin)+'</td><td>'+fmt(u.lastLogin)+'</td><td>'+planCell(u,D.plans||{})+'</td></tr>'}).join('')||'<tr><td colspan="7" class="note">No sign-ins yet.</td></tr>';
- var erows=D.events.slice(0,60).map(function(e){return'<tr><td>'+fmt(e.ts)+'</td><td>'+esc(e.type)+'</td><td>'+esc(e.lab)+'</td><td>'+esc(e.detail)+'</td><td><span class="tag '+esc(e.role)+'">'+esc(e.role)+'</span></td></tr>'}).join('');
- M.innerHTML='<div class="kpis">'+kp.map(function(k){return'<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('')+'</div>'+
- '<div class="box"><h2>Last 14 days</h2><div class="chart">'+chart+'</div><div class="leg"><span><i style="background:#94A3B8"></i>visits</span><span><i style="background:#2B7A9B"></i>logins</span><span><i style="background:#D9730D"></i>downloads</span></div><div class="note" style="margin-top:6px">Charts use the latest 1000 events.</div></div>'+
- '<div class="grid2"><div class="box"><h2>By lab (latest 1000 events)</h2><table><tr><th>Lab</th><th>Visits</th><th>Runs</th><th>Downloads</th></tr>'+labRows+'</table></div><div class="box"><h2>Who downloads what</h2><div class="scroll"><table><tr><th>When</th><th>Who</th><th>What</th></tr>'+D.events.filter(function(e){return e.type==='download'}).slice(0,40).map(function(e){return'<tr><td>'+fmt(e.ts)+'</td><td><span class="tag '+esc(e.role)+'">'+esc(e.role)+'</span></td><td>'+esc(e.detail)+'</td></tr>'}).join('')+'</table></div></div></div>'+
- '<div class="box"><h2>Users <button class="btn" id="csv" style="float:right">Download CSV</button></h2><div class="scroll"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Logins</th><th>First login</th><th>Last login</th><th>Download plan</th></tr>'+urows+'</table></div></div>'+
- '<div class="box"><h2>Lab-update subscribers <button class="btn" id="subcsv" style="float:right">Download CSV</button></h2>'+(D.subs?'<p class="note">Stored from the home page form. No emails are sent yet (Brevo not set up).</p><div class="scroll"><table><tr><th>Email</th><th>Since</th><th>Source</th><th>Status</th></tr>'+(D.subs.map(function(s){return'<tr><td>'+esc(s.email)+'</td><td>'+fmt(s.ts)+'</td><td>'+esc(s.source)+'</td><td><span class="tag">'+esc(s.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="4" class="note">No subscribers yet.</td></tr>')+'</table></div>':'<p class="note">Cannot read subscribers. Publish the updated <code>firestore.rules</code> in the Firebase console.</p>')+'</div>'+
- '<div class="box"><h2>Recent activity</h2><div class="scroll"><table><tr><th>When</th><th>Event</th><th>Lab</th><th>Detail</th><th>Who</th></tr>'+erows+'</table></div></div>';
-document.querySelectorAll('.setplan').forEach(function(b){b.onclick=async function(){var d=prompt('Downloads allowed for '+b.dataset.name+' per window?','2');if(d===null)return;var h=prompt('Window length in whole hours?','5');if(h===null)return;d=parseInt(d,10);h=parseInt(h,10);if(!(d>=0)||!(h>0)){alert('Please enter valid numbers.');return;}
-  if(A.test){LAST.plans=LAST.plans||{};LAST.plans[b.dataset.uid]={downloads:d,hours:h};render(LAST);return;}
-  try{var f=await A.firebase();await f.fs.setDoc(f.fs.doc(f.db,'plans',b.dataset.uid),{downloads:d,hours:h});LAST.plans=LAST.plans||{};LAST.plans[b.dataset.uid]={downloads:d,hours:h};render(LAST);}catch(e){alert('Could not save: '+(e&&e.message||e));}};});
- var sc=$('#subcsv');if(sc)sc.onclick=function(){var rows=[['email','since','source','status']].concat((D.subs||[]).map(function(s){return[s.email,fmt(s.ts),s.source,s.status]}));var csv=rows.map(function(r){return r.map(function(c){return'"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ahsaanlabs-subscribers.csv';a.click();};
- $('#csv').onclick=function(){var rows=[['name','email','role','logins','first_login','last_login']].concat(D.users.map(function(u){return[u.name,u.email,u.role,u.loginCount||0,fmt(u.firstLogin),fmt(u.lastLogin)]}));var csv=rows.map(function(r){return r.map(function(c){return'"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ahsaan-labs-users.csv';a.click();};
+function date(d){if(!d)return null;return d.toDate?d.toDate():new Date(d)}
+function fmt(d){var x=date(d);return x?x.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):''}
+function key(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dur(s){if(!s)return'0 min';var m=Math.round(s/60);if(m<1)return'<1 min';return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
+function since(){if(!F.days)return'';var d=new Date();d.setDate(d.getDate()-F.days+1);return key(d)}
+
+/* ---------- data ---------- */
+function sample(){
+  var now=Date.now(),names=[['Sara Khan','sara@cs.uol.edu.pk','teacher'],['Ali Raza','70100001@student.uol.edu.pk','student'],['Hina Malik','70100002@student.uol.edu.pk','student'],['Zain Ahmed','70100003@student.uol.edu.pk','student'],['Mina Tariq','70100004@student.uol.edu.pk','student'],['Site Admin','asif@example.com','admin']];
+  var users=names.map(function(n,i){return{id:'u'+i,name:n[0],email:n[1],role:n[2],loginCount:2+i,firstLogin:new Date(now-864e5*12),lastLogin:new Date(now-36e5*(i*9+1))}}),events=[],usage=[];
+  users.forEach(function(u,i){for(var d=0;d<10;d+=1+i%3){var t=new Date(now-d*864e5-i*36e5),lab=LABS[(i+d)%4];
+    events.push({type:'visit',lab:lab,uid:u.id,role:u.role,detail:'',ts:t});events.push({type:'run',lab:lab,uid:u.id,role:u.role,detail:'',ts:new Date(+t+6e4)});
+    usage.push({uid:u.id,lab:lab,day:key(t),secs:240+((i*97+d*53)%1500)})}});
+  events.push({type:'download',lab:'lstm',uid:'u0',role:'teacher',detail:'pdf:lstm',ts:new Date(now-864e5)},{type:'run',lab:'cnn',uid:null,role:'guest',detail:'guest',ts:new Date(now-72e5)});
+  events.sort(function(a,b){return b.ts-a.ts});
+  return{vis:128,users:users,events:events,usage:usage,plans:{},subs:[{email:'reader.one@example.com',source:'home',status:'pending',ts:new Date(now-864e5)}],capped:false};
 }
+async function real(){
+  var f=await A.firebase(),db=f.db,fs=f.fs,C=function(n){return fs.collection(db,n)},all=function(q){return fs.getDocs(q).then(function(s){return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})})};
+  var vis=(await fs.getCountFromServer(C('visitors'))).data().count;
+  var users=await all(fs.query(C('users'),fs.limit(2000)));
+  var events=await all(fs.query(C('events'),fs.orderBy('ts','desc'),fs.limit(5000)));
+  var plans={};try{(await all(C('plans'))).forEach(function(p){plans[p.id]=p})}catch(e){}
+  var usage=null;try{usage=await all(fs.query(C('usage'),fs.limit(10000)))}catch(e){console.warn('usage not readable (publish the new firestore.rules)',e)}
+  var subs=null;try{subs=await all(fs.query(C('subscribers'),fs.orderBy('ts','desc'),fs.limit(5000)))}catch(e){console.warn('subscribers not readable',e)}
+  return{vis:vis,users:users,events:events,usage:usage,plans:plans,subs:subs,capped:events.length>=5000};
+}
+
+/* ---------- per-user figures for the chosen period ---------- */
+function blank(){return{secs:0,runs:0,visits:0,downloads:0,days:{},labs:{},last:null}}
+function labOf(o,l){return o.labs[l]||(o.labs[l]={secs:0,runs:0,visits:0,downloads:0})}
+function figures(){
+  var from=since(),per={},guest=blank(),labs={},byDay={};
+  LABS.forEach(function(l){labs[l]={secs:0,runs:0,visits:0,downloads:0,users:{}}});
+  function day(k){return byDay[k]||(byDay[k]={secs:0,runs:0,users:{}})}
+  D.events.forEach(function(e){
+    var t=date(e.ts);if(!t)return;var k=key(t);if(from&&k<from)return;
+    var o=e.uid?(per[e.uid]||(per[e.uid]=blank())):guest,f={run:'runs',visit:'visits',download:'downloads'}[e.type];
+    if(!o.last||t>o.last)o.last=t;
+    if(e.uid){o.days[k]=1;day(k).users[e.uid]=1}
+    if(f){o[f]++;if(labs[e.lab]){labs[e.lab][f]++;labOf(o,e.lab)[f]++;if(e.uid)labs[e.lab].users[e.uid]=1}}
+    if(e.type==='run')day(k).runs++;
+  });
+  (D.usage||[]).forEach(function(u){
+    if(from&&u.day<from)return;var o=per[u.uid]||(per[u.uid]=blank());o.secs+=u.secs;o.days[u.day]=1;labOf(o,u.lab).secs+=u.secs;
+    if(labs[u.lab]){labs[u.lab].secs+=u.secs;labs[u.lab].users[u.uid]=1}day(u.day).secs+=u.secs;day(u.day).users[u.uid]=1;
+  });
+  return{per:per,guest:guest,labs:labs,byDay:byDay};
+}
+function ranked(G){
+  var q=F.q.toLowerCase();
+  var rows=D.users.filter(function(u){return u.role!=='admin'&&(F.role==='all'||u.role===F.role)&&(!q||(u.name+' '+u.email).toLowerCase().indexOf(q)>=0)}).map(function(u){
+    var o=G.per[u.id]||blank();return{u:u,o:o,days:Object.keys(o.days).length,last:o.last||date(u.lastLogin)}});
+  var by={time:function(r){return r.o.secs},runs:function(r){return r.o.runs},visits:function(r){return r.o.visits},days:function(r){return r.days},last:function(r){return r.last?+r.last:0}}[F.sort];
+  rows.sort(function(a,b){return by(b)-by(a)||b.o.runs-a.o.runs||b.o.visits-a.o.visits||String(a.u.name).localeCompare(String(b.u.name))});
+  return rows;
+}
+function labList(o){return LABS.filter(function(l){return o.labs[l]&&(o.labs[l].secs||o.labs[l].runs||o.labs[l].visits)}).map(function(l){return NAMES[l]}).join(', ')}
+
+/* ---------- page ---------- */
+function chart(G,field,cls,label){
+  var n=F.days&&F.days<30?Math.max(F.days,7):30,keys=[];for(var i=n-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);keys.push(key(d))}
+  var val=function(k){var x=G.byDay[k];if(!x)return 0;return field==='users'?Object.keys(x.users).length:field==='min'?Math.round(x.secs/60):x.runs};
+  var mx=Math.max(1,Math.max.apply(null,keys.map(val)));
+  return'<h2>'+label+'<span class="sp"></span><span class="note">peak '+mx+'</span></h2><div class="chart '+cls+'">'+keys.map(function(k,i){var v=val(k);return'<div title="'+k+': '+v+'"><i style="height:'+(v/mx*108)+'px"></i><small>'+(n<=14||i%3===0?k.slice(8):'')+'</small></div>'}).join('')+'</div>';
+}
+function render(){
+  var G=figures(),rows=ranked(G),pop=D.users.filter(function(u){return u.role!=='admin'&&(F.role==='all'||u.role===F.role)});
+  var act=pop.filter(function(u){return G.per[u.id]}),today=key(new Date());
+  var secs=act.reduce(function(s,u){return s+G.per[u.id].secs},0),runs=act.reduce(function(s,u){return s+G.per[u.id].runs},0);
+  var ret=act.filter(function(u){return Object.keys(G.per[u.id].days).length>1}).length;
+  var activeToday=pop.filter(function(u){var o=G.per[u.id];return o&&o.days[today]}).length;
+  var period=F.days?'last '+F.days+' days':'all time';
+  var kp=[['Signed-in users',pop.length,pop.filter(function(u){return u.role==='student'}).length+' students · '+pop.filter(function(u){return u.role==='teacher'}).length+' teachers'],
+    ['Active users',act.length,period],['Active today',activeToday,'signed-in'],['Time in labs',dur(secs),period],['Average per active user',dur(act.length?secs/act.length:0),period],
+    ['Lab runs',runs,'plus '+G.guest.runs+' by guests'],['Returning users',ret,act.length?Math.round(ret/act.length*100)+'% came on 2+ days':'–'],['Unique visitors',D.vis,'all time, any device'],['Subscribers',D.subs?D.subs.length:'–','lab updates']];
+  var maxLab=Math.max(1,Math.max.apply(null,LABS.map(function(l){return G.labs[l].secs||G.labs[l].runs})));
+  var labRows=LABS.map(function(l){var x=G.labs[l];return'<tr><td>'+NAMES[l]+'</td><td class="num">'+Object.keys(x.users).length+'</td><td class="num">'+x.runs+'</td><td><span class="bar" style="width:'+Math.round((x.secs||x.runs)/maxLab*70)+'px"></span>'+dur(x.secs)+'</td><td class="num">'+x.downloads+'</td></tr>'}).join('');
+  var urows=rows.map(function(r,i){return'<tr class="u" tabindex="0" data-id="'+esc(r.u.id)+'"><td class="num">'+(i+1)+'</td><td><b>'+esc(r.u.name)+'</b><br><span class="note">'+esc(r.u.email)+'</span></td><td><span class="tag '+esc(r.u.role)+'">'+esc(r.u.role)+'</span></td><td class="num">'+dur(r.o.secs)+'</td><td class="num">'+r.o.runs+'</td><td class="num">'+r.o.visits+'</td><td class="num">'+r.days+'</td><td>'+esc(labList(r.o))+'</td><td class="note">'+fmt(r.last)+'</td></tr>'}).join('')||'<tr><td colspan="9" class="note">No users match.</td></tr>';
+  var who={};D.users.forEach(function(u){who[u.id]=u.name});
+  var erows=D.events.slice(0,80).map(function(e){return'<tr><td class="note">'+fmt(e.ts)+'</td><td>'+(e.uid&&who[e.uid]?esc(who[e.uid]):'<span class="note">guest</span>')+'</td><td>'+esc(e.type)+'</td><td>'+esc(NAMES[e.lab]||e.lab)+'</td><td class="note">'+esc(e.detail)+'</td></tr>'}).join('');
+  var opt=function(v,t,cur){return'<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+t+'</option>'};
+  M.innerHTML=(D.usage?'':'<div class="box" style="border-color:#F5C77E;background:#FFF9EE">Time spent cannot be read yet. Publish the updated <code>firestore.rules</code> in the Firebase console.</div>')+
+  '<div class="filters"><label>Period<select id="f-days">'+opt(1,'Today',F.days)+opt(7,'Last 7 days',F.days)+opt(30,'Last 30 days',F.days)+opt(0,'All time',F.days)+'</select></label><label>Role<select id="f-role">'+opt('all','Everyone',F.role)+opt('student','Students',F.role)+opt('teacher','Teachers',F.role)+'</select></label><input type="search" id="f-q" placeholder="Search name or email" value="'+esc(F.q)+'"><span class="note">Admin activity is not counted. Time is recorded from 3 December 2026.</span></div>'+
+  '<div class="kpis">'+kp.map(function(k){return'<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b><i>'+k[2]+'</i></div>'}).join('')+'</div>'+
+  '<div class="grid2"><div class="box">'+chart(G,'users','','Active users per day')+'</div><div class="box">'+chart(G,'min','b','Minutes in labs per day')+'</div></div>'+
+  '<div class="box"><h2>By lab <span class="note">'+period+', everyone including guests for runs</span></h2><table><tr><th>Lab</th><th class="num">Users</th><th class="num">Runs</th><th>Time</th><th class="num">Downloads</th></tr>'+labRows+'</table></div>'+
+  '<div class="box"><h2>Who uses the platform most <span class="note">click a person for the full history and PDF report</span><span class="sp"></span><label class="note">Rank by <select id="f-sort">'+opt('time','time spent',F.sort)+opt('runs','lab runs',F.sort)+opt('visits','visits',F.sort)+opt('days','days active',F.sort)+opt('last','last seen',F.sort)+'</select></label><button class="btn s" id="csv">Download CSV</button></h2><div class="scroll"><table><tr><th class="num">#</th><th>Name</th><th>Role</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th><th class="num">Days</th><th>Labs</th><th>Last seen</th></tr>'+urows+'</table></div></div>'+
+  '<div class="box"><h2>Lab-update subscribers<span class="sp"></span><button class="btn s" id="subcsv">Download CSV</button></h2>'+(D.subs?'<div class="scroll" style="max-height:220px"><table><tr><th>Email</th><th>Since</th><th>Status</th></tr>'+(D.subs.map(function(s){return'<tr><td>'+esc(s.email)+'</td><td>'+fmt(s.ts)+'</td><td><span class="tag">'+esc(s.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="3" class="note">No subscribers yet.</td></tr>')+'</table></div>':'<p class="note">Cannot read subscribers.</p>')+'</div>'+
+  '<div class="box"><h2>Recent activity</h2><div class="scroll"><table><tr><th>When</th><th>Who</th><th>Event</th><th>Lab</th><th>Detail</th></tr>'+erows+'</table></div>'+(D.capped?'<p class="note">Showing figures from the latest 5000 events.</p>':'')+'</div>';
+
+  $('#f-days').onchange=function(){F.days=+this.value;render()};
+  $('#f-role').onchange=function(){F.role=this.value;render()};
+  $('#f-sort').onchange=function(){F.sort=this.value;render()};
+  $('#f-q').oninput=function(){F.q=this.value;var p=this.selectionStart;render();var n=$('#f-q');n.focus();n.setSelectionRange(p,p)};
+  [].forEach.call(document.querySelectorAll('tr.u'),function(tr){tr.onclick=function(){openUser(tr.dataset.id)};tr.onkeydown=function(e){if(e.key==='Enter')openUser(tr.dataset.id)}});
+  $('#csv').onclick=function(){csv('ahsaan-labs-users.csv',[['rank','name','email','role','minutes','runs','visits','days_active','labs','last_seen']].concat(ranked(figures()).map(function(r,i){return[i+1,r.u.name,r.u.email,r.u.role,Math.round(r.o.secs/60),r.o.runs,r.o.visits,r.days,labList(r.o),fmt(r.last)]})))};
+  $('#subcsv').onclick=function(){csv('ahsaanlabs-subscribers.csv',[['email','since','source','status']].concat((D.subs||[]).map(function(s){return[s.email,fmt(s.ts),s.source,s.status]})))};
+}
+function csv(name,rows){
+  var text=rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();
+}
+
+/* ---------- one person: history and printable report ---------- */
+function reportHTML(u){
+  var G=figures(),o=G.per[u.id]||blank(),from=since(),period=F.days?'Last '+F.days+' days':'All time';
+  var days={};
+  function d(k){return days[k]||(days[k]={secs:0,runs:0,downloads:0,labs:{}})}
+  D.events.forEach(function(e){if(e.uid!==u.id)return;var t=date(e.ts);if(!t)return;var k=key(t);if(from&&k<from)return;var x=d(k);if(NAMES[e.lab])x.labs[NAMES[e.lab]]=1;if(e.type==='run')x.runs++;if(e.type==='download')x.downloads++});
+  (D.usage||[]).forEach(function(r){if(r.uid!==u.id||(from&&r.day<from))return;var x=d(r.day);x.secs+=r.secs;x.labs[NAMES[r.lab]]=1});
+  var cell=function(a,b){return'<div class="kpi"><span>'+a+'</span><b style="font-size:21px">'+b+'</b></div>'};
+  return'<h2 style="font-size:20px;margin-bottom:2px">'+esc(u.name)+'</h2><div class="note">'+esc(u.email)+' · '+esc(u.role)+' · first sign-in '+fmt(u.firstLogin)+' · last '+fmt(u.lastLogin)+' · '+(u.loginCount||0)+' sign-ins</div>'+
+  '<div class="note" style="margin:6px 0 12px"><b>Period:</b> '+period+'</div>'+
+  '<div class="kpis">'+cell('Time in labs',dur(o.secs))+cell('Lab runs',o.runs)+cell('Visits',o.visits)+cell('Days active',Object.keys(o.days).length)+cell('Downloads',o.downloads)+'</div>'+
+  '<h2>By lab</h2><table><tr><th>Lab</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th></tr>'+LABS.map(function(l){var x=o.labs[l]||{secs:0,runs:0,visits:0};return'<tr><td>'+NAMES[l]+'</td><td class="num">'+dur(x.secs)+'</td><td class="num">'+x.runs+'</td><td class="num">'+x.visits+'</td></tr>'}).join('')+'</table>'+
+  '<h2 style="margin-top:16px">Day by day</h2><table><tr><th>Date</th><th>Labs</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Downloads</th></tr>'+(Object.keys(days).sort().reverse().map(function(k){var x=days[k];return'<tr><td>'+k+'</td><td>'+esc(Object.keys(x.labs).join(', '))+'</td><td class="num">'+dur(x.secs)+'</td><td class="num">'+x.runs+'</td><td class="num">'+x.downloads+'</td></tr>'}).join('')||'<tr><td colspan="5" class="note">No activity in this period.</td></tr>')+'</table>';
+}
+function openUser(id){
+  var u=D.users.filter(function(x){return x.id===id})[0];if(!u)return;
+  var plan=D.plans[u.id];
+  var mail='mailto:'+encodeURIComponent(u.email)+'?subject='+encodeURIComponent('Your Ahsaan Labs usage report')+'&body='+encodeURIComponent('Assalam o alaikum '+u.name+',\n\nPlease find your Ahsaan Labs usage report attached.\n\nRegards');
+  $('#sheet').innerHTML='<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:8px">'+
+    (u.role==='teacher'?'<span class="note" style="margin-right:auto">Downloads: '+(plan?plan.downloads+' per '+plan.hours+'h':'2 per 5h (default)')+' <button class="btn s" id="setplan">Change</button></span>':'')+
+    '<button class="btn p" id="pdf">Save as PDF</button><a class="btn" style="text-decoration:none" href="'+mail+'">Email '+esc(String(u.name).split(' ')[0])+'</a><button class="btn" id="close">Close</button></div>'+
+    '<div id="rep">'+reportHTML(u)+'</div><p class="note">Email opens your mail app; attach the saved PDF yourself.</p>';
+  $('#ov').classList.add('on');
+  $('#close').onclick=closeUser;
+  $('#pdf').onclick=function(){printReport(u)};
+  var sp=$('#setplan');if(sp)sp.onclick=function(){setPlan(u)};
+}
+function closeUser(){$('#ov').classList.remove('on')}
+$('#ov').onclick=function(e){if(e.target.id==='ov')closeUser()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeUser()});
+function printReport(u){
+  var old=$('#printframe');if(old)old.remove();
+  var f=document.createElement('iframe');f.id='printframe';f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
+  var css=[].map.call(document.querySelectorAll('style'),function(s){return s.textContent}).join('\n');
+  var doc=f.contentDocument;doc.open();
+  doc.write('<!doctype html><meta charset="utf-8"><title>Ahsaan Labs report - '+esc(u.name)+'</title><style>'+css+' body{background:#fff;padding:0}.kpis{grid-template-columns:repeat(5,1fr)}th{position:static}@page{margin:16mm}</style>'+
+    '<div style="display:flex;justify-content:space-between;border-bottom:3px solid #0D9488;padding-bottom:8px;margin-bottom:14px"><b style="font-size:18px">Ahsaan Labs · Usage report</b><span class="note">Generated '+fmt(new Date())+'</span></div>'+reportHTML(u)+
+    '<p class="note" style="margin-top:16px">Time counts only while a lab was on screen and in use. Time is recorded from 3 December 2026.</p>');
+  doc.close();
+  setTimeout(function(){f.contentWindow.focus();f.contentWindow.print()},250);
+}
+async function setPlan(u){
+  var d=prompt('Downloads allowed for '+u.name+' per window?','2');if(d===null)return;var h=prompt('Window length in whole hours?','5');if(h===null)return;
+  d=parseInt(d,10);h=parseInt(h,10);if(!(d>=0)||!(h>0)){alert('Please enter valid numbers.');return}
+  try{if(!A.test){var f=await A.firebase();await f.fs.setDoc(f.fs.doc(f.db,'plans',u.id),{downloads:d,hours:h})}D.plans[u.id]={downloads:d,hours:h};openUser(u.id)}catch(e){alert('Could not save: '+(e&&e.message||e))}
+}
+
 function show(s){
- if(!A||!A.enabled){M.innerHTML='<div class="box center"><h2>Sign-in is not set up yet</h2><p class="note">Fill in the Firebase config in <code>labs-auth.js</code> and follow <code>FIREBASE_SETUP.md</code>.</p></div>';return;}
- if(!s.ready){M.innerHTML='<div class="center note">Loading…</div>';return;}
- $('#who').textContent=s.user?s.user.email:'';$('#out').style.display=s.user?'':'none';$('#out').onclick=A.signOut;
- if(!s.user){M.innerHTML='<div class="box center"><h2>Admin sign-in</h2><p class="note">Sign in with the admin Google account.</p><button class="btn p" id="in">Continue with Google</button><p class="note">'+esc(s.msg||'')+'</p></div>';$('#in').onclick=function(){A.signIn()};return;}
- if(!A.isAdmin()){M.innerHTML='<div class="box center"><h2>Not authorised</h2><p class="note">'+esc(s.user.email)+' is not an admin account.</p></div>';return;}
- M.innerHTML='<div class="center note">Loading stats…</div>';
- (A.test?Promise.resolve(sample()):real()).then(render).catch(function(e){M.innerHTML='<div class="box center"><h2>Could not load stats</h2><p class="note">'+esc(e&&e.message||e)+'</p><p class="note">Check that firestore.rules are published and the admin email matches.</p></div>';});
+  if(!A||!A.enabled){M.innerHTML='<div class="box center"><h2>Sign-in is not set up yet</h2></div>';return}
+  if(!s.ready){M.innerHTML='<div class="center note">Loading…</div>';return}
+  $('#who').textContent=s.user?s.user.email:'';$('#out').style.display=s.user?'':'none';$('#out').onclick=A.signOut;
+  if(!s.user){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Admin sign-in</h2><p class="note">Sign in with the admin Google account.</p><button class="btn p" id="in">Continue with Google</button><p class="note">'+esc(s.msg||'')+'</p></div>';$('#in').onclick=function(){A.signIn()};return}
+  if(!A.isAdmin()){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Not authorised</h2><p class="note">'+esc(s.user.email)+' is not an admin account.</p></div>';closeUser();return}
+  M.innerHTML='<div class="center note">Loading stats…</div>';
+  (A.test?Promise.resolve(sample()):real()).then(function(d){D=d;render()}).catch(function(e){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Could not load stats</h2><p class="note">'+esc(e&&e.message||e)+'</p></div>'});
 }
-if(A){A.onChange(show);}else show({});
+if(A){A.onChange(show)}else show({});
 })();
 </script>
 </body>

@@ -1,6 +1,11 @@
 # Changelog
 
-## 2026-12-04
+## Unreleased
+- Time spent per lab is recorded for signed-in users (new `usage` collection; publish firestore.rules).
+- Admin dashboard rebuilt: period and role filters, active users and time KPIs, daily charts, per-lab usage, ranking of the heaviest users, per-user history with Save as PDF and email.
+- Privacy policy covers time tracking and usage reports.
+
+## 2026-12-03
 - CNN lab: guided tours for Step by step, Custom example and the Architecture builder.
 
 ## 2026-12-02

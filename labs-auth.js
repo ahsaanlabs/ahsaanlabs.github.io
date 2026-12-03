@@ -92,6 +92,13 @@
           });
         }
       },
+      time: function (secs) {
+        var u = state.user; if (!u) return;
+        fbP.then(function (f) {
+          var day = today(), ref = f.fs.doc(f.db, 'usage', u.uid + '_' + LAB + '_' + day);
+          f.fs.setDoc(ref, { uid: u.uid, lab: LAB, day: day, secs: f.fs.increment(secs), updated: f.fs.serverTimestamp() }, { merge: true }).catch(function () { });
+        });
+      },
       log: function (type, detail) {
         fbP.then(function (f) {
           var u = state.user, ts = f.fs.serverTimestamp(), ev = { type: type, lab: LAB, detail: detail || '', uid: u ? u.uid : null, anon: anonId(), role: u ? u.role : 'guest', ts: ts };
@@ -136,10 +143,23 @@
           return Promise.resolve(true);
         }
       },
+      time: function (secs) { try { var m = JSON.parse(localStorage.getItem('labs_test_usage') || '{}'), k = state.user.uid + '_' + LAB + '_' + today(); m[k] = (m[k] || 0) + secs; localStorage.setItem('labs_test_usage', JSON.stringify(m)); } catch (e) { } },
       log: function (type, detail) { evs.push({ type: type, lab: LAB, detail: detail || '', role: state.user ? state.user.role : 'guest', t: Date.now() }); try { localStorage.setItem('labs_test_events', JSON.stringify(evs.slice(-100))); } catch (e) { } }
     };
   }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   backend = TEST ? fakeBackend() : realBackend();
+
+  /* ---------- time spent in a lab, signed-in users only: counted while the page is visible
+     and the user has done something in the last two minutes; saved about once a minute ---------- */
+  if (IS_LAB) {
+    var lastAct = Date.now(), pending = 0, TICK = 15;
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (n) { addEventListener(n, function () { lastAct = Date.now(); }, { passive: true, capture: true }); });
+    var flush = function () { if (!pending || !state.ok) return; var s = Math.min(120, pending); pending = 0; backend.time(s); };
+    setInterval(function () { if (state.ok && !document.hidden && Date.now() - lastAct < 120000) pending += TICK; if (pending >= 60) flush(); }, TICK * 1000);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+    api.flushTime = flush;
+  }
   function signIn() { state.msg = ''; return backend.signIn().catch(function (e) { state.msg = 'Sign-in failed: ' + ((e && e.message) || e); emit(); }); }
   function signOut() { return backend.signOut(); }
   api.log = function (t, d) { backend.log(t, d); };
