@@ -107,7 +107,7 @@
       var t = find(s);
       if (visible(t) && getComputedStyle(t).position !== 'fixed' && !t.closest('.floating')) {
         var b = t.getBoundingClientRect(), phone = innerWidth <= 700;
-        var want = phone || b.height > innerHeight * .6 ? 80 : Math.max(80, (innerHeight - b.height) / 2);
+        var want = phone || b.height > innerHeight * .35 ? 76 : Math.max(80, (innerHeight - b.height) / 2);
         window.scrollBy({ top: b.top - want, behavior: 'instant' });
       }
       place();

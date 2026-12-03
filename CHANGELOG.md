@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04
+- CNN lab: guided tours for Step by step, Custom example and the Architecture builder.
+
 ## 2026-12-02
 ### Added
 - Neural Network lab: separate tours for building and running your own network (Custom network tab) and for the Architecture tab.

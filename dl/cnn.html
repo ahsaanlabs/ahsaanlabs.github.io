@@ -276,6 +276,46 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .al-foot .al-c{font-size:12px;color:#6B7685}
 @media(max-width:760px){.al-labs{order:3;width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap}.al-pf{margin-left:auto}}
 
+/* guided tour */
+.tg-dim{position:fixed;z-index:2147480000;background:rgba(9,14,24,.62);transition:all .28s ease}
+.tg-ring{position:fixed;z-index:2147480001;border:2px solid #14B8A6;border-radius:12px;box-shadow:0 0 0 4px rgba(20,184,166,.28),0 0 26px rgba(20,184,166,.55);pointer-events:none;transition:all .28s ease}
+.tg-ring.click{animation:tgpulse 1.4s ease-in-out infinite}
+@keyframes tgpulse{50%{box-shadow:0 0 0 10px rgba(20,184,166,.10),0 0 34px rgba(20,184,166,.75)}}
+.tg-card{position:fixed;z-index:2147480002;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:#0F1722;border-radius:16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);padding:18px 20px 16px;font:400 14.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;transition:top .28s ease,left .28s ease}
+.tg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tg-count{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0D9488}
+.tg-card h4{margin:0 0 6px;font-size:18px;line-height:1.3}
+.tg-card p{margin:0}
+.tg-do{margin-top:10px;background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:8px 11px;font-weight:600;color:#115E59;font-size:13.5px}
+.tg-lock{margin-top:10px;font-size:12.5px;color:#92600A;background:#FFF7E6;border-radius:10px;padding:7px 11px}
+.tg-bar{display:flex;gap:3px;margin:12px 0}
+.tg-bar i{flex:1;height:3px;border-radius:2px;background:#E3E7EC}.tg-bar i.on{background:#0D9488}
+.tg-nav{display:flex;align-items:center;gap:8px}
+.tg-nav button,.tg-hello button{font:600 13.5px inherit;font-family:inherit;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid #D7DEE6;background:#fff;color:#0F1722}
+.tg-nav .pri,.tg-hello .pri{background:#0D9488;border-color:#0D9488;color:#fff}
+.tg-nav .skip{margin-right:auto;border:0;background:none;color:#6B7685;padding:9px 4px}
+.tg-nav button:disabled{opacity:.4;cursor:default}
+.tg-hello{position:fixed;inset:0;z-index:2147480003;background:rgba(9,14,24,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"IBM Plex Sans",system-ui,sans-serif}
+.tg-box{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#0F1722;border-radius:22px;padding:30px 32px 24px;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);animation:tgin .35s ease}
+@keyframes tgin{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.tg-box svg.tg-logo{width:76px;height:76px}
+.tg-box h3{margin:10px 0 6px;font-size:26px;line-height:1.2}
+.tg-box p{margin:0 auto;color:#4A5666;font-size:15.5px;line-height:1.55;max-width:420px}
+.tg-box .tg-main{display:block;width:100%;margin-top:20px;padding:15px;font-size:16px;border-radius:12px}
+.tg-box .tg-alt{display:block;width:100%;margin-top:10px;padding:12px}
+.tg-rec{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 8px;vertical-align:middle}
+.tg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px;color:#6B7685;flex-wrap:wrap}
+.tg-foot label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.tg-open{font:600 13px "IBM Plex Sans",system-ui,sans-serif;border:1px solid #D7DEE6;background:#fff;color:#0F1722;border-radius:999px;height:36px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.tg-open:hover{border-color:#0D9488;color:#0D9488}
+@media(max-width:700px){.tg-card{left:12px!important;right:12px;width:auto;top:auto!important;bottom:12px;max-height:46vh}.tg-box{padding:24px 20px 18px}.tg-box h3{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.tg-dim,.tg-ring,.tg-card{transition:none}.tg-ring.click,.tg-box{animation:none}}
+@media print{.tg-dim,.tg-ring,.tg-card,.tg-hello,.tg-open{display:none!important}}
+@media(min-width:701px){body.tg-stage #stage{aspect-ratio:auto!important;height:max(260px,calc(100vh - 390px))!important}body.tg-stage #stage #svg{width:100%;height:100%!important}}
+/* keep the sign-in chip and bar out of the way while the tour or its pop-up is open */
+body.tg-live #authchip,body.tg-live #authbar{display:none!important}
+@media(max-width:700px){.tg-card.top{top:12px!important;bottom:auto!important}}
+
 /* ---- CNN lab additions ---- */
 body{padding-top:10px}
 .topnav{font-size:12.5px;margin-bottom:6px;color:var(--mut)}.topnav a{color:var(--acc);text-decoration:none;font-weight:600}
@@ -1277,6 +1317,286 @@ init();
   <div class="al-c">© 2026 Asif Ahsaan · MIT License</div>
 </footer>
 
+<script>
+/* ---------- guided tour engine (shared by labs) ----------
+   LabTour.setup({id, name, prepare, steps}) shows the welcome pop-up (until the tour is
+   finished or "Don't show this again" is ticked) and adds a "Tutorial" button to the header.
+   A step: {sel (string or function), title, text, click:true, use:true (the target stays usable),
+   done() (advance when it becomes true), act, lock, before(), wait}.
+   LabTour.tab(key, tour) adds a tour for one tab of the lab; it is offered on the first visit */
+(function () {
+  'use strict';
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  };
+  var UI = {
+    hello: 'Welcome to the {n}',
+    intro: 'New here? A short guided tour shows you where to click, what happens next and why. It takes about 3 minutes.',
+    take: 'Take the tutorial', rec: 'Recommended',
+    own: 'Try on my own', never: "Don't show this again",
+    later: 'You can start it any time from the Tutorial button at the top.',
+    back: 'Back', next: 'Next', done: 'Finish', skip: 'End tour',
+    skipStep: 'Skip step', step: 'Step {i} of {t}'
+  };
+  var tr = function (v) { return (typeof v === 'function' ? v() : v) || ''; };
+  var el = function (tag, cls, parent) { var n = document.createElement(tag); if (cls) n.className = cls; (parent || document.body).appendChild(n); return n; };
+  var main = null, tabs = {}, follow = null, cfg = null, idx = 0, live = false, dims = [], ring = null, card = null, target = null, onClick = null, timer = null, shown = null;
+
+  /* ---- welcome pop-up ---- */
+  function hello(t) {
+    if (document.querySelector('.tg-hello') || live) return;
+    cfg = t || main;
+    document.body.classList.add('tg-live');
+    var wrap = el('div', 'tg-hello'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Tutorial');
+    var box = el('div', 'tg-box', wrap), never = false;
+    function draw() {
+      var logo = document.querySelector('.al-brand svg');
+      box.innerHTML = (logo ? logo.outerHTML.replace('<svg', '<svg class="tg-logo"') : '') +
+        '<h3>' + (cfg.title ? tr(cfg.title) : tr(UI.hello).replace('{n}', cfg.name)) + '</h3><p>' + tr(cfg.intro || UI.intro) + '</p>' +
+        '<button class="pri tg-main">' + tr(UI.take) + '<span class="tg-rec">' + tr(UI.rec) + '</span></button>' +
+        '<button class="tg-alt">' + tr(UI.own) + '</button>' +
+        '<div class="tg-foot"><label><input type="checkbox"' + (never ? ' checked' : '') + '> ' + tr(UI.never) + '</label>' + '</div>' +
+        '<div class="tg-foot" style="justify-content:center;margin-top:10px;font-size:12px">' + tr(UI.later) + '</div>';
+      box.querySelector('input').onchange = function (e) { never = e.target.checked; };
+      var mine = cfg; box.querySelector('.tg-main').onclick = function () { close(); start(mine); };
+      box.querySelector('.tg-alt').onclick = close;
+      box.querySelector('.tg-main').focus();
+    }
+    function close() { if (never) store.set('al-tour-' + cfg.id, 'never'); document.body.classList.remove('tg-live'); wrap.remove(); document.removeEventListener('keydown', esc, true); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', esc, true);
+    draw();
+  }
+
+  /* ---- spotlight ---- */
+  function find(s) { var q = typeof s.sel === 'function' ? s.sel() : s.sel; return !q ? null : (typeof q === 'string' ? document.querySelector(q) : q); }
+  function visible(n) { if (!n) return false; var r = n.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(n).visibility !== 'hidden'; }
+  function place() {
+    if (!live) return;
+    var s = cfg.steps[idx], vw = innerWidth, vh = innerHeight, r = null;
+    target = find(s);
+    if (visible(target)) { var b = target.getBoundingClientRect(); r = { l: Math.max(0, b.left - 6), t: Math.max(0, b.top - 6), r: Math.min(vw, b.right + 6), b: Math.min(vh, b.bottom + 6) }; }
+    var set = function (n, l, t, w, h) { n.style.left = l + 'px'; n.style.top = t + 'px'; n.style.width = Math.max(0, w) + 'px'; n.style.height = Math.max(0, h) + 'px'; };
+    if (r) {
+      set(dims[0], 0, 0, vw, r.t); set(dims[1], 0, r.b, vw, vh - r.b); set(dims[2], 0, r.t, r.l, r.b - r.t); set(dims[3], r.r, r.t, vw - r.r, r.b - r.t);
+      ring.style.display = ''; set(ring, r.l, r.t, r.r - r.l - 4, r.b - r.t - 4);
+      /* a step that only explains must not let clicks through */
+      ring.style.pointerEvents = s.click || s.use || s.done ? 'none' : 'auto';
+    } else {
+      set(dims[0], 0, 0, vw, vh); [1, 2, 3].forEach(function (i) { set(dims[i], 0, 0, 0, 0); }); ring.style.display = 'none';
+    }
+    /* phone: the card is a bottom sheet; it moves to the top when the target sits low on the screen */
+    if (vw <= 700) { card.classList.toggle('top', !!r && (r.t + r.b) / 2 > vh * .55); return; }
+    var cw = card.offsetWidth, ch = card.offsetHeight, x, y, G = 16;
+    if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
+    else if (vh - r.b >= ch + G) { x = r.l; y = r.b + G; }
+    else if (r.t >= ch + G) { x = r.l; y = r.t - ch - G; }
+    else if (vw - r.r >= cw + G) { x = r.r + G; y = r.t; }
+    else if (r.l >= cw + G) { x = r.l - cw - G; y = r.t; }
+    else { x = vw - cw - G; y = vh - ch - G; }
+    card.style.left = Math.max(12, Math.min(vw - cw - 12, x)) + 'px';
+    card.style.top = Math.max(12, Math.min(vh - ch - 12, y)) + 'px';
+  }
+  function drawCard() {
+    var s = cfg.steps[idx], n = cfg.steps.length, last = idx === n - 1, lock = s.lock ? tr(s.lock) : '';
+    card.innerHTML = '<div class="tg-top"><span class="tg-count">' + tr(UI.step).replace('{i}', idx + 1).replace('{t}', n) + '</span>' + '</div>' +
+      '<h4>' + tr(s.title) + '</h4><p>' + tr(s.text) + '</p>' +
+      (s.act ? '<div class="tg-do">👉 ' + tr(s.act) + '</div>' : '') +
+      (lock ? '<div class="tg-lock">' + lock + '</div>' : '') +
+      '<div class="tg-bar">' + cfg.steps.map(function (_, i) { return '<i class="' + (i <= idx ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<div class="tg-nav"><button class="skip">' + tr(UI.skip) + '</button>' +
+      (s.extra ? '<button class="pri x">' + tr(s.extra.label) + '</button>' : '') +
+      '<button class="b"' + (idx === 0 ? ' disabled' : '') + '>' + tr(UI.back) + '</button>' +
+      '<button class="' + (s.click || s.extra ? '' : 'pri ') + 'n">' + tr(last ? UI.done : s.click ? UI.skipStep : UI.next) + '</button></div>';
+    card.querySelector('.skip').onclick = function () { stop(false); };
+    card.querySelector('.b').onclick = function () { show(idx - 1); };
+    card.querySelector('.n').onclick = function () { if (last) stop(true); else show(idx + 1); };
+    if (s.extra) card.querySelector('.x').onclick = function () { stop(true); s.extra.run(); };
+    ring.classList.toggle('click', !!s.click);
+  }
+  function unhook() { if (onClick) { ['click', 'change', 'input'].forEach(function (n) { document.removeEventListener(n, onClick, true); }); onClick = null; } clearTimeout(timer); }
+  function show(i) {
+    unhook();
+    idx = Math.max(0, Math.min(cfg.steps.length - 1, i));
+    var s = cfg.steps[idx], mine = {}; shown = mine;
+    try { if (s.before) s.before(); } catch (e) { console.warn(e); }
+    drawCard();
+    setTimeout(function () {
+      if (!live || shown !== mine) return;
+      var t = find(s);
+      if (visible(t) && getComputedStyle(t).position !== 'fixed' && !t.closest('.floating')) {
+        var b = t.getBoundingClientRect(), phone = innerWidth <= 700;
+        var want = phone || b.height > innerHeight * .35 ? 76 : Math.max(80, (innerHeight - b.height) / 2);
+        window.scrollBy({ top: b.top - want, behavior: 'instant' });
+      }
+      place();
+      /* follow the user's own actions: move on when the step is done, and re-place after redraws */
+      onClick = function (e) {
+        if (card.contains(e.target)) return;
+        var tg = find(s), inside = tg && tg.contains(e.target);
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (!live || shown !== mine) return;
+          if ((s.click && inside && e.type === 'click') || (s.done && s.done())) show(idx + 1); else place();
+        }, s.after || (s.click ? 900 : 600));
+      };
+      ['click', 'change', 'input'].forEach(function (n) { document.addEventListener(n, onClick, true); });
+    }, s.wait || 60);
+  }
+  function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); stop(false); } }
+  function start(t) {
+    if (live) return; live = true; cfg = t || main;
+    document.body.classList.add('tg-live');
+    dims = [0, 1, 2, 3].map(function () { return el('div', 'tg-dim'); });
+    ring = el('div', 'tg-ring'); card = el('div', 'tg-card'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Tutorial step');
+    addEventListener('resize', place); addEventListener('scroll', place, true); document.addEventListener('keydown', onKey, true);
+    try { if (cfg.prepare) cfg.prepare(); } catch (e) { console.warn(e); }
+    show(0);
+    /* pages redraw and resize under the tour: keep the spotlight on its target */
+    follow = setInterval(place, 350);
+  }
+  function stop(finished) {
+    live = false; unhook(); clearInterval(follow);
+    document.body.classList.remove('tg-live');
+    removeEventListener('resize', place); removeEventListener('scroll', place, true); document.removeEventListener('keydown', onKey, true);
+    dims.concat([ring, card]).forEach(function (n) { if (n) n.remove(); });
+    if (finished) store.set('al-tour-' + cfg.id, 'done');
+    try { if (cfg.finish) cfg.finish(); } catch (e) { console.warn(e); }
+  }
+  function here() { return (main && main.tabName && tabs[main.tabName()]) || null; }
+  function seen(t) { var v = store.get('al-tour-' + t.id); return v === 'done' || v === 'never'; }
+  function setup(c) {
+    main = cfg = c;
+    var head = document.querySelector('.al-shell');
+    if (head) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tg-open'; b.textContent = '? Tutorial';
+      b.onclick = function () { start(here() || main); };
+      head.insertBefore(b, head.querySelector('.al-pf'));
+    }
+    if (!seen(c)) setTimeout(function () { hello(here() || main); }, 700);
+    /* first visit to a tab that has its own tour */
+    document.addEventListener('click', function (e) {
+      if (live || !(e.target.closest && e.target.closest('#tabs .tab'))) return;
+      setTimeout(function () { var t = here(); if (t && !live && !seen(t)) hello(t); }, 600);
+    });
+  }
+  function tab(key, t) { tabs[key] = t; }
+  window.LabTour = { setup: setup, tab: tab, start: function (key) { start(typeof key === 'string' ? tabs[key] : key); }, hello: hello, stop: stop, state: function () { return { live: live, i: idx, n: cfg ? cfg.steps.length : 0, id: cfg && cfg.id }; } };
+})();
+
+/* ---------- CNN lab: tour steps ---------- */
+(function () {
+  if (!window.LabTour) return;
+  var $q = function (q) { return document.querySelector(q); };
+  var guest = function () { var A = window.LabsAuth; return !!(A && A.enabled && !A.state.ok && !A.state.failOpen); };
+  var lockTab = function () { return guest() ? 'This tab opens after you sign in with your UOL account.' : null; };
+  var hidePanel = function () { var p = document.getElementById('panel'); if (p && p.style.display !== 'none') closePanel(); };
+  var showPanel = function () { var p = document.getElementById('panel'); if (p && p.style.display === 'none') openPanel(); };
+  var base = function () { try { stopPlay(); } catch (e) { } if (tab !== 'step') setTab('step'); };
+  var shrink = function (on) { document.body.classList.toggle('tg-stage', !!on); };
+
+  /* ----- main tour: Step by step ----- */
+  var steps = [
+    { sel: '#stage', before: function () { base(); hidePanel(); shrink(true); }, wait: 420,
+      title: 'The whole journey of an image', text: 'Read it from left to right: the <b>input image</b>, then <b>convolution</b> with filters, <b>ReLU</b>, <b>pooling</b>, then <b>flatten</b>, a <b>fully connected</b> layer, <b>softmax</b> and the <b>loss</b>.' },
+    { sel: '.legend', before: function () { shrink(true); },
+      title: 'Colours', text: 'In the input, brighter means a larger pixel value. Green is after ReLU, purple after pooling or the fully connected layer. Grey means "not calculated yet". Small red numbers are gradients.' },
+    { sel: '#next', click: true, before: function () { shrink(true); base(); hidePanel(); go(0); },
+      title: 'Take your first step', text: 'The lab calculates <b>one thing at a time</b>. Each press of Next does exactly one calculation.', act: 'Click "Next ▶" now.' },
+    { sel: '#next', click: true,
+      title: 'And again', text: 'Watch the diagram: the highlighted cells are the ones being used right now.', act: 'Click "Next ▶" once more.' },
+    { sel: '#panel', before: function () { shrink(false); showPanel(); }, wait: 520,
+      title: 'The Explainer', text: 'It shows what happens in this step: which pixels, which filter values, the multiplication and the sum. Drag it by its top bar.' },
+    { sel: '#fmin', click: true, before: showPanel, wait: 480,
+      title: 'Hide it when you need space', text: 'The Explainer folds into a book icon.', act: 'Click the "–" button.' },
+    { sel: '#fab', click: true, before: hidePanel, wait: 480,
+      title: 'Bring it back', text: 'The book icon opens the explanation again.', act: 'Click the book icon.' },
+    { sel: '#slide', before: hidePanel, wait: 380,
+      title: 'Watch the filter slide', text: '<b>Slide window</b> moves the filter over every position quickly, so you can see how a feature map is built.' },
+    { sel: '#play',
+      title: 'Let it play', text: '<b>Play</b> runs the steps one after another. <b>Prev</b> goes back whenever you miss something.' },
+    { sel: '#slider',
+      title: 'Move to any step', text: 'Drag the slider, or use the <b>← →</b> keys.',
+      lock: function () { return guest() ? 'Without signing in you can see the first part of the forward pass.' : null; } },
+    { sel: '#jump',
+      title: 'Jump between stages', text: '<b>Forward</b> computes the prediction, <b>Backward</b> finds who caused the error, <b>Update</b> changes filters and weights, <b>Check</b> shows the loss became smaller.' },
+    { sel: '#tabs [data-t="arch"]', lock: lockTab, title: 'Architecture builder', text: 'Stack your own layers and see every output shape, parameter count and formula, up to networks like AlexNet.' },
+    { sel: '#tabs [data-t="check"]', lock: lockTab, title: 'Gradient check', text: 'Proof that backpropagation is right: each gradient is compared with a numerical one.' },
+    { sel: '#tabs [data-t="train"]', lock: lockTab, title: 'Training', text: 'Repeat the steps many times and watch the loss fall and the filters change.' },
+    { sel: '#tabs [data-t="cust"]', lock: lockTab, title: 'Your own example', text: 'Draw your own image, choose filters, stride and padding, then watch it step by step.' },
+    { title: 'You are ready', text: function () { return guest()
+        ? 'Try the first part of the forward pass now. <b>Sign in with your UOL account</b> to see the whole lab.'
+        : 'Press Next and follow the numbers. The <b>? Tutorial</b> button at the top replays this tour.'; } }
+  ];
+
+  /* ----- Custom example tab ----- */
+  var snap = '';
+  var toCust = function () { try { stopPlay(); } catch (e) { } shrink(false); if (tab !== 'cust') setTab('cust'); };
+  var cust = {
+    id: 'cnn-custom', title: 'Make your own example',
+    intro: 'Draw an image, choose how the filter moves, and then run your own CNN step by step.',
+    prepare: toCust,
+    steps: [
+      { sel: '#p-cust > .row', before: toCust, title: 'Change anything, then run', text: 'Image, convolution settings, filters, classes and weights. <b>Reset</b> always brings back the lecture example.' },
+      { sel: '#paint', use: true, before: function () { toCust(); snap = JSON.stringify(S.cfg.img); }, done: function () { return JSON.stringify(S.cfg.img) !== snap; }, after: 1500,
+        title: 'Draw your image', text: 'Click or drag on the picture to paint pixels. Hold Shift (or right-click) to erase.', act: 'Paint at least one pixel.' },
+      { sel: '#cpre', use: true, title: 'Ready-made pictures', text: 'Or pick a shape: a bar, a diagonal, a plus, the letter L. Each filter reacts differently to them.' },
+      { sel: '#c-arch', use: true, title: 'How the filter moves', text: '<b>Filters</b> and <b>filter size</b>, <b>stride</b> (how far it jumps), <b>padding</b> (zeros around the border), <b>pool size</b> and the <b>learning rate</b>.' },
+      { sel: '#c-shape', before: toCust, title: 'The output size', text: 'The formula updates as you change the settings: ⌊(n + 2p − f) / s⌋ + 1.' },
+      { sel: '#c-fil', use: true, title: 'Filters', text: 'These numbers decide what the network looks for, such as vertical or horizontal edges. You can edit them.' },
+      { sel: '#c-cls', use: true, title: 'Classes', text: 'How many answers are possible, their names, and which one is correct.' },
+      { sel: '#crand', click: true, title: 'Random start', text: 'Real networks start with random filters and weights.', act: 'Click "Randomise filters and FC weights".' },
+      { sel: '#cgo', click: true, title: 'Run your example', text: 'This opens the Step by step tab with your numbers.', act: 'Click "▶ See it step by step".' },
+      { sel: '#next', click: true, wait: 400, before: function () { if (tab !== 'step') { setTab('step'); go(0); } hidePanel(); }, title: 'It is running', text: 'This is <b>your</b> image going through the network.', act: 'Click "Next ▶".' },
+      { sel: '#slide', title: 'See your feature map', text: 'Slide the window to watch your filter scan your picture.' },
+      { title: 'You made your own example', text: 'Go back to <b>Custom example</b> any time and try another shape or filter.' }
+    ],
+    finish: function () { try { if (tab === 'step') { go(0); showPanel(); } } catch (e) { } }
+  };
+
+  /* ----- Architecture builder tab ----- */
+  var toArch = function () { try { stopPlay(); } catch (e) { } shrink(false); if (tab !== 'arch') setTab('arch'); };
+  var layers = function () { return window.__CB ? window.__CB.CB.L : []; };
+  var has = function (t) { return layers().some(function (l) { return l.t === t; }); };
+  var add = function (kind, title, text, label) { return { sel: '.cbadd [data-add="' + kind + '"]', click: true, before: toArch, title: title, text: text, act: 'Click "' + label + '".' }; };
+  var arch = {
+    id: 'cnn-arch', title: 'Build a CNN architecture',
+    intro: 'Start from an empty network, add layers one by one, and see the shape and parameters of each.',
+    prepare: toArch,
+    steps: [
+      { sel: '#cb-pre', use: true, before: toArch, wait: 400, done: function () { return layers().length === 0; }, title: 'Start empty', text: 'Ready-made examples include the lecture table and AlexNet. We will build from nothing.', act: 'Choose "Empty: just the input".' },
+      add('conv', 'Add a convolution', 'A convolution layer learns filters. Its output gets as deep as the number of filters.', '+ Conv'),
+      add('pool', 'Add pooling', 'Pooling shrinks the width and height. It has no parameters to learn.', '+ Pool'),
+      add('flatten', 'Flatten', 'This turns the 3D block into one long list of numbers.', '+ Flatten'),
+      add('fc', 'Fully connected', 'Every number connects to every neuron. This is where most parameters often live.', '+ FC'),
+      add('softmax', 'Softmax', 'The last layer turns scores into probabilities.', '+ Softmax'),
+      { sel: '#cb-wrap', before: toArch, title: 'Your network', text: 'Each block is one layer, with its output shape. Click a block to select it.' },
+      { sel: '#cb-svg .cbnode[data-i="0"]', click: true, before: toArch, wait: 400, title: 'Look at one layer', text: 'See how its numbers are calculated.', act: 'Click the first convolution block.' },
+      { sel: '#cb-detail', use: true, before: toArch, wait: 500, title: 'The formula with your numbers', text: 'Output size, parameters and activation size, written out step by step.' },
+      { sel: '#cb-kpi', before: toArch, title: 'Totals', text: 'Total parameters and activations of the whole network.' },
+      { sel: '#cb-table', use: true, before: toArch, title: 'Layer table', text: 'The same table you write in the exam: shape, size and parameters for every layer.' },
+      { sel: '#cb-editor', use: true, before: toArch, title: 'Edit any layer', text: 'Change filter size, stride, padding or neurons, or remove a layer. Everything recalculates.' },
+      { title: 'You built a CNN', text: 'Try the AlexNet example from the list and compare its parameter count with yours.' }
+    ]
+  };
+
+  var signin = { label: 'Sign in', run: function () { var b = document.getElementById('authin'); if (b) b.click(); } };
+  var build = { label: 'Make my own example', run: function () { setTab('cust'); LabTour.start('cust'); } };
+  Object.defineProperty(steps[steps.length - 1], 'extra', { get: function () { return guest() ? signin : build; } });
+
+  LabTour.tab('cust', cust);
+  LabTour.tab('arch', arch);
+  LabTour.setup({
+    id: 'cnn', name: 'CNN Lab', steps: steps,
+    tabName: function () { return tab; },
+    intro: 'New here? A short guided tour shows you where to click, what happens next and why. The Architecture and Custom example tabs have their own tours.',
+    prepare: function () { base(); go(0); },
+    finish: function () { shrink(false); try { stopPlay(); } catch (e) { } go(0); showPanel(); }
+  });
+})();
+
+</script>
 <script src="../labs-auth.js" defer></script>
 </body>
 </html>
