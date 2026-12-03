@@ -82,6 +82,25 @@ service cloud.firestore {
         && request.time > resource.data.updated + duration.value(10, 's');
     }
 
+    // testimonials: one per user ({uid}); public only after the admin approves
+    match /testimonials/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid) || resource.data.status == 'approved';
+      allow create, update: if isUol() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','photo','role','rating','text','consent','status','ts'])
+        && request.resource.data.name == request.auth.token.get('name', '') && request.resource.data.name.size() > 0
+        && (request.resource.data.photo == '' || request.resource.data.photo == request.auth.token.get('picture', ''))
+        && request.resource.data.role == (isTeacher() ? 'teacher' : 'student')
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() >= 10 && request.resource.data.text.size() <= 600
+        && request.resource.data.consent == true
+        && request.resource.data.status == 'pending'
+        && request.resource.data.ts == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['pending','approved','rejected'];
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
     // lab-update subscribers (home page form). Doc id = the email itself, so one doc per address.
     // Anyone may add or refresh their own entry; only the admin can read, change status or delete.
     match /subscribers/{email} {

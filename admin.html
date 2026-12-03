@@ -60,7 +60,8 @@ function sample(){
     usage.push({uid:u.id,lab:lab,day:key(t),secs:240+((i*97+d*53)%1500)})}});
   events.push({type:'download',lab:'lstm',uid:'u0',role:'teacher',detail:'pdf:lstm',ts:new Date(now-864e5)},{type:'run',lab:'cnn',uid:null,role:'guest',detail:'guest',ts:new Date(now-72e5)});
   events.sort(function(a,b){return b.ts-a.ts});
-  return{vis:128,users:users,events:events,usage:usage,plans:{},subs:[{email:'reader.one@example.com',source:'home',status:'pending',ts:new Date(now-864e5)}],capped:false};
+  var voices;try{var tm=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');voices=Object.keys(tm).map(function(k){var x=tm[k];x.id=k;return x})}catch(e){voices=[]}
+  return{voices:voices,vis:128,users:users,events:events,usage:usage,plans:{},subs:[{email:'reader.one@example.com',source:'home',status:'pending',ts:new Date(now-864e5)}],capped:false};
 }
 async function real(){
   var f=await A.firebase(),db=f.db,fs=f.fs,C=function(n){return fs.collection(db,n)},all=function(q){return fs.getDocs(q).then(function(s){return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})})};
@@ -70,7 +71,8 @@ async function real(){
   var plans={};try{(await all(C('plans'))).forEach(function(p){plans[p.id]=p})}catch(e){}
   var usage=null;try{usage=await all(fs.query(C('usage'),fs.limit(10000)))}catch(e){console.warn('usage not readable (publish the new firestore.rules)',e)}
   var subs=null;try{subs=await all(fs.query(C('subscribers'),fs.orderBy('ts','desc'),fs.limit(5000)))}catch(e){console.warn('subscribers not readable',e)}
-  return{vis:vis,users:users,events:events,usage:usage,plans:plans,subs:subs,capped:events.length>=5000};
+  var voices=null;try{voices=await all(fs.query(C('testimonials'),fs.limit(500)))}catch(e){console.warn('testimonials not readable (publish the new firestore.rules)',e)}
+  return{voices:voices,vis:vis,users:users,events:events,usage:usage,plans:plans,subs:subs,capped:events.length>=5000};
 }
 
 /* ---------- per-user figures for the chosen period ---------- */
@@ -133,6 +135,7 @@ function render(){
   '<div class="grid2"><div class="box">'+chart(G,'users','','Active users per day')+'</div><div class="box">'+chart(G,'min','b','Minutes in labs per day')+'</div></div>'+
   '<div class="box"><h2>By lab <span class="note">'+period+', everyone including guests for runs</span></h2><table><tr><th>Lab</th><th class="num">Users</th><th class="num">Runs</th><th>Time</th><th class="num">Downloads</th></tr>'+labRows+'</table></div>'+
   '<div class="box"><h2>Who uses the platform most <span class="note">click a person for the full history and PDF report</span><span class="sp"></span><label class="note">Rank by <select id="f-sort">'+opt('time','time spent',F.sort)+opt('runs','lab runs',F.sort)+opt('visits','visits',F.sort)+opt('days','days active',F.sort)+opt('last','last seen',F.sort)+'</select></label><button class="btn s" id="csv">Download CSV</button></h2><div class="scroll"><table><tr><th class="num">#</th><th>Name</th><th>Role</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th><th class="num">Days</th><th>Labs</th><th>Last seen</th></tr>'+urows+'</table></div></div>'+
+  voiceBox()+
   '<div class="box"><h2>Lab-update subscribers<span class="sp"></span><button class="btn s" id="subcsv">Download CSV</button></h2>'+(D.subs?'<div class="scroll" style="max-height:220px"><table><tr><th>Email</th><th>Since</th><th>Status</th></tr>'+(D.subs.map(function(s){return'<tr><td>'+esc(s.email)+'</td><td>'+fmt(s.ts)+'</td><td><span class="tag">'+esc(s.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="3" class="note">No subscribers yet.</td></tr>')+'</table></div>':'<p class="note">Cannot read subscribers.</p>')+'</div>'+
   '<div class="box"><h2>Recent activity</h2><div class="scroll"><table><tr><th>When</th><th>Who</th><th>Event</th><th>Lab</th><th>Detail</th></tr>'+erows+'</table></div>'+(D.capped?'<p class="note">Showing figures from the latest 5000 events.</p>':'')+'</div>';
 
@@ -142,7 +145,26 @@ function render(){
   $('#f-q').oninput=function(){F.q=this.value;var p=this.selectionStart;render();var n=$('#f-q');n.focus();n.setSelectionRange(p,p)};
   [].forEach.call(document.querySelectorAll('tr.u'),function(tr){tr.onclick=function(){openUser(tr.dataset.id)};tr.onkeydown=function(e){if(e.key==='Enter')openUser(tr.dataset.id)}});
   $('#csv').onclick=function(){csv('ahsaan-labs-users.csv',[['rank','name','email','role','minutes','runs','visits','days_active','labs','last_seen']].concat(ranked(figures()).map(function(r,i){return[i+1,r.u.name,r.u.email,r.u.role,Math.round(r.o.secs/60),r.o.runs,r.o.visits,r.days,labList(r.o),fmt(r.last)]})))};
+  [].forEach.call(document.querySelectorAll('[data-voice]'),function(b){b.onclick=function(){setVoice(b.dataset.voice,b.dataset.act,b)}});
   $('#subcsv').onclick=function(){csv('ahsaanlabs-subscribers.csv',[['email','since','source','status']].concat((D.subs||[]).map(function(s){return[s.email,fmt(s.ts),s.source,s.status]})))};
+}
+function voiceBox(){
+  if(!D.voices)return'<div class="box"><h2>Testimonials</h2><p class="note">Cannot read testimonials. Publish the updated <code>firestore.rules</code>.</p></div>';
+  var order={pending:0,approved:1,rejected:2},v=D.voices.slice().sort(function(a,b){return order[a.status]-order[b.status]});
+  var pending=v.filter(function(t){return t.status==='pending'}).length;
+  var btn=function(t,act,label,cls){return'<button class="btn s '+(cls||'')+'" data-voice="'+esc(t.id)+'" data-act="'+act+'">'+label+'</button> '};
+  return'<div class="box"><h2>Testimonials <span class="tag'+(pending?' admin':'')+'">'+pending+' waiting</span> <span class="note">only approved ones appear on the home page</span></h2><div class="scroll"><table><tr><th>Who</th><th>Rating</th><th>Comment</th><th>Status</th><th></th></tr>'+
+  (v.map(function(t){return'<tr><td><b>'+esc(t.name)+'</b><br><span class="note">'+esc(t.role)+'</span></td><td>'+'★'.repeat(Math.max(0,Math.min(5,t.rating|0)))+'</td><td style="max-width:460px;white-space:pre-line;overflow-wrap:anywhere">'+esc(t.text)+'</td><td><span class="tag">'+esc(t.status)+'</span></td><td style="white-space:nowrap">'+(t.status!=='approved'?btn(t,'approved','Approve','p'):'')+(t.status!=='rejected'?btn(t,'rejected','Hide'):'')+btn(t,'delete','Delete')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="note">No testimonials yet.</td></tr>')+'</table></div></div>';
+}
+async function setVoice(id,act,b){
+  if(act==='delete'&&!confirm('Delete this testimonial permanently?'))return;
+  b.disabled=true;
+  try{
+    if(A.test){var m=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');if(act==='delete')delete m[id];else if(m[id])m[id].status=act;localStorage.setItem('labs_test_voices',JSON.stringify(m))}
+    else{var f=await A.firebase(),ref=f.fs.doc(f.db,'testimonials',id);if(act==='delete')await f.fs.deleteDoc(ref);else await f.fs.updateDoc(ref,{status:act})}
+    if(act==='delete')D.voices=D.voices.filter(function(t){return t.id!==id});else D.voices.forEach(function(t){if(t.id===id)t.status=act});
+    render();
+  }catch(e){b.disabled=false;alert('Could not save: '+(e&&e.message||e))}
 }
 function csv(name,rows){
   var text=rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')}).join('\n');

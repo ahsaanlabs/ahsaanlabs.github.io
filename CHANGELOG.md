@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Testimonials: signed-in UOL users leave a rating and comment with their Google name and picture (with consent); admin approves before it appears on the home page.
 - Time spent per lab is recorded for signed-in users (new `usage` collection; publish firestore.rules).
 - Admin dashboard rebuilt: period and role filters, active users and time KPIs, daily charts, per-lab usage, ranking of the heaviest users, per-user history with Save as PDF and email.
 - Privacy policy covers time tracking and usage reports.

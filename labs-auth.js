@@ -41,7 +41,7 @@
     state.user = null; state.ok = false; state.msg = keep;
     if (u) {
       var r = roleOf(u.email);
-      if (r) { state.user = { uid: u.uid, name: u.name || u.email, email: (u.email || '').toLowerCase(), role: r }; state.ok = true; state.msg = ''; }
+      if (r) { state.user = { uid: u.uid, name: u.name || u.email, email: (u.email || '').toLowerCase(), role: r, photo: u.photo || '' }; state.ok = true; state.msg = ''; }
       else { pendingMsg = state.msg = 'Please sign in with your UOL account (@' + CFG.domains.teacher + ' or @' + CFG.domains.student + '). ' + (u.email || 'That account') + ' is not allowed.'; backend.signOut(); }
     }
     state.ready = true; emit();
@@ -58,7 +58,7 @@
     var b = {
       init: function () {
         fbP.then(function (f) {
-          f.authM.onAuthStateChanged(f.auth, function (u) { setUser(u ? { uid: u.uid, name: u.displayName, email: u.email } : null); });
+          f.authM.onAuthStateChanged(f.auth, function (u) { setUser(u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null); });
         }).catch(function (e) { console.warn('Sign-in is unavailable:', e); state.ready = true; state.msg = ''; state.failOpen = true; emit(); });
       },
       signIn: function () {
