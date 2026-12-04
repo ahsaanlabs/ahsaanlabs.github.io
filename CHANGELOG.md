@@ -24,7 +24,7 @@
 - Admin dashboard: subscribers table and CSV export.
 - Terms of Use page; redesigned Privacy Policy (now covers subscriptions).
 - SEO: meta descriptions, canonical URLs, Open Graph/Twitter tags, JSON-LD, `sitemap.xml`, social preview image.
-- Docs: `AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `BRAND_GUIDELINES.md`, `MEDIA_REQUIREMENTS.md`, `PERFORMANCE_REPORT.md`.
+- Internal planning notes.
 ### Changed
 - Hero follows the page theme (white with dark lattice in light mode, glowing in dark mode); smaller Neural Lattice so the hero fits a laptop screen; atomic A with orbiting electrons at the centre of the lattice.
 - Distinctive identity: dark hero band with the Neural Lattice (a turning 3D grid of neurons with signals passing input to output); live network moved into the Why section; numbered section rail on wide screens; all four labs now share the site header (atom logo, lab switcher, Asif Ahsaan link), footer and teal accent. Rollback point: git tag pre-lattice.

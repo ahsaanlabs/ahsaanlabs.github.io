@@ -10,12 +10,26 @@ service cloud.firestore {
     function planHrs(uid) { return exists(/databases/$(database)/documents/plans/$(uid)) && get(/databases/$(database)/documents/plans/$(uid)).data.hours != null ? get(/databases/$(database)/documents/plans/$(uid)).data.hours : 5; }
     function isUol()    { return signedIn() && (mail().matches('.*@cs[.]uol[.]edu[.]pk') || mail().matches('.*@student[.]uol[.]edu[.]pk')); }
 
+    // the role always comes from the verified sign-in email, never from what the browser sends
+    function myRole()   { return isAdmin() ? 'admin' : (isTeacher() ? 'teacher' : 'student'); }
+    function labIds()   { return ['hub', 'admin', 'neural-network', 'cnn', 'rnn', 'lstm']; }
+
     // one document per signed-in UOL user (and the admin)
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create, update: if (isUol() || isAdmin()) && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','email','role','lastLogin','firstLogin','loginCount'])
         && request.resource.data.email == mail()
-        && request.resource.data.keys().hasOnly(['name','email','role','lastLogin','firstLogin','loginCount']);
+        && request.resource.data.role == myRole()
+        && request.resource.data.name == request.auth.token.get('name', request.auth.token.email)
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.lastLogin == request.time
+        && request.resource.data.loginCount is int
+        && request.resource.data.loginCount >= 1
+        && request.resource.data.loginCount <= (resource == null ? 1 : resource.data.get('loginCount', 0) + 1)
+        && (!('firstLogin' in request.resource.data)
+            || request.resource.data.firstLogin == request.time
+            || (resource != null && request.resource.data.firstLogin == resource.data.get('firstLogin', null)));
     }
 
     // download limit counter: teachers only, enforced here (default 2 downloads per 5 hours, changeable per user in /plans)
@@ -48,17 +62,26 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['type','lab','detail','uid','anon','role','ts'])
         && request.resource.data.type in ['visit','login','run','download']
         && request.resource.data.ts == request.time
-        && request.resource.data.lab is string && request.resource.data.lab.size() < 40
-        && request.resource.data.detail is string && request.resource.data.detail.size() < 80
-        && request.resource.data.anon is string && request.resource.data.anon.size() <= 64
-        && (request.resource.data.uid == null || (request.auth != null && request.resource.data.uid == request.auth.uid));
+        && request.resource.data.lab in labIds()
+        && request.resource.data.detail is string
+        && request.resource.data.detail.matches('^(|guest|(pdf|pptx):(neural-network|cnn|rnn|lstm))$')
+        && request.resource.data.anon is string && request.resource.data.anon.matches('^[A-Za-z0-9]{8,64}$')
+        && ((request.resource.data.uid == null && request.resource.data.role == 'guest'
+               && request.resource.data.type in ['visit','run'])
+            || (isUol() && request.resource.data.uid == request.auth.uid && request.resource.data.role == myRole())
+            || (isAdmin() && request.resource.data.uid == request.auth.uid && request.resource.data.role == 'admin'));
     }
 
     // anonymous visitors (random id kept in the browser), used only to count unique visitors
     match /visitors/{id} {
       allow read: if isAdmin();
-      allow create, update: if id.size() >= 16 && id.size() <= 64
-        && request.resource.data.keys().hasOnly(['firstSeen','lastSeen','lab']);
+      allow create, update: if id.matches('^[A-Za-z0-9]{16,64}$')
+        && request.resource.data.keys().hasOnly(['firstSeen','lastSeen','lab'])
+        && request.resource.data.lab in labIds()
+        && request.resource.data.lastSeen == request.time
+        && (!('firstSeen' in request.resource.data)
+            || request.resource.data.firstSeen == request.time
+            || (resource != null && request.resource.data.firstSeen == resource.data.get('firstSeen', null)));
     }
 
     // time spent per lab per day, one document per user: {uid}_{lab}_{yyyy-mm-dd}
@@ -77,6 +100,7 @@ service cloud.firestore {
         && resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid','lab','day','secs','updated'])
         && request.resource.data.uid == resource.data.uid && request.resource.data.lab == resource.data.lab && request.resource.data.day == resource.data.day
+        && request.resource.data.secs is int
         && request.resource.data.secs > resource.data.secs && request.resource.data.secs - resource.data.secs <= 120
         && request.resource.data.updated == request.time
         && request.time > resource.data.updated + duration.value(10, 's');
@@ -110,7 +134,7 @@ service cloud.firestore {
         && request.resource.data.email == email
         && email.size() <= 120
         && email.matches('^[^ @/]+@[^ @/]+[.][^ @/]{2,}$')
-        && request.resource.data.source is string && request.resource.data.source.size() <= 20
+        && request.resource.data.source == 'home'
         && request.resource.data.status == 'pending'
         && request.resource.data.consent == true
         && request.resource.data.ts == request.time

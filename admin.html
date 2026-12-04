@@ -179,7 +179,7 @@ function reportHTML(u){
   D.events.forEach(function(e){if(e.uid!==u.id)return;var t=date(e.ts);if(!t)return;var k=key(t);if(from&&k<from)return;var x=d(k);if(NAMES[e.lab])x.labs[NAMES[e.lab]]=1;if(e.type==='run')x.runs++;if(e.type==='download')x.downloads++});
   (D.usage||[]).forEach(function(r){if(r.uid!==u.id||(from&&r.day<from))return;var x=d(r.day);x.secs+=r.secs;x.labs[NAMES[r.lab]]=1});
   var cell=function(a,b){return'<div class="kpi"><span>'+a+'</span><b style="font-size:21px">'+b+'</b></div>'};
-  return'<h2 style="font-size:20px;margin-bottom:2px">'+esc(u.name)+'</h2><div class="note">'+esc(u.email)+' · '+esc(u.role)+' · first sign-in '+fmt(u.firstLogin)+' · last '+fmt(u.lastLogin)+' · '+(u.loginCount||0)+' sign-ins</div>'+
+  return'<h2 style="font-size:20px;margin-bottom:2px">'+esc(u.name)+'</h2><div class="note">'+esc(u.email)+' · '+esc(u.role)+' · first sign-in '+fmt(u.firstLogin)+' · last '+fmt(u.lastLogin)+' · '+(Number(u.loginCount)||0)+' sign-ins</div>'+
   '<div class="note" style="margin:6px 0 12px"><b>Period:</b> '+period+'</div>'+
   '<div class="kpis">'+cell('Time in labs',dur(o.secs))+cell('Lab runs',o.runs)+cell('Visits',o.visits)+cell('Days active',Object.keys(o.days).length)+cell('Downloads',o.downloads)+'</div>'+
   '<h2>By lab</h2><table><tr><th>Lab</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th></tr>'+LABS.map(function(l){var x=o.labs[l]||{secs:0,runs:0,visits:0};return'<tr><td>'+NAMES[l]+'</td><td class="num">'+dur(x.secs)+'</td><td class="num">'+x.runs+'</td><td class="num">'+x.visits+'</td></tr>'}).join('')+'</table>'+
