@@ -60,7 +60,7 @@ It is made for **students** who want to follow the mathematics, and **teachers**
 
 ## What you can do
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Step by step** | Move through one operation at a time, with the formula and the real numbers |
 | **Your own example** | Change inputs, weights, activations and layer sizes |
