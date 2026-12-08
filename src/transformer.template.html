@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Transformer Lab · The architecture, block by block</title>
+<title>Transformer Lab · Architecture and step by step numbers</title>
 <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 /*KATEX_CSS*/
@@ -16,11 +16,12 @@
 <body>
 /*INCLUDE:shell_top.html*/
 <header>
-  <div><div class="kick">Artificial Intelligence · Interactive lab · Module 5</div><h1>Transformer Lab: the architecture, from input words to output words</h1></div>
-  <div class="tabs" id="tabs"><button class="tab on" data-t="step">Architecture</button></div>
+  <div><div class="kick">Artificial Intelligence · Interactive lab · Module 5</div><h1>Transformer Lab: from English words to French, block by block</h1></div>
+  <div class="tabs" id="tabs"><button class="tab on" data-t="step">Step by step</button><button class="tab" data-t="arch">Architecture</button></div>
 </header>
 
 <section id="p-step">
+  <div class="tbar" id="tbar"><label>Sentence <select id="pairsel"></select></label><label>Decoder is writing <select id="passsel"></select></label><span class="note">A tiny model, really computed: 4 numbers per word, 2 heads, 1 + 1 layers.</span></div>
   <div class="comps" id="comps" aria-label="The eight components"></div>
   <div class="tgrid">
     <div class="tstage">
@@ -30,7 +31,7 @@
         <input type="range" id="slider" min="0" value="0" aria-label="Walkthrough step">
         <span class="note" id="cnt"></span><button class="btn" id="play">▶ Play</button>
       </div>
-      <div class="note">Read the picture from bottom to top. Click any block to open it. Grey lines on the side are skip connections.</div>
+      <div class="note" id="foot">Read the picture from bottom to top. Click any block to open it. Grey lines on the side are skip connections.</div>
     </div>
     <aside class="tpanel" id="tpanel">
       <div class="k" id="kick"></div>
@@ -38,6 +39,7 @@
       <div id="viz"></div>
       <ul id="what"></ul>
       <div class="twhy" id="say"></div>
+      <div id="calc" aria-live="polite"></div>
     </aside>
   </div>
 </section>
@@ -45,7 +47,10 @@
 /*KATEX_JS*/
 <script>
 /*COMMON_JS*/
+/*INCLUDE:transformer_model.js*/
+/*INCLUDE:transformer_weights.js*/
 /*INCLUDE:transformer_steps.js*/
+/*INCLUDE:transformer_num.js*/
 /*INCLUDE:transformer_draw.js*/
 </script>
 /*INCLUDE:shell_foot.html*/

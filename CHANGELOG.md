@@ -1,5 +1,9 @@
 # Changelog
 
+## 9 December 2026
+
+- Transformer Lab, stage 2: a Step by step tab that runs a tiny trained Transformer (4 numbers per word, 2 heads, 1 + 1 layers) on four sentences and shows every calculation from embedding to softmax, word-by-word translation and the training loss. Click any result to see its arithmetic.
+
 ## 8 December 2026
 
 - New Transformer Lab, stage 1 (`dl/transformer.html`): the full encoder and decoder architecture with eight numbered, clickable components, an 18-step guided walkthrough and small worked examples. Not yet linked from the home page.

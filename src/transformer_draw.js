@@ -1,5 +1,6 @@
 /* ================= the architecture picture and page controls ================= */
-const S={i:0};let tab='step',playTimer=null;
+/* `steps` is the list of the open tab (the sign-in limit in labs-auth.js reads it) */
+const S={i:0};let tab='step',playTimer=null,steps=[];const AT={step:0,arch:0};
 const EX=200,DX=548,BW=224,BH=36;
 const LOOK={emb:['#EAF1FD','#3B6FD4'],att:['#FCE8F2','#D6418A'],an:['#FFF6D6','#C99A12'],ff:['#E6F5EC','#2E9E6B'],lin:['#E4F2FB','#2B8CC4'],soft:['#E0F4F2','#0D9488']};
 /* id: [column x, centre y, label, look, component] */
@@ -47,13 +48,13 @@ function draw(){
     list.forEach((t,i)=>{o+=`<rect x="${px}" y="${y}" width="${w[i]}" height="22" rx="7" fill="${i===hot?'#0D9488':'#F1F4F8'}" stroke="${i===hot?'#0D9488':'#CFD8E3'}"/><text x="${px+w[i]/2}" y="${y+15}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${i===hot?'#fff':'#1f2937'}">${esc(t)}</text>`;px+=w[i]+6;});
     return`<g class="${cls(id)}">${o}</g>`;};
   const n=gen?(window.__gen??0):train?3:2;
-  const dec=['<start>','Le','chat','dort'].slice(0,n+1);
-  s+=chips(EX,728,['The','cat','sleeps'],-1,'e_in')+chips(DX,728,dec,gen?dec.length-1:-1,'d_in');
-  s+=`<text class="${cls('e_in')}" x="${EX-116}" y="743" text-anchor="end" font-size="12" fill="#64748B">English</text><text class="${cls('d_in')}" x="${DX+BW/2+6}" y="743" font-size="12" fill="#64748B">outputs so far</text>`;
-  const next=['Le','chat','dort','<end>'][n];
-  s+=gen?chips(DX,116,[next],0,'d_out'):`<text class="${cls('d_out')}" x="${DX}" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#16202c">Output probabilities</text>`;
+  const dec=cur.dec||['<start>','Le','chat','dort'].slice(0,n+1),src=cur.src||['The','cat','sleeps'];
+  s+=chips(EX,728,src,-1,'e_in')+chips(DX,728,dec,gen?dec.length-1:-1,'d_in');
+  s+=`<text class="${cls('e_in')}" x="${EX-116}" y="743" text-anchor="end" font-size="12" fill="#64748B">English</text>${dec.length<4?`<text class="${cls('d_in')}" x="${DX+BW/2+6}" y="743" font-size="12" fill="#64748B">outputs so far</text>`:''}`;
+  const next=cur.out||['Le','chat','dort','<end>'][n];
+  s+=gen||cur.out?chips(DX,116,[next],0,'d_out'):`<text class="${cls('d_out')}" x="${DX}" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#16202c">Output probabilities</text>`;
   /* the example, in the empty space above the encoder */
-  s+=`<g><rect x="52" y="150" width="296" height="92" rx="14" fill="#F8FAFC" stroke="#E1E7EF"/><text x="200" y="176" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.4" fill="#64748B">THE EXAMPLE</text><text x="200" y="202" text-anchor="middle" font-size="16" font-weight="600" fill="#16202c">The cat sleeps</text><text x="200" y="228" text-anchor="middle" font-size="16" font-weight="700" fill="#0D9488">→ Le chat dort</text></g>`;
+  s+=`<g><rect x="52" y="150" width="296" height="92" rx="14" fill="#F8FAFC" stroke="#E1E7EF"/><text x="200" y="176" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.4" fill="#64748B">THE EXAMPLE</text><text x="200" y="202" text-anchor="middle" font-size="16" font-weight="600" fill="#16202c">${TM.PAIRS[tab==='step'?NS.pair:0][0]}</text><text x="200" y="228" text-anchor="middle" font-size="16" font-weight="700" fill="#0D9488">→ ${TM.PAIRS[tab==='step'?NS.pair:0][1]}</text></g>`;
   const svg=$('#svg');svg.innerHTML=s;svg.classList.toggle('whole',all);
   /* phone: the picture is wider than the screen, so bring the lit part into view */
   const box=svg.parentElement,lit=[...on].map(id=>BLOCKS[id]?BLOCKS[id][0]:id.startsWith('e_')?EX:DX);
@@ -69,7 +70,8 @@ function paint(){
   const kind=cur.comp?`Component ${cur.comp} · ${COMPS[cur.comp-1][1]}`:'The big picture';
   $('#kick').textContent=`Step ${S.i+1} of ${steps.length} · ${kind}`;
   $('#title').textContent=cur.title;
-  $('#viz').innerHTML=cur.viz();
+  CALC=[];$('#viz').innerHTML=cur.viz();
+  $('#calc').innerHTML=CALC.length?'<span class="hint">Click any number in a result to see how it is calculated.</span>':'';
   $('#what').innerHTML=cur.what.map(w=>`<li>${rt(w)}</li>`).join('');
   $('#say').innerHTML=rt(cur.say||'');
   $('#slider').max=steps.length-1;$('#slider').value=S.i;$('#cnt').textContent=`${S.i+1} / ${steps.length}`;
@@ -79,20 +81,44 @@ function paint(){
 }
 function go(i){const to=Math.max(0,Math.min(steps.length-1,i));if(to!==S.i)$('#tpanel').scrollTop=0;S.i=to;paint();}
 function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;$('#play').textContent='▶ Play';}}
-function setTab(t){tab=t;}
+function setTab(t){
+  stopPlay();AT[tab]=S.i;tab=t;steps=t==='arch'?ARCH_STEPS:buildNumSteps();
+  document.body.classList.toggle('num',t==='step');
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('#foot').textContent=t==='step'?'The picture shows where you are. Click a block to jump to its calculation.':'Read the picture from bottom to top. Click any block to open it. Grey lines on the side are skip connections.';
+  S.i=Math.min(AT[t],steps.length-1);paint();
+}
+function rebuild(){steps=buildNumSteps();S.i=Math.min(S.i,steps.length-1);fillPass();paint();}
+function fillPass(){const words=[...translate(TM.PAIRS[NS.pair][0].split(' '),TW).passes.map(p=>p.word)];
+  $('#passsel').innerHTML=words.map((w,i)=>`<option value="${i}"${i===NS.pass?' selected':''}>word ${i+1}: ${esc(w)}</option>`).join('');}
+/* clicking a block jumps to the first step about it */
+function stepOfBlock(id){
+  if(tab==='arch')return FIRST_STEP[id];
+  const key={e_frame:'e_att',d_frame:'d_mask'}[id]||id;const i=steps.findIndex(s=>s.on.includes(key));return i<0?null:i;
+}
+function showCalc(el){const td=el.closest&&el.closest('td[data-c]');if(!td)return;
+  document.querySelectorAll('#viz td.picked').forEach(x=>x.classList.remove('picked'));td.classList.add('picked');
+  $('#calc').innerHTML=`<div class="calc">${CALC[+td.dataset.c]()}</div>`;}
 function init(){
   $('#comps').innerHTML=COMPS.map(([n,name,c])=>`<button data-n="${n}" style="--c:${c}"><i>${n}</i>${name}</button>`).join('');
   $('#comps').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopPlay();go(steps.findIndex(s=>s.comp===+b.dataset.n));};
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+  $('#pairsel').innerHTML=TM.PAIRS.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+  $('#pairsel').onchange=e=>{stopPlay();NS.pair=+e.target.value;rebuild();};
+  $('#passsel').onchange=e=>{stopPlay();NS.pass=+e.target.value;rebuild();};
   $('#prev').onclick=()=>{stopPlay();go(S.i-1);};$('#next').onclick=()=>{stopPlay();go(S.i+1);};
   $('#slider').oninput=e=>{stopPlay();go(+e.target.value);};
   $('#play').onclick=()=>{if(playTimer){stopPlay();return;}if(S.i>=steps.length-1)go(0);$('#play').textContent='⏸ Pause';playTimer=setInterval(()=>{if(S.i>=steps.length-1){stopPlay();return;}go(S.i+1);},7000);};
-  const open=el=>{const g=el.closest('.tblk');if(!g)return;const i=FIRST_STEP[g.dataset.b];if(i!=null){stopPlay();go(i);}};
+  const open=el=>{const g=el.closest('.tblk');if(!g)return;const i=stepOfBlock(g.dataset.b);if(i!=null){stopPlay();go(i);}};
   $('#svg').addEventListener('click',e=>open(e.target));
   $('#svg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e.target);}});
   /* small controls inside the side panel */
   $('#viz').addEventListener('click',e=>{const a=e.target.closest('#itseg button'),m=e.target.closest('#masktab tbody tr'),g=e.target.closest('#genseg button');
-    if(a){window.__it=a.dataset.w;paint();}if(m){window.__mask=+m.dataset.i;paint();}if(g){window.__gen=+g.dataset.i;paint();}});
+    if(a){window.__it=a.dataset.w;paint();}if(m){window.__mask=+m.dataset.i;paint();}if(g){window.__gen=+g.dataset.i;paint();}showCalc(e.target);});
+  $('#viz').addEventListener('keydown',e=>{if(e.key==='Enter'){showCalc(e.target);}});
   document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'){stopPlay();go(S.i+1);}if(e.key==='ArrowLeft'){stopPlay();go(S.i-1);}});
+  steps=buildNumSteps();document.body.classList.add('num');fillPass();
+  $('#foot').textContent='The picture shows where you are. Click a block to jump to its calculation.';
   paint();
 }
 init();

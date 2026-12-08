@@ -35,3 +35,20 @@
 .vt td.yes{background:#E3F4EA;color:#1E7A4C;font-weight:700}.vt td.no{background:#EDEEF0;color:#8A929A}.vt tr.sel td,.vt tr.sel th{outline:2px solid #0D9488;outline-offset:-2px}.vt.pick tbody tr{cursor:pointer}
 .vbars div{display:grid;grid-template-columns:64px 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}.vbars i{display:block;height:16px;border-radius:4px;background:#9AA8BA}.vbars .top i{background:#0D9488}.vbars .top{font-weight:700}
 .heat{display:grid;gap:2px;grid-template-columns:44px repeat(16,minmax(0,1fr));font-size:10.5px;color:var(--mut);align-items:center}.heat i{display:block;aspect-ratio:1;border-radius:2px}
+/* step by step: the picture becomes a map, the numbers get the room */
+.tbar{display:none;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 10px;font-size:13.5px;font-weight:600}
+body.num .tbar{display:flex}.tbar select{font:600 13.5px inherit;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;margin-left:6px}.tbar .note{font-weight:400}
+@media(min-width:1021px){body.num .tgrid{grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr)}}
+body.num .tstage{position:sticky;top:8px}@media(max-width:1020px){body.num .tstage{position:static}}
+body.num .tpanel{position:static;max-height:none;overflow:visible;min-width:0}
+.mxrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:8px 0}.mxrow .op{font-weight:600;color:#475569;font-size:14px}
+.mx{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:top}.mxn{font-size:11.5px;font-weight:700;color:#475569;margin:0 0 3px}
+.mx table{border-collapse:separate;border-spacing:2px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.mx td,.mx th{padding:3px 6px;text-align:right;white-space:nowrap}.mx td{background:#F4F6F9;border-radius:5px}
+.mx th{font-weight:600;color:#64748B;text-align:center;font-size:11.5px}.mx th.rl{text-align:right;color:#16202c}
+.mx tr.lit td{background:#DDF1EE;font-weight:600}
+.mx td[data-c]{cursor:pointer}.mx td[data-c]:hover,.mx td.picked{outline:2px solid #0D9488;outline-offset:-1px}
+#calc{position:sticky;bottom:6px;margin-top:10px}#calc .hint{font-size:12.5px;color:var(--mut)}
+.calc{background:#0F1722;color:#F1F5F9;border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.6;font-variant-numeric:tabular-nums;box-shadow:0 10px 30px -12px rgba(15,23,34,.6)}
+#viz details{margin-top:8px;font-size:13px}#viz summary{cursor:pointer;font-weight:600;color:#0D9488}
+body.num #viz .vbars{max-width:420px}

@@ -68,7 +68,7 @@ function vizNumbers(){return table(['setting','original (base) model','meaning']
 /* ---------- the walkthrough ----------
    on: blocks lit in the picture (empty = whole picture); comp: component number; tok: words shown under the two columns */
 const ENC=['e_att','e_an1','e_ff','e_an2'],DEC=['d_mask','d_an1','d_cross','d_an2','d_ff','d_an3'];
-const steps=[
+const ARCH_STEPS=[
  {ph:'S',title:'The complete Transformer on one page',comp:0,on:[],viz:vizOverview,
   what:['Invented for machine translation (2017).','The **encoder** (left) reads the whole English sentence and understands it.','The **decoder** (right) writes the French sentence one word at a time, looking back at what the encoder understood.'],
   say:'Instead of reading one word at a time like an RNN, the Transformer looks at **all words at once**: every word can look at every other word, in parallel.'},
