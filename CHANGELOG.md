@@ -1,6 +1,7 @@
 # Changelog
 
 ## 8 December 2026
+- LSTM lab: Step by step now shows one large cell diagram (cell state, four gate columns, read-out and loss) with a time strip; backward runs on the same picture. GRU keeps the grid view; `?view=grid` shows it for LSTM too.
 - RNN lab: Step by step now shows one large cell diagram with a time strip; each step lights the parts used in its calculation, backward runs in red on the same picture. The older grid view is kept at `?view=grid`.
 - Fixed two formulas that showed as plain text (the learning rate symbol in all labs, a fraction in NN and RNN).
 - New teal site icon and phone home-screen icon; rewritten README with screenshots of the four labs.
