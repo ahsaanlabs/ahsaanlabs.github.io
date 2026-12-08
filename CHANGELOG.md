@@ -1,6 +1,7 @@
 # Changelog
 
 ## 8 December 2026
+- New teal site icon and phone home-screen icon; rewritten README with screenshots of the four labs.
 - Any Google account can sign in (UOL teacher accounts keep downloads). Admin dashboard can filter by institution.
 - Home address moved to https://ahsaanlabs.github.io/ .
 
