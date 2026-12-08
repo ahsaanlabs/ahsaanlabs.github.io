@@ -345,7 +345,7 @@
   })();
 
   /* ---------- GitHub stars ---------- */
-  fetch('https://api.github.com/repos/asifahsaan/ahsaanlabs').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+  fetch('https://api.github.com/repos/ahsaanlabs/ahsaanlabs.github.io').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (d && d.stargazers_count > 0) $('#starN').textContent = ' · ★ ' + d.stargazers_count;
   }).catch(function () { });
 })();

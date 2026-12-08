@@ -1,7 +1,7 @@
 # Ahsaan Labs
 
 Free, interactive AI explainers that walk through every calculation step by step.
-Live site: https://asifahsaan.github.io/ahsaanlabs/
+Live site: https://ahsaanlabs.github.io/
 
 **Deep Learning labs (available):** Neural Network, CNN, RNN, LSTM and GRU.
 **On the way:** AI algorithms, Machine Learning, NLP, AI agents, Transformer.
