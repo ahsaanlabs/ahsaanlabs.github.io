@@ -1,0 +1,37 @@
+.comps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.comps button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px 6px 7px;font:600 13px inherit;font-family:inherit;color:#1f2937;cursor:pointer}
+.comps button i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--card);font-size:12px;border:2px solid var(--c,#0D9488)}
+.comps button.on{border-color:#0D9488;background:#E9F7F5}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1020px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.tsvgwrap{border:1px solid var(--line);border-radius:16px;background:#fff;padding:6px;overflow:auto}
+#svg{display:block;width:100%;height:auto;max-height:max(520px,calc(100vh - 150px));margin:0 auto;font-family:"IBM Plex Sans",Arial,sans-serif}
+@media(max-width:600px){#svg:not(.whole){min-width:520px}
+  .comps{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.comps button{flex:none}
+  .tpanel{padding:14px 12px}.tpanel .katex{font-size:1em}.vt{font-size:12px}.vt th,.vt td{padding:4px 3px}.heat{font-size:9px;grid-template-columns:34px repeat(16,minmax(0,1fr))}}
+#viz{overflow-x:auto}
+.tblk{cursor:pointer}.tblk:hover rect.b,.tblk:hover circle.b{stroke-width:3.4}
+.tblk:focus{outline:none}.tblk:focus-visible rect.b,.tblk:focus-visible circle.b{stroke:#111;stroke-width:3.4}
+#svg .dim{opacity:.22}#svg g,#svg path{transition:opacity .35s}
+.tflow{stroke-dasharray:3 11;animation:tflow 1s linear infinite;pointer-events:none}
+@keyframes tflow{to{stroke-dashoffset:-14}}
+.tnav{display:flex;gap:8px;align-items:center;margin:10px 0 6px;flex-wrap:wrap}.tnav input{flex:1;min-width:120px;accent-color:#0D9488}
+.tpanel{border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px 22px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;box-shadow:0 6px 24px rgba(15,23,42,.06)}
+@media(max-width:1020px){.tpanel{position:static;max-height:none}}
+.tpanel .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--mut)}
+.tpanel h2{margin:6px 0 12px;font-size:22px;line-height:1.25}
+.tpanel ul{padding-left:20px;margin:14px 0}.tpanel li{margin:6px 0;line-height:1.55}
+.twhy{background:#E9F7F5;border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.55}.twhy:empty{display:none}
+#viz .katex-display{overflow-x:auto;overflow-y:hidden;margin:.5em 0}
+.vcap{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.vrow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.vcol{flex:1;min-width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.vbox{border:1.6px solid var(--c,#3B6FD4);background:var(--bg,#fff);border-radius:10px;padding:8px 10px;font-size:13.5px;width:100%;font-variant-numeric:tabular-nums}
+.vbox b{display:block}.varr{color:var(--mut);font-size:16px;line-height:1}
+.vflow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.vflow .vbox{width:auto;text-align:center}
+.words{display:flex;flex-wrap:wrap;gap:8px}.words span{border:1px solid #C9D6EE;border-radius:9px;padding:6px 10px;font-size:14px;text-align:center;min-width:52px}.words span small{display:block;font-size:12px;color:#33414d;font-variant-numeric:tabular-nums}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}.seg2 button{border:0;background:#fff;padding:6px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer}.seg2 button.on{background:#0D9488;color:#fff}
+.vt{border-collapse:collapse;font-size:13.5px;width:100%;font-variant-numeric:tabular-nums}.vt th,.vt td{border:1px solid var(--line);padding:6px 9px;text-align:center}.vt th{background:#F6F8FA;font-weight:600}
+.vt td.yes{background:#E3F4EA;color:#1E7A4C;font-weight:700}.vt td.no{background:#EDEEF0;color:#8A929A}.vt tr.sel td,.vt tr.sel th{outline:2px solid #0D9488;outline-offset:-2px}.vt.pick tbody tr{cursor:pointer}
+.vbars div{display:grid;grid-template-columns:64px 1fr 44px;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}.vbars i{display:block;height:16px;border-radius:4px;background:#9AA8BA}.vbars .top i{background:#0D9488}.vbars .top{font-weight:700}
+.heat{display:grid;gap:2px;grid-template-columns:44px repeat(16,minmax(0,1fr));font-size:10.5px;color:var(--mut);align-items:center}.heat i{display:block;aspect-ratio:1;border-radius:2px}

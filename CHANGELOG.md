@@ -1,6 +1,8 @@
 # Changelog
 
 ## 8 December 2026
+
+- New Transformer Lab, stage 1 (`dl/transformer.html`): the full encoder and decoder architecture with eight numbered, clickable components, an 18-step guided walkthrough and small worked examples. Not yet linked from the home page.
 - LSTM lab: Step by step now shows one large cell diagram (cell state, four gate columns, read-out and loss) with a time strip; backward runs on the same picture. GRU keeps the grid view; `?view=grid` shows it for LSTM too.
 - RNN lab: Step by step now shows one large cell diagram with a time strip; each step lights the parts used in its calculation, backward runs in red on the same picture. The older grid view is kept at `?view=grid`.
 - Fixed two formulas that showed as plain text (the learning rate symbol in all labs, a fraction in NN and RNN).
