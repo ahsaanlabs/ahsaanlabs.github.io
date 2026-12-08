@@ -818,7 +818,7 @@ function build(){
     what:[R`$L=-\sum_k t_k\ln y_k$ (note the minus sign: $\ln$ of a probability is negative, so the loss is positive).`,`The target output is outlined in amber, the others in grey: only the amber one is used.`],
     res:[R`L=-\sum_k t_k\ln y_k`,R`=-\left[${m.a[L].map((v,k)=>ccol(cfg.t[k]>0?PC.loss:'#9aa0a6',cfg.t[k]>0?R`\mathbf{${N(cfg.t[k])}\cdot\ln(${N(v)})}`:R`${N(cfg.t[k])}\cdot\ln(${N(v)})`)).join('+')}\right]=${hl(m.L)}`],gives:[{k:'L'}],say:`Forward pass finished. Every backward step reuses the numbers already shown.`});
   else P({ph:'F',title:'Forward: squared-error loss $L$',path:'y, t → L',act:{n:lossNodes,e:lossEdges},ops:lossOps(),
-    learn:L_('mse','Squared-error loss',R`$L=\tfrac12\sum_k (y_k-t_k)^2$: the squared gap between each prediction $y$ and its target $t$.`,`Training needs one number that says how wrong the network is. Squaring makes errors positive and punishes big mistakes more. The $\tfrac12$ only tidies the derivative.`),
+    learn:L_('mse','Squared-error loss',R`$L=\tfrac12\sum_k (y_k-t_k)^2$: the squared gap between each prediction $y$ and its target $t$.`,`Training needs one number that says how wrong the network is. Squaring makes errors positive and punishes big mistakes more. The $\\tfrac12$ only tidies the derivative.`),
     what:[R`$L=\tfrac12\sum_k (y_k-t_k)^2$`,`Every prediction $y$ (amber) is compared with its own target $t$.`],
     res:[R`L=\tfrac12\sum_k (y_k-t_k)^2=\tfrac12\left[${m.a[L].map((v,k)=>ccol(PC.loss,`(${N(v)}-${N(cfg.t[k])})^2`)).join('+')}\right]=${hl(m.L)}`],gives:[{k:'L'}],say:`Forward pass finished. Every backward step reuses the numbers already shown.`});
   // ---- backward
@@ -884,7 +884,7 @@ function build(){
   const pl=paramList(cfg),an=analytic(cfg);
   const items=pl.map(pr=>R`${pr.tex}\leftarrow ${Q(getP(cfg,pr.path))}-${Q(eta)}${Q(an[pr.id])}=${N(getP(cfg1,pr.path))}`);
   P({ph:'U',title:`Update all ${pl.length} parameters`,path:'θ ← θ − η · dθ',act:{n:[],e:[]},upd:true,
-    learn:L_('gd','Gradient descent and learning rate $\\eta$',R`$\theta\leftarrow\theta-\eta\,\dfrac{\partial L}{\partial\theta}$: every parameter takes a small step **against** its gradient. $\eta$ sets the size of the step.`,`That direction reduces the loss fastest. Too large an $\eta$ overshoots, too small is slow.`),
+    learn:L_('gd','Gradient descent and learning rate $\\eta$',R`$\theta\leftarrow\theta-\eta\,\dfrac{\partial L}{\partial\theta}$: every parameter takes a small step **against** its gradient. $\eta$ sets the size of the step.`,`That direction reduces the loss fastest. Too large an $\\eta$ overshoots, too small is slow.`),
     what:[R`$\theta\leftarrow\theta-\eta\,\dfrac{\partial L}{\partial\theta}$ with $\eta=${N(eta)}$`,`Step against the gradient, so the loss should go down.`],
     res:[R`\small ${colLines(items,2)}`],say:`Gradient descent. Edge labels on the diagram now show the new weights.`});
   P({ph:'C',title:'Check: run the forward pass again',path:'new weights → y → L′',act:{n:[],e:[]},upd:true,check:true,

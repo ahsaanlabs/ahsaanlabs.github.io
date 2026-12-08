@@ -813,7 +813,7 @@ function build(){
   const pl=paramList(cfg),an=analyticGrads(cfg);
   const items=pl.map(pr=>{const v0=getP(cfg,pr.path),v1=getP(cfg1,pr.path);return R`${pr.tex}\leftarrow ${Q(v0)}-${Q(eta)}${Q(an[pr.id])}=${N(v1)}`;});
   P({ph:'U',title:`Update all ${pl.length} parameters`,path:'θ ← θ − η · dθ',act:[],upd:true,
-    learn:L_('gd','Gradient descent and learning rate $\\eta$',R`$\theta\leftarrow\theta-\eta\,\dfrac{\partial L}{\partial\theta}$: every parameter takes a small step **against** its gradient. $\eta$ sets the size of the step.`,`That direction reduces the loss fastest. Too large an $\eta$ overshoots, too small is slow.`),
+    learn:L_('gd','Gradient descent and learning rate $\\eta$',R`$\theta\leftarrow\theta-\eta\,\dfrac{\partial L}{\partial\theta}$: every parameter takes a small step **against** its gradient. $\eta$ sets the size of the step.`,`That direction reduces the loss fastest. Too large an $\\eta$ overshoots, too small is slow.`),
     what:[R`$\theta\leftarrow\theta-\eta\,\dfrac{\partial L}{\partial\theta}$ with $\eta=${N(eta)}$`,`Filters, biases and FC weights all move against their gradient.`],
     res:[R`\small ${colLines(items,2)}`],say:`Gradient descent. The filter cells on the diagram now show the new weights.`});
   P({ph:'C',title:'Check: run the forward pass again',path:'new parameters → p → L′',act:[],upd:true,check:true,gives:[...uKeys,...pKeys,'L'],

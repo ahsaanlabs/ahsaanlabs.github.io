@@ -1,6 +1,8 @@
 # Changelog
 
 ## 8 December 2026
+- RNN lab: Step by step now shows one large cell diagram with a time strip; each step lights the parts used in its calculation, backward runs in red on the same picture. The older grid view is kept at `?view=grid`.
+- Fixed two formulas that showed as plain text (the learning rate symbol in all labs, a fraction in NN and RNN).
 - New teal site icon and phone home-screen icon; rewritten README with screenshots of the four labs.
 - Any Google account can sign in (UOL teacher accounts keep downloads). Admin dashboard can filter by institution.
 - Home address moved to https://ahsaanlabs.github.io/ .
