@@ -3,7 +3,7 @@
   if (!window.LabTour) return;
   var $q = function (q) { return document.querySelector(q); };
   var guest = function () { var A = window.LabsAuth; return !!(A && A.enabled && !A.state.ok && !A.state.failOpen); };
-  var lockTab = function () { return guest() ? 'This tab opens after you sign in with your UOL account.' : null; };
+  var lockTab = function () { return guest() ? 'This tab opens after you sign in with your Google account.' : null; };
   var hidePanel = function () { var p = document.getElementById('panel'); if (p && p.style.display !== 'none') closePanel(); };
   var showPanel = function () { var p = document.getElementById('panel'); if (p && p.style.display === 'none') openPanel(); };
   var base = function () { try { stopPlay(); } catch (e) { } if (tab !== 'step') setTab('step'); };
@@ -39,7 +39,7 @@
     { sel: '#tabs [data-t="train"]', lock: lockTab, title: 'Training', text: 'Repeat the steps many times and watch the loss fall and the filters change.' },
     { sel: '#tabs [data-t="cust"]', lock: lockTab, title: 'Your own example', text: 'Draw your own image, choose filters, stride and padding, then watch it step by step.' },
     { title: 'You are ready', text: function () { return guest()
-        ? 'Try the first part of the forward pass now. <b>Sign in with your UOL account</b> to see the whole lab.'
+        ? 'Try the first part of the forward pass now. <b>Sign in with your Google account</b> to see the whole lab.'
         : 'Press Next and follow the numbers. The <b>? Tutorial</b> button at the top replays this tour.'; } }
   ];
 

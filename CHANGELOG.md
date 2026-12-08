@@ -1,5 +1,9 @@
 # Changelog
 
+## 8 December 2026
+- Any Google account can sign in (UOL teacher accounts keep downloads). Admin dashboard can filter by institution.
+- Home address moved to https://ahsaanlabs.github.io/ .
+
 ## Unreleased
 - Testimonials: signed-in UOL users leave a rating and comment with their Google name and picture (with consent); admin approves before it appears on the home page.
 - Time spent per lab is recorded for signed-in users (new `usage` collection; publish firestore.rules).

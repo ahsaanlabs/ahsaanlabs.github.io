@@ -8,16 +8,15 @@ service cloud.firestore {
     function isTeacher() { return signedIn() && mail().matches('.*@cs[.]uol[.]edu[.]pk'); }
     function planDl(uid)  { return exists(/databases/$(database)/documents/plans/$(uid)) && get(/databases/$(database)/documents/plans/$(uid)).data.downloads != null ? get(/databases/$(database)/documents/plans/$(uid)).data.downloads : 2; }
     function planHrs(uid) { return exists(/databases/$(database)/documents/plans/$(uid)) && get(/databases/$(database)/documents/plans/$(uid)).data.hours != null ? get(/databases/$(database)/documents/plans/$(uid)).data.hours : 5; }
-    function isUol()    { return signedIn() && (mail().matches('.*@cs[.]uol[.]edu[.]pk') || mail().matches('.*@student[.]uol[.]edu[.]pk')); }
 
     // the role always comes from the verified sign-in email, never from what the browser sends
     function myRole()   { return isAdmin() ? 'admin' : (isTeacher() ? 'teacher' : 'student'); }
     function labIds()   { return ['hub', 'admin', 'neural-network', 'cnn', 'rnn', 'lstm']; }
 
-    // one document per signed-in UOL user (and the admin)
+    // one document per signed-in user (any verified Google account)
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if (isUol() || isAdmin()) && request.auth.uid == uid
+      allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','email','role','lastLogin','firstLogin','loginCount'])
         && request.resource.data.email == mail()
         && request.resource.data.role == myRole()
@@ -68,8 +67,7 @@ service cloud.firestore {
         && request.resource.data.anon is string && request.resource.data.anon.matches('^[A-Za-z0-9]{8,64}$')
         && ((request.resource.data.uid == null && request.resource.data.role == 'guest'
                && request.resource.data.type in ['visit','run'])
-            || (isUol() && request.resource.data.uid == request.auth.uid && request.resource.data.role == myRole())
-            || (isAdmin() && request.resource.data.uid == request.auth.uid && request.resource.data.role == 'admin'));
+            || (signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.role == myRole()));
     }
 
     // anonymous visitors (random id kept in the browser), used only to count unique visitors
@@ -88,7 +86,7 @@ service cloud.firestore {
     // a user can only add to their own counter, at most 2 minutes at a time; only the admin can read it
     match /usage/{id} {
       allow read: if isAdmin();
-      allow create: if (isUol() || isAdmin())
+      allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid','lab','day','secs','updated'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.lab in ['neural-network','cnn','rnn','lstm']
@@ -96,7 +94,7 @@ service cloud.firestore {
         && id == request.auth.uid + '_' + request.resource.data.lab + '_' + request.resource.data.day
         && request.resource.data.secs is int && request.resource.data.secs > 0 && request.resource.data.secs <= 120
         && request.resource.data.updated == request.time;
-      allow update: if (isUol() || isAdmin())
+      allow update: if signedIn()
         && resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid','lab','day','secs','updated'])
         && request.resource.data.uid == resource.data.uid && request.resource.data.lab == resource.data.lab && request.resource.data.day == resource.data.day
@@ -109,7 +107,7 @@ service cloud.firestore {
     // testimonials: one per user ({uid}); public only after the admin approves
     match /testimonials/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid) || resource.data.status == 'approved';
-      allow create, update: if isUol() && request.auth.uid == uid
+      allow create, update: if signedIn() && !isAdmin() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','photo','role','rating','text','consent','status','ts'])
         && request.resource.data.name == request.auth.token.get('name', '') && request.resource.data.name.size() > 0
         && (request.resource.data.photo == '' || request.resource.data.photo == request.auth.token.get('picture', ''))

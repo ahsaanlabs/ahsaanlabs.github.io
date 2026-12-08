@@ -1,12 +1,12 @@
-/* Ahsaan Labs: sign-in with UOL Google accounts + anonymous usage stats (Firebase free tier).
+/* Ahsaan Labs: sign-in with any Google account + anonymous usage stats (Firebase free tier).
    Until the firebase config below is filled in, this file does nothing and the labs stay open. */
 (function () {
   'use strict';
   var CFG = {
     /* --- paste your Firebase web app config here (Project settings > General > Your apps > Web app) --- */
     firebase: { apiKey: 'AIzaSyA-Xf6KvYwp7shiC0_4dr59lFscVLlY-9o', authDomain: 'ahsaanlabs.firebaseapp.com', projectId: 'ahsaanlabs', appId: '1:970245536767:web:872880fbc87cac8f7645ca' },
-    /* allowed sign-in domains */
-    domains: { teacher: 'cs.uol.edu.pk', student: 'student.uol.edu.pk' },
+    /* any Google account may sign in as a student; this domain gets the teacher role */
+    domains: { teacher: 'cs.uol.edu.pk' },
     /* admin Google accounts (can open admin.html). Must match the admin email in firestore.rules */
     admins: ['asifahsaan1@gmail.com'],
     sdk: '10.14.1'
@@ -29,8 +29,7 @@
     email = (email || '').toLowerCase();
     if (CFG.admins.map(function (a) { return a.toLowerCase(); }).indexOf(email) >= 0) return 'admin';
     if (email.slice(-('@' + CFG.domains.teacher).length) === '@' + CFG.domains.teacher) return 'teacher';
-    if (email.slice(-('@' + CFG.domains.student).length) === '@' + CFG.domains.student) return 'student';
-    return null;
+    return email.indexOf('@') > 0 ? 'student' : null;
   }
   function isAdmin() { return state.user && roleOf(state.user.email) === 'admin'; }
   function anonId() { try { var k = localStorage.getItem('labs_anon'); if (!k) { k = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, ''); localStorage.setItem('labs_anon', k); localStorage.setItem('labs_anon_new', '1'); } return k; } catch (e) { return 'noid' + Math.random().toString(36).slice(2, 12) + Date.now(); } }
@@ -42,7 +41,7 @@
     if (u) {
       var r = roleOf(u.email);
       if (r) { state.user = { uid: u.uid, name: u.name || u.email, email: (u.email || '').toLowerCase(), role: r, photo: u.photo || '' }; state.ok = true; state.msg = ''; }
-      else { pendingMsg = state.msg = 'Please sign in with your UOL account (@' + CFG.domains.teacher + ' or @' + CFG.domains.student + '). ' + (u.email || 'That account') + ' is not allowed.'; backend.signOut(); }
+      else { pendingMsg = state.msg = 'This account has no email address. Please sign in with a Google account.'; backend.signOut(); }
     }
     state.ready = true; emit();
   }
@@ -187,10 +186,10 @@
   function openModal(why) {
     var m = root.querySelector('#authmodal'); if (state.ok || state.failOpen) return;
     if (typeof why !== 'string') why = '';
-    root.querySelector('#authbody').innerHTML = '<h3>Sign in to continue</h3><p style="margin:4px 0">' + (why ? esc2(why) : 'The start of the forward pass is free. To continue, sign in with your UOL Google account.') + '</p>' +
+    root.querySelector('#authbody').innerHTML = '<h3>Sign in to continue</h3><p style="margin:4px 0">' + (why ? esc2(why) : 'The start of the forward pass is free. To continue, sign in with your Google account.') + '</p>' +
       (state.msg ? '<div class="err">' + esc2(state.msg) + '</div>' : '') +
       '<button class="g" id="authgo"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>' +
-      '<div class="s">Allowed: <b>@' + CFG.domains.teacher + '</b> (teachers) and <b>@' + CFG.domains.student + '</b> (students).</div>';
+      '<div class="s">Any Google account works. UOL teachers: use <b>@' + CFG.domains.teacher + '</b> to get downloads.</div>';
     root.querySelector('#authgo').onclick = function () { signIn(); };
     m.classList.add('on');
   }
@@ -208,12 +207,12 @@
     if (state.ok && state.user.role === 'teacher' && state.quota) qtxt = ' · downloads ' + state.quota.left + '/' + state.quota.limit + (state.quota.left === 0 && state.quota.resetsAt ? ' (' + untilTxt(state.quota.resetsAt) + ')' : '');
     if (state.ok) chip.innerHTML = '<span>' + esc2(state.user.name) + ' · ' + state.user.role + qtxt + '</span><button id="authout">Sign out</button>';
     else if (state.failOpen) chip.innerHTML = '';
-    else chip.innerHTML = '<span>' + (IS_LAB ? 'Forward pass is free' : 'UOL sign-in') + '</span><button class="p" id="authin">Sign in</button>';
+    else chip.innerHTML = '<span>' + (IS_LAB ? 'Forward pass is free' : 'Free sign-in') + '</span><button class="p" id="authin">Sign in</button>';
     var o = chip.querySelector('#authout'); if (o) o.onclick = signOut; var i = chip.querySelector('#authin'); if (i) i.onclick = function () { openModal(); };
     if (state.ok) closeModal();
     else if (state.msg && state.ready) openModal();
     if (IS_LAB) {
-      if (!state.ok && state.ready && !state.failOpen && !bar) { bar = document.createElement('div'); bar.id = 'authbar'; bar.innerHTML = '<span><b>The start of the forward pass is free.</b> Sign in with your UOL Google account to continue and to use backpropagation, training and everything else.</span><button>Sign in</button>'; bar.querySelector('button').onclick = function () { openModal(); }; document.body.insertBefore(bar, document.body.firstChild); }
+      if (!state.ok && state.ready && !state.failOpen && !bar) { bar = document.createElement('div'); bar.id = 'authbar'; bar.innerHTML = '<span><b>The start of the forward pass is free.</b> Sign in with your Google account to continue and to use backpropagation, training and everything else.</span><button>Sign in</button>'; bar.querySelector('button').onclick = function () { openModal(); }; document.body.insertBefore(bar, document.body.firstChild); }
       if ((state.ok || state.failOpen) && bar) { bar.remove(); bar = null; }
     }
   }
@@ -287,14 +286,14 @@
       if (guest() && i >= limit()) {
         try { stopPlay(); } catch (e) { }
         pendingGo = i; _go(S.i);
-        openModal('You have seen the first part of the forward pass. Sign in with your UOL Google account to see the rest and to continue with backpropagation, training and the other tabs.');
+        openModal('You have seen the first part of the forward pass. Sign in with your Google account to see the rest and to continue with backpropagation, training and the other tabs.');
         return;
       }
       return _go(i);
     };
     window.setTab = function (tb) {
       if (guest() && tb !== 'step') {
-        openModal('This tab is for signed-in users. Sign in with your UOL Google account to open it.');
+        openModal('This tab is for signed-in users. Sign in with your Google account to open it.');
         return;
       }
       return _setTab(tb);

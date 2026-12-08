@@ -43,7 +43,10 @@ td{padding:7px 8px;border-bottom:1px solid #EEF2F7;vertical-align:top}tr.u{curso
 var $=function(s){return document.querySelector(s)};
 var A=window.LabsAuth,M=$('#m');
 var LABS=['neural-network','cnn','rnn','lstm'],NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU'};
-var F={days:30,role:'all',q:'',sort:'time'},D=null;
+var F={days:30,role:'all',org:'all',q:'',sort:'time'},D=null;
+/* institution, worked out from the email domain (nothing extra is stored) */
+function org(email){var d=String(email||'').toLowerCase().split('@')[1]||'';return /(^|\.)uol\.edu\.pk$/.test(d)?'UOL':/(^|\.)nu\.edu\.pk$/.test(d)?'FAST':'Other'}
+function inFilter(u){return u.role!=='admin'&&(F.role==='all'||u.role===F.role)&&(F.org==='all'||org(u.email)===F.org)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function date(d){if(!d)return null;return d.toDate?d.toDate():new Date(d)}
 function fmt(d){var x=date(d);return x?x.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):''}
@@ -53,7 +56,7 @@ function since(){if(!F.days)return'';var d=new Date();d.setDate(d.getDate()-F.da
 
 /* ---------- data ---------- */
 function sample(){
-  var now=Date.now(),names=[['Sara Khan','sara@cs.uol.edu.pk','teacher'],['Ali Raza','70100001@student.uol.edu.pk','student'],['Hina Malik','70100002@student.uol.edu.pk','student'],['Zain Ahmed','70100003@student.uol.edu.pk','student'],['Mina Tariq','70100004@student.uol.edu.pk','student'],['Site Admin','asif@example.com','admin']];
+  var now=Date.now(),names=[['Sara Khan','sara@cs.uol.edu.pk','teacher'],['Ali Raza','70100001@student.uol.edu.pk','student'],['Hina Malik','70100002@student.uol.edu.pk','student'],['Zain Ahmed','70100003@student.uol.edu.pk','student'],['Mina Tariq','70100004@student.uol.edu.pk','student'],['Bilal Noor','l210000@lhr.nu.edu.pk','student'],['Sana Iqbal','sana@example.com','student'],['Site Admin','asif@example.com','admin']];
   var users=names.map(function(n,i){return{id:'u'+i,name:n[0],email:n[1],role:n[2],loginCount:2+i,firstLogin:new Date(now-864e5*12),lastLogin:new Date(now-36e5*(i*9+1))}}),events=[],usage=[];
   users.forEach(function(u,i){for(var d=0;d<10;d+=1+i%3){var t=new Date(now-d*864e5-i*36e5),lab=LABS[(i+d)%4];
     events.push({type:'visit',lab:lab,uid:u.id,role:u.role,detail:'',ts:t});events.push({type:'run',lab:lab,uid:u.id,role:u.role,detail:'',ts:new Date(+t+6e4)});
@@ -98,7 +101,7 @@ function figures(){
 }
 function ranked(G){
   var q=F.q.toLowerCase();
-  var rows=D.users.filter(function(u){return u.role!=='admin'&&(F.role==='all'||u.role===F.role)&&(!q||(u.name+' '+u.email).toLowerCase().indexOf(q)>=0)}).map(function(u){
+  var rows=D.users.filter(function(u){return inFilter(u)&&(!q||(u.name+' '+u.email).toLowerCase().indexOf(q)>=0)}).map(function(u){
     var o=G.per[u.id]||blank();return{u:u,o:o,days:Object.keys(o.days).length,last:o.last||date(u.lastLogin)}});
   var by={time:function(r){return r.o.secs},runs:function(r){return r.o.runs},visits:function(r){return r.o.visits},days:function(r){return r.days},last:function(r){return r.last?+r.last:0}}[F.sort];
   rows.sort(function(a,b){return by(b)-by(a)||b.o.runs-a.o.runs||b.o.visits-a.o.visits||String(a.u.name).localeCompare(String(b.u.name))});
@@ -114,7 +117,7 @@ function chart(G,field,cls,label){
   return'<h2>'+label+'<span class="sp"></span><span class="note">peak '+mx+'</span></h2><div class="chart '+cls+'">'+keys.map(function(k,i){var v=val(k);return'<div title="'+k+': '+v+'"><i style="height:'+(v/mx*108)+'px"></i><small>'+(n<=14||i%3===0?k.slice(8):'')+'</small></div>'}).join('')+'</div>';
 }
 function render(){
-  var G=figures(),rows=ranked(G),pop=D.users.filter(function(u){return u.role!=='admin'&&(F.role==='all'||u.role===F.role)});
+  var G=figures(),rows=ranked(G),pop=D.users.filter(inFilter);
   var act=pop.filter(function(u){return G.per[u.id]}),today=key(new Date());
   var secs=act.reduce(function(s,u){return s+G.per[u.id].secs},0),runs=act.reduce(function(s,u){return s+G.per[u.id].runs},0);
   var ret=act.filter(function(u){return Object.keys(G.per[u.id].days).length>1}).length;
@@ -125,26 +128,27 @@ function render(){
     ['Lab runs',runs,'plus '+G.guest.runs+' by guests'],['Returning users',ret,act.length?Math.round(ret/act.length*100)+'% came on 2+ days':'–'],['Unique visitors',D.vis,'all time, any device'],['Subscribers',D.subs?D.subs.length:'–','lab updates']];
   var maxLab=Math.max(1,Math.max.apply(null,LABS.map(function(l){return G.labs[l].secs||G.labs[l].runs})));
   var labRows=LABS.map(function(l){var x=G.labs[l];return'<tr><td>'+NAMES[l]+'</td><td class="num">'+Object.keys(x.users).length+'</td><td class="num">'+x.runs+'</td><td><span class="bar" style="width:'+Math.round((x.secs||x.runs)/maxLab*70)+'px"></span>'+dur(x.secs)+'</td><td class="num">'+x.downloads+'</td></tr>'}).join('');
-  var urows=rows.map(function(r,i){return'<tr class="u" tabindex="0" data-id="'+esc(r.u.id)+'"><td class="num">'+(i+1)+'</td><td><b>'+esc(r.u.name)+'</b><br><span class="note">'+esc(r.u.email)+'</span></td><td><span class="tag '+esc(r.u.role)+'">'+esc(r.u.role)+'</span></td><td class="num">'+dur(r.o.secs)+'</td><td class="num">'+r.o.runs+'</td><td class="num">'+r.o.visits+'</td><td class="num">'+r.days+'</td><td>'+esc(labList(r.o))+'</td><td class="note">'+fmt(r.last)+'</td></tr>'}).join('')||'<tr><td colspan="9" class="note">No users match.</td></tr>';
+  var urows=rows.map(function(r,i){return'<tr class="u" tabindex="0" data-id="'+esc(r.u.id)+'"><td class="num">'+(i+1)+'</td><td><b>'+esc(r.u.name)+'</b><br><span class="note">'+esc(r.u.email)+'</span></td><td><span class="tag '+esc(r.u.role)+'">'+esc(r.u.role)+'</span></td><td>'+org(r.u.email)+'</td><td class="num">'+dur(r.o.secs)+'</td><td class="num">'+r.o.runs+'</td><td class="num">'+r.o.visits+'</td><td class="num">'+r.days+'</td><td>'+esc(labList(r.o))+'</td><td class="note">'+fmt(r.last)+'</td></tr>'}).join('')||'<tr><td colspan="10" class="note">No users match.</td></tr>';
   var who={};D.users.forEach(function(u){who[u.id]=u.name});
   var erows=D.events.slice(0,80).map(function(e){return'<tr><td class="note">'+fmt(e.ts)+'</td><td>'+(e.uid&&who[e.uid]?esc(who[e.uid]):'<span class="note">guest</span>')+'</td><td>'+esc(e.type)+'</td><td>'+esc(NAMES[e.lab]||e.lab)+'</td><td class="note">'+esc(e.detail)+'</td></tr>'}).join('');
   var opt=function(v,t,cur){return'<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+t+'</option>'};
   M.innerHTML=(D.usage?'':'<div class="box" style="border-color:#F5C77E;background:#FFF9EE">Time spent cannot be read yet. Publish the updated <code>firestore.rules</code> in the Firebase console.</div>')+
-  '<div class="filters"><label>Period<select id="f-days">'+opt(1,'Today',F.days)+opt(7,'Last 7 days',F.days)+opt(30,'Last 30 days',F.days)+opt(0,'All time',F.days)+'</select></label><label>Role<select id="f-role">'+opt('all','Everyone',F.role)+opt('student','Students',F.role)+opt('teacher','Teachers',F.role)+'</select></label><input type="search" id="f-q" placeholder="Search name or email" value="'+esc(F.q)+'"><span class="note">Admin activity is not counted. Time is recorded from 3 December 2026.</span></div>'+
+  '<div class="filters"><label>Period<select id="f-days">'+opt(1,'Today',F.days)+opt(7,'Last 7 days',F.days)+opt(30,'Last 30 days',F.days)+opt(0,'All time',F.days)+'</select></label><label>Role<select id="f-role">'+opt('all','Everyone',F.role)+opt('student','Students',F.role)+opt('teacher','Teachers',F.role)+'</select></label><label>Institution<select id="f-org">'+opt('all','All',F.org)+opt('UOL','UOL',F.org)+opt('FAST','FAST',F.org)+opt('Other','Other',F.org)+'</select></label><input type="search" id="f-q" placeholder="Search name or email" value="'+esc(F.q)+'"><span class="note">Admin activity is not counted. Time is recorded from 3 December 2026.</span></div>'+
   '<div class="kpis">'+kp.map(function(k){return'<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b><i>'+k[2]+'</i></div>'}).join('')+'</div>'+
   '<div class="grid2"><div class="box">'+chart(G,'users','','Active users per day')+'</div><div class="box">'+chart(G,'min','b','Minutes in labs per day')+'</div></div>'+
   '<div class="box"><h2>By lab <span class="note">'+period+', everyone including guests for runs</span></h2><table><tr><th>Lab</th><th class="num">Users</th><th class="num">Runs</th><th>Time</th><th class="num">Downloads</th></tr>'+labRows+'</table></div>'+
-  '<div class="box"><h2>Who uses the platform most <span class="note">click a person for the full history and PDF report</span><span class="sp"></span><label class="note">Rank by <select id="f-sort">'+opt('time','time spent',F.sort)+opt('runs','lab runs',F.sort)+opt('visits','visits',F.sort)+opt('days','days active',F.sort)+opt('last','last seen',F.sort)+'</select></label><button class="btn s" id="csv">Download CSV</button></h2><div class="scroll"><table><tr><th class="num">#</th><th>Name</th><th>Role</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th><th class="num">Days</th><th>Labs</th><th>Last seen</th></tr>'+urows+'</table></div></div>'+
+  '<div class="box"><h2>Who uses the platform most <span class="note">click a person for the full history and PDF report</span><span class="sp"></span><label class="note">Rank by <select id="f-sort">'+opt('time','time spent',F.sort)+opt('runs','lab runs',F.sort)+opt('visits','visits',F.sort)+opt('days','days active',F.sort)+opt('last','last seen',F.sort)+'</select></label><button class="btn s" id="csv">Download CSV</button></h2><div class="scroll"><table><tr><th class="num">#</th><th>Name</th><th>Role</th><th>From</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th><th class="num">Days</th><th>Labs</th><th>Last seen</th></tr>'+urows+'</table></div></div>'+
   voiceBox()+
   '<div class="box"><h2>Lab-update subscribers<span class="sp"></span><button class="btn s" id="subcsv">Download CSV</button></h2>'+(D.subs?'<div class="scroll" style="max-height:220px"><table><tr><th>Email</th><th>Since</th><th>Status</th></tr>'+(D.subs.map(function(s){return'<tr><td>'+esc(s.email)+'</td><td>'+fmt(s.ts)+'</td><td><span class="tag">'+esc(s.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="3" class="note">No subscribers yet.</td></tr>')+'</table></div>':'<p class="note">Cannot read subscribers.</p>')+'</div>'+
   '<div class="box"><h2>Recent activity</h2><div class="scroll"><table><tr><th>When</th><th>Who</th><th>Event</th><th>Lab</th><th>Detail</th></tr>'+erows+'</table></div>'+(D.capped?'<p class="note">Showing figures from the latest 5000 events.</p>':'')+'</div>';
 
   $('#f-days').onchange=function(){F.days=+this.value;render()};
   $('#f-role').onchange=function(){F.role=this.value;render()};
+  $('#f-org').onchange=function(){F.org=this.value;render()};
   $('#f-sort').onchange=function(){F.sort=this.value;render()};
   $('#f-q').oninput=function(){F.q=this.value;var p=this.selectionStart;render();var n=$('#f-q');n.focus();n.setSelectionRange(p,p)};
   [].forEach.call(document.querySelectorAll('tr.u'),function(tr){tr.onclick=function(){openUser(tr.dataset.id)};tr.onkeydown=function(e){if(e.key==='Enter')openUser(tr.dataset.id)}});
-  $('#csv').onclick=function(){csv('ahsaan-labs-users.csv',[['rank','name','email','role','minutes','runs','visits','days_active','labs','last_seen']].concat(ranked(figures()).map(function(r,i){return[i+1,r.u.name,r.u.email,r.u.role,Math.round(r.o.secs/60),r.o.runs,r.o.visits,r.days,labList(r.o),fmt(r.last)]})))};
+  $('#csv').onclick=function(){csv('ahsaan-labs-users.csv',[['rank','name','email','role','institution','minutes','runs','visits','days_active','labs','last_seen']].concat(ranked(figures()).map(function(r,i){return[i+1,r.u.name,r.u.email,r.u.role,org(r.u.email),Math.round(r.o.secs/60),r.o.runs,r.o.visits,r.days,labList(r.o),fmt(r.last)]})))};
   [].forEach.call(document.querySelectorAll('[data-voice]'),function(b){b.onclick=function(){setVoice(b.dataset.voice,b.dataset.act,b)}});
   $('#subcsv').onclick=function(){csv('ahsaanlabs-subscribers.csv',[['email','since','source','status']].concat((D.subs||[]).map(function(s){return[s.email,fmt(s.ts),s.source,s.status]})))};
 }
@@ -154,7 +158,7 @@ function voiceBox(){
   var pending=v.filter(function(t){return t.status==='pending'}).length;
   var btn=function(t,act,label,cls){return'<button class="btn s '+(cls||'')+'" data-voice="'+esc(t.id)+'" data-act="'+act+'">'+label+'</button> '};
   return'<div class="box"><h2>Testimonials <span class="tag'+(pending?' admin':'')+'">'+pending+' waiting</span> <span class="note">only approved ones appear on the home page</span></h2><div class="scroll"><table><tr><th>Who</th><th>Rating</th><th>Comment</th><th>Status</th><th></th></tr>'+
-  (v.map(function(t){return'<tr><td><b>'+esc(t.name)+'</b><br><span class="note">'+esc(t.role)+'</span></td><td>'+'★'.repeat(Math.max(0,Math.min(5,t.rating|0)))+'</td><td style="max-width:460px;white-space:pre-line;overflow-wrap:anywhere">'+esc(t.text)+'</td><td><span class="tag">'+esc(t.status)+'</span></td><td style="white-space:nowrap">'+(t.status!=='approved'?btn(t,'approved','Approve','p'):'')+(t.status!=='rejected'?btn(t,'rejected','Hide'):'')+btn(t,'delete','Delete')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="note">No testimonials yet.</td></tr>')+'</table></div></div>';
+  (v.map(function(t){var by=D.users.filter(function(u){return u.id===t.id})[0];return'<tr><td><b>'+esc(t.name)+'</b><br><span class="note">'+esc(t.role)+(by?' · '+esc(by.email):'')+'</span></td><td>'+'★'.repeat(Math.max(0,Math.min(5,t.rating|0)))+'</td><td style="max-width:460px;white-space:pre-line;overflow-wrap:anywhere">'+esc(t.text)+'</td><td><span class="tag">'+esc(t.status)+'</span></td><td style="white-space:nowrap">'+(t.status!=='approved'?btn(t,'approved','Approve','p'):'')+(t.status!=='rejected'?btn(t,'rejected','Hide'):'')+btn(t,'delete','Delete')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="note">No testimonials yet.</td></tr>')+'</table></div></div>';
 }
 async function setVoice(id,act,b){
   if(act==='delete'&&!confirm('Delete this testimonial permanently?'))return;

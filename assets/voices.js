@@ -1,4 +1,4 @@
-/* Testimonials: signed-in UOL students and teachers leave a rating and comment.
+/* Testimonials: signed-in students and teachers leave a rating and comment.
    Name and picture come from their Google account and are shown only with consent,
    and only after the admin approves. One comment per person (editing sends it back for approval). */
 (function () {
@@ -17,7 +17,7 @@
   function show(items) {
     if (!items.length) { list.innerHTML = '<div class="vempty">No comments yet. Be the first to share how the labs helped you.</div>'; return; }
     list.innerHTML = items.map(function (t) {
-      return '<figure class="voice">' + stars(t.rating) + '<blockquote>' + esc(t.text) + '</blockquote><figcaption>' + avatar(t) + '<span><b>' + esc(t.name) + '</b><small>' + (t.role === 'teacher' ? 'Teacher' : 'Student') + ' · The University of Lahore</small></span></figcaption></figure>';
+      return '<figure class="voice">' + stars(t.rating) + '<blockquote>' + esc(t.text) + '</blockquote><figcaption>' + avatar(t) + '<span><b>' + esc(t.name) + '</b><small>' + (t.role === 'teacher' ? 'Teacher' : 'Student') + '</small></span></figcaption></figure>';
     }).join('');
   }
 
@@ -91,14 +91,14 @@
   function start() {
     wantForm = false;
     var user = A.state.user;
-    if (user.role !== 'student' && user.role !== 'teacher') { frame('<h3>For students and teachers</h3><p class="vnote">Comments are left by signed-in UOL students and teachers. As admin you approve them on the admin page.</p>'); return; }
+    if (user.role !== 'student' && user.role !== 'teacher') { frame('<h3>For students and teachers</h3><p class="vnote">Comments are left by signed-in students and teachers. As admin you approve them on the admin page.</p>'); return; }
     store.mine(user.uid).then(function (d) { mine = d; form(user); }).catch(function () { mine = null; form(user); });
   }
   open.addEventListener('click', function () {
     if (!A || !A.enabled || A.state.failOpen) { frame('<h3>Not available right now</h3><p class="vnote">Sign-in could not be loaded. Please try again later.</p>'); return; }
     if (A.state.ok) { start(); return; }
     wantForm = true;
-    frame('<h3>Sign in to share</h3><p class="vnote">Use your UOL Google account (@cs.uol.edu.pk or @student.uol.edu.pk).</p><p class="form-msg err" id="vmsg">' + esc(A.state.msg || '') + '</p><div class="vacts"><button class="btn primary" id="vsign">Continue with Google</button></div>');
+    frame('<h3>Sign in to share</h3><p class="vnote">Sign in with any Google account.</p><p class="form-msg err" id="vmsg">' + esc(A.state.msg || '') + '</p><div class="vacts"><button class="btn primary" id="vsign">Continue with Google</button></div>');
     box.querySelector('#vsign').onclick = function () { A.signIn(); };
   });
   if (A && A.onChange) A.onChange(function (s) {
