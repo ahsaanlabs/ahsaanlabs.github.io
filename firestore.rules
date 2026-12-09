@@ -11,7 +11,7 @@ service cloud.firestore {
 
     // the role always comes from the verified sign-in email, never from what the browser sends
     function myRole()   { return isAdmin() ? 'admin' : (isTeacher() ? 'teacher' : 'student'); }
-    function labIds()   { return ['hub', 'admin', 'neural-network', 'cnn', 'rnn', 'lstm']; }
+    function labIds()   { return ['hub', 'admin', 'neural-network', 'cnn', 'rnn', 'lstm', 'ngram', 'transformer']; }
 
     // one document per signed-in user (any verified Google account)
     match /users/{uid} {
@@ -63,7 +63,7 @@ service cloud.firestore {
         && request.resource.data.ts == request.time
         && request.resource.data.lab in labIds()
         && request.resource.data.detail is string
-        && request.resource.data.detail.matches('^(|guest|(pdf|pptx):(neural-network|cnn|rnn|lstm))$')
+        && request.resource.data.detail.matches('^(|guest|(pdf|pptx):(neural-network|cnn|rnn|lstm|ngram|transformer))$')
         && request.resource.data.anon is string && request.resource.data.anon.matches('^[A-Za-z0-9]{8,64}$')
         && ((request.resource.data.uid == null && request.resource.data.role == 'guest'
                && request.resource.data.type in ['visit','run'])
@@ -89,7 +89,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid','lab','day','secs','updated'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.lab in ['neural-network','cnn','rnn','lstm']
+        && request.resource.data.lab in ['neural-network','cnn','rnn','lstm','ngram','transformer']
         && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && id == request.auth.uid + '_' + request.resource.data.lab + '_' + request.resource.data.day
         && request.resource.data.secs is int && request.resource.data.secs > 0 && request.resource.data.secs <= 120

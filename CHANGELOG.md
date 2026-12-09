@@ -2,6 +2,9 @@
 
 ## 9 December 2026
 
+- New N-Gram Lab (`dl/ngram.html`): unigram, bigram and trigram language models on a five-sentence corpus with start and end tokens. A 16-step lesson (counts, probabilities, chain rule, text generation, the zero-probability problem, add-one smoothing, perplexity, limits), a Playground for your own text (kept in the browser), an 11-question quiz and an exam question. PDF and PowerPoint export work like the other labs. Home page card, menu link and sitemap added.
+- Firestore rules in the repository now list the `ngram` and `transformer` labs. They still have to be published in the Firebase console before their usage appears in the admin statistics.
+
 - Transformer Lab, stage 2: a Step by step tab that runs a tiny trained Transformer (4 numbers per word, 2 heads, 1 + 1 layers) on four sentences and shows every calculation from embedding to softmax, word-by-word translation and the training loss. Click any result to see its arithmetic.
 
 ## 8 December 2026

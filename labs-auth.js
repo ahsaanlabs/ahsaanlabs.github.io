@@ -212,7 +212,7 @@
     if (state.ok) closeModal();
     else if (state.msg && state.ready) openModal();
     if (IS_LAB) {
-      if (!state.ok && state.ready && !state.failOpen && !bar) { bar = document.createElement('div'); bar.id = 'authbar'; bar.innerHTML = '<span><b>The start of the forward pass is free.</b> Sign in with your Google account to continue and to use backpropagation, training and everything else.</span><button>Sign in</button>'; bar.querySelector('button').onclick = function () { openModal(); }; document.body.insertBefore(bar, document.body.firstChild); }
+      if (!state.ok && state.ready && !state.failOpen && !bar) { bar = document.createElement('div'); bar.id = 'authbar'; bar.innerHTML = '<span><b>The start of every lab is free.</b> Sign in with your Google account to continue and to use everything else.</span><button>Sign in</button>'; bar.querySelector('button').onclick = function () { openModal(); }; document.body.insertBefore(bar, document.body.firstChild); }
       if ((state.ok || state.failOpen) && bar) { bar.remove(); bar = null; }
     }
   }
@@ -286,7 +286,7 @@
       if (guest() && i >= limit()) {
         try { stopPlay(); } catch (e) { }
         pendingGo = i; _go(S.i);
-        openModal('You have seen the first part of the forward pass. Sign in with your Google account to see the rest and to continue with backpropagation, training and the other tabs.');
+        openModal('You have seen the first part of this lab. Sign in with your Google account to see the rest and to use the other tabs.');
         return;
       }
       return _go(i);

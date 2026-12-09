@@ -42,7 +42,7 @@ td{padding:7px 8px;border-bottom:1px solid #EEF2F7;vertical-align:top}tr.u{curso
 'use strict';
 var $=function(s){return document.querySelector(s)};
 var A=window.LabsAuth,M=$('#m');
-var LABS=['neural-network','cnn','rnn','lstm'],NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU'};
+var LABS=['neural-network','cnn','rnn','lstm','ngram','transformer'],NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU',ngram:'N-Gram',transformer:'Transformer'};
 var F={days:30,role:'all',org:'all',q:'',sort:'time'},D=null;
 /* institution, worked out from the email domain (nothing extra is stored) */
 function org(email){var d=String(email||'').toLowerCase().split('@')[1]||'';return /(^|\.)uol\.edu\.pk$/.test(d)?'UOL':/(^|\.)nu\.edu\.pk$/.test(d)?'FAST':'Other'}

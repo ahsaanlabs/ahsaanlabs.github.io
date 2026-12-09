@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N-Gram Lab · unigram, bigram and trigram language models</title>
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+/*KATEX_CSS*/
+<style>
+/*COMMON_CSS*/
+/*INCLUDE:shell.css*/
+/*INCLUDE:ngram.css*/
+</style>
+</head>
+<body>
+/*INCLUDE:shell_top.html*/
+<header>
+  <div><div class="kick">Artificial Intelligence · Interactive lab · Module 5</div><h1>N-Gram Lab: predict the next word by counting</h1></div>
+  <div class="tabs" id="tabs"><button class="tab on" data-t="step">Step by step</button><button class="tab" data-t="play">Playground</button><button class="tab" data-t="quiz">Quiz</button></div>
+</header>
+
+<section id="p-step">
+  <div class="ng-stage"><svg id="svg" viewBox="0 0 960 430" role="img" aria-label="Diagram of the current step"></svg></div>
+  <div class="ctrl">
+    <button class="btn" id="prev">◀ Prev</button>
+    <button class="btn pri" id="next">Next ▶</button>
+    <input type="range" id="slider" min="0" max="0" value="0" aria-label="Step">
+    <span class="cnt" id="cnt"></span>
+    <button class="btn" id="play">▶ Play</button>
+  </div>
+  <div class="ng-panel">
+    <div class="ng-text">
+      <div class="k" id="kick"></div>
+      <h2 id="title"></h2>
+      <div class="path" id="path"></div>
+      <div id="learn"></div>
+      <div class="what"><h3>What happens</h3><ul id="what"></ul></div>
+      <div class="say"><h3>Teaching note</h3><div id="say"></div></div>
+    </div>
+    <div class="ng-math"><h3>The numbers</h3><div class="res" id="res"></div></div>
+  </div>
+  <div class="note" style="margin-top:6px">Tip: use the ← → keys. Want to try your own text? Open the <b>Playground</b> tab. Ready to test yourself? Open <b>Quiz</b>.</div>
+</section>
+
+<section id="p-play" class="hide"><div id="playroot"></div></section>
+<section id="p-quiz" class="hide"><div id="quizroot"></div></section>
+
+/*KATEX_JS*/
+<script>
+/*COMMON_JS*/
+/*INCLUDE:ngram_engine.js*/
+/*INCLUDE:ngram_steps.js*/
+/*INCLUDE:ngram_play.js*/
+/*INCLUDE:ngram_quiz.js*/
+/*INCLUDE:ngram_ui.js*/
+</script>
+/*INCLUDE:shell_foot.html*/
+<script src="../labs-auth.js" defer></script>
+</body>
+</html>
