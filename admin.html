@@ -119,10 +119,10 @@ async function importSections(file){
   var msg=$('#sec-msg');
   try{
     if(file.size>300000)throw new Error('File is too large (limit 300 KB).');
-    var lines=(await file.text()).split(/\r?\n/),map={},bad=0;
-    lines.forEach(function(l,i){l=l.trim();if(!l)return;var c=l.split(',');var r=(c[0]||'').trim(),s=(c[1]||'').trim().toUpperCase();
-      if(i===0&&!/^\d/.test(r))return;if(/^\d{8}$/.test(r)&&/^[A-Z0-9]{1,8}$/.test(s))map[r]=s;else bad++});
-    var n=Object.keys(map).length;if(!n)throw new Error('No valid lines found. Each line must look like 70100001,A.');
+    if(/\.xlsx?$/i.test(file.name))throw new Error('This is an Excel file. Please use the CSV file (roll,section), or save as CSV first.');
+    var txt=(await file.text()).replace(/^\uFEFF/,''),lines=txt.split(/\r?\n|\r/),map={},bad=0,seen=0;
+    lines.forEach(function(l){l=l.replace(/["']/g,'').trim();if(!l)return;seen++;var m=l.match(/^(?:[^0-9]*)(\d{8})\s*[,;\t]\s*([A-Za-z0-9]{1,8})\s*$/);if(m)map[m[1]]=m[2].toUpperCase();else if(/\d{8}/.test(l))bad++});
+    var n=Object.keys(map).length;if(!n)throw new Error('No valid lines found in '+seen+' lines of "'+file.name+'". Each line must look like 70100001,A (roll number, comma, section).');
     if(n>2000)throw new Error('Too many lines (limit 2000).');
     if(!confirm('Save '+n+' students in '+Object.keys(map).map(function(k){return map[k]}).filter(function(v,i,a){return a.indexOf(v)===i}).length+' sections'+(bad?' ('+bad+' invalid lines skipped)':'')+'? This replaces the current list.'))return;
     if(!A.test){var f=await A.firebase();await f.fs.setDoc(f.fs.doc(f.db,'config','sections'),{map:map,updated:f.fs.serverTimestamp()})}
