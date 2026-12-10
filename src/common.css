@@ -325,3 +325,4 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .pnqr svg{width:96px;height:96px}
 @media screen{#pdfpage .pnotice{margin-top:36px;padding-top:26px;border-top:2px dashed #cfd8d6}}
 @media print{#pdfpage .pcover{page:cover;margin:0;width:210mm;height:297mm;min-height:0;box-sizing:border-box;break-after:page}#pdfpage .cvhero{min-height:0}}
+#pdfpage .cvhero svg.cvart{width:100%;max-width:520px;height:auto}

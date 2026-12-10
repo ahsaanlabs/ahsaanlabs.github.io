@@ -336,6 +336,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .pnqr svg{width:96px;height:96px}
 @media screen{#pdfpage .pnotice{margin-top:36px;padding-top:26px;border-top:2px dashed #cfd8d6}}
 @media print{#pdfpage .pcover{page:cover;margin:0;width:210mm;height:297mm;min-height:0;box-sizing:border-box;break-after:page}#pdfpage .cvhero{min-height:0}}
+#pdfpage .cvhero svg.cvart{width:100%;max-width:520px;height:auto}
 
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
@@ -510,9 +511,51 @@ const NOTICE=['© 2026 Ahsaan Labs · Asif Ahsaan. Ahsaan Labs is founded and ow
  'Original interactive lab: '+LAB_URL+'. Licences, permissions, citation and misuse reports: ahsaanlabs.github.io/about.html. Commercial or institutional permission: asifahsaan1@gmail.com. Cite as: Ahsaan, A. (2026). Ahsaan Labs. ahsaanlabs.github.io.'];
 let _docId='';
 function newDocId(){const b=location.pathname.split('/').pop().replace(/\.html$/,''),code=({'neural-network':'NN'}[b]||b||'LAB').toUpperCase(),d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(5);crypto.getRandomValues(r);return `AL-${code}-${ymd}-`+[...r].map(v=>A[v%A.length]).join('')}
+/* Cover illustrations: one simple architecture drawing per lab, in the brand colours. Decorative only. */
+const ART={T:'#0D9488',D:'#102B31',M:'#5EC4B6',S:'#E5F4F1',G:'#64748b'};
+const aSvg=(b)=>`<svg class="cvart" viewBox="0 0 560 290" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif" role="img" aria-hidden="true"><defs><marker id="cvah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${ART.T}"/></marker></defs>${b}</svg>`;
+const aT=(x,y,s,o)=>{o=o||{};return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.f||13}" font-weight="${o.w||500}" fill="${o.c||ART.G}"${o.i?' font-style="italic"':''}>${s}</text>`};
+const aB=(x,y,w,h,s,o)=>{o=o||{};return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r||12}" fill="${o.fill||ART.S}" stroke="${o.st||ART.T}" stroke-width="${o.sw||2.2}"/>`+(s?aT(x+w/2,y+h/2+5,s,{f:o.f||15,w:600,c:o.c||ART.D}):'')};
+const aA=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ART.T}" stroke-width="2.4" marker-end="url(#cvah)"/>`;
+const aL=(x1,y1,x2,y2,c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||ART.M}" stroke-width="${w||1.4}" stroke-opacity=".7"/>`;
+const aC=(x,y,r,fill,st)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill||'#fff'}" stroke="${st||ART.T}" stroke-width="2.4"/>`;
+function artNN(){const L=[3,4,4,2],xs=[70,210,350,490],ys=n=>Array.from({length:n},(_,i)=>128+(i-(n-1)/2)*56);let e='',n='';
+ for(let l=0;l<3;l++)ys(L[l]).forEach(a=>ys(L[l+1]).forEach(b=>e+=aL(xs[l],a,xs[l+1],b)));
+ L.forEach((c,l)=>ys(c).forEach(y=>n+=aC(xs[l],y,16,l===0?ART.S:l===3?ART.T:'#fff')));
+ return aSvg(e+n+['Input','Hidden','Hidden','Output'].map((s,i)=>aT(xs[i],258,s,{f:13})).join(''))}
+function artCNN(){let g='';for(let r=0;r<5;r++)for(let c=0;c<5;c++)g+=`<rect x="${24+c*22}" y="${80+r*22}" width="20" height="20" rx="3" fill="${r<3&&c<3?ART.M:ART.S}" stroke="${ART.T}" stroke-opacity=".5"/>`;
+ const st=(x,y,s,n,gap)=>Array.from({length:n},(_,i)=>aB(x+(n-1-i)*gap,y+i*gap*-1+ (n-1)*gap,s,s,'',{r:6,sw:2})).join('');
+ const fc=(x,n,y0,gp)=>Array.from({length:n},(_,i)=>aC(x,y0+i*gp,11)).join('');
+ let ln='';for(let i=0;i<6;i++)for(let j=0;j<3;j++)ln+=aL(418,92+i*26,500,125+j*40);
+ return aSvg(g+aA(142,135,172,135)+st(180,100,68,3,12)+aA(276,135,306,135)+st(314,106,46,3,10)+aA(398,135,414,135).replace('x1="398"','x1="388"')+ln+fc(418,6,92,26)+fc(500,3,125,40)
+ +aT(78,205,'Image',{f:13})+aT(228,235,'Convolution + ReLU',{f:12})+aT(344,225,'Pooling',{f:12})+aT(418,262,'Flatten + FC',{f:12})+aT(500,238,'Softmax',{f:12}))}
+function artRNN(){const xs=[40,225,410];let b='';xs.forEach((x,i)=>{b+=aB(x,100,110,90,'RNN',{f:20})+aA(x+55,238,x+55,192)+aA(x+55,98,x+55,52)+aT(x+55,262,'x'+(i+1),{f:15})+aT(x+55,40,'y'+(i+1),{f:15});if(i<2)b+=aA(x+112,145,xs[i+1]-2,145)+aT(x+168,132,'h'+(i+1),{f:13,i:1})});
+ return aSvg(b)}
+function artLSTM(){let b=aB(130,50,310,200,'',{r:16});
+ b+=`<line x1="50" y1="88" x2="510" y2="88" stroke="${ART.T}" stroke-width="3" marker-end="url(#cvah)"/>`+aT(60,74,'c(t−1)',{f:13,a:'start'})+aT(500,74,'c(t)',{f:13,a:'end'});
+ const gs=[[190,'σ','f'],[260,'σ','i'],[330,'tanh','g'],[400,'σ','o']];
+ gs.forEach(g=>{b+=aB(g[0]-22,170,44,38,g[1],{r:8,f:g[1]==='tanh'?12:16,fill:'#fff'})+aT(g[0],228,g[2],{f:13,i:1})+aL(g[0],206,g[0],212,ART.T,1)});
+ b+=aA(190,170,190,104)+aC(190,88,13,ART.S)+aT(190,93,'×',{f:17,c:ART.D,w:700});
+ b+=aL(260,170,260,132,ART.T,2.2)+aL(330,170,330,132,ART.T,2.2)+aL(260,132,330,132,ART.T,2.2)+aC(295,132,13,ART.S)+aT(295,137,'×',{f:17,c:ART.D,w:700})+aA(295,119,295,102)+aC(295,88,13,ART.S)+aT(295,94,'+',{f:18,c:ART.D,w:700});
+ b+=aL(400,170,400,145,ART.T,2.2)+aC(400,132,13,ART.S)+aT(400,137,'×',{f:17,c:ART.D,w:700})+aL(366,88,366,132,ART.T,2.2)+aA(366,132,385,132)+aA(413,132,508,132)+aT(500,118,'h(t)',{f:13,a:'end'});
+ b+=aA(150,274,150,252)+aT(150,288,'x(t), h(t−1)',{f:12});
+ return aSvg(b)}
+function artNGRAM(){let b='';const w=[['the',40],['cat',185]];
+ w.forEach(x=>b+=aB(x[1],46,100,48,x[0],{f:20,r:24}));
+ b+=aB(330,46,100,48,'?',{f:22,r:24,fill:'#fff'})+aA(142,70,182,70)+aA(287,70,327,70)+aT(432,76,'next word',{f:13,a:'start'});
+ const p=[['sat',.5],['ran',.25],['ate',.15],['slept',.1]];
+ p.forEach((q,i)=>{const y=140+i*30;b+=aT(60,y+16,q[0],{f:15,a:'end',c:ART.D,w:600})+`<rect x="74" y="${y}" width="${q[1]*360}" height="22" rx="6" fill="${i===0?ART.T:ART.M}"/>`+aT(74+q[1]*360+8,y+16,Math.round(q[1]*100)+'%',{f:13,a:'start'})});
+ b+=aT(280,284,'P(next word | the cat)',{f:13,i:1});return aSvg(b)}
+function artTRF(){let b='';
+ b+=aT(130,28,'ENCODER',{f:12,c:ART.T,w:700})+aT(430,28,'DECODER',{f:12,c:ART.T,w:700});
+ b+=aB(40,150,180,44,'Self-attention',{f:14})+aB(40,96,180,40,'Feed-forward',{f:14})+aA(130,150,130,138)+aA(130,238,130,196)+aT(130,262,'English words',{f:13});
+ b+=aB(340,196,180,40,'Masked attention',{f:14})+aB(340,142,180,40,'Cross-attention',{f:14})+aB(340,88,180,40,'Feed-forward',{f:14})+aA(430,196,430,184)+aA(430,142,430,130)+aA(430,88,430,66)+aB(340,40,180,26,'Linear + Softmax',{f:13,fill:ART.T,c:'#fff',r:8}).replace(/fill="#102B31"/,'fill="#fff"')+aA(430,262,430,238)+aT(430,280,'French words so far',{f:13});
+ b+=`<path d="M130 96 V70 H300 V162 H338" fill="none" stroke="${ART.T}" stroke-width="2.4" marker-end="url(#cvah)"/>`;
+ return aSvg(b)}
+function coverArt(){const f={'neural-network':artNN,cnn:artCNN,rnn:artRNN,lstm:artLSTM,ngram:artNGRAM,transformer:artTRF}[LAB_FILE];return f?f():logoSvg(230)}
 function coverHTML(id){const h1=((document.querySelector('h1')||{}).textContent||document.title).trim(),i=h1.indexOf(':'),title=i>0?h1.slice(0,i):h1.split('·')[0].trim(),sub=i>0?h1.slice(i+1).trim():'',kick=((document.querySelector('.kick')||{}).textContent||'Artificial Intelligence · Interactive lab').trim(),date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  return `<section class="pcover"><div class="cvband"></div><div class="cvbrand"><span>${logoSvg(58)}</span><div><div class="cvname">AHSAAN <b>LABS</b></div><div class="cvtag">Understand. Visualize. Learn.</div></div></div><div class="cvmid"><span class="cvkick">${esc(kick)}</span><div class="cvtitle">${esc(title)}</div><div class="cvsub">${esc(sub.charAt(0).toUpperCase()+sub.slice(1))}</div><div class="cvwb">Interactive Visual Learning Workbook</div></div><div class="cvhero">${logoSvg(230)}</div><div class="cvmeta"><div><div class="cvauth">Asif Ahsaan</div><div class="cvrole">Lecturer · Machine Learning &amp; AI</div><div class="cvid">Document ID: ${esc(id)}<br>Version ${DOC_VER} · Generated ${esc(date)}</div></div><div class="cvqr">${qrSvg(92)}<span>Scan to open this lab online</span></div></div><div class="cvfoot"><div>© 2026 Ahsaan Labs · Asif Ahsaan</div><div class="cvurl">ahsaanlabs.github.io</div></div></section>`}
-function noticeHTML(){return `<section class="pnotice"><div class="pnhead"><span>${logoSvg(40)}</span><div><div class="pnbrand">AHSAAN LABS</div><div class="pntag">Understand. Visualize. Learn.</div></div></div><h2>Copyright &amp; intellectual property notice</h2><div class="pnrow"><div>${NOTICE.map(t=>`<p>${esc(t)}</p>`).join('')}</div><div class="pnqr">${qrSvg(96)}<span>Open this lab online</span></div></div><h3>About the founder</h3><div class="pnfounder"><div><b>Asif Ahsaan</b>, founder and owner of Ahsaan Labs.</div><div>Lecturer in Machine Learning and AI, The University of Lahore · Visiting Lecturer, FAST School of Management.</div><div>MS Data Science, FAST-NUCES · Best Supervisor Award, FIT EXPO 2025, University of Lahore.</div><div class="pnlinks">Platform: ahsaanlabs.github.io<br>Portfolio: asifahsaan.github.io<br>GitHub profile: github.com/asifahsaan<br>Source repository: github.com/ahsaanlabs/ahsaanlabs.github.io</div></div></section>`}
+  return `<section class="pcover"><div class="cvband"></div><div class="cvbrand"><span>${logoSvg(58)}</span><div><div class="cvname">AHSAAN <b>LABS</b></div><div class="cvtag">Understand. Visualize. Learn.</div></div></div><div class="cvmid"><span class="cvkick">${esc(kick)}</span><div class="cvtitle">${esc(title)}</div><div class="cvsub">${esc(sub.charAt(0).toUpperCase()+sub.slice(1))}</div><div class="cvwb">Interactive Visual Learning Workbook</div></div><div class="cvhero">${coverArt()}</div><div class="cvmeta"><div><div class="cvauth">Asif Ahsaan</div><div class="cvrole">Lecturer · Machine Learning &amp; AI</div><div class="cvid">Document ID: ${esc(id)}<br>Version ${DOC_VER} · Generated ${esc(date)}</div></div><div class="cvqr">${qrSvg(92)}<span>Scan to open this lab online</span></div></div><div class="cvfoot"><div>© 2026 Ahsaan Labs · Asif Ahsaan</div><div class="cvurl">ahsaanlabs.github.io</div></div></section>`}
+function noticeHTML(){return `<section class="pnotice"><div class="pnhead"><span>${logoSvg(40)}</span><div><div class="pnbrand">AHSAAN LABS</div><div class="pntag">Understand. Visualize. Learn.</div></div></div><h2>Copyright &amp; intellectual property notice</h2><div class="pnrow"><div>${NOTICE.map(t=>`<p>${esc(t)}</p>`).join('')}</div><div class="pnqr">${qrSvg(96)}<span>Open this lab online</span></div></div></section>`}
 let _pvBrand=null;
 async function brandImages(){return{logo:await logoPng(256,1),wm:await logoPng(900,.06),qr:await svgPng(qrSvg(29*12),348,1)}}
 const PH_NAMES={S:'Setup',F:'Forward',B:'Backward',U:'Update',C:'Check'};
