@@ -1,0 +1,25 @@
+name: CLA check
+# Blocks merging until the author has ticked the CLA box in the pull request.
+# No third-party actions and no checkout of the pull request's code.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  cla:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require CLA acceptance
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          ASSOC: ${{ github.event.pull_request.author_association }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$ASSOC" = "OWNER" ]; then echo "Founder: CLA not needed."; exit 0; fi
+          if printf '%s' "$PR_BODY" | grep -Eiq '^[[:space:]]*-[[:space:]]*\[[xX]\][[:space:]]*\*{0,2}I have read and agree to the Ahsaan Labs CLA'; then
+            echo "CLA accepted by $AUTHOR."
+          else
+            echo "::error::Tick the CLA box in the pull request description (see CLA.md). It cannot be merged before that."
+            exit 1
+          fi

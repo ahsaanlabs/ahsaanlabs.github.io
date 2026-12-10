@@ -1,5 +1,13 @@
 # Changelog
 
+## 10 December 2026 (licensing and governance)
+
+- **Licensing restructured.** Future versions of founder-owned code move from MIT to the official, unmodified **PolyForm Noncommercial 1.0.0** (`LICENSE`). Original educational content and generated documents are **CC BY-NC-ND 4.0** (`CONTENT-LICENSE.md`). The name, logo and identity are reserved (`BRAND.md`). Third-party components keep their own licences (`THIRD-PARTY-NOTICES.md`). The earlier MIT text is kept in `LICENSE-MIT-HISTORICAL.txt`: copies already obtained under MIT stay under MIT. `NOTICE.md` maps every kind of material to its licence.
+- New: `CLA.md` (draft, needs legal review), `GOVERNANCE.md`, `CONTRIBUTORS.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CITATION.cff`, `.github/CODEOWNERS`, pull-request template, "Report misuse" issue template and an automatic CLA check (`.github/workflows/cla-check.yml`).
+- New website page `about.html`: founder, platform, contributors, how to contribute, licensing, citation, report misuse, contact. Footers now state the real licences.
+- PDF: branded cover (logo, QR to the lab, document ID, version), copyright and licence notice. PowerPoint: closing notice slide with a lab-specific QR and a correct slide-count estimate.
+- **Unresolved, needs the founder or a lawyer:** see the summary in the commit message and `NOTICE.md`.
+
 ## 10 December 2026
 
 - Admin Studio: new multi-page dashboard, logo loader and collapsible sidebar.

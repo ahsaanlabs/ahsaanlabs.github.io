@@ -1,0 +1,20 @@
+name: Report misuse
+description: Someone is copying, selling or rebranding Ahsaan Labs, or using the name or logo without permission.
+labels: ["misuse"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not post personal data or anything private. For sensitive reports e-mail asifahsaan1@gmail.com instead."
+  - type: input
+    id: where
+    attributes:
+      label: Where did you see it? (link)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is happening?
+      description: For example selling the labs, removing the attribution, using the logo or name for another product.
+    validations:
+      required: true

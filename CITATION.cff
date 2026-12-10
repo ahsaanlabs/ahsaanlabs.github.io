@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Ahsaan Labs in teaching or research, please cite it as below."
+title: "Ahsaan Labs: Understand. Visualize. Learn."
+type: software
+authors:
+  - family-names: "Ahsaan"
+    given-names: "Asif"
+repository-code: "https://github.com/ahsaanlabs/ahsaanlabs.github.io"
+url: "https://ahsaanlabs.github.io"
+license: "PolyForm-Noncommercial-1.0.0"
+date-released: "2026-12-10"
+keywords:
+  - education
+  - machine learning
+  - neural networks
+  - visualization
+abstract: "Interactive step-by-step labs that show every number a neural network, CNN, RNN, LSTM/GRU, N-gram model or Transformer computes."

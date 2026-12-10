@@ -580,7 +580,7 @@ function generate(data,format){
   doc.pages.forEach(function(pg,i){
     doc.pg=pg;
     doc.line(MX,281,MX+CW,281,{color:C.line,lw:.3});
-    var t='© 2026 Ahsaan Labs · Asif Ahsaan. The lab source code is open source under the MIT License ('+REPO_SHOW+'). The Ahsaan Labs name and logo identify the platform. This report is confidential personal data of the named learner and must not be shared publicly.';
+    var t='© 2026 Ahsaan Labs · Asif Ahsaan. Ahsaan Labs is founder-owned. Source code: PolyForm Noncommercial 1.0.0; content: CC BY-NC-ND 4.0; name and logo reserved (see ahsaanlabs.github.io/about.html). This report is confidential personal data of the named learner and must not be shared publicly.';
     wrap(t,128,6.2,false).forEach(function(l,k){doc.text(l,MX,284.6+k*2.7,{size:6.2,color:C.muted})});
     doc.text('Page '+(i+1)+' of '+total,PW-MX,284.6,{size:7.2,bold:true,color:C.deep,align:'r'});
     doc.text(SITE_SHOW,PW-MX,288.4,{size:6.8,color:C.teal,bold:true,align:'r'});

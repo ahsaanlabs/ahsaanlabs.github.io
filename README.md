@@ -5,7 +5,7 @@
 <h1 align="center">Ahsaan Labs</h1>
 
 <p align="center">
-  Free, open-source, interactive AI labs that show <b>every calculation, one step at a time</b>.
+  Free, non-commercial, interactive AI labs that show <b>every calculation, one step at a time</b>.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://ahsaanlabs.github.io/"><img src="https://img.shields.io/badge/live-ahsaanlabs.github.io-0D9488" alt="Live site"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0D9488" alt="MIT licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-PolyForm%20Noncommercial-0D9488" alt="Code under PolyForm Noncommercial 1.0.0"></a>
   <img src="https://img.shields.io/badge/built%20with-plain%20JavaScript-0D9488" alt="Built with plain JavaScript">
 </p>
 
@@ -112,11 +112,33 @@ Planned: Transformer lab, classic AI algorithms, machine learning, NLP and AI ag
 
 Bug reports, corrections, ideas and new labs are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) or [open an issue](https://github.com/ahsaanlabs/ahsaanlabs.github.io/issues/new). If the labs help you, a star helps others find them.
 
-## Licence
+## Licensing at a glance
 
-[MIT](LICENSE)
+Ahsaan Labs is **founder-owned** and **free for non-commercial learning, teaching and research**.
+
+| Material | Licence |
+|---|---|
+| Source code | [PolyForm Noncommercial 1.0.0](LICENSE) |
+| Educational content and generated PDF/PPTX | [CC BY-NC-ND 4.0](CONTENT-LICENSE.md) |
+| Name, logo, identity | Reserved: [BRAND.md](BRAND.md) |
+| Third-party components | Their own licences: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+| Earlier versions published under MIT | Remain MIT for copies already granted: [LICENSE-MIT-HISTORICAL.txt](LICENSE-MIT-HISTORICAL.txt) |
+
+Full map: [NOTICE.md](NOTICE.md). Commercial permission can be requested from the founder (below).
+
+## Community and governance
+
+Students, researchers, educators and developers are welcome to contribute. Contributions are accepted under the [CLA](CLA.md) and do not give ownership or governance rights. See [GOVERNANCE.md](GOVERNANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CONTRIBUTORS.md](CONTRIBUTORS.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md).
+
+## Cite
+
+Please cite Ahsaan Labs in papers, theses and course material. See [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button).
+
+## Report misuse
+
+If someone sells, copies or rebrands Ahsaan Labs, [open a "Report misuse" issue](https://github.com/ahsaanlabs/ahsaanlabs.github.io/issues/new/choose) or e-mail asifahsaan1@gmail.com.
 
 ## Author
 
-Created by **Asif Ahsaan**, Lecturer in Machine Learning and AI.
+Created and owned by **Asif Ahsaan**, Lecturer in Machine Learning and AI. © 2026 Ahsaan Labs.
 [Portfolio](https://asifahsaan.github.io/) · [GitHub](https://github.com/asifahsaan)
