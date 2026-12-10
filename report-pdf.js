@@ -298,10 +298,7 @@ function insights(d,sum,status){
   var tot=sum.secs;
   if(d.usageReadable&&tot>0){var top=labs.slice().sort(function(a,b){return b.secs-a.secs})[0];o.push('Most time was spent in '+top.name+' ('+dur(top.secs)+', '+pct(top.secs,tot)+' of recorded time).')}
   else if(!d.usageReadable)o.push('Learning time could not be read, so time figures are shown as n/a. Runs and visits are still reported.');
-  var used=labs.filter(function(l){return status[l.id]!=='none'}).length;
-  o.push(plural(sum.runs,'lab run')+' and '+plural(sum.visits,'visit')+' across '+plural(used,'lab')+'.');
-  var none=labs.filter(function(l){return status[l.id]==='none'}).map(function(l){return l.name});
-  if(none.length)o.push('Not opened in this period: '+none.join(', ')+'.');
+  o.push(plural(sum.runs,'lab run')+' and '+plural(sum.visits,'visit')+' were recorded.');
   if(sum.lastDay)o.push('Last recorded activity on '+dLong(sum.lastDay)+'.');
   o.push(sum.activeDays>1?'The learner returned on '+sum.activeDays+' different days.':'Activity was recorded on a single day.');
   return o;
@@ -333,7 +330,7 @@ function generate(data,format){
   var explored=labs.filter(function(l){return status[l.id]==='explored'}).length,openedOnly=labs.filter(function(l){return status[l.id]==='opened'}).length;
   var tadj=!readable?'n/a':null;
 
-  var y=0,pageNo=0;
+  var y=0,pageNo=0,topY=0,showDl=st.role==='teacher'||T.downloads>0;
   var QRM=qrMake(SITE);
 
   function bg(){
@@ -367,9 +364,9 @@ function generate(data,format){
     doc.rect(MX,h,CW,.7,{fill:C.teal});
     return h+5;
   }
-  function newPage(first){doc.newPage();pageNo++;bg();y=header(first)}
+  function newPage(first){doc.newPage();pageNo++;bg();y=header(first);topY=y}
   function need(h){if(y+h>BOT){newPage(false);return true}return false}
-  function h2(t,f){need(8+(f||10));doc.rect(MX,y-3.2,1,4.4,{fill:C.teal});doc.text(t,MX+3,y,{size:10.5,bold:true,color:C.deep});y+=detailed?6:5.2}
+  function h2(t,f){var gap=y>topY+2?5:0;need(8+(f||10)+gap);if(y>topY+2)y+=gap;doc.rect(MX,y-3.2,1,4.4,{fill:C.teal});doc.text(t,MX+3,y,{size:10.5,bold:true,color:C.deep});y+=detailed?6:5.2}
   function para(txt,o){
     o=o||{};var size=o.size||8,lead=o.lead||size*.42,lines=wrap(txt,o.w||CW,size,o.bold);
     lines.forEach(function(l){need(lead+1);doc.text(l,(o.x||MX),y,{size:size,color:o.color||C.muted,bold:o.bold});y+=lead});
@@ -423,13 +420,16 @@ function generate(data,format){
   });
   y+=ph+(detailed?5:4);
   /* KPI cards */
-  var kw=(CW-5*2.6)/6,kh=detailed?19:15.5,cards=[
+  var withTime=daily.filter(function(r){return r.secs>0});
+  var avgDay=readable&&withTime.length?dsum.secs/withTime.length:null;
+  var cards=[
     ['TIME IN LABS',readable?dur(sum.secs):'n/a',readable?'recorded learning time':'not readable'],
     ['LAB RUNS',String(sum.runs),'simulations run'],
     ['VISITS',String(sum.visits),'lab page opens'],
     ['DAYS ACTIVE',String(sum.activeDays),pr.allTime?'since first activity':'of '+pr.dayCount+' days'],
-    ['DOWNLOADS',String(sum.downloads),'PDF / PowerPoint'],
-    ['LABS EXPLORED',explored+' of '+labs.length,openedOnly?openedOnly+' opened only':'run or 5+ min']];
+    ['LAST ACTIVE',sum.lastDay?dLong(sum.lastDay):'None','latest recorded activity']];
+  if(showDl)cards.push(['DOWNLOADS',String(sum.downloads),'PDF / PowerPoint']);
+  var kw=(CW-(cards.length-1)*2.6)/cards.length,kh=detailed?19:15.5;
   cards.forEach(function(c,i){
     var x=MX+i*(kw+2.6);
     doc.rect(x,y,kw,kh,{fill:C.white,alpha:.4,stroke:C.line,lw:.3,r:1.6});
@@ -439,42 +439,20 @@ function generate(data,format){
     doc.text(c[1],x+2.4,y+11,{size:vs,bold:true,color:C.ink});
     doc.text(c[2],x+2.4,y+15,{size:5.6,color:C.muted});
   });
-  y+=kh+(detailed?7:5);
-  /* by lab */
+  y+=kh+(detailed?5:3);
+  /* by lab: only labs with activity, so the report stays short however many labs exist */
   h2('Activity by lab',26);
-  var rowsL=labs.map(function(l){return{cells:[{text:l.name,bold:true},readable?dur(l.secs):'n/a',String(l.runs),String(l.visits),String(l.downloads),{bar:readable&&lsum.secs>0?l.secs/lsum.secs:0,text:readable?(lsum.secs>0?pct(l.secs,lsum.secs):'0%'):'n/a'}]}});
-  rowsL.push({total:true,bold:true,cells:['Total',readable?dur(lsum.secs):'n/a',String(lsum.runs),String(lsum.visits),String(lsum.downloads),readable?'100%':'n/a']});
-  table([{label:'Lab',w:46},{label:'Time',w:26,align:'r'},{label:'Runs',w:18,align:'r'},{label:'Visits',w:18,align:'r'},{label:'Downloads',w:22,align:'r'},{label:'Share of time',w:48}],rowsL.map(function(r){if(!r.total&&r.cells[5]&&!readable)r.cells[5]='n/a';return r}),{minH:detailed?7.2:5});
-  /* distribution */
-  y+=1.5;h2('Learning time distribution',20);
-  var pal=['#102B31','#087F75','#5EC4B6','#B7DDD7','#4A6DBB','#9AA7B5'];
-  if(readable&&lsum.secs>0){
-    need(22);var x0=MX,bw2=CW,seg=labs.map(function(l,i){return{l:l,i:i}}).filter(function(s){return s.l.secs>0});
-    seg.forEach(function(s){var w=bw2*s.l.secs/lsum.secs;doc.rect(x0,y,w,6.5,{fill:pal[s.i]});if(w>8)doc.text(pct(s.l.secs,lsum.secs),x0+w/2,y+4.3,{size:6.4,bold:true,color:s.i===3||s.i===2||s.i===5?C.deep:C.white,align:'c'});x0+=w});
-    doc.rect(MX,y,CW,6.5,{stroke:C.white,lw:.4});
-    y+=10;var lx=MX,ly=y;
-    seg.forEach(function(s,k){
-      var t=s.l.name+' · '+dur(s.l.secs)+' · '+pct(s.l.secs,lsum.secs),w=tw(t,7,false)+6;
-      if(lx+w>MX+CW){lx=MX;ly+=4.4}
-      doc.rect(lx,ly-2.4,2.6,2.6,{fill:pal[s.i],r:.4});doc.text(t,lx+4,ly,{size:7,color:C.ink});lx+=w+4;
-    });
-    y=ly+6;
-  }else{para(readable?'No learning time was recorded in this period.':'Learning time could not be read, so no distribution is shown. This is missing data, not zero activity.',{after:3})}
-  /* coverage */
-  h2('Lab exploration coverage',30);
-  var tw3=(CW-2*3)/3,th=detailed?10.4:9.4;
-  labs.forEach(function(l,i){
-    var col=i%3,row=Math.floor(i/3),x=MX+col*(tw3+3),yy=y+row*(th+2.6),s=status[l.id];
-    doc.rect(x,yy,tw3,th,{fill:C.white,alpha:.4,stroke:C.line,lw:.3,r:1.5});
-    var cx=x+5,cy=yy+th/2;
-    if(s==='explored')doc.circle(cx,cy,2.3,{fill:C.teal});
-    else if(s==='opened'){doc.circle(cx,cy,2.3,{stroke:C.teal,lw:.5});doc.halfDisc(cx,cy,2.3,C.teal)}
-    else doc.circle(cx,cy,2.3,{stroke:C.grey,lw:.5});
-    doc.text(l.name,x+9.5,yy+4.4,{size:8,bold:true,color:C.ink});
-    doc.text(s==='explored'?'Explored':s==='opened'?'Opened only (no runs)':'Not opened',x+9.5,yy+8,{size:6.8,color:s==='none'?C.muted:C.teal,bold:s!=='none'});
-  });
-  y+=2*(th+2.6)+.5;
-  para(detailed?'Explored = at least one run, or 5 minutes or more of recorded time. Opened only = visited, with no run and under 5 minutes. Coverage describes participation, not mastery.':'Explored = a run or 5+ minutes. Opened only = visited without a run. This is participation, not mastery.',{size:6.8,after:detailed?3:1.5});
+  var act=labs.filter(function(l){return l.secs>0||l.runs>0||l.visits>0||l.downloads>0}).sort(function(a,b){return b.secs-a.secs||b.runs-a.runs||(a.name<b.name?-1:1)});
+  if(!act.length)para('No lab activity was recorded in this period.',{after:3});
+  else{
+    var shareOf=function(l){return{bar:readable&&lsum.secs>0?l.secs/lsum.secs:0,text:readable?(lsum.secs>0?pct(l.secs,lsum.secs):'0%'):'n/a'}};
+    var rowsL=act.map(function(l){var c=[{text:l.name,bold:true},readable?dur(l.secs):'n/a',String(l.runs),String(l.visits)];if(showDl)c.push(String(l.downloads));c.push(readable?shareOf(l):'n/a');return{cells:c}});
+    var tot=['Total',readable?dur(lsum.secs):'n/a',String(lsum.runs),String(lsum.visits)];if(showDl)tot.push(String(lsum.downloads));tot.push(readable?'100%':'n/a');
+    rowsL.push({total:true,bold:true,cells:tot});
+    var lc=showDl?[{label:'Lab',w:46},{label:'Time',w:26,align:'r'},{label:'Runs',w:18,align:'r'},{label:'Visits',w:18,align:'r'},{label:'Downloads',w:22,align:'r'},{label:'Share of time',w:48}]
+      :[{label:'Lab',w:56},{label:'Time',w:30,align:'r'},{label:'Runs',w:22,align:'r'},{label:'Visits',w:22,align:'r'},{label:'Share of time',w:48}];
+    table(lc,rowsL,{minH:detailed?7.2:5.6});
+  }
   /* insights */
   var ins=insights(Object.assign({},data,{period:Object.assign({},pr,{dayCount:pr.dayCount})}),sum,status);
   var recs=recommend(labs,status);
@@ -502,22 +480,22 @@ function generate(data,format){
 
   /* ----- detailed analytics ----- */
   function detailedPages(){
-    newPage(false);
+    if(BOT-y<85)newPage(false);
     h2('Daily learning activity',60);
     chart();
     tiles();
     h2('Complete daily activity history',24);
     var drows=daily.slice().reverse().map(function(r){
-      return{cells:[dRow(r.day),r.labs.length?r.labs.join(', '):'Not recorded',readable?dur(r.secs):'n/a',String(r.runs),String(r.visits),String(r.downloads)]};
+      var c=[dRow(r.day),r.labs.length?r.labs.join(', '):'Not recorded',readable?dur(r.secs):'n/a',String(r.runs),String(r.visits)];if(showDl)c.push(String(r.downloads));return{cells:c};
     });
     if(!drows.length)para('No daily records exist for this period. This learner had no recorded activity.',{after:3});
     else{
-      drows.push({total:true,bold:true,cells:['Total · '+plural(daily.length,'day'),'',readable?dur(dsum.secs):'n/a',String(dsum.runs),String(dsum.visits),String(dsum.downloads)]});
-      table([{label:'Date',w:36},{label:'Labs used',w:62},{label:'Time',w:22,align:'r'},{label:'Runs',w:16,align:'r'},{label:'Visits',w:18,align:'r'},{label:'Downloads',w:24,align:'r'}],drows,{});
+      var tc=['Total · '+plural(daily.length,'day'),'',readable?dur(dsum.secs):'n/a',String(dsum.runs),String(dsum.visits)];if(showDl)tc.push(String(dsum.downloads));drows.push({total:true,bold:true,cells:tc});
+      table(showDl?[{label:'Date',w:36},{label:'Labs used',w:62},{label:'Time',w:22,align:'r'},{label:'Runs',w:16,align:'r'},{label:'Visits',w:18,align:'r'},{label:'Downloads',w:24,align:'r'}]:[{label:'Date',w:38},{label:'Labs used',w:70},{label:'Time',w:26,align:'r'},{label:'Runs',w:20,align:'r'},{label:'Visits',w:24,align:'r'}],drows,{});
       para(check.ok?'Check: the daily records add up to the summary totals on page 1 (time, runs, visits, downloads and days active). Every record in the period is listed.':'Check failed, see the note on page 1.',{size:6.8,color:check.ok?C.teal:C.warn,bold:true,after:2});
     }
     h2('Suggested next steps',22);
-    recs.forEach(function(r,i){
+    recs.slice(0,5).forEach(function(r,i){
       var lines=wrap(r.t,CW-12,7.8,false),hh=lines.length*3.6+9.4;need(hh+1);
       doc.rect(MX,y,CW,hh,{fill:C.white,alpha:.4,stroke:C.line,lw:.3,r:1.5});
       doc.circle(MX+5,y+4.7,2.5,{fill:C.teal});doc.text(String(i+1),MX+5,y+5.7,{size:7,bold:true,color:C.white,align:'c'});
@@ -525,6 +503,7 @@ function generate(data,format){
       lines.forEach(function(l,li){doc.text(l,MX+10,y+9+li*3.6,{size:7.8,color:C.muted})});
       y+=hh+2;
     });
+    if(recs.length>5)para((recs.length-5)+' further suggestions are not shown. Showing the first 5.',{size:6.8,after:1});
     para('Suggestions follow the recommended study order of the labs (Neural Network first; CNN and RNN build on it; LSTM and Transformer build on RNN) and are based only on the labs opened in this period. They are not an assessment.',{size:6.8,after:3});
     h2('Metric definitions and data coverage',20);
     var defs=[
@@ -533,7 +512,6 @@ function generate(data,format){
       ['Visits','Times a lab page was opened while signed in.'],
       ['Days active','Days with any recorded visit, run, download or learning time. Events use Pakistan time (Asia/Karachi); time records use the learner\'s own device date.'],
       ['Share of time','A lab\'s recorded time divided by the total recorded time of all labs.'],
-      ['Explored / Opened only','Explored: at least one run, or 5+ minutes. Opened only: visited without a run.'],
       ['n/a','Information that could not be read. It is never shown as zero.'],
       ['Scope','Only signed-in activity of this learner. Guest (not signed-in) activity cannot be linked to a person and is excluded.']];
     defs.forEach(function(d){var lines=wrap(d[1],CW-40,7,false);need(lines.length*3.3+1.6);doc.text(d[0],MX,y,{size:7,bold:true,color:C.deep});lines.forEach(function(l,i){doc.text(l,MX+38,y+i*3.3,{size:7,color:C.muted})});y+=lines.length*3.3+1.4});

@@ -546,7 +546,7 @@ function reportData(u){
   const ur=usageReadable(),m=D.meta.status,first=toDate(u.firstLogin),last=toDate(u.lastLogin);
   const secKnown=Object.keys(S.SEC).length>0;
   return{
-    student:{name:String(u.name||''),email:String(u.email||''),roll:roll(u.email),
+    student:{role:String(u.role||''),name:String(u.name||''),email:String(u.email||''),roll:roll(u.email),
       roleSection:(u.role==='student'?'Student · '+(secKnown?secLabel(u):'Sections list not loaded'):u.role==='teacher'?'Teacher':String(u.role)),
       firstLogin:okDate(first)?first:null,lastLogin:okDate(last)?last:null,loginCount:u.loginCount==null?null:(Number(u.loginCount)||0)},
     period:{label:r.p?(r.p===1?'Today':'Last '+r.p+' days'):'All time',start:r.start,end:r.end,today,allTime:!r.p,dayCount:r.p||0,
