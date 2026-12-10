@@ -15,7 +15,8 @@
 #svg .dim{opacity:.22}#svg g,#svg path{transition:opacity .35s}
 .tflow{stroke-dasharray:3 11;animation:tflow 1s linear infinite;pointer-events:none}
 @keyframes tflow{to{stroke-dashoffset:-14}}
-.tnav{display:flex;gap:8px;align-items:center;margin:10px 0 6px;flex-wrap:wrap}.tnav input{flex:1;min-width:120px;accent-color:#0D9488}
+.tnav{display:flex;gap:8px;align-items:center;margin:0 0 8px;flex-wrap:wrap;position:sticky;top:6px;z-index:6;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 4px 14px rgba(15,23,42,.08)}.tnav input{flex:1;min-width:120px;accent-color:#0D9488}
+@media(max-width:600px){.tnav{gap:5px;padding:5px 6px;flex-wrap:nowrap;top:4px}.tnav .btn{padding:6px 9px;font-size:13px;white-space:nowrap}.tnav input{min-width:40px}.tnav .note{font-size:12px;white-space:nowrap}}
 .tpanel{border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px 22px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;box-shadow:0 6px 24px rgba(15,23,42,.06)}
 @media(max-width:1020px){.tpanel{position:static;max-height:none}}
 .tpanel .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--mut)}
