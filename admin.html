@@ -61,6 +61,7 @@ th.num,td.num{text-align:right}tbody tr:hover{background:var(--soft)}tr.u{cursor
 @keyframes shoot{0%{opacity:0;translate:0 0}8%{opacity:.85}30%{opacity:0;translate:340px 238px}100%{opacity:0;translate:340px 238px}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .skel{background:linear-gradient(90deg,var(--line),var(--soft),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:12px}@keyframes sh{to{background-position:-200% 0}}
+#pv{position:fixed;inset:0;z-index:60;background:rgba(10,20,24,.82);display:flex;flex-direction:column}#pv .pvbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}#pv iframe{flex:1;border:0;width:100%;background:#2b2b2b}
 .drawer{position:fixed;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--panel);z-index:40;padding:22px;overflow:auto;box-shadow:-10px 0 50px rgba(0,0,0,.25);animation:slide .22s ease}
 .overlay{position:fixed;inset:0;background:rgba(8,28,43,.45);z-index:39}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 28px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;z-index:60;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -563,11 +564,21 @@ function exportPdf(u,format){
   try{
     if(!window.ReportPDF)throw new Error('report-pdf.js did not load');
     const res=ReportPDF.generate(reportData(u),format);
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([res.bytes],{type:'application/pdf'}));
-    a.download='ahsaan-labs-'+format+'-report-'+res.reportId+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    toast(res.check.ok?'PDF saved ('+res.pages+(res.pages===1?' page':' pages')+', '+res.reportId+')':'PDF saved, but the data check FAILED: do not use it');
+    previewPdf(res,format);
   }catch(e){toast('Could not create the PDF: '+(e&&e.message||e))}
 }
+/* preview first: nothing is saved until the person presses Download. The file never leaves the browser. */
+function previewPdf(res,format){
+  closePreview();
+  const url=URL.createObjectURL(new Blob([res.bytes],{type:'application/pdf'})),fname='ahsaan-labs-'+format+'-report-'+res.reportId+'.pdf',ok=res.check.ok;
+  const m=document.createElement('div');m.id='pv';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','PDF preview');
+  m.innerHTML=`<div class="pvbar"><div><b>Preview</b> · ${format==='executive'?'Summary':'Detailed'} report · ${res.pages} ${res.pages===1?'page':'pages'} · <span class="note">${esc(res.reportId)}</span>${ok?'':' · <b style="color:#b42318">Data check failed: do not use</b>'}</div><div class="row"><button class="primary" id="pvdl"${ok?'':' disabled'}>↓ Download PDF</button><button id="pvx">✕ Close</button></div></div><iframe title="PDF preview" src="${url}"></iframe>`;
+  document.body.appendChild(m);m._url=url;
+  $('#pvx').onclick=closePreview;
+  $('#pvdl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast('PDF saved ('+res.reportId+')')};
+  m.onkeydown=e=>{if(e.key==='Escape')closePreview()};m.tabIndex=-1;$('#pvdl').focus();
+}
+function closePreview(){const m=document.getElementById('pv');if(!m)return;URL.revokeObjectURL(m._url);m.remove()}
 /* ---------- sections: import (CSV and Excel), clear ---------- */
 function secFromName(n){const b=String(n||'').replace(/\.[A-Za-z0-9]+$/,'');const m=b.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9])\s*$/);return m?m[1].toUpperCase():''}
 async function inflateRaw(u8){const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
