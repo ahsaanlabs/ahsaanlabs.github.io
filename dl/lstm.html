@@ -212,7 +212,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .psvg svg{width:100%;height:auto;display:block}
 #pdfpage .psvg svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
 #pdfpage .lcard{break-inside:avoid}
-@media print{@page :first{@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}@page{size:A4;margin:14mm 12mm 16mm;@top-right{content:"AHSAAN LABS";font-size:8pt;letter-spacing:.22em;font-weight:700;color:#087F75}@bottom-left{content:"© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io";font-size:8pt;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#777}}
+@media print{@page cover{size:A4;margin:0;@top-left{content:none}@top-center{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}@page{size:A4;margin:14mm 12mm 16mm;@top-right{content:"AHSAAN LABS";font-size:8pt;letter-spacing:.22em;font-weight:700;color:#087F75}@bottom-left{content:"© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io";font-size:8pt;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#777}}
   html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
   body>*:not(#pdfroot){display:none!important}
   #pdfroot{position:static!important;display:block!important;background:#fff!important}
@@ -322,6 +322,20 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .pnotice p:first-child{font-weight:700;color:#102B31}
 #pdfpage .pnqr{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#6b7280;flex:none}
 #pdfpage .pnqr svg{width:84px;height:84px;border:1px solid #e2e8f0;border-radius:5px;display:block}
+
+#pdfpage .pnotice{break-before:page;page-break-before:always;margin-top:0}
+#pdfpage .pnhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+#pdfpage .pnhead svg{width:40px;height:40px;display:block}
+#pdfpage .pnbrand{font-weight:800;letter-spacing:.2em;font-size:15px;color:#102B31}
+#pdfpage .pntag{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6b7280;margin-top:3px}
+#pdfpage .pnotice h3{font-size:15px;color:#0D9488;margin:24px 0 8px;border-bottom:1px solid #d9e2e1;padding-bottom:5px}
+#pdfpage .pnotice p{font-size:13px;line-height:1.6;margin:0 0 11px}
+#pdfpage .pnfounder{font-size:13px;line-height:1.6;color:#374151}
+#pdfpage .pnfounder div{margin-bottom:6px}
+#pdfpage .pnlinks{margin-top:10px;padding:10px 12px;background:#F1F8F7;border-radius:7px;font-size:12.5px;color:#102B31}
+#pdfpage .pnqr svg{width:96px;height:96px}
+@media screen{#pdfpage .pnotice{margin-top:36px;padding-top:26px;border-top:2px dashed #cfd8d6}}
+@media print{#pdfpage .pcover{page:cover;margin:0;width:210mm;height:297mm;min-height:0;box-sizing:border-box;break-after:page}#pdfpage .cvhero{min-height:0}}
 
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
@@ -656,14 +670,14 @@ let _docId='';
 function newDocId(){const b=location.pathname.split('/').pop().replace(/\.html$/,''),code=({'neural-network':'NN'}[b]||b||'LAB').toUpperCase(),d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(5);crypto.getRandomValues(r);return `AL-${code}-${ymd}-`+[...r].map(v=>A[v%A.length]).join('')}
 function coverHTML(id){const h1=((document.querySelector('h1')||{}).textContent||document.title).trim(),i=h1.indexOf(':'),title=i>0?h1.slice(0,i):h1.split('·')[0].trim(),sub=i>0?h1.slice(i+1).trim():'',kick=((document.querySelector('.kick')||{}).textContent||'Artificial Intelligence · Interactive lab').trim(),date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   return `<section class="pcover"><div class="cvband"></div><div class="cvbrand"><span>${logoSvg(58)}</span><div><div class="cvname">AHSAAN <b>LABS</b></div><div class="cvtag">Understand. Visualize. Learn.</div></div></div><div class="cvmid"><span class="cvkick">${esc(kick)}</span><div class="cvtitle">${esc(title)}</div><div class="cvsub">${esc(sub.charAt(0).toUpperCase()+sub.slice(1))}</div><div class="cvwb">Interactive Visual Learning Workbook</div></div><div class="cvhero">${logoSvg(230)}</div><div class="cvmeta"><div><div class="cvauth">Asif Ahsaan</div><div class="cvrole">Lecturer · Machine Learning &amp; AI</div><div class="cvid">Document ID: ${esc(id)}<br>Version ${DOC_VER} · Generated ${esc(date)}</div></div><div class="cvqr">${qrSvg(92)}<span>Scan to open this lab online</span></div></div><div class="cvfoot"><div>© 2026 Ahsaan Labs · Asif Ahsaan</div><div class="cvurl">ahsaanlabs.github.io</div></div></section>`}
-function noticeHTML(){return `<div class="pnotice"><h2>Copyright &amp; intellectual property notice</h2><div class="pnrow"><div>${NOTICE.map(t=>`<p>${esc(t)}</p>`).join('')}</div><div class="pnqr">${qrSvg(84)}<span>Open this lab online</span></div></div></div>`}
+function noticeHTML(){return `<section class="pnotice"><div class="pnhead"><span>${logoSvg(40)}</span><div><div class="pnbrand">AHSAAN LABS</div><div class="pntag">Understand. Visualize. Learn.</div></div></div><h2>Copyright &amp; intellectual property notice</h2><div class="pnrow"><div>${NOTICE.map(t=>`<p>${esc(t)}</p>`).join('')}</div><div class="pnqr">${qrSvg(96)}<span>Open this lab online</span></div></div><h3>About the founder</h3><div class="pnfounder"><div><b>Asif Ahsaan</b>, founder and owner of Ahsaan Labs.</div><div>Lecturer in Machine Learning and AI, The University of Lahore · Visiting Lecturer, FAST School of Management.</div><div>MS Data Science, FAST-NUCES · Best Supervisor Award, FIT EXPO 2025, University of Lahore.</div><div class="pnlinks">Platform: ahsaanlabs.github.io<br>Portfolio: asifahsaan.github.io<br>GitHub profile: github.com/asifahsaan<br>Source repository: github.com/ahsaanlabs/ahsaanlabs.github.io</div></div></section>`}
 let _pvBrand=null;
 async function brandImages(){return{logo:await logoPng(256,1),wm:await logoPng(900,.06),qr:await svgPng(qrSvg(29*12),348,1)}}
 const PH_NAMES={S:'Setup',F:'Forward',B:'Backward',U:'Update',C:'Check'};
 function cfgRows(cfg){const rows=[];for(const [k,v] of Object.entries(cfg)){if(k==='tok'||k==='gran')continue;if(v&&typeof v==='object'&&!Array.isArray(v))continue;
   const t=Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x).slice(0,140):String(v);rows.push(`<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`);}return rows.join('');}
 function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
-  let h=(o.cover?coverHTML(_docId):'')+`<div class="phead"${o.cover?' hidden':''}><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
+  let h=coverHTML(_docId)+`<div class="phead" hidden><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
   h+=`<h2>The example</h2><table class="pt"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>${cfgRows(cfg)}</tbody></table>`;
   if(o.concepts&&steps.gloss&&steps.gloss.length)h+=`<h2>Concepts</h2>`+steps.gloss.map(cardHTML).join('');
   if(o.calc){h+=`<h2>Step-by-step calculations (${steps.length} steps)</h2>`;
@@ -671,21 +685,21 @@ function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
       +(diagrams&&diagrams[i]?`<div class="psvg">${diagrams[i]}</div>`:'')
       +(s.ops&&s.ops.key&&s.ops.key.length?`<div class="opkey">${keyHTML(s.ops.key)}</div>`:'')
       +`<ul>${(s.what||[]).map(w=>`<li>${rt(w)}</li>`).join('')}</ul><div class="pres">${(s.res||[]).map(r=>K(r,true)).join('')}</div>`+(s.say?`<div class="psay"><b>Teaching note:</b> ${rt(s.say)}</div>`:'')+`</div>`;});}
-  if(o.cover)h+=noticeHTML();
+  h+=noticeHTML();
   return`<div class="pdoc">${h}</div>`;}
 function openPdf(){const old=document.getElementById('pdfroot');if(old)old.remove();_docId=newDocId();
   if(!document.getElementById('psvgcss')){const st=document.createElement('style');st.id='psvgcss';st.textContent=SVGCSS.split('}').filter(x=>x.trim()).map(x=>'#pdfpage .psvg '+x.trim()+'}').join('\n');document.head.appendChild(st);}/* diagram labels need these styles outside the live lab */
   const root=document.createElement('div');root.id='pdfroot';
-  root.innerHTML=`<div class="pwm" aria-hidden="true">${logoSvg(600)}</div><div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-v" checked> Cover and notice</label><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
+  root.innerHTML=`<div class="pwm" aria-hidden="true">${logoSvg(600)}</div><div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
   document.body.appendChild(root);
   const page=root.querySelector('#pdfpage');let busy=false;
   const render=()=>{if(busy)return;busy=true;page.innerHTML='<div class="pdoc">Preparing the preview…</div>';
-    setTimeout(()=>{const o={cover:root.querySelector('#po-v').checked,concepts:root.querySelector('#po-c').checked,calc:root.querySelector('#po-k').checked,diag:root.querySelector('#po-d').checked};let diagrams=null;
+    setTimeout(()=>{const o={concepts:root.querySelector('#po-c').checked,calc:root.querySelector('#po-k').checked,diag:root.querySelector('#po-d').checked};let diagrams=null;
       if(o.diag&&o.calc&&typeof go==='function'){const saved=S.i;diagrams=[];for(let i=0;i<steps.length;i++){go(i);const sv=document.querySelector('#svg');diagrams.push(sv?sv.outerHTML.replace(/id="([^"]+)"/g,(m,a)=>`id="${a}__${i}"`).replace(/url\(#([^)]+)\)/g,(m,a)=>`url(#${a}__${i})`):'');}go(saved);}
       page.innerHTML=pdfDocHTML(o,diagrams);
       page.querySelectorAll('.pres').forEach(p=>{const cw=p.clientWidth;p.querySelectorAll('.katex-display').forEach(d=>{const k=d.querySelector('.katex');const w=k?k.getBoundingClientRect().width:0;if(w>cw+2)d.style.zoom=Math.max(.45,cw/w);});});
       busy=false;},30);};
-  ['#po-v','#po-c','#po-k','#po-d'].forEach(s=>root.querySelector(s).onchange=render);
+  ['#po-c','#po-k','#po-d'].forEach(s=>root.querySelector(s).onchange=render);
   root.querySelector('#po-x').onclick=()=>root.remove();
   root.querySelector('#po-dl').onclick=()=>{const t=document.title;document.title=t.split('·')[0].trim().replace(/[^A-Za-z0-9 _-]/g,'')+' - Ahsaan Labs';window.addEventListener('afterprint',()=>{document.title=t;},{once:true});window.print();};
   document.addEventListener('keydown',function esc_(e){if(e.key==='Escape'&&document.getElementById('pdfroot')){document.getElementById('pdfroot').remove();document.removeEventListener('keydown',esc_);}});

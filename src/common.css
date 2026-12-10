@@ -201,7 +201,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .psvg svg{width:100%;height:auto;display:block}
 #pdfpage .psvg svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
 #pdfpage .lcard{break-inside:avoid}
-@media print{@page :first{@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}@page{size:A4;margin:14mm 12mm 16mm;@top-right{content:"AHSAAN LABS";font-size:8pt;letter-spacing:.22em;font-weight:700;color:#087F75}@bottom-left{content:"© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io";font-size:8pt;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#777}}
+@media print{@page cover{size:A4;margin:0;@top-left{content:none}@top-center{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}@page{size:A4;margin:14mm 12mm 16mm;@top-right{content:"AHSAAN LABS";font-size:8pt;letter-spacing:.22em;font-weight:700;color:#087F75}@bottom-left{content:"© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io";font-size:8pt;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#777}}
   html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
   body>*:not(#pdfroot){display:none!important}
   #pdfroot{position:static!important;display:block!important;background:#fff!important}
@@ -311,3 +311,17 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .pnotice p:first-child{font-weight:700;color:#102B31}
 #pdfpage .pnqr{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#6b7280;flex:none}
 #pdfpage .pnqr svg{width:84px;height:84px;border:1px solid #e2e8f0;border-radius:5px;display:block}
+
+#pdfpage .pnotice{break-before:page;page-break-before:always;margin-top:0}
+#pdfpage .pnhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+#pdfpage .pnhead svg{width:40px;height:40px;display:block}
+#pdfpage .pnbrand{font-weight:800;letter-spacing:.2em;font-size:15px;color:#102B31}
+#pdfpage .pntag{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6b7280;margin-top:3px}
+#pdfpage .pnotice h3{font-size:15px;color:#0D9488;margin:24px 0 8px;border-bottom:1px solid #d9e2e1;padding-bottom:5px}
+#pdfpage .pnotice p{font-size:13px;line-height:1.6;margin:0 0 11px}
+#pdfpage .pnfounder{font-size:13px;line-height:1.6;color:#374151}
+#pdfpage .pnfounder div{margin-bottom:6px}
+#pdfpage .pnlinks{margin-top:10px;padding:10px 12px;background:#F1F8F7;border-radius:7px;font-size:12.5px;color:#102B31}
+#pdfpage .pnqr svg{width:96px;height:96px}
+@media screen{#pdfpage .pnotice{margin-top:36px;padding-top:26px;border-top:2px dashed #cfd8d6}}
+@media print{#pdfpage .pcover{page:cover;margin:0;width:210mm;height:297mm;min-height:0;box-sizing:border-box;break-after:page}#pdfpage .cvhero{min-height:0}}
