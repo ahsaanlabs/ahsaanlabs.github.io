@@ -273,8 +273,8 @@ function allPre(id,seen){seen=seen||{};(PRE[id]||[]).forEach(function(p){if(!see
 function recommend(labs,status){
   var name={};labs.forEach(function(l){name[l.id]=l.name});
   var E={},recs=[],anyOpened=false;
-  labs.forEach(function(l){if(status[l.id]==='explored')E[l.id]=1;if(status[l.id]!=='none')anyOpened=true});
-  if(!anyOpened){recs.push({h:'Start with Neural Network',short:'Start with the Neural Network lab',t:'No lab has been opened in this period. Neural Network is the foundation for the CNN, RNN, LSTM and Transformer labs.'});return recs}
+  labs.forEach(function(l){if(status[l.id]==='explored')E[l.id]=1;if(status[l.id]!=='none'&&LABORDER.indexOf(l.id)>=0)anyOpened=true});
+  if(!anyOpened){recs.push({h:'Start with Neural Network',short:'Start with the Neural Network lab',t:'None of the labs in the core study path was opened in this period. Neural Network is the foundation for the CNN, RNN, LSTM and Transformer labs.'});return recs}
   LABORDER.forEach(function(id){
     if(status[id]==='none')return;
     var missing=allPre(id).filter(function(p){return!E[p]});
@@ -288,28 +288,19 @@ function recommend(labs,status){
     var pre=PRE[id].length?'It builds on '+PRE[id].map(function(p){return name[p]}).join(' and ')+', which you have explored.':'It does not depend on any other lab.';
     recs.push({h:'Next lab: '+name[id],short:'Open the '+name[id]+' lab',t:pre});
   });
-  if(!recs.length)recs.push({h:'All labs explored',short:'Revisit any lab with different settings',t:'Every lab has been explored. Revisit any lab with different settings, or try the lab quizzes to test understanding.'});
+  if(!recs.length)recs.push({h:'Core study path explored',short:'Revisit any lab with different settings',t:'Every lab in the core study path (Neural Network to Transformer) has been explored. Revisit any lab with different settings, or try the lab quizzes to test understanding.'});
   return recs;
 }
-function insights(d,sum,status){
-  var o=[],labs=d.labs,pr=d.period;
-  if(!sum.hasActivity){o.push('No activity was recorded for this learner in the selected period.');if(!d.usageReadable)o.push('Learning time could not be read, so it is shown as n/a rather than zero.');return o}
-  o.push('Active on '+plural(sum.activeDays,'day')+(pr.allTime?' since the first recorded activity.':' of the '+plural(pr.dayCount,'day')+' in this period.'));
-  var tot=sum.secs;
-  if(d.usageReadable&&tot>0){var top=labs.slice().sort(function(a,b){return b.secs-a.secs})[0];o.push('Most time was spent in '+top.name+' ('+dur(top.secs)+', '+pct(top.secs,tot)+' of recorded time).')}
-  else if(!d.usageReadable)o.push('Learning time could not be read, so time figures are shown as n/a. Runs and visits are still reported.');
-  o.push(plural(sum.runs,'lab run')+' and '+plural(sum.visits,'visit')+' were recorded.');
-  if(sum.lastDay)o.push('Last recorded activity on '+dLong(sum.lastDay)+'.');
-  o.push(sum.activeDays>1?'The learner returned on '+sum.activeDays+' different days.':'Activity was recorded on a single day.');
-  return o;
-}
+function addDay(k,n){var d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function dayDiff(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5)}
+function weekStart(k){var d=new Date(k+'T00:00:00Z');return addDay(k,-((d.getUTCDay()+6)%7))}
 function niceMax(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
 
 /* ---------- build the report ---------- */
 function generate(data,format){
-  var detailed=format==='detailed',now=data.generated||new Date(),reportId=data.reportId||makeId(now);
+  var detailed=true,now=data.generated||new Date(),reportId=data.reportId||makeId(now);
   var st=data.student,pr=data.period,labs=data.labs,readable=!!data.usageReadable;
-  var doc=new Doc({created:now,title:'Ahsaan Labs learning activity report '+reportId,subject:(detailed?'Detailed analytics':'Executive summary')+' - '+pr.label});
+  var doc=new Doc({created:now,title:'Ahsaan Labs learning activity report '+reportId,subject:'Individual learning activity - '+pr.label});
   doc.fmLogo=doc.form([-6,-5,38,39],logoContent());
   doc.fmDots=doc.form([0,0,n3(PW*MM),n3(PH*MM)],dotsContent());
   var status={};labs.forEach(function(l){status[l.id]=statusOf(l,readable)});
@@ -330,13 +321,13 @@ function generate(data,format){
   var explored=labs.filter(function(l){return status[l.id]==='explored'}).length,openedOnly=labs.filter(function(l){return status[l.id]==='opened'}).length;
   var tadj=!readable?'n/a':null;
 
-  var y=0,pageNo=0,topY=0,showDl=st.role==='teacher'||T.downloads>0;
+  var y=0,pageNo=0,topY=0,showDl=st.role==='teacher';
   var QRM=qrMake(SITE);
 
   function bg(){
     doc.add('q '+doc.gsName(.22)+' gs '+doc.fmDots+' Do Q');
-    doc.logo(40,82,130,.085);
-    doc.text('AHSAAN LABS',PW/2,213,{size:21,bold:true,color:C.teal,align:'c',sp:.32,alpha:.1});
+    doc.logo(40,82,130,.035);
+    doc.text('AHSAAN LABS',PW/2,213,{size:21,bold:true,color:C.teal,align:'c',sp:.32,alpha:.045});
     var steps=36,bw=PW/steps;
     for(var i=0;i<steps;i++){var f=i/(steps-1),r=Math.round(16+(8-16)*f),g=Math.round(43+(127-43)*f),b=Math.round(49+(117-49)*f);
       doc.rect(i*bw,0,bw+.1,5,{fill:'#'+[r,g,b].map(function(v){return('0'+v.toString(16)).slice(-2)}).join('')})}
@@ -351,7 +342,7 @@ function generate(data,format){
     doc.logo(MX,first?8.6:8.4,first?16:10,1);
     doc.text('AHSAAN LABS',MX+(first?19:12.5),first?15.4:13.4,{size:first?15:10.5,bold:true,color:C.ink,sp:.12});
     doc.text('LEARNING ACTIVITY REPORT',MX+(first?19:12.5),first?19.8:17.2,{size:first?7:6,color:C.muted,sp:.2});
-    if(first)doc.text(detailed?'DETAILED ANALYTICS':'EXECUTIVE SUMMARY',MX+19,24.2,{size:7,bold:true,color:C.teal,sp:.2});
+    if(first)doc.text('INDIVIDUAL ACTIVITY REPORT',MX+19,24.2,{size:7,bold:true,color:C.teal,sp:.2});
     if(first){
       doc.text('Report ID',PW-MX,12.5,{size:6.5,color:C.muted,align:'r',sp:.1});
       doc.text(reportId,PW-MX,16.4,{size:10,bold:true,align:'r',color:C.deep});
@@ -366,7 +357,10 @@ function generate(data,format){
   }
   function newPage(first){doc.newPage();pageNo++;bg();y=header(first);topY=y}
   function need(h){if(y+h>BOT){newPage(false);return true}return false}
-  function h2(t,f){var gap=y>topY+2?5:0;need(8+(f||10)+gap);if(y>topY+2)y+=gap;doc.rect(MX,y-3.2,1,4.4,{fill:C.teal});doc.text(t,MX+3,y,{size:10.5,bold:true,color:C.deep});y+=detailed?6:5.2}
+  function h2(t,f,num){var gap=y<=topY+2?0:7;if(need(8+(f||10)+gap))gap=0;var first=gap===0;
+    if(!first){y+=3;doc.line(MX,y,MX+CW,y,{color:C.softline,lw:.25});y+=4}
+    var x=MX;if(num){doc.text(num,MX,y,{size:10.5,bold:true,color:C.teal});x=MX+tw(num,10.5,true)+3;doc.text('\u2014',x-1.6,y,{size:10.5,color:C.muted});x+=3.2}
+    doc.text(t,x,y,{size:10.5,bold:true,color:C.deep});y+=6}
   function para(txt,o){
     o=o||{};var size=o.size||8,lead=o.lead||size*.42,lines=wrap(txt,o.w||CW,size,o.bold);
     lines.forEach(function(l){need(lead+1);doc.text(l,(o.x||MX),y,{size:size,color:o.color||C.muted,bold:o.bold});y+=lead});
@@ -420,8 +414,6 @@ function generate(data,format){
   });
   y+=ph+(detailed?5:4);
   /* KPI cards */
-  var withTime=daily.filter(function(r){return r.secs>0});
-  var avgDay=readable&&withTime.length?dsum.secs/withTime.length:null;
   var cards=[
     ['TIME IN LABS',readable?dur(sum.secs):'n/a',readable?'recorded learning time':'not readable'],
     ['LAB RUNS',String(sum.runs),'simulations run'],
@@ -429,7 +421,7 @@ function generate(data,format){
     ['DAYS ACTIVE',String(sum.activeDays),pr.allTime?'since first activity':'of '+pr.dayCount+' days'],
     ['LAST ACTIVE',sum.lastDay?dLong(sum.lastDay):'None','latest recorded activity']];
   if(showDl)cards.push(['DOWNLOADS',String(sum.downloads),'PDF / PowerPoint']);
-  var kw=(CW-(cards.length-1)*2.6)/cards.length,kh=detailed?19:15.5;
+  var kw=(CW-(cards.length-1)*2.6)/cards.length,kh=19;
   cards.forEach(function(c,i){
     var x=MX+i*(kw+2.6);
     doc.rect(x,y,kw,kh,{fill:C.white,alpha:.4,stroke:C.line,lw:.3,r:1.6});
@@ -439,29 +431,81 @@ function generate(data,format){
     doc.text(c[1],x+2.4,y+11,{size:vs,bold:true,color:C.ink});
     doc.text(c[2],x+2.4,y+15,{size:5.6,color:C.muted});
   });
-  y+=kh+(detailed?5:3);
-  /* by lab: only labs with activity, so the report stays short however many labs exist */
-  h2('Activity by lab',26);
-  var act=labs.filter(function(l){return l.secs>0||l.runs>0||l.visits>0||l.downloads>0}).sort(function(a,b){return b.secs-a.secs||b.runs-a.runs||(a.name<b.name?-1:1)});
+  y+=kh+3;
+  if(!check.ok)para('DATA CHECK FAILED: the summary differs from the detailed records ('+problems.join('; ')+'). Do not rely on this report; refresh the data and generate it again.',{size:7.4,color:C.warn,bold:true,after:1});
+
+  /* 01 lab-wise activity: only labs with recorded activity; pages as needed */
+  h2('Lab-wise activity',26,'01');
+  var act=labs.filter(function(l){return l.secs>0||l.runs>0||l.visits>0||(showDl&&l.downloads>0)}).sort(function(a,b){return(readable?b.secs-a.secs:0)||b.runs-a.runs||b.visits-a.visits||(a.name<b.name?-1:1)});
   if(!act.length)para('No lab activity was recorded in this period.',{after:3});
   else{
-    var shareOf=function(l){return{bar:readable&&lsum.secs>0?l.secs/lsum.secs:0,text:readable?(lsum.secs>0?pct(l.secs,lsum.secs):'0%'):'n/a'}};
-    var rowsL=act.map(function(l){var c=[{text:l.name,bold:true},readable?dur(l.secs):'n/a',String(l.runs),String(l.visits)];if(showDl)c.push(String(l.downloads));c.push(readable?shareOf(l):'n/a');return{cells:c}});
-    var tot=['Total',readable?dur(lsum.secs):'n/a',String(lsum.runs),String(lsum.visits)];if(showDl)tot.push(String(lsum.downloads));tot.push(readable?'100%':'n/a');
+    var rowsL=act.map(function(l){var c=[{text:l.name,bold:true},readable?dur(l.secs):'n/a',String(l.runs),String(l.visits)];if(showDl)c.push(String(l.downloads));return{cells:c}});
+    var tot=['Total · '+plural(act.length,'lab'),readable?dur(lsum.secs):'n/a',String(lsum.runs),String(lsum.visits)];if(showDl)tot.push(String(lsum.downloads));
     rowsL.push({total:true,bold:true,cells:tot});
-    var lc=showDl?[{label:'Lab',w:46},{label:'Time',w:26,align:'r'},{label:'Runs',w:18,align:'r'},{label:'Visits',w:18,align:'r'},{label:'Downloads',w:22,align:'r'},{label:'Share of time',w:48}]
-      :[{label:'Lab',w:56},{label:'Time',w:30,align:'r'},{label:'Runs',w:22,align:'r'},{label:'Visits',w:22,align:'r'},{label:'Share of time',w:48}];
-    table(lc,rowsL,{minH:detailed?7.2:5.6});
+    table(showDl?[{label:'Lab',w:70},{label:'Time',w:32,align:'r'},{label:'Runs',w:24,align:'r'},{label:'Visits',w:24,align:'r'},{label:'Downloads',w:28,align:'r'}]
+      :[{label:'Lab',w:88},{label:'Time',w:34,align:'r'},{label:'Runs',w:28,align:'r'},{label:'Visits',w:28,align:'r'}],rowsL,{minH:7});
   }
-  /* insights */
-  var ins=insights(Object.assign({},data,{period:Object.assign({},pr,{dayCount:pr.dayCount})}),sum,status);
+
+  /* 02 daily learning activity: one chart */
+  h2('Daily learning activity',daily.length?60:10,'02');
+  if(daily.length)chart();else para('No daily activity was recorded in this period, so there is nothing to chart.',{after:2});
+
+  /* 03 daily activity history: every record, repeated header on each page */
+  h2('Daily activity history',24,'03');
+  var CAPL=12;
+  var drows=daily.slice().reverse().map(function(r){
+    var names=r.labs.slice().sort(),shown=names.slice(0,CAPL).join(', ')+(names.length>CAPL?' and '+(names.length-CAPL)+' more labs (all are in the lab-wise table)':'');
+    var c=[dRow(r.day),names.length?shown:'Not recorded',readable?dur(r.secs):'n/a',String(r.runs),String(r.visits)];if(showDl)c.push(String(r.downloads));return{cells:c};
+  });
+  if(!drows.length)para('No daily records exist for this period. This learner had no recorded activity.',{after:3});
+  else{
+    var tc=['Total · '+plural(daily.length,'day'),'',readable?dur(dsum.secs):'n/a',String(dsum.runs),String(dsum.visits)];if(showDl)tc.push(String(dsum.downloads));drows.push({total:true,bold:true,cells:tc});
+    table(showDl?[{label:'Date',w:38},{label:'Labs used',w:58},{label:'Time',w:24,align:'r'},{label:'Runs',w:18,align:'r'},{label:'Visits',w:18,align:'r'},{label:'Downloads',w:22,align:'r'}]:[{label:'Date',w:40},{label:'Labs used',w:70},{label:'Time',w:26,align:'r'},{label:'Runs',w:20,align:'r'},{label:'Visits',w:22,align:'r'}],drows,{});
+    para(check.ok?'Check: the daily records add up to the summary totals (time, runs, visits'+(showDl?', downloads':'')+' and days active). Every record in the period is listed.':'Check failed, see the note at the top of page 1.',{size:6.8,color:check.ok?C.teal:C.warn,bold:true,after:1});
+  }
+
+  /* 04 observations: facts that the tables do not already state */
+  h2('Engagement observations',22,'04');
+  var obs=[],reliable=!(data.coverage.eventsFrom&&(!pr.start||data.coverage.eventsFrom>pr.start))&&!data.coverage.usageCapped;
+  if(!sum.hasActivity){obs.push('No activity was recorded for this learner in the selected period.');if(!readable)obs.push('Learning time could not be read, so it is shown as n/a rather than zero.')}
+  else{
+    var ds=daily.map(function(r){return r.day}),spanA=pr.start||ds[0],spanB=pr.today,spanDays=dayDiff(spanA,spanB)+1;
+    if(!reliable)obs.push('Consistency and streaks are not shown because some records were not loaded (see the report notes).');
+    else if(spanDays>=14){var ws={};ds.forEach(function(k){ws[weekStart(k)]=1});var nw=dayDiff(weekStart(spanA),weekStart(spanB))/7+1;obs.push('Activity was recorded in '+Object.keys(ws).length+' of the '+nw+' calendar weeks covered (weeks start on Monday).')}
+    else if(ds.length>=2){var gap=0,ga=null,gb=null;for(var gi=1;gi<ds.length;gi++){var gd=dayDiff(ds[gi-1],ds[gi])-1;if(gd>gap){gap=gd;ga=ds[gi-1];gb=ds[gi]}}
+      obs.push(gap>0?'The longest break between active days was '+plural(gap,'day')+' (between '+dShort(ga)+' and '+dShort(gb)+').':'Activity was recorded on every day from '+dLong(ds[0])+' to '+dLong(ds[ds.length-1])+'.')}
+    var best=null;daily.forEach(function(r){var v=readable?r.secs:r.runs;if(v>0&&(!best||v>(readable?best.secs:best.runs)))best=r});
+    if(best)obs.push('Most active day: '+dRow(best.day)+(readable?' with '+dur(best.secs)+' recorded':'')+' and '+plural(best.runs,'run')+'.');
+    var wt=daily.filter(function(r){return r.secs>0});
+    if(readable&&wt.length)obs.push('Average learning time on days with recorded time: '+dur(dsum.secs/wt.length)+' (over '+plural(wt.length,'day')+').');
+    if(reliable&&ds.length>=2){var bs=1,bst=ds[0],be=ds[0],cs=1,cst=ds[0];for(var si=1;si<ds.length;si++){if(dayDiff(ds[si-1],ds[si])===1){cs++}else{cs=1;cst=ds[si]}if(cs>bs){bs=cs;bst=cst;be=ds[si]}}
+      obs.push(bs>=2?'Longest streak of consecutive active days: '+bs+' ('+dShort(bst)+' to '+dShort(be)+').':'No streak of consecutive active days: each active day was separate.')}
+    if(!readable)obs.push('Learning time could not be read, so time-based observations are not shown.');
+  }
+  obs.forEach(function(t){var lines=wrap(t,CW-7,8,false);need(lines.length*4+1);doc.circle(MX+2,y-1,.7,{fill:C.teal});lines.forEach(function(l,k){doc.text(l,MX+5,y+k*4,{size:8,color:C.ink})});y+=lines.length*4+.6});
+
+  /* 05 suggested next steps (study order only, never a grade) */
   var recs=recommend(labs,status);
-  if(!detailed&&sum.hasActivity&&recs.length)ins.push('Suggested next step: '+(recs[0].short||recs[0].h)+'.');
-  var il=[];ins.forEach(function(t){wrap(t,CW-12,8,false).forEach(function(l,i){il.push({t:l,b:i===0})})});
-  var lead2=detailed?4.2:3.45,ih=il.length*lead2+5;h2('Engagement insights',ih+2);
-  doc.rect(MX,y,CW,ih,{fill:C.soft,alpha:.55,r:1.5});doc.rect(MX,y,1.1,ih,{fill:C.teal});
-  var iy=y+4.6;il.forEach(function(l){if(l.b)doc.circle(MX+5,iy-1,.7,{fill:C.teal});doc.text(l.t,MX+8,iy,{size:8,color:C.ink});iy+=lead2});
-  y+=ih+4;
+  h2('Suggested next steps',16,'05');
+  recs.slice(0,5).forEach(function(r,i){
+    var lines=wrap(r.t,CW-12,7.8,false),hh=lines.length*3.6+7.6;need(hh+1);
+    doc.circle(MX+3,y+1.6,2.3,{fill:C.teal});doc.text(String(i+1),MX+3,y+2.6,{size:6.8,bold:true,color:C.white,align:'c'});
+    doc.text(r.h,MX+9,y+2.2,{size:8.4,bold:true,color:C.deep});
+    lines.forEach(function(l,li){doc.text(l,MX+9,y+6.4+li*3.6,{size:7.8,color:C.muted})});
+    y+=hh;
+  });
+  if(recs.length>5)para((recs.length-5)+' further suggestions are not shown. Showing the first 5.',{size:6.8,after:1});
+  para('Suggestions follow the study order of the core labs (Neural Network first; CNN and RNN build on it; LSTM and Transformer build on RNN) and use only the labs opened in this period. They describe participation and are not an assessment.',{size:6.8,after:1});
+
+  /* report notes and privacy: kept together on the last page */
+  var defs=[
+    ['Time in labs','Seconds recorded while a lab was open and in use, from '+dLong(TIME_SINCE)+'. It measures participation, not understanding.'],
+    ['Lab runs','Times the learner ran a simulation or check inside a lab while signed in.'],
+    ['Visits','Times a lab page was opened while signed in.'],
+    ['Days active','Days with any recorded visit, run'+(showDl?', download':'')+' or learning time. Events use Pakistan time (Asia/Karachi); time records use the learner\'s own device date.'],
+    ['n/a','Information that could not be read. It is never shown as zero.'],
+    ['Scope','Only signed-in activity of this learner. Guest (not signed-in) activity cannot be linked to a person and is excluded.']];
+  if(showDl)defs.splice(3,0,['Downloads','Times this teacher downloaded a lab as PDF or PowerPoint.']);
   var cov=[];
   if(data.coverage.eventsFrom&&(!pr.start||data.coverage.eventsFrom>pr.start))cov.push('Events before '+dLong(data.coverage.eventsFrom)+' were not loaded because the event list is limited, so runs and visits for earlier dates may be incomplete.');
   if(data.coverage.usageCapped)cov.push('The time-usage list reached its loading limit, so recorded time may be incomplete.');
@@ -469,55 +513,16 @@ function generate(data,format){
   if(pr.start&&pr.start<TIME_SINCE&&readable)cov.push('Learning time is recorded from '+dLong(TIME_SINCE)+'. Earlier dates have visits and runs but no time, so they are not zero time.');
   if(!pr.start&&readable)cov.push('Learning time is recorded from '+dLong(TIME_SINCE)+'. Earlier activity shows visits and runs only.');
   if(lossy(st.name)+lossy(st.email)>0)cov.push('Some characters in the learner\'s name or email are outside the PDF\'s standard font and appear as "?". The original is unchanged in the database.');
-  if(!check.ok)cov.push('DATA CHECK FAILED: the summary differs from the detailed records ('+problems.join('; ')+'). Do not rely on this report; refresh the data and generate it again.');
-  if(!detailed){
-    cov.forEach(function(t){para('Note: '+t,{size:6.8,color:check.ok?C.muted:C.warn,bold:!check.ok,after:1})});
-    privacyBlock();
-  }else{
-    cov.forEach(function(t){para('Note: '+t,{size:6.8,color:check.ok?C.muted:C.warn,bold:!check.ok,after:1})});
-    detailedPages();
-  }
+  /* notes and privacy travel together, so the last page is never just a lone QR block */
+  var tailH=14+defs.reduce(function(a,d){return a+wrap(d[1],CW-40,7,false).length*3.3+1.4},0)+cov.reduce(function(a,t){return a+wrap('Note: '+t,CW,6.8,false).length*2.9+1},0)+3+(24+9+3);
+  check.tailH=tailH;check.preTail=y;
+  need(tailH);
+  h2('Report notes and privacy',40);
+  defs.forEach(function(d){var lines=wrap(d[1],CW-40,7,false);doc.text(d[0],MX,y,{size:7,bold:true,color:C.deep});lines.forEach(function(l,i){doc.text(l,MX+38,y+i*3.3,{size:7,color:C.muted})});y+=lines.length*3.3+1.4});
+  y+=1;cov.forEach(function(t){para('Note: '+t,{size:6.8,after:1})});
+  y+=2;
+  privacyBlock();
 
-  /* ----- detailed analytics ----- */
-  function detailedPages(){
-    if(BOT-y<85)newPage(false);
-    h2('Daily learning activity',60);
-    chart();
-    tiles();
-    h2('Complete daily activity history',24);
-    var drows=daily.slice().reverse().map(function(r){
-      var c=[dRow(r.day),r.labs.length?r.labs.join(', '):'Not recorded',readable?dur(r.secs):'n/a',String(r.runs),String(r.visits)];if(showDl)c.push(String(r.downloads));return{cells:c};
-    });
-    if(!drows.length)para('No daily records exist for this period. This learner had no recorded activity.',{after:3});
-    else{
-      var tc=['Total · '+plural(daily.length,'day'),'',readable?dur(dsum.secs):'n/a',String(dsum.runs),String(dsum.visits)];if(showDl)tc.push(String(dsum.downloads));drows.push({total:true,bold:true,cells:tc});
-      table(showDl?[{label:'Date',w:36},{label:'Labs used',w:62},{label:'Time',w:22,align:'r'},{label:'Runs',w:16,align:'r'},{label:'Visits',w:18,align:'r'},{label:'Downloads',w:24,align:'r'}]:[{label:'Date',w:38},{label:'Labs used',w:70},{label:'Time',w:26,align:'r'},{label:'Runs',w:20,align:'r'},{label:'Visits',w:24,align:'r'}],drows,{});
-      para(check.ok?'Check: the daily records add up to the summary totals on page 1 (time, runs, visits, downloads and days active). Every record in the period is listed.':'Check failed, see the note on page 1.',{size:6.8,color:check.ok?C.teal:C.warn,bold:true,after:2});
-    }
-    h2('Suggested next steps',22);
-    recs.slice(0,5).forEach(function(r,i){
-      var lines=wrap(r.t,CW-12,7.8,false),hh=lines.length*3.6+9.4;need(hh+1);
-      doc.rect(MX,y,CW,hh,{fill:C.white,alpha:.4,stroke:C.line,lw:.3,r:1.5});
-      doc.circle(MX+5,y+4.7,2.5,{fill:C.teal});doc.text(String(i+1),MX+5,y+5.7,{size:7,bold:true,color:C.white,align:'c'});
-      doc.text(r.h,MX+10,y+4.9,{size:8.4,bold:true,color:C.deep});
-      lines.forEach(function(l,li){doc.text(l,MX+10,y+9+li*3.6,{size:7.8,color:C.muted})});
-      y+=hh+2;
-    });
-    if(recs.length>5)para((recs.length-5)+' further suggestions are not shown. Showing the first 5.',{size:6.8,after:1});
-    para('Suggestions follow the recommended study order of the labs (Neural Network first; CNN and RNN build on it; LSTM and Transformer build on RNN) and are based only on the labs opened in this period. They are not an assessment.',{size:6.8,after:3});
-    h2('Metric definitions and data coverage',20);
-    var defs=[
-      ['Time in labs','Seconds recorded while a lab was open and in use, from '+dLong(TIME_SINCE)+'. It measures participation, not understanding.'],
-      ['Lab runs','Times the learner ran a simulation or check inside a lab while signed in.'],
-      ['Visits','Times a lab page was opened while signed in.'],
-      ['Days active','Days with any recorded visit, run, download or learning time. Events use Pakistan time (Asia/Karachi); time records use the learner\'s own device date.'],
-      ['Share of time','A lab\'s recorded time divided by the total recorded time of all labs.'],
-      ['n/a','Information that could not be read. It is never shown as zero.'],
-      ['Scope','Only signed-in activity of this learner. Guest (not signed-in) activity cannot be linked to a person and is excluded.']];
-    defs.forEach(function(d){var lines=wrap(d[1],CW-40,7,false);need(lines.length*3.3+1.6);doc.text(d[0],MX,y,{size:7,bold:true,color:C.deep});lines.forEach(function(l,i){doc.text(l,MX+38,y+i*3.3,{size:7,color:C.muted})});y+=lines.length*3.3+1.4});
-    y+=3;
-    privacyBlock();
-  }
   function chart(){
     var today=pr.today,start=pr.start||(daily.length?daily[0].day:today),end=today;
     var by={};daily.forEach(function(r){by[r.day]=r});
@@ -550,23 +555,6 @@ function generate(data,format){
     doc.text(note,MX+3,y+ch+pad.b+pad.t+6.2,{size:6,color:C.muted});
     y+=ch+pad.b+pad.t+11;
   }
-  function tiles(){
-    var withTime=daily.filter(function(r){return r.secs>0});
-    var best=null;daily.forEach(function(r){var v=readable?r.secs:r.runs;if(v>0&&(!best||v>=(readable?best.secs:best.runs)))best=r});
-    var avg=readable&&withTime.length?dsum.secs/withTime.length:null;
-    var items=[
-      ['MOST ACTIVE STUDY DAY',best?dRow(best.day):'None',best?(readable?dur(best.secs)+' · '+plural(best.runs,'run'):plural(best.runs,'run')):'no activity'],
-      ['AVERAGE TIME PER ACTIVE DAY',readable?(avg==null?'No time recorded':dur(avg)):'n/a',readable?(withTime.length?'over '+plural(withTime.length,'day')+' with recorded time':'—'):'time not readable'],
-      ['ACTIVE DAYS',String(daily.length),pr.allTime?'since first recorded activity':'of '+plural(pr.dayCount,'day')+' in the period']];
-    need(19);var w=(CW-2*3)/3;
-    items.forEach(function(it,i){var x=MX+i*(w+3);
-      doc.rect(x,y,w,16,{fill:C.white,alpha:.4,stroke:C.line,lw:.3,r:1.5});doc.rect(x,y,w,1,{fill:C.teal,r:.5});
-      doc.text(it[0],x+3,y+5,{size:5.8,color:C.muted,sp:.08});
-      var vs=11;while(vs>7&&tw(it[1],vs,true)>w-6)vs-=.5;
-      doc.text(it[1],x+3,y+10.4,{size:vs,bold:true,color:C.ink});doc.text(it[2],x+3,y+14,{size:6,color:C.muted});
-    });
-    y+=20;
-  }
   function privacyBlock(){
     var q=QRM,qs=detailed?24:15.5,h=qs+(detailed?9:6.5);need(h+(detailed?2:0));
     doc.rect(MX,y,CW,h,{fill:C.white,alpha:.5,stroke:C.softline,lw:.3,r:2,});
@@ -596,6 +584,7 @@ function generate(data,format){
     doc.link(PW-MX-tw(SITE_SHOW,6.8,true),286,tw(SITE_SHOW,6.8,true),3.6,SITE);
     doc.text(reportId,PW-MX,291.8,{size:5.8,color:C.muted,align:'r'});
   });
+  check.lastY=y;check.topY=topY;
   return{bytes:serialise(doc),reportId:reportId,pages:total,check:check};
 }
 

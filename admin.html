@@ -530,9 +530,9 @@ function reportHTML(u){
 function openUser(id){
   const u=S.D.users.find(x=>x.id===id);if(!u)return;lastFocus=document.activeElement;
   const plan=S.D.plans[u.id],mail='mailto:'+encodeURIComponent(u.email)+'?subject='+encodeURIComponent('Your Ahsaan Labs usage report')+'&body='+encodeURIComponent('Assalam o alaikum '+u.name+',\n\nPlease find your Ahsaan Labs usage report attached.\n\nRegards');
-  const d=$('#drawer');d.innerHTML=`<div class="spread" style="margin-bottom:10px"><span class="eyebrow">Individual report</span><button id="dclose">✕ Close</button></div><div class="row" style="margin-bottom:12px">${u.role==='teacher'?`<span class="note">Downloads: ${plan?esc(plan.downloads)+' per '+esc(plan.hours)+' h':'2 per 5 h (default)'}</span><button class="sm" id="dplan">Change</button>`:''}<span style="flex:1"></span><button class="primary" id="dpdf1" title="One-page summary">PDF · Summary</button><button class="primary" id="dpdf2" title="Summary plus daily analytics">PDF · Detailed</button><a class="sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:5px 12px;color:inherit" href="${mail}">Email ${esc(String(u.name).split(' ')[0])}</a></div><div id="rep">${reportHTML(u)}</div><p class="note">The email opens your mail app; attach the saved PDF yourself.</p>`;
+  const d=$('#drawer');d.innerHTML=`<div class="spread" style="margin-bottom:10px"><span class="eyebrow">Individual report</span><button id="dclose">✕ Close</button></div><div class="row" style="margin-bottom:12px">${u.role==='teacher'?`<span class="note">Downloads: ${plan?esc(plan.downloads)+' per '+esc(plan.hours)+' h':'2 per 5 h (default)'}</span><button class="sm" id="dplan">Change</button>`:''}<span style="flex:1"></span><button class="primary" id="dpdf" title="Preview the PDF report, then download">PDF report</button><a class="sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:5px 12px;color:inherit" href="${mail}">Email ${esc(String(u.name).split(' ')[0])}</a></div><div id="rep">${reportHTML(u)}</div><p class="note">The email opens your mail app; attach the saved PDF yourself.</p>`;
   d.hidden=$('#overlay').hidden=false;d.onkeydown=e=>{trap(d,e);if(e.key==='Escape')closeDrawer()};
-  $('#dclose').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;$('#dpdf1').onclick=()=>exportPdf(u,'executive');$('#dpdf2').onclick=()=>exportPdf(u,'detailed');
+  $('#dclose').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;$('#dpdf').onclick=()=>exportPdf(u);
   const dp=$('#dplan');if(dp)dp.onclick=()=>{closeDrawer(true);editPlan(u.id)};$('#dclose').focus();
 }
 function closeDrawer(keep){$('#drawer').hidden=$('#overlay').hidden=true;$('#drawer').innerHTML='';if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus()}
@@ -567,19 +567,19 @@ function reportData(u){
     generated:new Date()};
 }
 const dayLabel=k=>{const p=k.split('-');return(+p[2])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]+' '+p[0]};
-function exportPdf(u,format){
+function exportPdf(u){
   try{
     if(!window.ReportPDF)throw new Error('report-pdf.js did not load');
-    const res=ReportPDF.generate(reportData(u),format);
-    previewPdf(res,format);
+    const res=ReportPDF.generate(reportData(u));
+    previewPdf(res);
   }catch(e){toast('Could not create the PDF: '+(e&&e.message||e))}
 }
 /* preview first: nothing is saved until the person presses Download. The file never leaves the browser. */
-function previewPdf(res,format){
+function previewPdf(res){
   closePreview();
-  const url=URL.createObjectURL(new Blob([res.bytes],{type:'application/pdf'})),fname='ahsaan-labs-'+format+'-report-'+res.reportId+'.pdf',ok=res.check.ok;
+  const url=URL.createObjectURL(new Blob([res.bytes],{type:'application/pdf'})),fname='ahsaan-labs-report-'+res.reportId+'.pdf',ok=res.check.ok;
   const m=document.createElement('div');m.id='pv';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','PDF preview');
-  m.innerHTML=`<div class="pvbar"><div><b>Preview</b> · ${format==='executive'?'Summary':'Detailed'} report · ${res.pages} ${res.pages===1?'page':'pages'} · <span class="note">${esc(res.reportId)}</span>${ok?'':' · <b style="color:#b42318">Data check failed: do not use</b>'}</div><div class="row"><button class="primary" id="pvdl"${ok?'':' disabled'}>↓ Download PDF</button><button id="pvx">✕ Close</button></div></div><iframe title="PDF preview" src="${url}"></iframe>`;
+  m.innerHTML=`<div class="pvbar"><div><b>Preview</b> · PDF report · ${res.pages} ${res.pages===1?'page':'pages'} · <span class="note">${esc(res.reportId)}</span>${ok?'':' · <b style="color:#b42318">Data check failed: do not use</b>'}</div><div class="row"><button class="primary" id="pvdl"${ok?'':' disabled'}>↓ Download PDF</button><button id="pvx">✕ Close</button></div></div><iframe title="PDF preview" src="${url}"></iframe>`;
   document.body.appendChild(m);m._url=url;
   $('#pvx').onclick=closePreview;
   $('#pvdl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();toast('PDF saved ('+res.reportId+')')};
