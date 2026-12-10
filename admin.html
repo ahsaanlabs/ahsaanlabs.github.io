@@ -96,6 +96,7 @@ body.anon #refresh,body.anon aside,body.anon .filters,body.anon .heading .row{di
 <div class="modalback" id="mback" hidden></div><div class="modal" id="modal" role="dialog" aria-modal="true" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="labs-auth.js"></script>
+<script src="report-pdf.js"></script>
 <script>
 (function(){
 'use strict';
@@ -203,6 +204,7 @@ async function load(){
 }
 /* ---------- metrics: one pass over events and usage, then cheap cohort filters ---------- */
 function blankU(){return{secs:0,runs:0,visits:0,downloads:0,days:new Set(),labs:{},last:null}}
+const usageOK=(r,today)=>!!(r&&typeof r.uid==='string'&&Number.isFinite(r.secs)&&r.secs>0&&r.secs<=86400&&/^\d{4}-\d{2}-\d{2}$/.test(r.day||'')&&r.day<=today);
 function aggregate(start,end,lab){
   const mk=start+'|'+end+'|'+lab;if(S.memo[mk])return S.memo[mk];
   const per=new Map(),byDay=new Map(),guest={runs:0,visits:0,labs:{}},bad={ts:0,usage:0},D=S.D,today=dayKey(new Date());
@@ -218,8 +220,7 @@ function aggregate(start,end,lab){
     if(f){o[f]++;L(o,e.lab)[f]++;if(f==='runs')b.runs++}
   });
   (D.usage||[]).forEach(r=>{
-    const ok=r&&typeof r.uid==='string'&&Number.isFinite(r.secs)&&r.secs>0&&r.secs<=86400&&/^\d{4}-\d{2}-\d{2}$/.test(r.day||'')&&r.day<=today;
-    if(!ok){bad.usage++;return}
+    if(!usageOK(r,today)){bad.usage++;return}
     if(start&&r.day<start)return;if(end&&r.day>end)return;if(lab!=='all'&&r.lab!==lab)return;
     const o=U(r.uid);o.secs+=r.secs;o.days.add(r.day);L(o,r.lab).secs+=r.secs;BD(r.day,r.uid).secs+=r.secs;
   });
@@ -521,18 +522,51 @@ function reportHTML(u){
 function openUser(id){
   const u=S.D.users.find(x=>x.id===id);if(!u)return;lastFocus=document.activeElement;
   const plan=S.D.plans[u.id],mail='mailto:'+encodeURIComponent(u.email)+'?subject='+encodeURIComponent('Your Ahsaan Labs usage report')+'&body='+encodeURIComponent('Assalam o alaikum '+u.name+',\n\nPlease find your Ahsaan Labs usage report attached.\n\nRegards');
-  const d=$('#drawer');d.innerHTML=`<div class="spread" style="margin-bottom:10px"><span class="eyebrow">Individual report</span><button id="dclose">✕ Close</button></div><div class="row" style="margin-bottom:12px">${u.role==='teacher'?`<span class="note">Downloads: ${plan?esc(plan.downloads)+' per '+esc(plan.hours)+' h':'2 per 5 h (default)'}</span><button class="sm" id="dplan">Change</button>`:''}<span style="flex:1"></span><button class="primary" id="dpdf">Save as PDF</button><a class="sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:5px 12px;color:inherit" href="${mail}">Email ${esc(String(u.name).split(' ')[0])}</a></div><div id="rep">${reportHTML(u)}</div><p class="note">The email opens your mail app; attach the saved PDF yourself.</p>`;
+  const d=$('#drawer');d.innerHTML=`<div class="spread" style="margin-bottom:10px"><span class="eyebrow">Individual report</span><button id="dclose">✕ Close</button></div><div class="row" style="margin-bottom:12px">${u.role==='teacher'?`<span class="note">Downloads: ${plan?esc(plan.downloads)+' per '+esc(plan.hours)+' h':'2 per 5 h (default)'}</span><button class="sm" id="dplan">Change</button>`:''}<span style="flex:1"></span><button class="primary" id="dpdf1" title="One-page summary">PDF · Summary</button><button class="primary" id="dpdf2" title="Summary plus daily analytics">PDF · Detailed</button><a class="sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:5px 12px;color:inherit" href="${mail}">Email ${esc(String(u.name).split(' ')[0])}</a></div><div id="rep">${reportHTML(u)}</div><p class="note">The email opens your mail app; attach the saved PDF yourself.</p>`;
   d.hidden=$('#overlay').hidden=false;d.onkeydown=e=>{trap(d,e);if(e.key==='Escape')closeDrawer()};
-  $('#dclose').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;$('#dpdf').onclick=()=>printReport(u);
+  $('#dclose').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;$('#dpdf1').onclick=()=>exportPdf(u,'executive');$('#dpdf2').onclick=()=>exportPdf(u,'detailed');
   const dp=$('#dplan');if(dp)dp.onclick=()=>{closeDrawer(true);editPlan(u.id)};$('#dclose').focus();
 }
 function closeDrawer(keep){$('#drawer').hidden=$('#overlay').hidden=true;$('#drawer').innerHTML='';if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus()}
-function printReport(u){
-  const old=$('#printframe');if(old)old.remove();
-  const f=document.createElement('iframe');f.id='printframe';f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
-  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n'),doc=f.contentDocument;doc.open();
-  doc.write('<!doctype html><meta charset="utf-8"><title>Ahsaan Labs report - '+esc(u.name)+'</title><style>'+css+' body{background:#fff;padding:0}th{position:static}.tablewrap{max-height:none}@page{margin:16mm}</style><div style="display:flex;justify-content:space-between;border-bottom:3px solid #087F75;padding-bottom:8px;margin-bottom:14px"><b style="font-size:18px">Ahsaan Labs · Usage report</b><span class="note">Generated '+fmtDT(new Date())+' (Pakistan time)</span></div>'+reportHTML(u)+'<p class="note" style="margin-top:16px">Time counts only while a lab was on screen and in use. Time is recorded from 3 December 2026.</p>');
-  doc.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print()},250);
+/* ---------- PDF report: every figure is computed here from the loaded Firebase records ---------- */
+function reportData(u){
+  const r=period(),D=S.D,a=aggregate(r.start,r.end,'all'),o=a.per.get(u.id)||blankU(),today=r.today,days=new Map();
+  const d=k=>{let x=days.get(k);if(!x){x={day:k,secs:0,runs:0,visits:0,downloads:0,labs:new Set()};days.set(k,x)}return x};
+  D.events.forEach(e=>{
+    if(e.uid!==u.id)return;const t=toDate(e.ts);if(!okDate(t))return;const k=dayKey(t);
+    if(r.start&&k<r.start)return;if(r.end&&k>r.end)return;
+    const x=d(k);if(NAMES[e.lab])x.labs.add(NAMES[e.lab]);
+    if(e.type==='run')x.runs++;else if(e.type==='visit')x.visits++;else if(e.type==='download')x.downloads++;
+  });
+  (D.usage||[]).forEach(q=>{
+    if(q.uid!==u.id||!usageOK(q,today))return;
+    if(r.start&&q.day<r.start)return;if(r.end&&q.day>r.end)return;
+    const x=d(q.day);x.secs+=q.secs;if(NAMES[q.lab])x.labs.add(NAMES[q.lab]);
+  });
+  const ur=usageReadable(),m=D.meta.status,first=toDate(u.firstLogin),last=toDate(u.lastLogin);
+  const secKnown=Object.keys(S.SEC).length>0;
+  return{
+    student:{name:String(u.name||''),email:String(u.email||''),roll:roll(u.email),
+      roleSection:(u.role==='student'?'Student · '+(secKnown?secLabel(u):'Sections list not loaded'):u.role==='teacher'?'Teacher':String(u.role)),
+      firstLogin:okDate(first)?first:null,lastLogin:okDate(last)?last:null,loginCount:u.loginCount==null?null:(Number(u.loginCount)||0)},
+    period:{label:r.p?(r.p===1?'Today':'Last '+r.p+' days'):'All time',start:r.start,end:r.end,today,allTime:!r.p,dayCount:r.p||0,
+      range:r.p?(r.p===1?'':dayLabel(r.start)+' to '+dayLabel(r.end)):''},
+    usageReadable:ur,
+    labs:LABS.map(l=>{const x=o.labs[l]||{secs:0,runs:0,visits:0,downloads:0};return{id:l,name:NAMES[l],secs:x.secs,runs:x.runs,visits:x.visits,downloads:x.downloads}}),
+    totals:{secs:o.secs,runs:o.runs,visits:o.visits,downloads:o.downloads,activeDays:o.days.size},
+    daily:[...days.values()].map(x=>Object.assign({},x,{labs:[...x.labs]})),
+    coverage:{eventsFrom:D.meta.eventsFrom||null,usageCapped:!!(m.usage&&m.usage.capped)},
+    generated:new Date()};
+}
+const dayLabel=k=>{const p=k.split('-');return(+p[2])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]+' '+p[0]};
+function exportPdf(u,format){
+  try{
+    if(!window.ReportPDF)throw new Error('report-pdf.js did not load');
+    const res=ReportPDF.generate(reportData(u),format);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([res.bytes],{type:'application/pdf'}));
+    a.download='ahsaan-labs-'+format+'-report-'+res.reportId+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(res.check.ok?'PDF saved ('+res.pages+(res.pages===1?' page':' pages')+', '+res.reportId+')':'PDF saved, but the data check FAILED: do not use it');
+  }catch(e){toast('Could not create the PDF: '+(e&&e.message||e))}
 }
 /* ---------- sections: import (CSV and Excel), clear ---------- */
 function secFromName(n){const b=String(n||'').replace(/\.[A-Za-z0-9]+$/,'');const m=b.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9])\s*$/);return m?m[1].toUpperCase():''}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 10 December 2026
+
+- Admin Studio: new multi-page dashboard, logo loader and collapsible sidebar.
+- Individual student reports are now real PDF files made in the browser (`report-pdf.js`): Summary (one page) and Detailed (daily chart, full day-by-day history, suggested next steps, definitions, QR code to the public site). Every figure is calculated from the loaded Firebase records and cross-checked against the daily records. Text is selectable and searchable. Nothing is uploaded.
+- New logo asset `assets/logo-atom.svg`.
+
 ## 9 December 2026
 
 - New N-Gram Lab (`dl/ngram.html`): unigram, bigram and trigram language models on a five-sentence corpus with start and end tokens. A 16-step lesson (counts, probabilities, chain rule, text generation, the zero-probability problem, add-one smoothing, perplexity, limits), a Playground for your own text (kept in the browser), an 11-question quiz and an exam question. PDF and PowerPoint export work like the other labs. Home page card, menu link and sitemap added.
