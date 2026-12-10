@@ -497,7 +497,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read";}
 </head>
 <body>
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
-  <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke-opacity=".85" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7" stroke="#3B6FD4"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)" stroke="#D6418A"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)" stroke="#2E9E6B"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#D9730D"/><circle cx="6" cy="26" r="3" fill="#3B6FD4"/><circle cx="26" cy="26" r="3" fill="#7C3AED"/><circle cx="10.5" cy="17" r="2.4" fill="#2E9E6B"/><circle cx="21.5" cy="17" r="2.4" fill="#D6418A"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
+  <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
   <nav class="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="transformer.html">Transformer</a></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
@@ -661,7 +661,7 @@ function initPdf(){if(document.getElementById('pdfbtn'))return;const tabs=docume
   const b=document.createElement('button');b.id='pdfbtn';b.className='btn';b.textContent='⬇ PDF';b.title='Preview this lab as a PDF, then download it';b.style.marginLeft='8px';b.onclick=openPdf;tabs.insertAdjacentElement('afterend',b);
   const p=document.createElement('button');p.id='pptxbtn';p.className='btn';p.textContent='⬇ PPTX';p.title='Make a PowerPoint deck for class (one slide per step)';p.style.marginLeft='6px';p.onclick=openPptx;b.insertAdjacentElement('afterend',p);}
 /* Ahsaan Labs identity: the official atom logo, used in the PDF preview and on every PowerPoint slide */
-const LOGO_RAW=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 44 44" width="{S}" height="{S}"><g fill="none" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7" stroke="#3B6FD4"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)" stroke="#D6418A"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)" stroke="#2E9E6B"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#D9730D"/><circle cx="6" cy="26" r="3" fill="#3B6FD4"/><circle cx="26" cy="26" r="3" fill="#7C3AED"/><circle cx="10.5" cy="17" r="2.4" fill="#2E9E6B"/><circle cx="21.5" cy="17" r="2.4" fill="#D6418A"/></svg>`;
+const LOGO_RAW=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 44 44" width="{S}" height="{S}"><g fill="none" stroke="#087F75" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#087F75"/><circle cx="6" cy="26" r="3" fill="#102B31"/><circle cx="26" cy="26" r="3" fill="#102B31"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/></svg>`;
 const logoSvg=n=>LOGO_RAW.replace(/\{S\}/g,n);
 const COPY_LINE='© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io · Content CC BY-NC-ND 4.0 · Code PolyForm Noncommercial 1.0.0';
 function logoPng(px,alpha){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=px;const g=cv.getContext('2d');g.globalAlpha=alpha;g.drawImage(img,0,0,px,px);res(cv.toDataURL('image/png'))};img.onerror=()=>rej(new Error('Could not draw the logo'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logoSvg(px))})}
@@ -680,46 +680,47 @@ const NOTICE=['© 2026 Ahsaan Labs · Asif Ahsaan. Ahsaan Labs is founded and ow
  'Original interactive lab: '+LAB_URL+'. Licences, permissions, citation and misuse reports: ahsaanlabs.github.io/about.html. Commercial or institutional permission: asifahsaan1@gmail.com. Cite as: Ahsaan, A. (2026). Ahsaan Labs. ahsaanlabs.github.io.'];
 let _docId='';
 function newDocId(){const b=location.pathname.split('/').pop().replace(/\.html$/,''),code=({'neural-network':'NN'}[b]||b||'LAB').toUpperCase(),d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(5);crypto.getRandomValues(r);return `AL-${code}-${ymd}-`+[...r].map(v=>A[v%A.length]).join('')}
-/* Cover illustrations: one simple architecture drawing per lab, in the brand colours. Decorative only. */
-const ART={T:'#0D9488',D:'#102B31',M:'#5EC4B6',S:'#E5F4F1',G:'#64748b'};
-const aSvg=(b)=>`<svg class="cvart" viewBox="0 0 560 290" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif" role="img" aria-hidden="true"><defs><marker id="cvah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${ART.T}"/></marker></defs>${b}</svg>`;
+/* Cover illustrations: one simple architecture drawing per lab, in the colours of the lab diagrams. Decorative only. */
+const P={b:['#3B6FD4','#EAF1FD'],p:['#D6418A','#FCE8F2'],a:['#C99A12','#FFF6D6'],g:['#2E9E6B','#E6F5EC'],v:['#7C3AED','#F4EFFD'],t:['#0D9488','#E0F4F2'],o:['#D9730D','#FFF3E6']};
+const ART={D:'#102B31',G:'#64748b'};
+const aSvg=(b)=>`<svg class="cvart" viewBox="0 0 560 290" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',Arial,sans-serif" role="img" aria-hidden="true"><defs>${Object.keys(P).map(k=>`<marker id="cvah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${P[k][0]}"/></marker>`).join('')}</defs>${b}</svg>`;
 const aT=(x,y,s,o)=>{o=o||{};return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.f||13}" font-weight="${o.w||500}" fill="${o.c||ART.G}"${o.i?' font-style="italic"':''}>${s}</text>`};
-const aB=(x,y,w,h,s,o)=>{o=o||{};return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r||12}" fill="${o.fill||ART.S}" stroke="${o.st||ART.T}" stroke-width="${o.sw||2.2}"/>`+(s?aT(x+w/2,y+h/2+5,s,{f:o.f||15,w:600,c:o.c||ART.D}):'')};
-const aA=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ART.T}" stroke-width="2.4" marker-end="url(#cvah)"/>`;
-const aL=(x1,y1,x2,y2,c,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||ART.M}" stroke-width="${w||1.4}" stroke-opacity=".7"/>`;
-const aC=(x,y,r,fill,st)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill||'#fff'}" stroke="${st||ART.T}" stroke-width="2.4"/>`;
-function artNN(){const L=[3,4,4,2],xs=[70,210,350,490],ys=n=>Array.from({length:n},(_,i)=>128+(i-(n-1)/2)*56);let e='',n='';
- for(let l=0;l<3;l++)ys(L[l]).forEach(a=>ys(L[l+1]).forEach(b=>e+=aL(xs[l],a,xs[l+1],b)));
- L.forEach((c,l)=>ys(c).forEach(y=>n+=aC(xs[l],y,16,l===0?ART.S:l===3?ART.T:'#fff')));
- return aSvg(e+n+['Input','Hidden','Hidden','Output'].map((s,i)=>aT(xs[i],258,s,{f:13})).join(''))}
-function artCNN(){let g='';for(let r=0;r<5;r++)for(let c=0;c<5;c++)g+=`<rect x="${24+c*22}" y="${80+r*22}" width="20" height="20" rx="3" fill="${r<3&&c<3?ART.M:ART.S}" stroke="${ART.T}" stroke-opacity=".5"/>`;
- const st=(x,y,s,n,gap)=>Array.from({length:n},(_,i)=>aB(x+(n-1-i)*gap,y+i*gap*-1+ (n-1)*gap,s,s,'',{r:6,sw:2})).join('');
- const fc=(x,n,y0,gp)=>Array.from({length:n},(_,i)=>aC(x,y0+i*gp,11)).join('');
- let ln='';for(let i=0;i<6;i++)for(let j=0;j<3;j++)ln+=aL(418,92+i*26,500,125+j*40);
- return aSvg(g+aA(142,135,172,135)+st(180,100,68,3,12)+aA(276,135,306,135)+st(314,106,46,3,10)+aA(398,135,414,135).replace('x1="398"','x1="388"')+ln+fc(418,6,92,26)+fc(500,3,125,40)
- +aT(78,205,'Image',{f:13})+aT(228,235,'Convolution + ReLU',{f:12})+aT(344,225,'Pooling',{f:12})+aT(418,262,'Flatten + FC',{f:12})+aT(500,238,'Softmax',{f:12}))}
-function artRNN(){const xs=[40,225,410];let b='';xs.forEach((x,i)=>{b+=aB(x,100,110,90,'RNN',{f:20})+aA(x+55,238,x+55,192)+aA(x+55,98,x+55,52)+aT(x+55,262,'x'+(i+1),{f:15})+aT(x+55,40,'y'+(i+1),{f:15});if(i<2)b+=aA(x+112,145,xs[i+1]-2,145)+aT(x+168,132,'h'+(i+1),{f:13,i:1})});
+const aB=(x,y,w,h,s,k,o)=>{o=o||{};return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r||12}" fill="${o.solid?P[k][0]:o.fill||P[k][1]}" stroke="${P[k][0]}" stroke-width="${o.sw||2.2}"/>`+(s?aT(x+w/2,y+h/2+5,s,{f:o.f||15,w:600,c:o.solid?'#fff':ART.D}):'')};
+const aA=(x1,y1,x2,y2,k)=>{k=k||'t';return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P[k][0]}" stroke-width="2.4" marker-end="url(#cvah-${k})"/>`};
+const aL=(x1,y1,x2,y2,k,w,op)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P[k||'t'][0]}" stroke-width="${w||1.4}" stroke-opacity="${op==null?.5:op}"/>`;
+const aC=(x,y,r,k,solid)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${solid?P[k][0]:P[k][1]}" stroke="${P[k][0]}" stroke-width="2.4"/>`;
+const aK=(x,y,s,k,o)=>aT(x,y,s,Object.assign({f:13,w:600,c:P[k][0]},o||{}));
+function artNN(){const L=[3,4,4,2],K=['b','p','v','g'],xs=[70,210,350,490],ys=n=>Array.from({length:n},(_,i)=>128+(i-(n-1)/2)*56);let e='',n='';
+ for(let l=0;l<3;l++)ys(L[l]).forEach(a=>ys(L[l+1]).forEach(b=>e+=aL(xs[l],a,xs[l+1],b,K[l],1.4,.45)));
+ L.forEach((c,l)=>ys(c).forEach(y=>n+=aC(xs[l],y,16,K[l],l===3)));
+ return aSvg(e+n+['Input','Hidden','Hidden','Output'].map((s,i)=>aK(xs[i],258,s,K[i])).join(''))}
+function artCNN(){let g='';for(let r=0;r<5;r++)for(let c=0;c<5;c++)g+=`<rect x="${24+c*22}" y="${80+r*22}" width="20" height="20" rx="3" fill="${r<3&&c<3?'#9DB7EA':P.b[1]}" stroke="${P.b[0]}" stroke-opacity=".6"/>`;
+ const st=(x,y,s,n,gap,k)=>Array.from({length:n},(_,i)=>aB(x+(n-1-i)*gap,y+i*gap*-1+(n-1)*gap,s,s,'',k,{r:6,sw:2})).join('');
+ const fc=(x,n,y0,gp,k,sol)=>Array.from({length:n},(_,i)=>aC(x,y0+i*gp,11,k,sol)).join('');
+ let ln='';for(let i=0;i<6;i++)for(let j=0;j<3;j++)ln+=aL(418,92+i*26,500,125+j*40,'g',1.4,.45);
+ return aSvg(g+aA(142,135,172,135,'b')+st(180,100,68,3,12,'p')+aA(276,135,306,135,'p')+st(314,106,46,3,10,'a')+aA(388,135,412,135,'a')+ln+fc(418,6,92,26,'g')+fc(500,3,125,40,'v',true)
+ +aK(78,205,'Image','b',{f:12})+aK(228,235,'Convolution + ReLU','p',{f:12})+aK(344,225,'Pooling','a',{f:12})+aK(418,262,'Flatten + FC','g',{f:12})+aK(500,238,'Softmax','v',{f:12}))}
+function artRNN(){const xs=[40,225,410];let b='';xs.forEach((x,i)=>{b+=aB(x,100,110,90,'RNN','v',{f:20})+aA(x+55,238,x+55,192,'b')+aA(x+55,98,x+55,52,'g')+aK(x+55,262,'x'+(i+1),'b',{f:15})+aK(x+55,40,'y'+(i+1),'g',{f:15});if(i<2)b+=aA(x+112,145,xs[i+1]-2,145,'o')+aK(x+168,132,'h'+(i+1),'o',{f:13,i:1})});
  return aSvg(b)}
-function artLSTM(){let b=aB(130,50,310,200,'',{r:16});
- b+=`<line x1="50" y1="88" x2="510" y2="88" stroke="${ART.T}" stroke-width="3" marker-end="url(#cvah)"/>`+aT(60,74,'c(t−1)',{f:13,a:'start'})+aT(500,74,'c(t)',{f:13,a:'end'});
- const gs=[[190,'σ','f'],[260,'σ','i'],[330,'tanh','g'],[400,'σ','o']];
- gs.forEach(g=>{b+=aB(g[0]-22,170,44,38,g[1],{r:8,f:g[1]==='tanh'?12:16,fill:'#fff'})+aT(g[0],228,g[2],{f:13,i:1})+aL(g[0],206,g[0],212,ART.T,1)});
- b+=aA(190,170,190,104)+aC(190,88,13,ART.S)+aT(190,93,'×',{f:17,c:ART.D,w:700});
- b+=aL(260,170,260,132,ART.T,2.2)+aL(330,170,330,132,ART.T,2.2)+aL(260,132,330,132,ART.T,2.2)+aC(295,132,13,ART.S)+aT(295,137,'×',{f:17,c:ART.D,w:700})+aA(295,119,295,102)+aC(295,88,13,ART.S)+aT(295,94,'+',{f:18,c:ART.D,w:700});
- b+=aL(400,170,400,145,ART.T,2.2)+aC(400,132,13,ART.S)+aT(400,137,'×',{f:17,c:ART.D,w:700})+aL(366,88,366,132,ART.T,2.2)+aA(366,132,385,132)+aA(413,132,508,132)+aT(500,118,'h(t)',{f:13,a:'end'});
- b+=aA(150,274,150,252)+aT(150,288,'x(t), h(t−1)',{f:12});
+function artLSTM(){let b=aB(130,50,310,200,'','t',{r:16});
+ b+=`<line x1="50" y1="88" x2="510" y2="88" stroke="${P.v[0]}" stroke-width="3" marker-end="url(#cvah-v)"/>`+aK(60,74,'c(t−1)','v',{f:13,a:'start'})+aK(500,74,'c(t)','v',{f:13,a:'end'});
+ const gs=[[190,'σ','f','p'],[260,'σ','i','g'],[330,'tanh','g','a'],[400,'σ','o','b']];
+ gs.forEach(g=>{b+=aB(g[0]-22,170,44,38,g[1],g[3],{r:8,f:g[1]==='tanh'?12:16,fill:'#fff'})+aK(g[0],228,g[2],g[3],{f:13,i:1})});
+ b+=aA(190,170,190,104,'p')+aC(190,88,13,'p')+aT(190,93,'×',{f:17,c:ART.D,w:700});
+ b+=aL(260,170,260,132,'g',2.4,1)+aL(330,170,330,132,'a',2.4,1)+aL(260,132,295,132,'g',2.4,1)+aL(295,132,330,132,'a',2.4,1)+aC(295,132,13,'t')+aT(295,137,'×',{f:17,c:ART.D,w:700})+aA(295,119,295,102,'t')+aC(295,88,13,'v')+aT(295,94,'+',{f:18,c:ART.D,w:700});
+ b+=aL(400,170,400,145,'b',2.4,1)+aC(400,132,13,'b')+aT(400,137,'×',{f:17,c:ART.D,w:700})+aL(366,88,366,132,'v',2.4,1)+aA(366,132,385,132,'v')+aA(413,132,508,132,'b')+aK(500,118,'h(t)','b',{f:13,a:'end'});
+ b+=aA(150,274,150,252,'t')+aK(150,288,'x(t), h(t−1)','t',{f:12});
  return aSvg(b)}
-function artNGRAM(){let b='';const w=[['the',40],['cat',185]];
- w.forEach(x=>b+=aB(x[1],46,100,48,x[0],{f:20,r:24}));
- b+=aB(330,46,100,48,'?',{f:22,r:24,fill:'#fff'})+aA(142,70,182,70)+aA(287,70,327,70)+aT(432,76,'next word',{f:13,a:'start'});
- const p=[['sat',.5],['ran',.25],['ate',.15],['slept',.1]];
- p.forEach((q,i)=>{const y=140+i*30;b+=aT(60,y+16,q[0],{f:15,a:'end',c:ART.D,w:600})+`<rect x="74" y="${y}" width="${q[1]*360}" height="22" rx="6" fill="${i===0?ART.T:ART.M}"/>`+aT(74+q[1]*360+8,y+16,Math.round(q[1]*100)+'%',{f:13,a:'start'})});
+function artNGRAM(){let b='';
+ b+=aB(40,46,100,48,'the','b',{f:20,r:24})+aB(185,46,100,48,'cat','g',{f:20,r:24})+aB(330,46,100,48,'?','a',{f:22,r:24,fill:'#fff'})+aA(142,70,182,70,'b')+aA(287,70,327,70,'g')+aK(432,76,'next word','a',{f:13,a:'start'});
+ const p=[['sat',.5,'g'],['ran',.25,'b'],['ate',.15,'a'],['slept',.1,'p']];
+ p.forEach((q,i)=>{const y=140+i*30;b+=aT(60,y+16,q[0],{f:15,a:'end',c:ART.D,w:600})+`<rect x="74" y="${y}" width="${q[1]*360}" height="22" rx="6" fill="${P[q[2]][0]}"/>`+aK(74+q[1]*360+8,y+16,Math.round(q[1]*100)+'%',q[2],{f:13,a:'start'})});
  b+=aT(280,284,'P(next word | the cat)',{f:13,i:1});return aSvg(b)}
 function artTRF(){let b='';
- b+=aT(130,28,'ENCODER',{f:12,c:ART.T,w:700})+aT(430,28,'DECODER',{f:12,c:ART.T,w:700});
- b+=aB(40,150,180,44,'Self-attention',{f:14})+aB(40,96,180,40,'Feed-forward',{f:14})+aA(130,150,130,138)+aA(130,238,130,196)+aT(130,262,'English words',{f:13});
- b+=aB(340,196,180,40,'Masked attention',{f:14})+aB(340,142,180,40,'Cross-attention',{f:14})+aB(340,88,180,40,'Feed-forward',{f:14})+aA(430,196,430,184)+aA(430,142,430,130)+aA(430,88,430,66)+aB(340,40,180,26,'Linear + Softmax',{f:13,fill:ART.T,c:'#fff',r:8}).replace(/fill="#102B31"/,'fill="#fff"')+aA(430,262,430,238)+aT(430,280,'French words so far',{f:13});
- b+=`<path d="M130 96 V70 H300 V162 H338" fill="none" stroke="${ART.T}" stroke-width="2.4" marker-end="url(#cvah)"/>`;
+ b+=aK(130,28,'ENCODER','b',{f:12,w:700})+aK(430,28,'DECODER','v',{f:12,w:700});
+ b+=aB(40,150,180,44,'Self-attention','p',{f:14})+aB(40,96,180,40,'Feed-forward','g',{f:14})+aA(130,150,130,138,'p')+aA(130,238,130,196,'b')+aK(130,262,'English words','b',{f:13});
+ b+=aB(340,196,180,40,'Masked attention','p',{f:14})+aB(340,142,180,40,'Cross-attention','v',{f:14})+aB(340,88,180,40,'Feed-forward','g',{f:14})+aA(430,196,430,184,'p')+aA(430,142,430,130,'v')+aA(430,88,430,68,'g')+aB(340,40,180,26,'Linear + Softmax','t',{f:13,solid:1,r:8})+aA(430,262,430,238,'v')+aK(430,280,'French words so far','v',{f:13});
+ b+=`<path d="M130 96 V70 H300 V162 H338" fill="none" stroke="${P.b[0]}" stroke-width="2.4" marker-end="url(#cvah-b)"/>`;
  return aSvg(b)}
 function coverArt(){const f={'neural-network':artNN,cnn:artCNN,rnn:artRNN,lstm:artLSTM,ngram:artNGRAM,transformer:artTRF}[LAB_FILE];return f?f():logoSvg(230)}
 function coverHTML(id){const h1=((document.querySelector('h1')||{}).textContent||document.title).trim(),i=h1.indexOf(':'),title=i>0?h1.slice(0,i):h1.split('·')[0].trim(),sub=i>0?h1.slice(i+1).trim():'',kick=((document.querySelector('.kick')||{}).textContent||'Artificial Intelligence · Interactive lab').trim(),date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
