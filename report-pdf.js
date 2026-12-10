@@ -376,22 +376,26 @@ function generate(data,format){
     }
     need(hh+8);head();
     rows.forEach(function(r,ri){
-      var lines=cols.map(function(c,i){var v=r.cells[i];if(v&&v.bar!=null)return[''];return wrap(v&&v.text!=null?v.text:v,c.w-4,size,r.bold)});
-      var rh=Math.max(o.minH||6,Math.max.apply(null,lines.map(function(l){return l.length}))*lead+pad*1.3);
-      if(y+rh>BOT){newPage(false);head()}
-      if(r.total){doc.line(MX,y,MX+CW,y,{color:C.teal,lw:.5})}
-      else if(ri%2===1)doc.rect(MX,y,CW,rh,{fill:C.soft,alpha:.5});
-      var x=MX;
-      cols.forEach(function(c,i){
-        var v=r.cells[i];
-        if(v&&v.bar!=null){var bw=Math.max(0,Math.min(1,v.bar))*(c.w-22);if(bw>.2)doc.rect(x+2,y+rh/2-1.3,bw,2.6,{fill:C.teal,r:.8});doc.text(v.text,x+3+bw,y+rh/2+1.1,{size:size,color:C.ink})}
-        else lines[i].forEach(function(l,li){doc.text(l,c.align==='r'?x+c.w-2:x+2,y+pad+size*.3+li*lead+.6,{size:size,bold:r.bold||(v&&v.bold),color:(v&&v.color)||C.ink,align:c.align==='r'?'r':'l'})});
-        x+=c.w;
-      });
-      doc.line(MX,y+rh,MX+CW,y+rh,{color:C.line,lw:.2});
-      y+=rh;
+      var lines=cols.map(function(c,i){var v=r.cells[i];return wrap(v&&v.text!=null?v.text:v,c.w-4,size,r.bold)});
+      var maxL=Math.max.apply(null,lines.map(function(l){return l.length})),stripe=ri%2===1;
+      function part(a,b){
+        var rh=Math.max(o.minH||6,(b-a)*lead+pad*1.3);
+        if(r.total)doc.line(MX,y,MX+CW,y,{color:C.teal,lw:.5});
+        else if(stripe)doc.rect(MX,y,CW,rh,{fill:C.soft,alpha:.5});
+        var x=MX;
+        cols.forEach(function(c,i){var v=r.cells[i];
+          lines[i].slice(a,b).forEach(function(l,li){doc.text(l,c.align==='r'?x+c.w-2:x+2,y+pad+size*.3+li*lead+.6,{size:size,bold:r.bold||(v&&v.bold),color:(v&&v.color)||C.ink,align:c.align==='r'?'r':'l'})});
+          x+=c.w});
+        doc.line(MX,y+rh,MX+CW,y+rh,{color:C.line,lw:.2});y+=rh;
+      }
+      var full=Math.max(o.minH||6,maxL*lead+pad*1.3);
+      if(y+full<=BOT){part(0,maxL);return}
+      if(full<=BOT-topY-hh-12){newPage(false);head();part(0,maxL);return}
+      /* a row taller than a whole page continues on the next page; nothing is cut */
+      var a=0;
+      while(a<maxL){var room=Math.floor((BOT-y-pad*1.3)/lead);if(room<3){newPage(false);head();continue}var b=Math.min(maxL,a+room);part(a,b);a=b;if(a<maxL){newPage(false);head()}}
     });
-    y+=detailed||!rows.length?3:3;
+    y+=3;
   }
 
   newPage(true);
@@ -452,9 +456,8 @@ function generate(data,format){
 
   /* 03 daily activity history: every record, repeated header on each page */
   h2('Daily activity history',24,'03');
-  var CAPL=12;
   var drows=daily.slice().reverse().map(function(r){
-    var names=r.labs.slice().sort(),shown=names.slice(0,CAPL).join(', ')+(names.length>CAPL?' and '+(names.length-CAPL)+' more labs (all are in the lab-wise table)':'');
+    var names=r.labs.slice().sort(),shown=names.join(', ');
     var c=[dRow(r.day),names.length?shown:'Not recorded',readable?dur(r.secs):'n/a',String(r.runs),String(r.visits)];if(showDl)c.push(String(r.downloads));return{cells:c};
   });
   if(!drows.length)para('No daily records exist for this period. This learner had no recorded activity.',{after:3});

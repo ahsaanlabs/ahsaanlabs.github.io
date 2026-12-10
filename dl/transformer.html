@@ -212,7 +212,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .psvg svg{width:100%;height:auto;display:block}
 #pdfpage .psvg svg text{font-family:"IBM Plex Sans",Arial,sans-serif}
 #pdfpage .lcard{break-inside:avoid}
-@media print{@page{size:A4;margin:12mm}
+@media print{@page{size:A4;margin:14mm 12mm 16mm;@top-right{content:"AHSAAN LABS";font-size:8pt;letter-spacing:.22em;font-weight:700;color:#087F75}@bottom-left{content:"© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io";font-size:8pt;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#777}}
   html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
   body>*:not(#pdfroot){display:none!important}
   #pdfroot{position:static!important;display:block!important;background:#fff!important}
@@ -275,6 +275,22 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pxpv .pvnum{right:2.4%;top:94.9%;font-size:.94cqw;color:#888;font-family:Arial,Helvetica,sans-serif}
 #pxpv .pvnotes{margin-top:6px;color:#cfd8dc;font-size:13px}#pxpv .pvnotes div{white-space:pre-wrap;margin-top:4px;line-height:1.5}
 #pxpv .pvhint{width:min(960px,94vw);margin:0 auto;color:#9fb0b8;font-size:12.5px}
+
+/* identity in the PDF preview and the PowerPoint preview */
+#pdfpage .phead{display:flex;align-items:center;gap:12px;padding-bottom:10px;margin-bottom:14px;border-bottom:3px solid #0D9488}
+#pdfpage .plogo svg{width:46px;height:46px;display:block}
+#pdfpage .pbrand{font-size:20px;font-weight:800;letter-spacing:.16em;color:#102B31}
+#pdfpage .ptag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6b7280;margin-top:2px}
+#pdfroot .pwm{position:fixed;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;opacity:.06;pointer-events:none;z-index:5}
+#pdfroot .pwm svg{width:100%;height:100%}
+#pdfpage table.pt{border:1px solid #D9E2E1;border-radius:6px;overflow:hidden}
+#pdfpage table.pt thead th{background:#102B31;color:#fff;text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:5px 8px}
+#pdfpage table.pt tbody tr:nth-child(even) td{background:#F1F7F6}
+#pdfpage table.pt td:first-child{color:#087F75;font-weight:700;width:90px}
+.pxsel{display:flex;gap:8px;margin:10px 0 0}.pxsel .btn{padding:3px 12px;font-size:12.5px}
+#pxpv .pvwm{left:29.2%;top:15.3%;width:41.2%;height:auto;opacity:1;object-fit:contain}
+#pxpv .pvlogo{left:94.1%;top:2.1%;width:3.7%;height:auto}
+#pxpv .pvname{right:7.4%;top:2.9%;font-size:.94cqw;font-weight:700;letter-spacing:.3em;color:#102B31;font-family:Arial,Helvetica,sans-serif}
 
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
@@ -434,12 +450,19 @@ function curveSVG(kind,col){const w=46,h=26;let body='';
 function initPdf(){if(document.getElementById('pdfbtn'))return;const tabs=document.querySelector('header .tabs');if(!tabs)return;
   const b=document.createElement('button');b.id='pdfbtn';b.className='btn';b.textContent='⬇ PDF';b.title='Preview this lab as a PDF, then download it';b.style.marginLeft='8px';b.onclick=openPdf;tabs.insertAdjacentElement('afterend',b);
   const p=document.createElement('button');p.id='pptxbtn';p.className='btn';p.textContent='⬇ PPTX';p.title='Make a PowerPoint deck for class (one slide per step)';p.style.marginLeft='6px';p.onclick=openPptx;b.insertAdjacentElement('afterend',p);}
+/* Ahsaan Labs identity: the official atom logo, used in the PDF preview and on every PowerPoint slide */
+const LOGO_RAW=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 44 44" width="{S}" height="{S}"><g fill="none" stroke="#087F75" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#087F75"/><circle cx="6" cy="26" r="3" fill="#102B31"/><circle cx="26" cy="26" r="3" fill="#102B31"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/></svg>`;
+const logoSvg=n=>LOGO_RAW.replace(/\{S\}/g,n);
+const COPY_LINE='© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io · lab source code under the MIT License';
+function logoPng(px,alpha){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=px;const g=cv.getContext('2d');g.globalAlpha=alpha;g.drawImage(img,0,0,px,px);res(cv.toDataURL('image/png'))};img.onerror=()=>rej(new Error('Could not draw the logo'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logoSvg(px))})}
+let _pvBrand=null;
+async function brandImages(){return{logo:await logoPng(256,1),wm:await logoPng(900,.06)}}
 const PH_NAMES={S:'Setup',F:'Forward',B:'Backward',U:'Update',C:'Check'};
 function cfgRows(cfg){const rows=[];for(const [k,v] of Object.entries(cfg)){if(k==='tok'||k==='gran')continue;if(v&&typeof v==='object'&&!Array.isArray(v))continue;
   const t=Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x).slice(0,140):String(v);rows.push(`<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`);}return rows.join('');}
 function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
-  let h=`<h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
-  h+=`<h2>The example</h2><table class="pt">${cfgRows(cfg)}</table>`;
+  let h=`<div class="phead"><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
+  h+=`<h2>The example</h2><table class="pt"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>${cfgRows(cfg)}</tbody></table>`;
   if(o.concepts&&steps.gloss&&steps.gloss.length)h+=`<h2>Concepts</h2>`+steps.gloss.map(cardHTML).join('');
   if(o.calc){h+=`<h2>Step-by-step calculations (${steps.length} steps)</h2>`;
     steps.forEach((s,i)=>{h+=`<div class="pstep"><div class="pk">Step ${i+1} of ${steps.length} · ${PH_NAMES[s.ph]||''}</div><div class="pt2">${rt(s.title)}</div><div class="pp">Path: ${esc(s.path||'')}</div>`
@@ -448,8 +471,9 @@ function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
       +`<ul>${(s.what||[]).map(w=>`<li>${rt(w)}</li>`).join('')}</ul><div class="pres">${(s.res||[]).map(r=>K(r,true)).join('')}</div>`+(s.say?`<div class="psay"><b>Teaching note:</b> ${rt(s.say)}</div>`:'')+`</div>`;});}
   return`<div class="pdoc">${h}</div>`;}
 function openPdf(){const old=document.getElementById('pdfroot');if(old)old.remove();
+  if(!document.getElementById('psvgcss')){const st=document.createElement('style');st.id='psvgcss';st.textContent=SVGCSS.split('}').filter(x=>x.trim()).map(x=>'#pdfpage .psvg '+x.trim()+'}').join('\n');document.head.appendChild(st);}/* diagram labels need these styles outside the live lab */
   const root=document.createElement('div');root.id='pdfroot';
-  root.innerHTML=`<div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
+  root.innerHTML=`<div class="pwm" aria-hidden="true">${logoSvg(600)}</div><div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
   document.body.appendChild(root);
   const page=root.querySelector('#pdfpage');let busy=false;
   const render=()=>{if(busy)return;busy=true;page.innerHTML='<div class="pdoc">Preparing the preview…</div>';
@@ -483,31 +507,46 @@ const plainTxt=s=>String(s||'').replace(/\$([^$]*)\$/g,'$1').replace(/\\(?:left|
 const fitBox=(img,bw,bh)=>{const r=Math.min(bw/img.w,bh/img.h);return{w:img.w*r,h:img.h*r};};
 async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C_URL);
   const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.title=document.title;pptx.author='Asif Ahsaan';
-  pptx.defineSlideMaster({title:'VL',background:{color:'FFFFFF'},objects:[{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:'0D9488'}}},{text:{text:'Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io',options:{x:0.35,y:7.12,w:8,h:0.28,fontSize:9,color:'888888',fontFace:'Arial'}}}],slideNumber:{x:12.5,y:7.12,fontSize:9,color:'888888',fontFace:'Arial'}});
+  const BR=_pvBrand=await brandImages();
+  pptx.defineSlideMaster({title:'VL',background:{color:'FFFFFF'},objects:[{image:{x:3.9,y:1.15,w:5.5,h:5.5,data:BR.wm}},{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:'0D9488'}}},{image:{x:12.55,y:.17,w:.5,h:.5,data:BR.logo}},{text:{text:'AHSAAN LABS',options:{x:10.2,y:.2,w:2.25,h:.26,fontSize:9,bold:true,color:'102B31',fontFace:'Arial',align:'right',charSpacing:3}}},{rect:{x:.35,y:7.07,w:12.63,h:.01,fill:{color:'D9E2E1'}}},{text:{text:COPY_LINE,options:{x:0.35,y:7.12,w:10,h:0.28,fontSize:9,color:'888888',fontFace:'Arial'}}}],slideNumber:{x:12.5,y:7.12,fontSize:9,color:'888888',fontFace:'Arial'}});
   const sel=steps.map((s,i)=>({s,i})).filter(({s})=>(s.ph==='S'&&o.setup)||(s.ph==='F'&&o.fwd)||(s.ph==='B'&&o.bwd)||((s.ph==='U'||s.ph==='C')&&o.upd));
   const total=sel.length+(o.concepts?(steps.gloss||[]).length:0)+(o.title?1:0);let done=0;const tick=m=>{done++;prog&&prog(done,total,m);};
-  if(o.title){const sl=pptx.addSlide({masterName:'VL'});sl.addText(document.title.split('·')[0].trim(),{x:.6,y:1.2,w:12,h:1,fontSize:36,bold:true,color:'1E5873',fontFace:'Arial'});
-    sl.addText('Step-by-step visual lecture',{x:.6,y:2.2,w:12,h:.5,fontSize:20,color:'555555',fontFace:'Arial'});
-    const rows=Object.entries(S.cfg).filter(([k,v])=>k!=='tok'&&k!=='gran'&&!(v&&typeof v==='object'&&!Array.isArray(v))).slice(0,10).map(([k,v])=>[{text:k,options:{bold:true,color:'6b7280',fontSize:12}},{text:(Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x):String(v)).slice(0,90),options:{fontSize:12}}]);
-    if(rows.length)sl.addTable(rows,{x:.6,y:3.0,w:12,colW:[2.2,9.8],fontFace:'Arial',border:{type:'solid',color:'E5E7EB',pt:.5}});
-    sl.addText('Asif Ahsaan · Lecturer, Machine Learning & AI',{x:.6,y:6.5,w:12,h:.4,fontSize:14,color:'0D9488',fontFace:'Arial'});tick('title');}
-  if(o.concepts)for(const c of (steps.gloss||[])){const sl=pptx.addSlide({masterName:'VL'});sl.addText(plainTxt(c.title),{x:.4,y:.3,w:12.5,h:.7,fontSize:26,bold:true,color:'1E5873',fontFace:'Arial'});
+  if(o.title){const sl=pptx.addSlide({masterName:'VL'});
+    sl.addImage({data:BR.logo,x:.6,y:.55,w:1.0,h:1.0});
+    sl.addText('AHSAAN LABS',{x:1.85,y:.72,w:8,h:.5,fontSize:24,bold:true,color:'102B31',fontFace:'Arial',charSpacing:6});
+    sl.addText('Interactive AI labs · step-by-step visual lectures',{x:1.85,y:1.2,w:9,h:.35,fontSize:13,color:'6B7280',fontFace:'Arial'});
+    sl.addShape(pptx.ShapeType.rect,{x:.6,y:1.85,w:12.13,h:.04,fill:{color:'0D9488'},line:{color:'0D9488',width:0}});
+    sl.addText(document.title.split('·')[0].trim(),{x:.6,y:2.05,w:12,h:.8,fontSize:34,bold:true,color:'1E5873',fontFace:'Arial'});
+    sl.addText('Worked example used in this lecture',{x:.6,y:2.85,w:12,h:.35,fontSize:14,color:'555555',fontFace:'Arial'});
+    const ents=Object.entries(S.cfg).filter(([k,v])=>k!=='tok'&&k!=='gran'&&!(v&&typeof v==='object'&&!Array.isArray(v))).slice(0,10);
+    const hc={bold:true,color:'FFFFFF',fill:{color:'102B31'},fontSize:11};
+    const rows=[[{text:'Setting',options:hc},{text:'Value',options:hc}]].concat(ents.map(([k,v],ri)=>{const fill={color:ri%2?'F1F7F6':'FFFFFF'};return[{text:k,options:{bold:true,color:'087F75',fontSize:11,fill}},{text:(Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x):String(v)).slice(0,90),options:{fontSize:11,color:'1D2229',fill}}]}));
+    if(ents.length)sl.addTable(rows,{x:.6,y:3.3,w:12.13,colW:[2.4,9.73],rowH:.27,fontFace:'Arial',border:{type:'solid',color:'D9E2E1',pt:.5},valign:'middle',margin:[0,.1,0,.1]});
+    sl.addText('Asif Ahsaan · Lecturer, Machine Learning & AI',{x:.6,y:6.55,w:12,h:.4,fontSize:14,color:'0D9488',bold:true,fontFace:'Arial'});tick('title');}
+  if(o.concepts)for(const c of (steps.gloss||[])){const sl=pptx.addSlide({masterName:'VL'});sl.addText(plainTxt(c.title),{x:.4,y:.3,w:11.6,h:.7,fontSize:26,bold:true,color:'1E5873',fontFace:'Arial'});
     sl.addText('CONCEPT',{x:.4,y:.18,w:4,h:.25,fontSize:10,color:'B58B00',bold:true,fontFace:'Arial'});
     const im=await htmlToPng(`<div class="lcard" style="border:0"><p style="font-size:20px"><b>What it is:</b> ${rt(c.what)}</p><p style="font-size:20px;margin-top:14px"><b>Why we use it:</b> ${rt(c.why)}</p></div>`,1150,1.6);
     const f=fitBox(im,12.4,5.6);sl.addImage({data:im.data,x:.45,y:1.3,w:f.w,h:f.h});tick('concept');}
   const saved=S.i;
   for(const {s,i} of sel){go(i);const sl=pptx.addSlide({masterName:'VL'});
     sl.addText(`STEP ${i+1} OF ${steps.length} · ${(PH_NAMES[s.ph]||'').toUpperCase()}`,{x:.4,y:.18,w:8,h:.25,fontSize:10,color:'6b7280',bold:true,fontFace:'Arial'});
-    sl.addText(plainTxt(s.title),{x:.4,y:.42,w:12.5,h:.6,fontSize:22,bold:true,color:'1d2229',fontFace:'Arial'});
+    sl.addText(plainTxt(s.title),{x:.4,y:.42,w:11.6,h:.6,fontSize:22,bold:true,color:'1d2229',fontFace:'Arial'});
     sl.addText('Path: '+(s.path||''),{x:.4,y:.98,w:12.5,h:.25,fontSize:10,color:'6b7280',fontFace:'Arial'});
-    if(o.diagram){const sv=document.querySelector('#svg');if(sv){const d=await svgToPng(sv,1500);const f=fitBox(d,7.95,4.05);sl.addImage({data:d.data,x:.35,y:1.3,w:f.w,h:f.h});}}
-    const wk=await htmlToPng(`${s.ops&&s.ops.key&&s.ops.key.length?`<div class="opkey">${keyHTML(s.ops.key)}</div>`:''}<ul>${(s.what||[]).map(w=>`<li>${rt(w)}</li>`).join('')}</ul>`,o.diagram?500:1150,1.7);
-    const wf=o.diagram?fitBox(wk,4.55,4.05):fitBox(wk,12.4,1.5);sl.addImage({data:wk.data,x:o.diagram?8.45:.45,y:o.diagram?1.3:1.4,w:wf.w,h:wf.h});
-    const cb=await htmlToPng(`<div class="pres">${(s.res||[]).map(r=>K(r,true)).join('')}</div>`,1220,1.6),cf=fitBox(cb,12.5,o.diagram?1.8:3.7);
-    const tall=o.diagram&&cb.h/cb.w*12.5>2.3;
-    if(!tall)sl.addImage({data:cb.data,x:.4,y:o.diagram?5.35:3.3,w:cf.w,h:cf.h});else sl.addText('The calculation continues on the next slide →',{x:.4,y:5.5,w:12.5,h:.4,fontSize:14,italic:true,color:'0D9488',fontFace:'Arial'});
+    const cb=await htmlToPng(`<div class="pres">${(s.res||[]).map(r=>K(r,true)).join('')}</div>`,1220,1.6);
+    const tall=o.diagram&&cb.h/cb.w*12.5>2.3,cf=fitBox(cb,12.5,o.diagram?2.3:3.7),calcH=tall?.4:cf.h;
+    const top=o.diagram?1.3:1.4,availH=6.95-top-calcH-.2;
+    let dimg=null,df=null;
+    if(o.diagram){const sv=document.querySelector('#svg');if(sv){dimg=await svgToPng(sv,1500);df=fitBox(dimg,8.1,availH);}}
+    const wx=df?(.35+df.w+.3):.45,ww=df?Math.max(3.6,12.95-wx):12.4;
+    const wk=await htmlToPng(`${s.ops&&s.ops.key&&s.ops.key.length?`<div class="opkey">${keyHTML(s.ops.key)}</div>`:''}<ul>${(s.what||[]).map(w=>`<li>${rt(w)}</li>`).join('')}</ul>`,Math.round(ww*92),1.7);
+    const wf=fitBox(wk,ww,availH);
+    const rowH=Math.max(df?df.h:0,wf.h),shift=Math.max(0,Math.min(.7,(6.95-top-(rowH+.25+calcH))*.35)),ty=top+shift;
+    if(dimg)sl.addImage({data:dimg.data,x:.35,y:ty,w:df.w,h:df.h});
+    sl.addImage({data:wk.data,x:wx,y:ty,w:wf.w,h:wf.h});
+    const cy=ty+rowH+.25;
+    if(!tall)sl.addImage({data:cb.data,x:.4,y:cy,w:cf.w,h:cf.h});else sl.addText('The calculation continues on the next slide →',{x:.4,y:cy,w:12.5,h:.4,fontSize:14,italic:true,color:'0D9488',fontFace:'Arial'});
     sl.addNotes(`${plainTxt(s.title)}\n\n${(s.what||[]).map(plainTxt).join('\n')}\n\nTeaching note: ${plainTxt(s.say)}`);
-    if(tall){const s2=pptx.addSlide({masterName:'VL'});s2.addText(`${plainTxt(s.title)} (calculation)`,{x:.4,y:.3,w:12.5,h:.6,fontSize:20,bold:true,color:'1d2229',fontFace:'Arial'});const f2=fitBox(cb,12.5,6.0);s2.addImage({data:cb.data,x:.4,y:1.1,w:f2.w,h:f2.h});}
+    if(tall){const s2=pptx.addSlide({masterName:'VL'});s2.addText(`${plainTxt(s.title)} (calculation)`,{x:.4,y:.3,w:11.6,h:.6,fontSize:20,bold:true,color:'1d2229',fontFace:'Arial'});const f2=fitBox(cb,12.5,6.0);s2.addImage({data:cb.data,x:.4,y:1.1,w:f2.w,h:f2.h});}
     tick('step');}
   go(saved);if(_pf){_pf.remove();_pf=null;}return pptx;}
 /* ---------- PPTX preview: each slide is recorded while it is built, shown on screen, and saved only when the person presses Download ---------- */
@@ -520,12 +559,12 @@ function pvRecorder(){if(!window.PptxGenJS||PptxGenJS.prototype.__pv)return;cons
     wrap('addTable',a=>rec.els.push({t:'table',rows:JSON.parse(JSON.stringify(a[0])),o:cp(a[1])}));wrap('addNotes',a=>{rec.notes=String(a[0]||'')});return sl};
   PptxGenJS.prototype.__pv=1;}
 function pvSlideHTML(r,i){const W=13.333,H=7.5,pc=(v,t)=>(v/t*100).toFixed(3)+'%',pos=o=>`left:${pc(o.x||0,W)};top:${pc(o.y||0,H)};width:${pc(o.w||1,W)};height:${pc(o.h||.4,H)}`;
-  let h='<div class="pvs"><div class="pvband"></div>';
+  let h='<div class="pvs">'+(_pvBrand?`<img class="pvwm" alt="" src="${_pvBrand.wm}">`:'')+'<div class="pvband"></div>'+(_pvBrand?`<img class="pvlogo" alt="" src="${_pvBrand.logo}"><div class="pvname">AHSAAN LABS</div>`:'');
   r.els.forEach(e=>{const o=e.o;
     if(e.t==='img'&&o.data)h+=`<img alt="" src="${o.data}" style="${pos(o)}">`;
     else if(e.t==='text')h+=`<div class="pvt" style="${pos(o)};font-size:${((o.fontSize||18)/960*100).toFixed(3)}cqw;color:#${o.color||'222222'};font-weight:${o.bold?700:400};font-style:${o.italic?'italic':'normal'};text-align:${o.align||'left'}">${esc(String(e.text))}</div>`;
-    else if(e.t==='table'){const cw=o.colW||[],fs=(12/960*100).toFixed(3);h+=`<table class="pvtb" style="left:${pc(o.x||0,W)};top:${pc(o.y||0,H)};width:${pc(o.w||12,W)};font-size:${fs}cqw">`+e.rows.map(row=>'<tr>'+row.map((c,k)=>`<td style="width:${pc(cw[k]||1,o.w||12)};${c.options&&c.options.bold?'font-weight:700;':''}${c.options&&c.options.color?'color:#'+c.options.color:''}">${esc(String(c.text!=null?c.text:c))}</td>`).join('')+'</tr>').join('')+'</table>';}});
-  return h+`<div class="pvfoot">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div><div class="pvnum">${i+1}</div></div>`;}
+    else if(e.t==='table'){const cw=o.colW||[],fs=(12/960*100).toFixed(3);h+=`<table class="pvtb" style="left:${pc(o.x||0,W)};top:${pc(o.y||0,H)};width:${pc(o.w||12,W)};font-size:${fs}cqw">`+e.rows.map(row=>'<tr>'+row.map((c,k)=>`<td style="width:${pc(cw[k]||1,o.w||12)};${c.options&&c.options.bold?'font-weight:700;':''}${c.options&&c.options.color?'color:#'+c.options.color+';':''}${c.options&&c.options.fill?'background:#'+c.options.fill.color+';':''}">${esc(String(c.text!=null?c.text:c))}</td>`).join('')+'</tr>').join('')+'</table>';}});
+  return h+`<div class="pvfoot">${esc(COPY_LINE)}</div><div class="pvnum">${i+1}</div></div>`;}
 function showPptxPreview(slides,pptx,fileName,onClose){const old=document.getElementById('pxpv');if(old)old.remove();
   const v=document.createElement('div');v.id='pxpv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','PowerPoint preview');
   v.innerHTML=`<div class="pvbar"><b>Preview</b><span>${slides.length} slide${slides.length===1?'':'s'}. Check them, then press Download.</span><span style="flex:1"></span><button class="btn pri" id="pv-dl">⬇ Download PPTX</button><button class="btn" id="pv-bk">← Back to options</button></div><div class="pvlist">${slides.map((r,i)=>`<div class="pvwrap">${pvSlideHTML(r,i)}${r.notes?`<details class="pvnotes"><summary>Speaker notes</summary><div>${esc(r.notes)}</div></details>`:''}</div>`).join('')}<div class="pvhint">Preview is a close picture of the file. Fonts and spacing may differ slightly in PowerPoint. Titles and notes stay editable.</div></div>`;
@@ -536,6 +575,7 @@ function showPptxPreview(slides,pptx,fileName,onClose){const old=document.getEle
 function openPptx(){const old=document.getElementById('pptxroot');if(old)old.remove();
   const cnt=ph=>steps.filter(s=>ph.includes(s.ph)).length,g=(steps.gloss||[]).length;
   const root=document.createElement('div');root.id='pptxroot';root.innerHTML=`<div class="pxbox"><h3>Make a PowerPoint for class</h3><div class="pxnote">One slide per step: title, the diagram of that step, the explanation and the calculation. Formulas and diagrams become pictures, titles and notes stay editable text. The teaching note goes into the speaker notes.</div>
+    <div class="pxsel"><button class="btn" id="px-all" type="button">Select all</button><button class="btn" id="px-none" type="button">Clear all</button></div>
     <div class="pxopts"><label><input type="checkbox" id="px-t" checked> Title slide with the example</label><label><input type="checkbox" id="px-c" checked> Concept slides (${g})</label><label><input type="checkbox" id="px-s" checked> Setup (${cnt('S')})</label><label><input type="checkbox" id="px-f" checked> Forward pass steps (${cnt('F')})</label><label><input type="checkbox" id="px-b" checked> Backward pass steps (${cnt('B')})</label><label><input type="checkbox" id="px-u" checked> Update and check (${cnt('UC')})</label><label><input type="checkbox" id="px-d" checked> Diagram on every slide</label></div>
     <div class="pxcount" id="px-n"></div><div class="pxbar"><div id="px-p"></div></div><div class="pxmsg" id="px-m"></div>
     <div class="pxbtns"><button class="btn pri" id="px-go">Build preview</button><button class="btn" id="px-x">Close</button></div><div class="pxnote" style="margin-top:8px">You see every slide first. Nothing is saved until you press Download. Needs an internet connection the first time (it loads the PowerPoint library). Building takes about a second per slide.</div></div>`;
@@ -543,6 +583,7 @@ function openPptx(){const old=document.getElementById('pptxroot');if(old)old.rem
   const opts=()=>({title:q('#px-t').checked,concepts:q('#px-c').checked,setup:q('#px-s').checked,fwd:q('#px-f').checked,bwd:q('#px-b').checked,upd:q('#px-u').checked,diagram:q('#px-d').checked});
   const est=()=>{const o=opts(),n=(o.title?1:0)+(o.concepts?g:0)+(o.setup?cnt('S'):0)+(o.fwd?cnt('F'):0)+(o.bwd?cnt('B'):0)+(o.upd?cnt('UC'):0);q('#px-n').textContent=`About ${n} slides`;};
   root.querySelectorAll('input').forEach(i=>i.onchange=est);est();
+  const setAll=v=>{root.querySelectorAll('.pxopts input').forEach(i=>i.checked=v);est()};q('#px-all').onclick=()=>setAll(true);q('#px-none').onclick=()=>setAll(false);
   q('#px-x').onclick=()=>root.remove();
   q('#px-go').onclick=async()=>{const b=q('#px-go');b.disabled=true;q('#px-m').textContent='Loading the PowerPoint library…';q('#px-p').style.width='2%';
     try{await loadScript(PPTX_URL);pvRecorder();_pvRec=[];
