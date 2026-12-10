@@ -5,6 +5,7 @@
 - Admin Studio: new multi-page dashboard, logo loader and collapsible sidebar.
 - Individual student reports are now real PDF files made in the browser (`report-pdf.js`): Summary (one page) and Detailed (daily chart, full day-by-day history, suggested next steps, definitions, QR code to the public site). Every figure is calculated from the loaded Firebase records and cross-checked against the daily records. Text is selectable and searchable. Nothing is uploaded.
 - New logo asset `assets/logo-atom.svg`.
+- PowerPoint export now shows a preview of every slide first. The file is saved, and a teacher download is counted, only when Download is pressed in the preview. PDF export already worked this way.
 
 ## 9 December 2026
 

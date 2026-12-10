@@ -117,18 +117,43 @@ async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C
     if(tall){const s2=pptx.addSlide({masterName:'VL'});s2.addText(`${plainTxt(s.title)} (calculation)`,{x:.4,y:.3,w:12.5,h:.6,fontSize:20,bold:true,color:'1d2229',fontFace:'Arial'});const f2=fitBox(cb,12.5,6.0);s2.addImage({data:cb.data,x:.4,y:1.1,w:f2.w,h:f2.h});}
     tick('step');}
   go(saved);if(_pf){_pf.remove();_pf=null;}return pptx;}
+/* ---------- PPTX preview: each slide is recorded while it is built, shown on screen, and saved only when the person presses Download ---------- */
+let _pvRec=null;
+function pvRecorder(){if(!window.PptxGenJS||PptxGenJS.prototype.__pv)return;const orig=PptxGenJS.prototype.addSlide;
+  PptxGenJS.prototype.addSlide=function(){const sl=orig.apply(this,arguments),rec={els:[],notes:''};if(_pvRec)_pvRec.push(rec);
+    const wrap=(n,fn)=>{const o=sl[n];if(typeof o!=='function')return;sl[n]=function(){try{fn(arguments)}catch(e){}return o.apply(this,arguments)}};
+    const cp=o=>Object.assign({},o||{},o&&o.colW?{colW:o.colW.slice()}:{});/* the library rewrites options in place, so keep a copy */
+    wrap('addText',a=>rec.els.push({t:'text',text:a[0],o:cp(a[1])}));wrap('addImage',a=>rec.els.push({t:'img',o:cp(a[0])}));
+    wrap('addTable',a=>rec.els.push({t:'table',rows:JSON.parse(JSON.stringify(a[0])),o:cp(a[1])}));wrap('addNotes',a=>{rec.notes=String(a[0]||'')});return sl};
+  PptxGenJS.prototype.__pv=1;}
+function pvSlideHTML(r,i){const W=13.333,H=7.5,pc=(v,t)=>(v/t*100).toFixed(3)+'%',pos=o=>`left:${pc(o.x||0,W)};top:${pc(o.y||0,H)};width:${pc(o.w||1,W)};height:${pc(o.h||.4,H)}`;
+  let h='<div class="pvs"><div class="pvband"></div>';
+  r.els.forEach(e=>{const o=e.o;
+    if(e.t==='img'&&o.data)h+=`<img alt="" src="${o.data}" style="${pos(o)}">`;
+    else if(e.t==='text')h+=`<div class="pvt" style="${pos(o)};font-size:${((o.fontSize||18)/960*100).toFixed(3)}cqw;color:#${o.color||'222222'};font-weight:${o.bold?700:400};font-style:${o.italic?'italic':'normal'};text-align:${o.align||'left'}">${esc(String(e.text))}</div>`;
+    else if(e.t==='table'){const cw=o.colW||[],fs=(12/960*100).toFixed(3);h+=`<table class="pvtb" style="left:${pc(o.x||0,W)};top:${pc(o.y||0,H)};width:${pc(o.w||12,W)};font-size:${fs}cqw">`+e.rows.map(row=>'<tr>'+row.map((c,k)=>`<td style="width:${pc(cw[k]||1,o.w||12)};${c.options&&c.options.bold?'font-weight:700;':''}${c.options&&c.options.color?'color:#'+c.options.color:''}">${esc(String(c.text!=null?c.text:c))}</td>`).join('')+'</tr>').join('')+'</table>';}});
+  return h+`<div class="pvfoot">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div><div class="pvnum">${i+1}</div></div>`;}
+function showPptxPreview(slides,pptx,fileName,onClose){const old=document.getElementById('pxpv');if(old)old.remove();
+  const v=document.createElement('div');v.id='pxpv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','PowerPoint preview');
+  v.innerHTML=`<div class="pvbar"><b>Preview</b><span>${slides.length} slide${slides.length===1?'':'s'}. Check them, then press Download.</span><span style="flex:1"></span><button class="btn pri" id="pv-dl">⬇ Download PPTX</button><button class="btn" id="pv-bk">← Back to options</button></div><div class="pvlist">${slides.map((r,i)=>`<div class="pvwrap">${pvSlideHTML(r,i)}${r.notes?`<details class="pvnotes"><summary>Speaker notes</summary><div>${esc(r.notes)}</div></details>`:''}</div>`).join('')}<div class="pvhint">Preview is a close picture of the file. Fonts and spacing may differ slightly in PowerPoint. Titles and notes stay editable.</div></div>`;
+  document.body.appendChild(v);const close=()=>{v.remove();document.removeEventListener('keydown',kd);onClose&&onClose();},kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
+  v.querySelector('#pv-bk').onclick=close;
+  v.querySelector('#pv-dl').onclick=async()=>{const b=v.querySelector('#pv-dl');b.disabled=true;b.textContent='Saving…';try{await pptx.writeFile({fileName});b.textContent='✓ Downloaded';}catch(e){b.textContent='Failed: '+e.message;}setTimeout(()=>{b.disabled=false;b.textContent='⬇ Download PPTX'},2500);};
+  v.querySelector('#pv-dl').focus();}
 function openPptx(){const old=document.getElementById('pptxroot');if(old)old.remove();
   const cnt=ph=>steps.filter(s=>ph.includes(s.ph)).length,g=(steps.gloss||[]).length;
   const root=document.createElement('div');root.id='pptxroot';root.innerHTML=`<div class="pxbox"><h3>Make a PowerPoint for class</h3><div class="pxnote">One slide per step: title, the diagram of that step, the explanation and the calculation. Formulas and diagrams become pictures, titles and notes stay editable text. The teaching note goes into the speaker notes.</div>
     <div class="pxopts"><label><input type="checkbox" id="px-t" checked> Title slide with the example</label><label><input type="checkbox" id="px-c" checked> Concept slides (${g})</label><label><input type="checkbox" id="px-s" checked> Setup (${cnt('S')})</label><label><input type="checkbox" id="px-f" checked> Forward pass steps (${cnt('F')})</label><label><input type="checkbox" id="px-b" checked> Backward pass steps (${cnt('B')})</label><label><input type="checkbox" id="px-u" checked> Update and check (${cnt('UC')})</label><label><input type="checkbox" id="px-d" checked> Diagram on every slide</label></div>
     <div class="pxcount" id="px-n"></div><div class="pxbar"><div id="px-p"></div></div><div class="pxmsg" id="px-m"></div>
-    <div class="pxbtns"><button class="btn pri" id="px-go">⬇ Build and download PPTX</button><button class="btn" id="px-x">Close</button></div><div class="pxnote" style="margin-top:8px">Needs an internet connection the first time (it loads the PowerPoint library). Building takes about a second per slide.</div></div>`;
+    <div class="pxbtns"><button class="btn pri" id="px-go">Build preview</button><button class="btn" id="px-x">Close</button></div><div class="pxnote" style="margin-top:8px">You see every slide first. Nothing is saved until you press Download. Needs an internet connection the first time (it loads the PowerPoint library). Building takes about a second per slide.</div></div>`;
   document.body.appendChild(root);const q=s=>root.querySelector(s);
   const opts=()=>({title:q('#px-t').checked,concepts:q('#px-c').checked,setup:q('#px-s').checked,fwd:q('#px-f').checked,bwd:q('#px-b').checked,upd:q('#px-u').checked,diagram:q('#px-d').checked});
   const est=()=>{const o=opts(),n=(o.title?1:0)+(o.concepts?g:0)+(o.setup?cnt('S'):0)+(o.fwd?cnt('F'):0)+(o.bwd?cnt('B'):0)+(o.upd?cnt('UC'):0);q('#px-n').textContent=`About ${n} slides`;};
   root.querySelectorAll('input').forEach(i=>i.onchange=est);est();
   q('#px-x').onclick=()=>root.remove();
   q('#px-go').onclick=async()=>{const b=q('#px-go');b.disabled=true;q('#px-m').textContent='Loading the PowerPoint library…';q('#px-p').style.width='2%';
-    try{const pptx=await buildPptx(opts(),(d,t)=>{q('#px-p').style.width=Math.round(d/t*100)+'%';q('#px-m').textContent=`Slide ${d} of ${t}…`;});
-      q('#px-m').textContent='Saving…';await pptx.writeFile({fileName:document.title.split('·')[0].trim().replace(/[^A-Za-z0-9 _-]/g,'')+' - Ahsaan Labs.pptx'});q('#px-m').textContent='Done: the file was downloaded.';q('#px-p').style.width='100%';}
-    catch(e){q('#px-m').textContent='Sorry, it did not work: '+e.message+' (check your internet connection and try again).';}b.disabled=false;};}
+    try{await loadScript(PPTX_URL);pvRecorder();_pvRec=[];
+      const pptx=await buildPptx(opts(),(d,t)=>{q('#px-p').style.width=Math.round(d/t*100)+'%';q('#px-m').textContent=`Slide ${d} of ${t}…`;});
+      const rec=_pvRec;_pvRec=null;q('#px-m').textContent='Preview ready.';q('#px-p').style.width='100%';
+      showPptxPreview(rec,pptx,document.title.split('·')[0].trim().replace(/[^A-Za-z0-9 _-]/g,'')+' - Ahsaan Labs.pptx',()=>{q('#px-m').textContent='';q('#px-p').style.width='0';});}
+    catch(e){_pvRec=null;q('#px-m').textContent='Sorry, it did not work: '+e.message+' (check your internet connection and try again).';}b.disabled=false;};}

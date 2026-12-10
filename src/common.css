@@ -249,3 +249,18 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 /* Prev/Next bar sits above the diagram and stays on screen while the page scrolls */
 #p-step>.ctrl{position:sticky;top:6px;z-index:20;margin:0 0 10px;padding:8px 10px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.08)}
 @media(max-width:600px){#p-step>.ctrl{gap:6px;padding:5px 6px;top:4px}#p-step>.ctrl .btn{padding:6px 9px;font-size:13px;white-space:nowrap}#p-step>.ctrl input[type=range]{min-width:40px}#p-step>.ctrl .cnt{white-space:nowrap;font-size:12px}}
+#pxpv{position:fixed;inset:0;z-index:2147483000;background:rgba(12,18,22,.92);display:flex;flex-direction:column;font-family:"IBM Plex Sans",Arial,sans-serif}
+#pxpv .pvbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid #ddd;font-size:14px;color:#1d2229}
+#pxpv .pvlist{flex:1;overflow:auto;padding:18px 0 40px}
+#pxpv .pvwrap{width:min(960px,94vw);margin:0 auto 22px}
+#pxpv .pvs{position:relative;container-type:inline-size;aspect-ratio:16/9;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.45);overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 540px}
+#pxpv .pvs>*{position:absolute;box-sizing:border-box}
+#pxpv .pvband{left:0;top:0;width:100%;height:1.6%;background:#0D9488}
+#pxpv .pvt{font-family:Arial,Helvetica,sans-serif;line-height:1.15;overflow:hidden;white-space:pre-wrap}
+#pxpv .pvs img{object-fit:contain;object-position:left top}
+#pxpv .pvtb{border-collapse:collapse;font-family:Arial,Helvetica,sans-serif}
+#pxpv .pvtb td{border:1px solid #E5E7EB;padding:.3% .8%;vertical-align:top}
+#pxpv .pvfoot{left:2.6%;top:94.9%;font-size:.94cqw;color:#888;font-family:Arial,Helvetica,sans-serif}
+#pxpv .pvnum{right:2.4%;top:94.9%;font-size:.94cqw;color:#888;font-family:Arial,Helvetica,sans-serif}
+#pxpv .pvnotes{margin-top:6px;color:#cfd8dc;font-size:13px}#pxpv .pvnotes div{white-space:pre-wrap;margin-top:4px;line-height:1.5}
+#pxpv .pvhint{width:min(960px,94vw);margin:0 auto;color:#9fb0b8;font-size:12.5px}

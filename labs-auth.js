@@ -231,16 +231,16 @@
 
   /* ---------- downloads: teachers only, limited; usage logging ---------- */
   var ran = false, bypass = false, busy = false;
-  function logDl(btn) { api.log('download', (btn.id === 'po-dl' ? 'pdf:' : 'pptx:') + LAB); }
+  function logDl(btn) { api.log('download', (btn.id === 'po-dl' ? 'pdf:' : 'pptx:') + LAB); } /* #pv-dl = Download in the PPTX preview; #px-go only builds the preview */
   function refreshQuota() { if (state.ok && state.user.role === 'teacher') backend.quota.status().then(function (q) { state.quota = q; render(); }).catch(function () { }); }
   document.addEventListener('click', function (e) {
     if (bypass) return;
-    var t = e.target, btn = inside(t, '#po-dl') || inside(t, '#px-go') || inside(t, '#pdfbtn') || inside(t, '#pptxbtn');
+    var t = e.target, btn = inside(t, '#po-dl') || inside(t, '#px-go') || inside(t, '#pv-dl') || inside(t, '#pdfbtn') || inside(t, '#pptxbtn');
     if (!btn) {
       if (IS_LAB && !ran && !inside(t, '#authroot') && !inside(t, '.topnav') && !inside(t, '#authbar') && (state.ok || state.ready)) { ran = true; api.log('run', state.ok ? '' : 'guest'); }
       return;
     }
-    var role = state.user && state.user.role, isDl = btn.id === 'po-dl' || btn.id === 'px-go';
+    var role = state.user && state.user.role, isDl = btn.id === 'po-dl' || btn.id === 'pv-dl';
     if (!state.ok || (role !== 'teacher' && role !== 'admin')) { e.preventDefault(); e.stopImmediatePropagation(); if (root.isConnected) showMsg('<h3>Downloads are for teachers</h3><p style="margin:4px 0">PDF and PowerPoint downloads are available to teachers (@' + CFG.domains.teacher + ').</p>'); return; }
     if (role === 'admin') { if (isDl) logDl(btn); return; }
     e.preventDefault(); e.stopImmediatePropagation();
