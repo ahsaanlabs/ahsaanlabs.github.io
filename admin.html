@@ -510,7 +510,7 @@ async function setVoice(id,act){
 function reportHTML(u){
   const a=cur(),o=a.per.get(u.id)||blankU(),r=period(),days={};
   const d=k=>days[k]||(days[k]={secs:0,runs:0,downloads:0,labs:new Set()});
-  S.D.events.forEach(e=>{if(e.uid!==u.id)return;const t=toDate(e.ts);if(!okDate(t))return;const k=dayKey(t);if(r.start&&k<r.start)return;if(S.F.lab!=='all'&&e.lab!==S.F.lab)return;const x=d(k);if(NAMES[e.lab])x.labs.add(NAMES[e.lab]);if(e.type==='run')x.runs++;if(e.type==='download')x.downloads++});
+  S.D.events.forEach(e=>{if(e.uid!==u.id)return;const t=toDate(e.ts);if(!okDate(t))return;const k=dayKey(t);if(r.start&&k<r.start)return;if(S.F.lab!=='all'&&e.lab!==S.F.lab)return;const x=d(k);x.labs.add(NAMES[e.lab]||(e.lab?String(e.lab).slice(0,40):'Other (no lab recorded)'));if(e.type==='run')x.runs++;if(e.type==='download')x.downloads++});
   (S.D.usage||[]).forEach(q=>{if(q.uid!==u.id||(r.start&&q.day<r.start)||(S.F.lab!=='all'&&q.lab!==S.F.lab))return;if(!(q.secs>0&&q.secs<=86400))return;const x=d(q.day);x.secs+=q.secs;if(NAMES[q.lab])x.labs.add(NAMES[q.lab])});
   const ur=usageReadable(),cell=(t,v)=>`<div class="card kpi" style="padding:12px"><div class="label"><span>${t}</span></div><div class="value" style="font-size:21px">${v}</div></div>`;
   const per=r.p?(r.p===1?'Today':'Last '+r.p+' days'):'All time';
@@ -541,7 +541,7 @@ function reportData(u){
   (D.usage||[]).forEach(q=>{
     if(q.uid!==u.id||!usageOK(q,today))return;
     if(r.start&&q.day<r.start)return;if(r.end&&q.day>r.end)return;
-    const x=d(q.day);x.secs+=q.secs;if(NAMES[q.lab])x.labs.add(NAMES[q.lab]);
+    const x=d(q.day);x.secs+=q.secs;x.labs.add(NAMES[q.lab]||(q.lab?String(q.lab).slice(0,40):'Other (no lab recorded)'));
   });
   const ur=usageReadable(),m=D.meta.status,first=toDate(u.firstLogin),last=toDate(u.lastLogin);
   const secKnown=Object.keys(S.SEC).length>0;
@@ -552,7 +552,7 @@ function reportData(u){
     period:{label:r.p?(r.p===1?'Today':'Last '+r.p+' days'):'All time',start:r.start,end:r.end,today,allTime:!r.p,dayCount:r.p||0,
       range:r.p?(r.p===1?'':dayLabel(r.start)+' to '+dayLabel(r.end)):''},
     usageReadable:ur,
-    labs:LABS.map(l=>{const x=o.labs[l]||{secs:0,runs:0,visits:0,downloads:0};return{id:l,name:NAMES[l],secs:x.secs,runs:x.runs,visits:x.visits,downloads:x.downloads}}),
+    labs:[...new Set([...LABS,...Object.keys(o.labs)])].map(l=>{const x=o.labs[l]||{secs:0,runs:0,visits:0,downloads:0};return{id:l,name:NAMES[l]||(l&&l!=='undefined'?String(l).slice(0,40):'Other (no lab recorded)'),secs:x.secs,runs:x.runs,visits:x.visits,downloads:x.downloads}}),
     totals:{secs:o.secs,runs:o.runs,visits:o.visits,downloads:o.downloads,activeDays:o.days.size},
     daily:[...days.values()].map(x=>Object.assign({},x,{labs:[...x.labs]})),
     coverage:{eventsFrom:D.meta.eventsFrom||null,usageCapped:!!(m.usage&&m.usage.capped)},
