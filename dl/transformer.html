@@ -290,7 +290,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .pxsel{display:flex;gap:8px;margin:10px 0 0}.pxsel .btn{padding:3px 12px;font-size:12.5px}
 #pxpv .pvwm{left:29.2%;top:15.3%;width:41.2%;height:auto;opacity:1;object-fit:contain}
 #pxpv .pvlogo{left:94.1%;top:2.1%;width:3.7%;height:auto}
-#pxpv .pvname{right:7.4%;top:2.9%;font-size:.94cqw;font-weight:700;letter-spacing:.3em;color:#102B31;font-family:Arial,Helvetica,sans-serif}
+#pxpv .pvname{right:7.4%;top:5.4%;transform:translateY(-50%);line-height:1;font-size:.94cqw;font-weight:700;letter-spacing:.3em;color:#102B31;font-family:Arial,Helvetica,sans-serif}
 
 /* PDF cover page and notice */
 #pdfpage .phead[hidden]{display:none}
@@ -624,7 +624,7 @@ const fitBox=(img,bw,bh)=>{const r=Math.min(bw/img.w,bh/img.h);return{w:img.w*r,
 async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C_URL);
   const pptx=new PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.title=document.title;pptx.author='Asif Ahsaan';
   const BR=_pvBrand=await brandImages();
-  pptx.defineSlideMaster({title:'VL',background:{color:'FFFFFF'},objects:[{image:{x:3.9,y:1.15,w:5.5,h:5.5,data:BR.wm}},{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:'0D9488'}}},{image:{x:12.55,y:.17,w:.5,h:.5,data:BR.logo}},{text:{text:'AHSAAN LABS',options:{x:10.2,y:.2,w:2.25,h:.26,fontSize:9,bold:true,color:'102B31',fontFace:'Arial',align:'right',charSpacing:3}}},{rect:{x:.35,y:7.07,w:12.63,h:.01,fill:{color:'D9E2E1'}}},{text:{text:COPY_LINE,options:{x:0.35,y:7.12,w:10,h:0.28,fontSize:9,color:'888888',fontFace:'Arial'}}}],slideNumber:{x:12.5,y:7.12,fontSize:9,color:'888888',fontFace:'Arial'}});
+  pptx.defineSlideMaster({title:'VL',background:{color:'FFFFFF'},objects:[{image:{x:3.9,y:1.15,w:5.5,h:5.5,data:BR.wm}},{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:'0D9488'}}},{image:{x:12.55,y:.17,w:.5,h:.5,data:BR.logo}},{text:{text:'AHSAAN LABS',options:{x:10.2,y:.17,w:2.25,h:.5,valign:'middle',fontSize:9,bold:true,color:'102B31',fontFace:'Arial',align:'right',charSpacing:3}}},{rect:{x:.35,y:7.07,w:12.63,h:.01,fill:{color:'D9E2E1'}}},{text:{text:COPY_LINE,options:{x:0.35,y:7.12,w:10,h:0.28,fontSize:9,color:'888888',fontFace:'Arial'}}}],slideNumber:{x:12.5,y:7.12,fontSize:9,color:'888888',fontFace:'Arial'}});
   const sel=steps.map((s,i)=>({s,i})).filter(({s})=>(s.ph==='S'&&o.setup)||(s.ph==='F'&&o.fwd)||(s.ph==='B'&&o.bwd)||((s.ph==='U'||s.ph==='C')&&o.upd));
   const total=sel.length+(o.concepts?(steps.gloss||[]).length:0)+(o.title?1:0)+1;let done=0;const tick=m=>{done++;prog&&prog(done,total,m);};
   if(o.title){const sl=pptx.addSlide({masterName:'VL'});

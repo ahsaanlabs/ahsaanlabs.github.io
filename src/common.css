@@ -279,7 +279,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .pxsel{display:flex;gap:8px;margin:10px 0 0}.pxsel .btn{padding:3px 12px;font-size:12.5px}
 #pxpv .pvwm{left:29.2%;top:15.3%;width:41.2%;height:auto;opacity:1;object-fit:contain}
 #pxpv .pvlogo{left:94.1%;top:2.1%;width:3.7%;height:auto}
-#pxpv .pvname{right:7.4%;top:2.9%;font-size:.94cqw;font-weight:700;letter-spacing:.3em;color:#102B31;font-family:Arial,Helvetica,sans-serif}
+#pxpv .pvname{right:7.4%;top:5.4%;transform:translateY(-50%);line-height:1;font-size:.94cqw;font-weight:700;letter-spacing:.3em;color:#102B31;font-family:Arial,Helvetica,sans-serif}
 
 /* PDF cover page and notice */
 #pdfpage .phead[hidden]{display:none}
