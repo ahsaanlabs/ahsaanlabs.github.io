@@ -113,19 +113,61 @@ function secBox(){
     var listed=Object.keys(SEC).filter(function(k){return SEC[k]===s}).length,inn=students.filter(function(u){return secOf(u)===s}).length;
     return'<tr><td><b>Section '+esc(s)+'</b></td><td class="num">'+listed+'</td><td class="num">'+inn+'</td><td><span class="bar" style="width:'+Math.round(inn/Math.max(listed,1)*100)+'%"></span> <span class="note">'+Math.round(inn/Math.max(listed,1)*100)+'%</span></td></tr>'}).join('');
   var other=students.filter(function(u){return secOf(u)==='none'}).length,nor=students.filter(function(u){return secOf(u)==='noroll'}).length;
-  return'<div class="box"><h2>Class sections <span class="note">worked out from the roll number in each student email</span><span class="sp"></span><label class="btn s" style="cursor:pointer">'+(L.length?'Replace sections list':'Import sections list')+'<input type="file" id="sec-file" accept=".csv,text/csv" hidden></label></h2>'+
-  (L.length?'<table><tr><th>Section</th><th class="num">Students on the list</th><th class="num">Signed in so far</th><th>Joined</th></tr>'+rows+'</table><p class="note">Other students signed in: '+other+' not on any list'+(nor?', '+nor+' without an 8-digit roll number in the email':'')+'. Use the Section filter below to see one section at a time.</p>':'<p class="note">No sections yet. Import a CSV file with two columns, <code>roll,section</code>, one student per line. Names are not needed. It is stored in the private Firestore collection <code>config</code>, which only the admin can read.</p>')+'<p class="note" id="sec-msg"></p></div>'}
-async function importSections(file){
-  var msg=$('#sec-msg');
+  return'<div class="box"><h2>Class sections <span class="note">worked out from the roll number in each student email</span><span class="sp"></span><label class="btn s" style="cursor:pointer">'+(L.length?'Replace sections (files)':'Import sections (files)')+'<input type="file" id="sec-file" accept=".csv,.xlsx" multiple hidden></label></h2>'+
+  (L.length?'<table><tr><th>Section</th><th class="num">Students on the list</th><th class="num">Signed in so far</th><th>Joined</th></tr>'+rows+'</table><p class="note">Other students signed in: '+other+' not on any list'+(nor?', '+nor+' without an 8-digit roll number in the email':'')+'. Use the Section filter below to see one section at a time.</p>':'<p class="note">No sections yet. Choose one or more files together: Excel files named by section (for example <code>Section A.xlsx</code>, the roll numbers are read from the first two columns), or a CSV with lines like <code>roll,section</code>. Files are read in your browser and only roll numbers and sections are saved; names are never stored. It is stored in the private Firestore collection <code>config</code>, which only the admin can read.</p>')+'<p class="note" id="sec-msg"></p></div>'}
+function secFromName(n){var b=String(n||'').replace(/\.[A-Za-z0-9]+$/,'');var m=b.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9])\s*$/);return m?m[1].toUpperCase():''}
+async function inflateRaw(u8){var s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
+/* minimal .xlsx reader: an xlsx file is a zip; only the shared strings and the sheets are read, in the browser, nothing is uploaded */
+async function unzip(buf){
+  var dv=new DataView(buf),u8=new Uint8Array(buf),eo=-1,dec=new TextDecoder(),files={};
+  for(var i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break}}
+  if(eo<0)throw new Error('not a valid xlsx file');
+  var n=dv.getUint16(eo+10,true),p=dv.getUint32(eo+16,true);
+  for(var k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    var method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(u8.subarray(p+46,p+46+nl));
+    p+=46+nl+el+cl;
+    if(!/^xl\/(sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(name))continue;
+    var ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csize);
+    files[name]=dec.decode(method===8?await inflateRaw(raw):raw);
+  }
+  return files}
+async function rollsFromXlsx(file){
+  var f=await unzip(await file.arrayBuffer()),dp=new DOMParser(),ss=[],out={};
+  if(f['xl/sharedStrings.xml'])[].forEach.call(dp.parseFromString(f['xl/sharedStrings.xml'],'text/xml').getElementsByTagName('si'),function(si){ss.push([].map.call(si.getElementsByTagName('t'),function(t){return t.textContent}).join(''))});
+  Object.keys(f).forEach(function(nm){if(nm.indexOf('worksheets')<0)return;
+    [].forEach.call(dp.parseFromString(f[nm],'text/xml').getElementsByTagName('c'),function(c){
+      if(!/^[AB][0-9]+$/.test(c.getAttribute('r')||''))return;
+      var v=c.getElementsByTagName('v')[0];if(!v)return;
+      var s=String(c.getAttribute('t')==='s'?ss[+v.textContent]:v.textContent).trim();
+      if(/^\d{8}$/.test(s))out[s]=1})});
+  return Object.keys(out)}
+async function rollsFromCsv(file){
+  var out=[];(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n|\r/).forEach(function(l){
+    l=l.replace(/["']/g,'').trim();var m=l.match(/^(?:[^0-9]*)(\d{8})(?:\s*[,;\t]\s*([A-Za-z0-9]{1,8}))?\s*(?:[,;\t].*)?$/);
+    if(m)out.push([m[1],m[2]?m[2].toUpperCase():''])});
+  return out}
+async function importSections(list){
+  var msg=$('#sec-msg'),files=[].slice.call(list);
   try{
-    if(file.size>300000)throw new Error('File is too large (limit 300 KB).');
-    if(/\.xlsx?$/i.test(file.name))throw new Error('This is an Excel file. Please use the CSV file (roll,section), or save as CSV first.');
-    var txt=(await file.text()).replace(/^\uFEFF/,''),lines=txt.split(/\r?\n|\r/),map={},bad=0,seen=0;
-    lines.forEach(function(l){l=l.replace(/["']/g,'').trim();if(!l)return;seen++;var m=l.match(/^(?:[^0-9]*)(\d{8})\s*[,;\t]\s*([A-Za-z0-9]{1,8})\s*$/);if(m)map[m[1]]=m[2].toUpperCase();else if(/\d{8}/.test(l))bad++});
-    var n=Object.keys(map).length;if(!n)throw new Error('No valid lines found in '+seen+' lines of "'+file.name+'". Each line must look like 70100001,A (roll number, comma, section).');
-    if(n>2000)throw new Error('Too many lines (limit 2000).');
-    if(!confirm('Save '+n+' students in '+Object.keys(map).map(function(k){return map[k]}).filter(function(v,i,a){return a.indexOf(v)===i}).length+' sections'+(bad?' ('+bad+' invalid lines skipped)':'')+'? This replaces the current list.'))return;
-    if(!A.test){var f=await A.firebase();await f.fs.setDoc(f.fs.doc(f.db,'config','sections'),{map:map,updated:f.fs.serverTimestamp()})}
+    if(!files.length)return;
+    if(files.length>10)throw new Error('Please choose at most 10 files.');
+    var map={},conf=0,miss=0,notes=[];
+    for(var i=0;i<files.length;i++){
+      var f=files[i],rows,ns=secFromName(f.name);
+      if(f.size>5000000)throw new Error(f.name+' is too large (limit 5 MB).');
+      if(/\.xlsx$/i.test(f.name))rows=(await rollsFromXlsx(f)).map(function(r){return[r,'']});
+      else if(/\.(csv|txt)$/i.test(f.name))rows=await rollsFromCsv(f);
+      else throw new Error(f.name+': please choose .xlsx or .csv files.');
+      var named=rows.some(function(x){return!x[1]});
+      rows.forEach(function(x){var s=x[1]||ns;if(!s){miss++;return}if(map[x[0]]&&map[x[0]]!==s){conf++;return}map[x[0]]=s});
+      notes.push(f.name+': '+rows.length+' roll numbers'+(named?(ns?' → Section '+ns:' → no section found in the file name'):''));
+    }
+    var n=Object.keys(map).length;if(!n)throw new Error('No roll numbers with a section were found. Name each file like "Section A.xlsx", or use CSV lines like 70100001,A.');
+    if(n>2000)throw new Error('Too many students (limit 2000).');
+    var secs=Object.keys(map).map(function(k){return map[k]}).filter(function(v,j,a){return a.indexOf(v)===j}).sort();
+    if(!confirm('Save '+n+' students in '+secs.length+' sections ('+secs.join(', ')+')?\n\n'+notes.join('\n')+(conf?'\n\n'+conf+' roll numbers were in two different sections and were skipped.':'')+(miss?'\n'+miss+' lines had no section and were skipped.':'')+'\n\nThis replaces the current list.'))return;
+    if(!A.test){var fb=await A.firebase();await fb.fs.setDoc(fb.fs.doc(fb.db,'config','sections'),{map:map,updated:fb.fs.serverTimestamp()})}
     SEC=map;D.sec=map;render();
   }catch(e){if(msg)msg.textContent='Could not import: '+(e&&e.message||e);else alert('Could not import: '+(e&&e.message||e))}
 }
@@ -176,7 +218,7 @@ function render(){
   $('#f-role').onchange=function(){F.role=this.value;render()};
   $('#f-org').onchange=function(){F.org=this.value;render()};
   $('#f-sec').onchange=function(){F.sec=this.value;render()};
-  $('#sec-file').onchange=function(){if(this.files[0])importSections(this.files[0])};
+  $('#sec-file').onchange=function(){var fl=[].slice.call(this.files);this.value='';if(fl.length)importSections(fl)};
   $('#f-sort').onchange=function(){F.sort=this.value;render()};
   $('#f-q').oninput=function(){F.q=this.value;var p=this.selectionStart;render();var n=$('#f-q');n.focus();n.setSelectionRange(p,p)};
   [].forEach.call(document.querySelectorAll('tr.u'),function(tr){tr.onclick=function(){openUser(tr.dataset.id)};tr.onkeydown=function(e){if(e.key==='Enter')openUser(tr.dataset.id)}});
