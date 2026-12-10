@@ -117,7 +117,7 @@ const PAGES=[
 const FILTERED=new Set(['overview','users','labs','sections']);
 const DEFAULT_F={days:30,role:'all',org:'all',sec:'all',lab:'all',q:'',sort:'time'};
 const COLS=[['role','Role',1],['org','Institution',1],['sec','Section',1],['time','Time',1],['runs','Runs',1],['visits','Visits',0],['days','Active days',1],['labs','Labs',0],['downloads','Downloads',0],['logins','Sign-ins',0],['last','Last seen',1]];
-const S={page:'overview',F:Object.assign({},DEFAULT_F),cols:{},pg:{users:0,subs:0},D:null,SEC:{},state:'idle',err:'',loadedAt:null,memo:{}};
+const S={page:'overview',F:Object.assign({},DEFAULT_F),cols:{},pg:{users:0,subs:0},D:null,SEC:{},state:'idle',err:'',loadedAt:null,memo:{},scope:'auto'};
 /* ---------- small helpers ---------- */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toDate=d=>d?(d.toDate?d.toDate():new Date(d)):null;
@@ -312,8 +312,14 @@ function adoptionTable(st){
   return`<div class="tablewrap"><table><thead><tr><th scope="col">Section</th><th scope="col" class="num">On the list</th><th scope="col" class="num">Joined</th><th scope="col" class="num">Active</th><th scope="col">Joined %</th></tr></thead><tbody>${st.list.map(x=>`<tr><td><b>Section ${esc(x.sec)}</b></td><td class="num">${x.roster}</td><td class="num">${x.joined}</td><td class="num">${x.active}</td><td><span class="bar" style="width:${Math.round(x.joined/Math.max(1,x.roster)*60)}px"></span>${pct(x.joined,x.roster)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">All shown</th><th class="num">${t.roster}</th><th class="num">${t.joined}</th><th class="num">${t.active}</th><th>${pct(t.joined,t.roster)}</th></tr></tfoot></table></div>
   <p class="note">Joined = list roll numbers with at least one registered account (fixed list, not affected by filters). Active = joined and active in the selected period.${t.dup?` ${t.dup} roll numbers have more than one account.`:''}</p>`;
 }
+/* "Active" = any lab activity in the period, or a sign-in in the period. Last seen = newest of last activity (all time) and last sign-in. */
+const scopeActive=()=>S.scope==='auto'?!!period().p:S.scope==='active';
 function userRows(){
-  const C=cohortUsers(),a=cur(),rows=C.map(u=>{const o=a.per.get(u.id)||blankU();return{u,o,days:o.days.size,last:o.last||toDate(u.lastLogin)}});
+  const C=cohortUsers(),a=cur(),r=period(),all=aggregate('','','all'),labOn=S.F.lab!=='all';
+  const signedIn=u=>{const lt=toDate(u.lastLogin);if(!okDate(lt))return false;const k=dayKey(lt);return(!r.start||k>=r.start)&&(!r.end||k<=r.end)};
+  let rows=C.map(u=>{const o=a.per.get(u.id)||blankU(),la=(all.per.get(u.id)||{}).last,ll=toDate(u.lastLogin),last=[la,okDate(ll)?ll:null].filter(Boolean).sort((x,y)=>y-x)[0]||null;
+    const si=!labOn&&signedIn(u);return{u,o,days:o.days.size,last,si,act:a.per.has(u.id)||si}});
+  if(scopeActive())rows=rows.filter(x=>x.act);
   const by={time:r=>r.o.secs,runs:r=>r.o.runs,visits:r=>r.o.visits,days:r=>r.days,last:r=>r.last?+r.last:0}[S.F.sort];
   rows.sort(S.F.sort==='name'?(p,q)=>String(p.u.name).localeCompare(String(q.u.name)):(p,q)=>by(q)-by(p)||q.o.runs-p.o.runs||String(p.u.name).localeCompare(String(q.u.name)));
   return rows;
@@ -325,7 +331,7 @@ function userTable(rows,start,opts){
   const th=[['role','Role'],['org','From'],['sec','Section'],['time','Time',1],['runs','Runs',1],['visits','Visits',1],['days','Days',1],['labs','Labs'],['downloads','Downloads',1],['logins','Sign-ins',1],['last','Last seen']].filter(c=>cols[c[0]]);
   const cell={role:r=>`<span class="pill mut">${esc(r.u.role)}</span>`,org:r=>org(r.u.email),sec:r=>secCell(r.u),time:r=>ur?dur(r.o.secs):'n/a',runs:r=>r.o.runs,visits:r=>r.o.visits,days:r=>r.days,labs:r=>esc(labList(r.o)),downloads:r=>r.o.downloads,logins:r=>Number(r.u.loginCount)||0,last:r=>fmtDT(r.last)};
   if(!rows.length)return'<div class="empty"><b>No users match</b>Change or reset the filters.</div>';
-  return`<div class="tablewrap"><table><thead><tr><th scope="col" class="num">#</th><th scope="col">User</th>${th.map(c=>`<th scope="col"${c[2]?' class="num"':''}>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="u" tabindex="0" data-user="${esc(r.u.id)}"><td class="num">${start+i+1}</td><td><b>${esc(r.u.name)}</b><br><span class="note">${esc(r.u.email)}</span></td>${th.map(c=>`<td${c[2]?' class="num"':''}>${cell[c[0]](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return`<div class="tablewrap"><table><thead><tr><th scope="col" class="num">#</th><th scope="col">User</th>${th.map(c=>`<th scope="col"${c[2]?' class="num"':''}>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="u" tabindex="0" data-user="${esc(r.u.id)}"><td class="num">${start+i+1}</td><td><b>${esc(r.u.name)}</b>${r.si?' <span class="pill">signed in</span>':''}<br><span class="note">${esc(r.u.email)}</span></td>${th.map(c=>`<td${c[2]?' class="num"':''}>${cell[c[0]](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function pager(id,n,page,size){
   const pages=Math.max(1,Math.ceil(n/size));
@@ -356,7 +362,7 @@ function pageOverview(){
 }
 function pageUsers(){
   const rows=userRows(),pages=Math.max(1,Math.ceil(rows.length/PAGE));if(S.pg.users>=pages)S.pg.users=pages-1;const start=S.pg.users*PAGE;
-  return`<div class="card"><div class="spread"><div><h2>User directory</h2><p>${num(rows.length)} registered accounts match · click a person for their report</p></div><div class="row"><label class="note">Rank by <select id="sort" aria-label="Rank users by">${[['time','Time'],['runs','Runs'],['visits','Visits'],['days','Active days'],['last','Last seen'],['name','Name']].map(o=>`<option value="${o[0]}"${S.F.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+  return`<div class="card"><div class="spread"><div><h2>User directory</h2><p>${scopeActive()?`${num(rows.length)} of ${num(cohortUsers().length)} accounts were active ${period().p===1?'today':period().p?'in the last '+period().p+' days':'in this period'} (lab activity or sign-in)`:`${num(rows.length)} registered accounts match`} · click a person for their report</p></div><div class="row"><label class="note">Show <select id="scope" aria-label="Which accounts to list"><option value="active"${scopeActive()?' selected':''}>Active in this period</option><option value="all"${scopeActive()?'':' selected'}>All accounts</option></select></label><label class="note">Rank by <select id="sort" aria-label="Rank users by">${[['time','Time'],['runs','Runs'],['visits','Visits'],['days','Active days'],['last','Last seen'],['name','Name']].map(o=>`<option value="${o[0]}"${S.F.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
   <details class="cols"><summary>Columns ▾</summary><div class="menu">${COLS.map(c=>`<label><input type="checkbox" data-col="${c[0]}" ${S.cols[c[0]]?'checked':''}> ${c[1]}</label>`).join('')}</div></details></div></div>
   ${userTable(rows.slice(start,start+PAGE),start)}${pager('users',rows.length,S.pg.users,PAGE)}</div>`;
 }
@@ -442,6 +448,7 @@ function renderAll(){
 }
 function bindContent(){
   const c=$('#content');
+  const scope=$('#scope');if(scope)scope.onchange=()=>{S.scope=scope.value==='all'?'all':'active';S.pg.users=0;renderContent()};
   const sort=$('#sort');if(sort)sort.onchange=()=>{S.F.sort=SAFE.sort(sort.value);S.pg.users=0;savePrefs();renderContent()};
   $$('[data-col]').forEach(i=>i.onchange=()=>{S.cols[i.dataset.col]=i.checked;savePrefs();const d=$('details.cols');const open=d&&d.open;renderContent();const n=$('details.cols');if(n&&open)n.open=true});
   const f=$('#secfile');if(f){f.onchange=()=>{const fl=[...f.files];f.value='';if(fl.length)importSections(fl)};$('#impbtn').onclick=()=>f.click()}
@@ -471,7 +478,7 @@ $('#menu').onclick=()=>{if(innerWidth<=760)$('#sidebar').classList.toggle('open'
 addEventListener('resize',syncMenu);try{if(localStorage.getItem('al_admin_side')==='0')document.body.classList.add('collapsed')}catch(e){}syncMenu();
 $('#theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('al_admin_theme',document.body.classList.contains('dark')?'dark':'light')}catch(e){}};
 $('#refresh').onclick=()=>{if(S.state!=='loading')load()};
-$('#reset').onclick=()=>{S.F=Object.assign({},DEFAULT_F);S.pg.users=0;savePrefs();renderAll();toast('Filters reset')};
+$('#reset').onclick=()=>{S.scope='auto';S.F=Object.assign({},DEFAULT_F);S.pg.users=0;savePrefs();renderAll();toast('Filters reset')};
 $('#export').onclick=()=>exportCSV();
 $('#out').onclick=()=>A.signOut();
 /* ---------- CSV export (current scope) ---------- */
