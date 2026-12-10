@@ -56,6 +56,7 @@ th.num,td.num{text-align:right}tbody tr:hover{background:var(--soft)}tr.u{cursor
 .chart{width:100%;height:auto;display:block}details.alt{margin-top:8px;font-size:12.5px}details.alt summary{cursor:pointer;color:var(--accent);font-weight:600}
 .empty{text-align:center;padding:38px 16px;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
 .center{max-width:460px;margin:80px auto;text-align:center}
+.loader{display:grid;place-items:center;gap:6px;padding:70px 16px;text-align:center}.loader svg{width:120px;height:120px}.loader .orb{transform-origin:32px 34px;animation:spin 6s linear infinite}.loader .pc{font-size:30px;font-weight:750;letter-spacing:-1px;font-variant-numeric:tabular-nums}.loader .bar2{width:min(280px,80%);height:6px;border-radius:6px;background:var(--line);overflow:hidden}.loader .bar2 i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}@keyframes spin{to{transform:rotate(360deg)}}
 .skel{background:linear-gradient(90deg,var(--line),var(--soft),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:12px}@keyframes sh{to{background-position:-200% 0}}
 .drawer{position:fixed;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--panel);z-index:40;padding:22px;overflow:auto;box-shadow:-10px 0 50px rgba(0,0,0,.25);animation:slide .22s ease}
 .overlay{position:fixed;inset:0;background:rgba(8,28,43,.45);z-index:39}
@@ -171,8 +172,8 @@ function sample(){
     meta:{reads:0,status:{users:st(users.length),events:st(events.length),usage:st(usage.length),plans:st(1),subs:st(30),voices:st(voices.length),visitors:{ok:true,n:128}},eventsFrom:null,bad:{}}};
 }
 async function loadReal(){
-  const f=await A.firebase(),db=f.db,fs=f.fs,C=n=>fs.collection(db,n),meta={reads:0,status:{},bad:{}};
-  const get=async(name,q,limit)=>{try{const s=await fs.getDocs(q),rows=s.docs.map(d=>{const x=d.data();x.id=d.id;return x});meta.reads+=Math.max(1,rows.length);meta.status[name]={ok:true,n:rows.length,capped:!!limit&&rows.length>=limit};return rows}catch(e){meta.status[name]={ok:false,err:String(e&&e.code||e&&e.message||'error')};return null}};
+  setProg(0,'Connecting to Firebase');const f=await A.firebase(),db=f.db,fs=f.fs,C=n=>fs.collection(db,n),meta={reads:0,status:{},bad:{}};let done=1;const tick=l=>setProg(++done,l);setProg(1,'Reading data');
+  const get=async(name,q,limit)=>{try{const s=await fs.getDocs(q),rows=s.docs.map(d=>{const x=d.data();x.id=d.id;return x});meta.reads+=Math.max(1,rows.length);meta.status[name]={ok:true,n:rows.length,capped:!!limit&&rows.length>=limit};tick(name);return rows}catch(e){meta.status[name]={ok:false,err:String(e&&e.code||e&&e.message||'error')};tick(name);return null}};
   const [users,events,usage,plansL,subs,voices,vis]=await Promise.all([
     get('users',fs.query(C('users'),fs.limit(LIMITS.users)),LIMITS.users),
     get('events',fs.query(C('events'),fs.orderBy('ts','desc'),fs.limit(LIMITS.events)),LIMITS.events),
@@ -180,7 +181,7 @@ async function loadReal(){
     get('plans',C('plans'),0),
     get('subs',fs.query(C('subscribers'),fs.orderBy('ts','desc'),fs.limit(LIMITS.subs)),LIMITS.subs),
     get('voices',fs.query(C('testimonials'),fs.limit(LIMITS.voices)),LIMITS.voices),
-    fs.getCountFromServer(C('visitors')).then(r=>{meta.reads+=1;meta.status.visitors={ok:true,n:r.data().count};return r.data().count}).catch(e=>{meta.status.visitors={ok:false,err:String(e&&e.code||'error')};return null})]);
+    fs.getCountFromServer(C('visitors')).then(r=>{meta.reads+=1;meta.status.visitors={ok:true,n:r.data().count};tick('visitors');return r.data().count}).catch(e=>{meta.status.visitors={ok:false,err:String(e&&e.code||'error')};tick('visitors');return null})]);
   if(users===null||events===null)throw new Error('The admin data could not be read ('+[users===null&&'users',events===null&&'events'].filter(Boolean).join(', ')+'). Check that you are signed in as the admin and that the Firestore rules allow it.');
   const plans={};(plansL||[]).forEach(p=>plans[p.id]=p);
   let eventsFrom=null;if(meta.status.events.capped&&events.length){const t=events.map(e=>toDate(e.ts)).filter(okDate);if(t.length)eventsFrom=dayKey(new Date(Math.min.apply(null,t)))}
@@ -188,11 +189,12 @@ async function loadReal(){
 }
 function loadSec(){try{const m=JSON.parse(localStorage.getItem('al_sections')||'{}');return m&&typeof m==='object'?m:{}}catch(e){return{}}}
 async function load(){
-  S.state='loading';S.err='';renderAll();
+  S.state='loading';S.err='';PROG.done=0;PROG.label='Connecting';renderAll();
   try{
+    if(A.test&&/slow/.test(location.search))for(let i=0;i<=8;i++){setProg(i,'Test step '+i);await new Promise(r=>setTimeout(r,900))}
     const D=A.test?sample():await loadReal();
     D.users=D.users||[];D.events=D.events||[];
-    S.D=D;S.SEC=A.test?D.sec:loadSec();S.memo={};S.loadedAt=new Date();S.state='ready';
+    setProg(PROG.total,'Preparing the dashboard');S.D=D;S.SEC=A.test?D.sec:loadSec();S.memo={};S.loadedAt=new Date();S.state='ready';
   }catch(e){S.D=null;S.state='error';S.err=String(e&&e.message||e)}
   renderAll();
 }
@@ -399,7 +401,7 @@ function renderNav(){
 }
 function renderFilters(){
   const o=(v,l,c)=>`<option value="${esc(v)}"${String(c)===String(v)?' selected':''}>${esc(l)}</option>`,F=S.F,pg=S.page;
-  const show=pg!=='data'?FILTERED.has(pg)||pg==='plans':false;
+  const show=S.state==='ready'&&pg!=='data'?FILTERED.has(pg)||pg==='plans':false;
   $('#filters').hidden=!show;if(!show)return;
   const per=`<label>Period<select id="f-days">${o(1,'Today',F.days)}${o(7,'Last 7 days',F.days)}${o(30,'Last 30 days',F.days)}${o(0,'All time',F.days)}</select></label>`;
   const orgF=`<label>Institution<select id="f-org">${o('all','All',F.org)}${o('UOL','UOL',F.org)}${o('FAST','FAST',F.org)}${o('Other','Other',F.org)}</select></label>`;
@@ -417,10 +419,14 @@ function renderChrome(){
   $('#fresh').textContent=S.loadedAt?'Updated '+S.loadedAt.toLocaleTimeString('en-GB',{timeStyle:'short',timeZone:TZ})+' PKT':'';
   renderNav();
 }
-function skeleton(){return`<div class="grid kpis">${'<div class="skel" style="height:104px"></div>'.repeat(8)}</div><div class="grid two"><div class="skel" style="height:290px"></div><div class="skel" style="height:290px"></div></div>`}
+const LOGO=(f,id)=>`<g ${id?`clip-path="url(#${id})"`:''} opacity="${f}"><rect width="64" height="64" rx="14" fill="#0D9488"/><g class="orb" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"><ellipse cx="32" cy="34" rx="28" ry="10.5" transform="rotate(30 32 34)"/><ellipse cx="32" cy="34" rx="28" ry="10.5" transform="rotate(-30 32 34)"/></g><path d="M32 13L19 49M32 13L45 49M24 36H40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="13" r="5.5" fill="#fff"/><circle cx="19" cy="49" r="4.8" fill="#fff"/><circle cx="45" cy="49" r="4.8" fill="#fff"/></g>`;
+const PROG={done:0,total:8,label:'Starting'};
+function setProg(done,label){PROG.done=Math.min(PROG.total,done);if(label)PROG.label=label;const p=Math.round(PROG.done/PROG.total*100),r=$('#lclip'),t=$('#lpct'),b=$('#lbar'),l=$('#llabel');if(r){r.setAttribute('y',64-64*p/100);r.style.transition='y .35s'}if(t)t.textContent=p+'%';if(b)b.style.width=p+'%';if(l)l.textContent=PROG.label+'…';const w=$('#lwrap');if(w)w.setAttribute('aria-valuenow',p)}
+function skeleton(){return`<div class="card loader" id="lwrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Loading admin data"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="lc"><rect id="lclip" x="0" y="64" width="64" height="64"/></clipPath></defs>${LOGO(0.18)}${LOGO(1,'lc')}</svg><div class="pc" id="lpct">0%</div><div class="bar2"><i id="lbar"></i></div><div class="note" id="llabel" aria-live="polite">Starting…</div></div>`}
+function skeletonOld(){return`<div class="grid kpis">${'<div class="skel" style="height:104px"></div>'.repeat(8)}</div><div class="grid two"><div class="skel" style="height:290px"></div><div class="skel" style="height:290px"></div></div>`}
 function renderContent(){
   const c=$('#content');
-  if(S.state==='loading'||S.state==='idle'){c.innerHTML=skeleton();return}
+  if(S.state==='loading'||S.state==='idle'){c.innerHTML=skeleton();setProg(PROG.done);return}
   if(S.state==='error'){c.innerHTML=`<div class="card center"><h2>Could not load the data</h2><p>${esc(S.err)}</p><button class="primary" id="retry">Try again</button></div>`;return}
   const y=window.scrollY;c.innerHTML=banners()+VIEWS[S.page]();window.scrollTo(0,y);bindContent();
 }
