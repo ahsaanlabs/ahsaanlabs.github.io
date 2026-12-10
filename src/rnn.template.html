@@ -161,6 +161,14 @@ details.concepts:not([open])>summary:after{content:" · tap to read";}
 </header>
 
 <section id="p-step">
+  <div class="ctrl">
+    <button class="btn" id="prev">◀ Prev</button>
+    <button class="btn pri" id="next">Next ▶</button>
+    <input type="range" id="slider" min="0" max="0" value="0">
+    <span class="cnt" id="cnt"></span>
+    <button class="btn" id="play">▶ Play</button>
+    <label class="note">Detail <select id="gran"><option value="neuron">one neuron per step</option><option value="layer">one vector per step (matrices)</option></select></label>
+  </div>
   <div class="layout" id="layout">
     <div class="stagecol">
       <div class="stagewrap"><div class="stage" id="stage"><svg id="svg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
@@ -192,14 +200,6 @@ details.concepts:not([open])>summary:after{content:" · tap to read";}
       </div>
       <div class="fnav"><button id="prev2" title="Previous">◀</button><div class="trk"><div class="bar" id="bar"></div></div><span class="c2" id="cnt2"></span><button id="next2" title="Next">▶</button></div>
     </aside>
-  </div>
-  <div class="ctrl">
-    <button class="btn" id="prev">◀ Prev</button>
-    <button class="btn pri" id="next">Next ▶</button>
-    <input type="range" id="slider" min="0" max="0" value="0">
-    <span class="cnt" id="cnt"></span>
-    <button class="btn" id="play">▶ Play</button>
-    <label class="note">Detail <select id="gran"><option value="neuron">one neuron per step</option><option value="layer">one vector per step (matrices)</option></select></label>
   </div>
   <div class="jump" id="jump"></div>
   <div class="note" style="margin-top:6px">Tip: use the ← → keys. Want a longer sequence, more hidden units or another activation? Open the <b>Custom network</b> tab.</div>

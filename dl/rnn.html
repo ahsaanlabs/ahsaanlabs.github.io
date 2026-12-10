@@ -257,6 +257,9 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .zoomb .btn{border:0;background:transparent;border-radius:10px;padding:8px 13px;font-weight:700}
 .zoomb .btn:hover{background:rgba(255,255,255,.85)}
 .gbarx .btn{border-radius:10px}
+/* Prev/Next bar sits above the diagram and stays on screen while the page scrolls */
+#p-step>.ctrl{position:sticky;top:6px;z-index:20;margin:0 0 10px;padding:8px 10px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+@media(max-width:600px){#p-step>.ctrl{gap:6px;padding:5px 6px;top:4px}#p-step>.ctrl .btn{padding:6px 9px;font-size:13px;white-space:nowrap}#p-step>.ctrl input[type=range]{min-width:40px}#p-step>.ctrl .cnt{white-space:nowrap;font-size:12px}}
 
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
@@ -433,6 +436,14 @@ details.concepts:not([open])>summary:after{content:" · tap to read";}
 </header>
 
 <section id="p-step">
+  <div class="ctrl">
+    <button class="btn" id="prev">◀ Prev</button>
+    <button class="btn pri" id="next">Next ▶</button>
+    <input type="range" id="slider" min="0" max="0" value="0">
+    <span class="cnt" id="cnt"></span>
+    <button class="btn" id="play">▶ Play</button>
+    <label class="note">Detail <select id="gran"><option value="neuron">one neuron per step</option><option value="layer">one vector per step (matrices)</option></select></label>
+  </div>
   <div class="layout" id="layout">
     <div class="stagecol">
       <div class="stagewrap"><div class="stage" id="stage"><svg id="svg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet"></svg></div></div>
@@ -464,14 +475,6 @@ details.concepts:not([open])>summary:after{content:" · tap to read";}
       </div>
       <div class="fnav"><button id="prev2" title="Previous">◀</button><div class="trk"><div class="bar" id="bar"></div></div><span class="c2" id="cnt2"></span><button id="next2" title="Next">▶</button></div>
     </aside>
-  </div>
-  <div class="ctrl">
-    <button class="btn" id="prev">◀ Prev</button>
-    <button class="btn pri" id="next">Next ▶</button>
-    <input type="range" id="slider" min="0" max="0" value="0">
-    <span class="cnt" id="cnt"></span>
-    <button class="btn" id="play">▶ Play</button>
-    <label class="note">Detail <select id="gran"><option value="neuron">one neuron per step</option><option value="layer">one vector per step (matrices)</option></select></label>
   </div>
   <div class="jump" id="jump"></div>
   <div class="note" style="margin-top:6px">Tip: use the ← → keys. Want a longer sequence, more hidden units or another activation? Open the <b>Custom network</b> tab.</div>
