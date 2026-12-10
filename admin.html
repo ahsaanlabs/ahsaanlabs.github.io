@@ -4,311 +4,602 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Admin · Ahsaan Labs</title>
+<title>Admin Studio · Ahsaan Labs</title>
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <style>
-:root{--bg:#F6F8FA;--card:#fff;--tx:#0F1722;--mut:#5F6B7A;--line:#E3E7EC;--a:#0D9488;--a-soft:#E6F6F4;--b:#3466C7;--w:#B45309}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:19px}header .sp{flex:1}header a{color:var(--a);text-decoration:none;font-weight:600}
-main{max-width:1240px;margin:0 auto;padding:20px 22px 50px}
-.btn{font:600 13px inherit;font-family:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;color:var(--tx)}
-.btn:hover{border-color:var(--a)}.btn.p{background:var(--a);color:#fff;border-color:var(--a)}.btn.s{padding:4px 10px;font-size:12px}
-select,input[type=search]{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--tx)}
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.filters label{font-size:12.5px;color:var(--mut);font-weight:600;display:flex;gap:6px;align-items:center}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 15px}.kpi span{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}.kpi b{display:block;font-size:27px;line-height:1.25;font-variant-numeric:tabular-nums}.kpi i{font-style:normal;font-size:12px;color:var(--mut)}
-h2{font-size:16px;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}h2 .sp{flex:1}
-table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}th{text-align:left;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
-td{padding:7px 8px;border-bottom:1px solid #EEF2F7;vertical-align:top}tr.u{cursor:pointer}tr.u:hover{background:var(--a-soft)}
-.num{text-align:right}th.num{text-align:right}
-.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#EEF2F7;color:#475569}.tag.teacher{background:#E6F6F4;color:#115E59}.tag.student{background:#EAF0FC;color:#274B91}.tag.admin{background:#FEF3E2;color:#92400E}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.scroll{overflow:auto;max-height:430px}.note{color:var(--mut);font-size:12.5px}.center{text-align:center;padding:60px 20px}
-.chart{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:6px}.chart div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.chart i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--a);min-height:0}.chart.b i{background:var(--b)}.chart small{font-size:10px;color:var(--mut);height:14px}
-.bar{display:inline-block;height:7px;border-radius:4px;background:var(--a);vertical-align:middle;margin-right:6px}
-#ov{position:fixed;inset:0;background:rgba(15,23,34,.5);display:none;z-index:20;overflow:auto;padding:24px}#ov.on{display:block}
-#sheet{background:#fff;border-radius:16px;max-width:900px;margin:0 auto;padding:22px 24px}
+:root{--bg:#F5F7FA;--panel:#fff;--ink:#172437;--muted:#5C6B80;--line:#E4E9EF;--accent:#087F75;--accent-ink:#fff;--soft:#E1F4EF;--blue:#4A6DBB;--warn:#B45309;--warn-bg:#FFF7E8;--warn-line:#F3D49A;--err:#B42318;--err-bg:#FDECEA;--shadow:0 4px 18px rgba(23,36,55,.05)}
+body.dark{--bg:#0F1923;--panel:#182534;--ink:#E8EFF5;--muted:#A2B1C4;--line:#2F4052;--accent:#63D4BD;--accent-ink:#06211D;--soft:#1B403E;--blue:#8FB0F0;--warn:#F2B661;--warn-bg:#33270F;--warn-line:#5B4720;--err:#FF9A8F;--err-bg:#3A1B18;--shadow:none}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button,select,input{border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:8px 12px}
+button{cursor:pointer;transition:border-color .15s,background .15s}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.danger{color:var(--err);border-color:var(--err)}button.sm{padding:4px 10px;font-size:12.5px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--panel);padding:8px 12px;border-radius:8px;z-index:100}.skip:focus{left:8px}
+aside{position:fixed;width:238px;inset:0 auto 0 0;background:#102B31;color:#D7E7E8;padding:22px 14px;display:flex;flex-direction:column;z-index:20;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;margin:0 8px 28px}.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#3BC6AE;color:#103C3B;font-weight:900;font-size:18px}
+.brand b{font-size:17px;color:#fff}.brand small{display:block;color:#98B7BA;font-size:11px;letter-spacing:.06em}
+.navlabel{font-size:10px;letter-spacing:1.5px;color:#83A6A9;margin:16px 12px 6px}
+nav button{width:100%;text-align:left;background:transparent;border:0;color:inherit;margin:2px 0;padding:10px 12px;display:flex;gap:12px;align-items:center;border-radius:9px}
+nav button:hover{background:#1C4247}nav button[aria-current=page]{background:#245054;color:#fff;box-shadow:inset 3px 0 #5CE0C5}
+nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;flex:none}
+.sidefoot{margin-top:auto;border-top:1px solid #315054;padding:14px 8px 0;font-size:12px;color:#A7C0C1}.sidefoot a{color:#CFE6E6}
+main{margin-left:238px;min-height:100vh}
+header.top{min-height:64px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 26px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.avatar{border-radius:50%;background:var(--soft);color:var(--accent);width:34px;height:34px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.wrap{max-width:1500px;margin:auto;padding:24px 26px 56px}
+.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:750}
+h1{font-size:27px;letter-spacing:-.8px;margin:4px 0}h2{font-size:16px;margin:0 0 4px}h3{font-size:14px;margin:0 0 4px}p{margin:4px 0;color:var(--muted)}
+.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;align-items:flex-end}
+.filters label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:3px;font-weight:600}.filters select{min-width:128px;padding:7px 10px}.filters input{min-width:190px;padding:7px 10px}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.two{grid-template-columns:1.7fr 1fr;margin-bottom:16px}.equal{grid-template-columns:1fr 1fr;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0;margin-bottom:16px}.grid>.card,.kpis>.card{margin-bottom:0}
+.kpi .label{color:var(--muted);font-size:12px;font-weight:600;display:flex;justify-content:space-between;gap:6px}.kpi .value{font-size:28px;font-weight:750;letter-spacing:-1px;margin:6px 0 2px;font-variant-numeric:tabular-nums}.kpi .hint{font-size:11.5px;color:var(--muted)}
+.scope{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 7px;border-radius:20px;background:var(--soft);color:var(--accent);white-space:nowrap}.scope.g{background:var(--line);color:var(--muted)}
+.delta{font-size:11.5px;font-weight:600}.delta.up{color:var(--accent)}.delta.down{color:var(--err)}
+.tablewrap{overflow:auto;max-height:560px;border-radius:8px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.45px;background:var(--bg);position:sticky;top:0;z-index:1}th,td{padding:10px 10px;border-bottom:1px solid var(--line)}
+th.num,td.num{text-align:right}tbody tr:hover{background:var(--soft)}tr.u{cursor:pointer}td.wrap2{white-space:normal;min-width:240px;max-width:520px;overflow-wrap:anywhere}
+.pill{font-size:11px;padding:2px 9px;border-radius:20px;background:var(--soft);color:var(--accent);font-weight:600}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.err{background:var(--err-bg);color:var(--err)}.pill.mut{background:var(--line);color:var(--muted)}
+.note{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}
+.bar{display:inline-block;height:8px;border-radius:6px;background:var(--accent);vertical-align:middle;margin-right:6px}.track{height:8px;border-radius:9px;background:var(--line);overflow:hidden;min-width:60px}.fill{height:100%;background:var(--accent);border-radius:9px;transition:width .3s}
+.barrow{display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:9px;margin:12px 0;font-size:12.5px}
+.banner{padding:11px 14px;border-radius:10px;margin-bottom:14px;font-size:13px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--ink)}.banner.err{border-color:var(--err);background:var(--err-bg)}.banner.info{border-color:var(--line);background:var(--soft)}
+.banner b{color:var(--warn)}.banner.err b{color:var(--err)}
+.callout{padding:11px 14px;border-left:3px solid var(--accent);background:var(--soft);border-radius:6px;margin:10px 0;font-size:13px}
+.legend{display:flex;gap:15px;font-size:11.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:5px}
+.chart{width:100%;height:auto;display:block}details.alt{margin-top:8px;font-size:12.5px}details.alt summary{cursor:pointer;color:var(--accent);font-weight:600}
+.empty{text-align:center;padding:38px 16px;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.center{max-width:460px;margin:80px auto;text-align:center}
+.skel{background:linear-gradient(90deg,var(--line),var(--soft),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:12px}@keyframes sh{to{background-position:-200% 0}}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--panel);z-index:40;padding:22px;overflow:auto;box-shadow:-10px 0 50px rgba(0,0,0,.25);animation:slide .22s ease}
+.overlay{position:fixed;inset:0;background:rgba(8,28,43,.45);z-index:39}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 28px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;z-index:60;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0}.modal input{width:100%}.field-err{color:var(--err);font-size:12px;min-height:16px}
+.modalback{position:fixed;inset:0;background:rgba(8,28,43,.55);z-index:59}
+[hidden]{display:none!important}
+.toast{position:fixed;bottom:22px;right:22px;background:#102B31;color:#fff;padding:12px 18px;border-radius:10px;z-index:80;max-width:min(420px,calc(100% - 44px))}
+.mobile{display:none}details.cols{position:relative}details.cols summary{list-style:none;cursor:pointer;border:1px solid var(--line);padding:6px 11px;border-radius:9px;background:var(--panel);font-size:13px}details.cols .menu{position:absolute;right:0;top:36px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;z-index:5;min-width:170px;box-shadow:var(--shadow)}details.cols label{display:flex;gap:8px;align-items:center;font-size:13px;padding:2px 0;color:var(--ink)}details.cols input{width:auto}
+@keyframes slide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.two,.equal{grid-template-columns:1fr}}
+@media(max-width:760px){aside{transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}main{margin-left:0}.wrap{padding:16px 14px 40px}header.top{padding:0 12px}.mobile{display:inline-block}.kpis{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.kpi .value{font-size:23px}.filters label{flex:1 1 140px}.filters select,.filters input{width:100%;min-width:0}h1{font-size:23px}.hide-sm{display:none}header.top .avatar{display:none}header.top button.sm{padding:4px 8px}}
+@media(max-width:420px){.kpis{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+body.anon #refresh,body.anon aside,body.anon .filters,body.anon .heading .row{display:none}body.anon main{margin-left:0}
+.kpis .kpi{animation:enter .25s ease both}@keyframes enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<header><h1>Ahsaan Labs · Admin</h1><span class="sp"></span><span id="who" class="note"></span><button class="btn" id="out" style="display:none">Sign out</button><a href="./">← Labs</a></header>
-<main id="m"><div class="center note">Loading…</div></main>
-<div id="ov" role="dialog" aria-modal="true" aria-label="User report"><div id="sheet"></div></div>
+<a class="skip" href="#content">Skip to content</a>
+<aside id="sidebar" aria-label="Admin navigation"><div class="brand"><div class="logo" aria-hidden="true">A∿</div><div><b>Ahsaan Labs</b><small>ADMIN STUDIO</small></div></div><nav id="nav" aria-label="Sections"></nav>
+<div class="sidefoot"><span id="who"></span><br><a href="./">← Back to the labs</a></div></aside>
+<main>
+<header class="top"><div class="row"><button class="mobile" id="menu" aria-label="Open navigation" aria-expanded="false">☰</button><span class="muted hide-sm">Workspace /</span><b id="crumb">Overview</b></div>
+<div class="row"><span class="note hide-sm" id="fresh" aria-live="polite"></span><button class="sm" id="refresh" title="Reload the data from Firebase">↻ Refresh</button><button class="sm" id="theme" aria-label="Toggle dark mode" title="Dark mode">◐</button><div class="avatar" aria-hidden="true">AA</div><button class="sm" id="out" hidden>Sign out</button></div></header>
+<div class="wrap">
+<div class="heading"><div><div class="eyebrow">Learning intelligence</div><h1 id="title">Platform overview</h1><p id="subtitle"></p></div>
+<div class="row"><button id="reset">Reset filters</button><button class="primary" id="export">↓ Export CSV</button></div></div>
+<div class="filters" id="filters" role="search" aria-label="Filters"></div>
+<div id="content" tabindex="-1" aria-live="polite"></div>
+</div></main>
+<div class="overlay" id="overlay" hidden></div>
+<section class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="User report" hidden></section>
+<div class="modalback" id="mback" hidden></div><div class="modal" id="modal" role="dialog" aria-modal="true" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
 <script src="labs-auth.js"></script>
 <script>
 (function(){
 'use strict';
-var $=function(s){return document.querySelector(s)};
-var A=window.LabsAuth,M=$('#m');
-var LABS=['neural-network','cnn','rnn','lstm','ngram','transformer'],NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU',ngram:'N-Gram',transformer:'Transformer'};
-var F={days:30,role:'all',org:'all',sec:'all',q:'',sort:'time'},D=null,SEC={};
-/* institution, worked out from the email domain (nothing extra is stored) */
-function org(email){var d=String(email||'').toLowerCase().split('@')[1]||'';return /(^|\.)uol\.edu\.pk$/.test(d)?'UOL':/(^|\.)nu\.edu\.pk$/.test(d)?'FAST':'Other'}
-/* class section, worked out from the 8-digit roll number inside the student's email and a private list (roll,section) kept in Firestore, readable by the admin only */
-function roll(email){var m=String(email||'').split('@')[0].match(/\d{8}/);return m?m[0]:''}
-function secOf(u){if(u.role==='teacher')return'';var r=roll(u.email);return r?(SEC[r]||'none'):'noroll'}
-function secName(u){var s=secOf(u);return s===''?'–':s==='none'?'Not in a listed section':s==='noroll'?'No roll number':'Section '+s}
-function secCell(u){var s=secOf(u);return(s===''?'–':s==='none'?'<span class="note">not listed</span>':s==='noroll'?'<span class="note">no roll number</span>':'<b>'+esc(s)+'</b>')+(roll(u.email)?'<br><span class="note">'+esc(roll(u.email))+'</span>':'')}
-/* the sections list is kept only in this browser (localStorage); nothing is sent to a server */
-function loadSec(){try{var m=JSON.parse(localStorage.getItem('al_sections')||'{}');return m&&typeof m==='object'?m:{}}catch(e){return{}}}
-function secLetters(){var o={};Object.keys(SEC).forEach(function(k){o[SEC[k]]=1});return Object.keys(o).sort()}
-function inFilter(u){return u.role!=='admin'&&(F.role==='all'||u.role===F.role)&&(F.org==='all'||org(u.email)===F.org)&&(F.sec==='all'||secOf(u)===F.sec)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function date(d){if(!d)return null;return d.toDate?d.toDate():new Date(d)}
-function fmt(d){var x=date(d);return x?x.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):''}
-function key(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function dur(s){if(!s)return'0 min';var m=Math.round(s/60);if(m<1)return'<1 min';return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
-function since(){if(!F.days)return'';var d=new Date();d.setDate(d.getDate()-F.days+1);return key(d)}
-
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],A=window.LabsAuth;
+const LABS=['neural-network','cnn','rnn','lstm','ngram','transformer'];
+const NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU',ngram:'N-Gram',transformer:'Transformer'};
+const TZ='Asia/Karachi',LIMITS={users:2000,events:5000,usage:10000,subs:5000,voices:500},PAGE=15,SUBPAGE=25;
+const PAGES=[
+ ['overview','Overview','Activity and engagement across your learning platform','M3 12h7V3H3z M14 21h7V11h-7z M3 21h7v-5H3z M14 3h7v4h-7z'],
+ ['users','Users','Explore individual learning activity and engagement','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4'],
+ ['labs','Lab analytics','Understand which learning experiences drive engagement','M3 3v18h18 M7 16l5-6 4 3 5-7'],
+ ['sections','Class sections','Monitor roster adoption and find participation gaps','M3 7l9-4 9 4-9 4z M6 10v7l6 3 6-3v-7'],
+ ['plans','Teacher plans','Manage how many PDF and PowerPoint downloads each teacher gets','M4 3h16v18H4z M8 8h8 M8 12h8'],
+ ['voices','Testimonials','Review community feedback before it is published','M3 4h18v13H8l-5 4z'],
+ ['subs','Subscribers','People who asked for lab updates','M3 5h18v14H3z M3 5l9 8 9-8'],
+ ['data','Data & settings','Data coverage, definitions and local settings','M12 3v18 M3 12h18 M5 5l14 14 M19 5L5 19']];
+const FILTERED=new Set(['overview','users','labs','sections']);
+const DEFAULT_F={days:30,role:'all',org:'all',sec:'all',lab:'all',q:'',sort:'time'};
+const COLS=[['role','Role',1],['org','Institution',1],['sec','Section',1],['time','Time',1],['runs','Runs',1],['visits','Visits',0],['days','Active days',1],['labs','Labs',0],['downloads','Downloads',0],['logins','Sign-ins',0],['last','Last seen',1]];
+const S={page:'overview',F:Object.assign({},DEFAULT_F),cols:{},pg:{users:0,subs:0},D:null,SEC:{},state:'idle',err:'',loadedAt:null,memo:{}};
+/* ---------- small helpers ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toDate=d=>d?(d.toDate?d.toDate():new Date(d)):null;
+const okDate=d=>d instanceof Date&&!isNaN(d);
+const fmtDT=d=>{const x=toDate(d);return okDate(x)?x.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:TZ}):'—'};
+const dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+const dayKey=d=>dayFmt.format(d);
+const addDays=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const shortDay=k=>{const d=new Date(k+'T00:00:00Z');return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})};
+const num=n=>Number(n).toLocaleString('en-US');
+const dur=s=>{if(!s)return'0 min';const m=Math.round(s/60);if(m<1)return'<1 min';return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+const pct=(a,b)=>b>0?Math.round(a/b*100)+'%':'—';
+const median=a=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200)};
+const org=e=>{const d=String(e||'').toLowerCase().split('@')[1]||'';return/(^|\.)uol\.edu\.pk$/.test(d)?'UOL':/(^|\.)nu\.edu\.pk$/.test(d)?'FAST':'Other'};
+const roll=e=>{const m=String(e||'').split('@')[0].match(/\d{8}/);return m?m[0]:''};
+const secOf=u=>{if(u.role==='teacher')return'';const r=roll(u.email);return r?(S.SEC[r]||'none'):'noroll'};
+const secLabel=u=>{const s=secOf(u);return s===''?'–':s==='none'?'Not listed':s==='noroll'?'No roll number':'Section '+s};
+const secLetters=()=>{const o={};Object.values(S.SEC).forEach(v=>o[v]=1);return Object.keys(o).sort()};
+function csvText(rows){return rows.map(r=>r.map(c=>{let s=String(c==null?'':c);if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
+function download(name,rows){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csvText(rows)],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('Exported '+name)}
+/* ---------- saved filters, URL ---------- */
+const URLK={days:'period',org:'institution',role:'role',sec:'section',lab:'lab',sort:'sort'};
+const SAFE={days:v=>['0','1','7','30'].includes(String(v))?+v:30,role:v=>['all','student','teacher'].includes(v)?v:'all',org:v=>['all','UOL','FAST','Other'].includes(v)?v:'all',sec:v=>/^(all|none|noroll|[A-Z0-9]{1,8})$/.test(v)?v:'all',lab:v=>v==='all'||LABS.includes(v)?v:'all',sort:v=>['time','runs','visits','days','last','name'].includes(v)?v:'time'};
+function loadPrefs(){
+  try{const p=JSON.parse(localStorage.getItem('al_admin_filters')||'{}');Object.keys(URLK).forEach(k=>{if(p[k]!=null)S.F[k]=SAFE[k](p[k])})}catch(e){}
+  try{S.cols=JSON.parse(localStorage.getItem('al_admin_cols')||'null')||{}}catch(e){S.cols={}}
+  COLS.forEach(c=>{if(S.cols[c[0]]==null)S.cols[c[0]]=!!c[2]});
+  const q=new URLSearchParams(location.search);Object.keys(URLK).forEach(k=>{const v=q.get(URLK[k]);if(v!=null)S.F[k]=SAFE[k](v)});
+  const h=location.hash.slice(1);if(PAGES.some(p=>p[0]===h))S.page=h;
+  S.pg.users=Math.max(0,(parseInt(q.get('page'),10)||1)-1);
+}
+function savePrefs(){
+  const p={};Object.keys(URLK).forEach(k=>p[k]=S.F[k]);try{localStorage.setItem('al_admin_filters',JSON.stringify(p));localStorage.setItem('al_admin_cols',JSON.stringify(S.cols))}catch(e){}
+  const q=new URLSearchParams(location.search);Object.keys(URLK).forEach(k=>{if(String(S.F[k])===String(DEFAULT_F[k]))q.delete(URLK[k]);else q.set(URLK[k],S.F[k])});
+  if(S.pg.users>0&&S.page==='users')q.set('page',S.pg.users+1);else q.delete('page');
+  history.replaceState(null,'',(q.toString()?'?'+q:location.pathname)+'#'+S.page);
+}
 /* ---------- data ---------- */
 function sample(){
-  var now=Date.now(),names=[['Sara Khan','sara@cs.uol.edu.pk','teacher'],['Ali Raza','70100001@student.uol.edu.pk','student'],['Hina Malik','70100002@student.uol.edu.pk','student'],['Zain Ahmed','70100003@student.uol.edu.pk','student'],['Mina Tariq','70100004@student.uol.edu.pk','student'],['Bilal Noor','l210000@lhr.nu.edu.pk','student'],['Sana Iqbal','sana@example.com','student'],['Site Admin','asif@example.com','admin']];
-  var users=names.map(function(n,i){return{id:'u'+i,name:n[0],email:n[1],role:n[2],loginCount:2+i,firstLogin:new Date(now-864e5*12),lastLogin:new Date(now-36e5*(i*9+1))}}),events=[],usage=[];
-  users.forEach(function(u,i){for(var d=0;d<10;d+=1+i%3){var t=new Date(now-d*864e5-i*36e5),lab=LABS[(i+d)%4];
-    events.push({type:'visit',lab:lab,uid:u.id,role:u.role,detail:'',ts:t});events.push({type:'run',lab:lab,uid:u.id,role:u.role,detail:'',ts:new Date(+t+6e4)});
-    usage.push({uid:u.id,lab:lab,day:key(t),secs:240+((i*97+d*53)%1500)})}});
-  events.push({type:'download',lab:'lstm',uid:'u0',role:'teacher',detail:'pdf:lstm',ts:new Date(now-864e5)},{type:'run',lab:'cnn',uid:null,role:'guest',detail:'guest',ts:new Date(now-72e5)});
-  events.sort(function(a,b){return b.ts-a.ts});
-  var voices;try{var tm=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');voices=Object.keys(tm).map(function(k){var x=tm[k];x.id=k;return x})}catch(e){voices=[]}
-  return{sec:{'70100001':'A','70100002':'A','70100003':'B'},voices:voices,vis:128,users:users,events:events,usage:usage,plans:{},subs:[{email:'reader.one@example.com',source:'home',status:'pending',ts:new Date(now-864e5)}],capped:false};
+  const now=Date.now(),R=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+  const users=[{id:'t1',name:'Demo teacher A',email:'teacher.a@cs.uol.edu.pk',role:'teacher'},{id:'t2',name:'Demo teacher B',email:'teacher.b@cs.uol.edu.pk',role:'teacher'}];
+  for(let i=0;i<34;i++){const f=i%9===0,o=i%11===0;users.push({id:'s'+i,name:'Demo student '+(i+1),email:f?'l21'+(1000+i)+'@lhr.nu.edu.pk':o?'demo'+i+'@example.test':(70100000+i)+'@student.uol.edu.pk',role:'student'})}
+  users.forEach((u,i)=>{u.loginCount=1+(i%6);u.firstLogin=new Date(now-864e5*(20+i%9));u.lastLogin=new Date(now-36e5*(i*5+1))});
+  users.push({id:'adm',name:'Site admin',email:'admin@example.test',role:'admin',loginCount:9,firstLogin:new Date(now-864e6),lastLogin:new Date(now)});
+  const events=[],usage=[];
+  users.forEach((u,i)=>{if(u.role==='admin'||i%7===3)return;for(let d=0;d<40;d+=1+(i%4)){if(R()<.25)continue;const t=new Date(now-d*864e5-i*36e5),lab=LABS[(i+d)%6];
+    events.push({type:'visit',lab,uid:u.id,role:u.role,detail:'',ts:t});events.push({type:'run',lab,uid:u.id,role:u.role,detail:'',ts:new Date(+t+6e4)});
+    if(u.role==='teacher'&&d%5===0)events.push({type:'download',lab,uid:u.id,role:u.role,detail:'pdf:'+lab,ts:new Date(+t+12e4)});
+    usage.push({uid:u.id,lab,day:dayKey(t),secs:240+Math.floor(R()*1500)})}});
+  for(let g=0;g<12;g++)events.push({type:g%3?'visit':'run',lab:LABS[g%6],uid:null,role:'guest',detail:'guest',ts:new Date(now-g*5e6)});
+  events.sort((a,b)=>b.ts-a.ts);
+  let voices;try{const tm=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');voices=Object.keys(tm).map(k=>Object.assign({id:k},tm[k]))}catch(e){voices=[]}
+  const sec={};users.filter(u=>roll(u.email)).forEach((u,i)=>{if(i%5)sec[roll(u.email)]='ABC'[i%3]});for(let k=0;k<16;k++)sec[String(70199000+k)]='ABC'[k%3];
+  const st=(n,c)=>({ok:true,n,capped:false});
+  return{demo:true,sec,voices,vis:128,users,events,usage,plans:{t2:{downloads:3,hours:6}},subs:Array.from({length:30},(_,i)=>({id:'x'+i,email:'reader'+(i+1)+'@example.test',source:'home',status:i%3?'pending':'confirmed',ts:new Date(now-864e5*i)})),
+    meta:{reads:0,status:{users:st(users.length),events:st(events.length),usage:st(usage.length),plans:st(1),subs:st(30),voices:st(voices.length),visitors:{ok:true,n:128}},eventsFrom:null,bad:{}}};
 }
-async function real(){
-  var f=await A.firebase(),db=f.db,fs=f.fs,C=function(n){return fs.collection(db,n)},all=function(q){return fs.getDocs(q).then(function(s){return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})})};
-  var vis=(await fs.getCountFromServer(C('visitors'))).data().count;
-  var users=await all(fs.query(C('users'),fs.limit(2000)));
-  var events=await all(fs.query(C('events'),fs.orderBy('ts','desc'),fs.limit(5000)));
-  var plans={};try{(await all(C('plans'))).forEach(function(p){plans[p.id]=p})}catch(e){}
-  var usage=null;try{usage=await all(fs.query(C('usage'),fs.limit(10000)))}catch(e){console.warn('usage not readable (publish the new firestore.rules)',e)}
-  var subs=null;try{subs=await all(fs.query(C('subscribers'),fs.orderBy('ts','desc'),fs.limit(5000)))}catch(e){console.warn('subscribers not readable',e)}
-  var sec=loadSec();
-  var voices=null;try{voices=await all(fs.query(C('testimonials'),fs.limit(500)))}catch(e){console.warn('testimonials not readable (publish the new firestore.rules)',e)}
-  return{sec:sec,voices:voices,vis:vis,users:users,events:events,usage:usage,plans:plans,subs:subs,capped:events.length>=5000};
+async function loadReal(){
+  const f=await A.firebase(),db=f.db,fs=f.fs,C=n=>fs.collection(db,n),meta={reads:0,status:{},bad:{}};
+  const get=async(name,q,limit)=>{try{const s=await fs.getDocs(q),rows=s.docs.map(d=>{const x=d.data();x.id=d.id;return x});meta.reads+=Math.max(1,rows.length);meta.status[name]={ok:true,n:rows.length,capped:!!limit&&rows.length>=limit};return rows}catch(e){meta.status[name]={ok:false,err:String(e&&e.code||e&&e.message||'error')};return null}};
+  const [users,events,usage,plansL,subs,voices,vis]=await Promise.all([
+    get('users',fs.query(C('users'),fs.limit(LIMITS.users)),LIMITS.users),
+    get('events',fs.query(C('events'),fs.orderBy('ts','desc'),fs.limit(LIMITS.events)),LIMITS.events),
+    get('usage',fs.query(C('usage'),fs.limit(LIMITS.usage)),LIMITS.usage),
+    get('plans',C('plans'),0),
+    get('subs',fs.query(C('subscribers'),fs.orderBy('ts','desc'),fs.limit(LIMITS.subs)),LIMITS.subs),
+    get('voices',fs.query(C('testimonials'),fs.limit(LIMITS.voices)),LIMITS.voices),
+    fs.getCountFromServer(C('visitors')).then(r=>{meta.reads+=1;meta.status.visitors={ok:true,n:r.data().count};return r.data().count}).catch(e=>{meta.status.visitors={ok:false,err:String(e&&e.code||'error')};return null})]);
+  if(users===null||events===null)throw new Error('The admin data could not be read ('+[users===null&&'users',events===null&&'events'].filter(Boolean).join(', ')+'). Check that you are signed in as the admin and that the Firestore rules allow it.');
+  const plans={};(plansL||[]).forEach(p=>plans[p.id]=p);
+  let eventsFrom=null;if(meta.status.events.capped&&events.length){const t=events.map(e=>toDate(e.ts)).filter(okDate);if(t.length)eventsFrom=dayKey(new Date(Math.min.apply(null,t)))}
+  return{demo:false,sec:null,voices,vis,users,events,usage,plans,subs,meta:Object.assign(meta,{eventsFrom})};
 }
-
-/* ---------- per-user figures for the chosen period ---------- */
-function blank(){return{secs:0,runs:0,visits:0,downloads:0,days:{},labs:{},last:null}}
-function labOf(o,l){return o.labs[l]||(o.labs[l]={secs:0,runs:0,visits:0,downloads:0})}
-function figures(){
-  var from=since(),per={},guest=blank(),labs={},byDay={};
-  LABS.forEach(function(l){labs[l]={secs:0,runs:0,visits:0,downloads:0,users:{}}});
-  function day(k){return byDay[k]||(byDay[k]={secs:0,runs:0,users:{}})}
-  D.events.forEach(function(e){
-    var t=date(e.ts);if(!t)return;var k=key(t);if(from&&k<from)return;
-    var o=e.uid?(per[e.uid]||(per[e.uid]=blank())):guest,f={run:'runs',visit:'visits',download:'downloads'}[e.type];
-    if(!o.last||t>o.last)o.last=t;
-    if(e.uid){o.days[k]=1;day(k).users[e.uid]=1}
-    if(f){o[f]++;if(labs[e.lab]){labs[e.lab][f]++;labOf(o,e.lab)[f]++;if(e.uid)labs[e.lab].users[e.uid]=1}}
-    if(e.type==='run')day(k).runs++;
-  });
-  (D.usage||[]).forEach(function(u){
-    if(from&&u.day<from)return;var o=per[u.uid]||(per[u.uid]=blank());o.secs+=u.secs;o.days[u.day]=1;labOf(o,u.lab).secs+=u.secs;
-    if(labs[u.lab]){labs[u.lab].secs+=u.secs;labs[u.lab].users[u.uid]=1}day(u.day).secs+=u.secs;day(u.day).users[u.uid]=1;
-  });
-  return{per:per,guest:guest,labs:labs,byDay:byDay};
-}
-function secSelect(){var o=function(v,l){return'<option value="'+v+'"'+(F.sec===v?' selected':'')+'>'+l+'</option>'};
-  return'<label>Section<select id="f-sec">'+o('all','All')+secLetters().map(function(s){return o(s,'Section '+s)}).join('')+o('none','Not in a listed section')+'</select></label>'}
-function secBox(){
-  var L=secLetters(),students=D.users.filter(function(u){return u.role==='student'}),rows=L.map(function(s){
-    var listed=Object.keys(SEC).filter(function(k){return SEC[k]===s}).length,inn=students.filter(function(u){return secOf(u)===s}).length;
-    return'<tr><td><b>Section '+esc(s)+'</b></td><td class="num">'+listed+'</td><td class="num">'+inn+'</td><td><span class="bar" style="width:'+Math.round(inn/Math.max(listed,1)*100)+'%"></span> <span class="note">'+Math.round(inn/Math.max(listed,1)*100)+'%</span></td></tr>'}).join('');
-  var other=students.filter(function(u){return secOf(u)==='none'}).length,nor=students.filter(function(u){return secOf(u)==='noroll'}).length;
-  return'<div class="box"><h2>Class sections <span class="note">worked out from the roll number in each student email</span><span class="sp"></span><label class="btn s" style="cursor:pointer">'+(L.length?'Replace sections (files)':'Import sections (files)')+'<input type="file" id="sec-file" accept=".csv,.xlsx" multiple hidden></label>'+(L.length?'<button class="btn s" id="sec-clear">Clear list</button>':'')+'</h2>'+
-  (L.length?'<table><tr><th>Section</th><th class="num">Students on the list</th><th class="num">Signed in so far</th><th>Joined</th></tr>'+rows+'</table><p class="note">Other students signed in: '+other+' not on any list'+(nor?', '+nor+' without an 8-digit roll number in the email':'')+'. Use the Section filter below to see one section at a time.</p>':'<p class="note">No sections yet. Choose one or more files together: Excel files named by section (for example <code>Section A.xlsx</code>, the roll numbers are read from the first two columns), or a CSV with lines like <code>roll,section</code>. Files are read in your browser and only roll numbers and sections are saved; names are never stored. The list is saved only in this browser on this computer and is never sent anywhere.</p>')+'<p class="note" id="sec-msg"></p></div>'}
-function secFromName(n){var b=String(n||'').replace(/\.[A-Za-z0-9]+$/,'');var m=b.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9])\s*$/);return m?m[1].toUpperCase():''}
-async function inflateRaw(u8){var s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
-/* minimal .xlsx reader: an xlsx file is a zip; only the shared strings and the sheets are read, in the browser, nothing is uploaded */
-async function unzip(buf){
-  var dv=new DataView(buf),u8=new Uint8Array(buf),eo=-1,dec=new TextDecoder(),files={};
-  for(var i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break}}
-  if(eo<0)throw new Error('not a valid xlsx file');
-  var n=dv.getUint16(eo+10,true),p=dv.getUint32(eo+16,true);
-  for(var k=0;k<n;k++){
-    if(dv.getUint32(p,true)!==0x02014b50)break;
-    var method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(u8.subarray(p+46,p+46+nl));
-    p+=46+nl+el+cl;
-    if(!/^xl\/(sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(name))continue;
-    var ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csize);
-    files[name]=dec.decode(method===8?await inflateRaw(raw):raw);
-  }
-  return files}
-async function rollsFromXlsx(file){
-  var f=await unzip(await file.arrayBuffer()),dp=new DOMParser(),ss=[],out={};
-  if(f['xl/sharedStrings.xml'])[].forEach.call(dp.parseFromString(f['xl/sharedStrings.xml'],'text/xml').getElementsByTagName('si'),function(si){ss.push([].map.call(si.getElementsByTagName('t'),function(t){return t.textContent}).join(''))});
-  Object.keys(f).forEach(function(nm){if(nm.indexOf('worksheets')<0)return;
-    [].forEach.call(dp.parseFromString(f[nm],'text/xml').getElementsByTagName('c'),function(c){
-      if(!/^[AB][0-9]+$/.test(c.getAttribute('r')||''))return;
-      var v=c.getElementsByTagName('v')[0];if(!v)return;
-      var s=String(c.getAttribute('t')==='s'?ss[+v.textContent]:v.textContent).trim();
-      if(/^\d{8}$/.test(s))out[s]=1})});
-  return Object.keys(out)}
-async function rollsFromCsv(file){
-  var out=[];(await file.text()).replace(/^\uFEFF/,'').split(/\r?\n|\r/).forEach(function(l){
-    l=l.replace(/["']/g,'').trim();var m=l.match(/^(?:[^0-9]*)(\d{8})(?:\s*[,;\t]\s*([A-Za-z0-9]{1,8}))?\s*(?:[,;\t].*)?$/);
-    if(m)out.push([m[1],m[2]?m[2].toUpperCase():''])});
-  return out}
-async function importSections(list){
-  var msg=$('#sec-msg'),files=[].slice.call(list);
+function loadSec(){try{const m=JSON.parse(localStorage.getItem('al_sections')||'{}');return m&&typeof m==='object'?m:{}}catch(e){return{}}}
+async function load(){
+  S.state='loading';S.err='';renderAll();
   try{
-    if(!files.length)return;
-    if(files.length>10)throw new Error('Please choose at most 10 files.');
-    var map={},conf=0,miss=0,notes=[];
-    for(var i=0;i<files.length;i++){
-      var f=files[i],rows,ns=secFromName(f.name);
-      if(f.size>5000000)throw new Error(f.name+' is too large (limit 5 MB).');
-      if(/\.xlsx$/i.test(f.name))rows=(await rollsFromXlsx(f)).map(function(r){return[r,'']});
-      else if(/\.(csv|txt)$/i.test(f.name))rows=await rollsFromCsv(f);
-      else throw new Error(f.name+': please choose .xlsx or .csv files.');
-      var named=rows.some(function(x){return!x[1]});
-      rows.forEach(function(x){var s=x[1]||ns;if(!s){miss++;return}if(map[x[0]]&&map[x[0]]!==s){conf++;return}map[x[0]]=s});
-      notes.push(f.name+': '+rows.length+' roll numbers'+(named?(ns?' → Section '+ns:' → no section found in the file name'):''));
-    }
-    var n=Object.keys(map).length;if(!n)throw new Error('No roll numbers with a section were found. Name each file like "Section A.xlsx", or use CSV lines like 70100001,A.');
-    if(n>2000)throw new Error('Too many students (limit 2000).');
-    var secs=Object.keys(map).map(function(k){return map[k]}).filter(function(v,j,a){return a.indexOf(v)===j}).sort();
-    if(!confirm('Save '+n+' students in '+secs.length+' sections ('+secs.join(', ')+')?\n\n'+notes.join('\n')+(conf?'\n\n'+conf+' roll numbers were in two different sections and were skipped.':'')+(miss?'\n'+miss+' lines had no section and were skipped.':'')+'\n\nThis replaces the current list.'))return;
-    if(!A.test)localStorage.setItem('al_sections',JSON.stringify(map));
-    SEC=map;D.sec=map;render();
-  }catch(e){if(msg)msg.textContent='Could not import: '+(e&&e.message||e);else alert('Could not import: '+(e&&e.message||e))}
+    const D=A.test?sample():await loadReal();
+    D.users=D.users||[];D.events=D.events||[];
+    S.D=D;S.SEC=A.test?D.sec:loadSec();S.memo={};S.loadedAt=new Date();S.state='ready';
+  }catch(e){S.D=null;S.state='error';S.err=String(e&&e.message||e)}
+  renderAll();
 }
-function ranked(G){
-  var q=F.q.toLowerCase();
-  var rows=D.users.filter(function(u){return inFilter(u)&&(!q||(u.name+' '+u.email).toLowerCase().indexOf(q)>=0)}).map(function(u){
-    var o=G.per[u.id]||blank();return{u:u,o:o,days:Object.keys(o.days).length,last:o.last||date(u.lastLogin)}});
-  var by={time:function(r){return r.o.secs},runs:function(r){return r.o.runs},visits:function(r){return r.o.visits},days:function(r){return r.days},last:function(r){return r.last?+r.last:0}}[F.sort];
-  rows.sort(function(a,b){return by(b)-by(a)||b.o.runs-a.o.runs||b.o.visits-a.o.visits||String(a.u.name).localeCompare(String(b.u.name))});
+/* ---------- metrics: one pass over events and usage, then cheap cohort filters ---------- */
+function blankU(){return{secs:0,runs:0,visits:0,downloads:0,days:new Set(),labs:{},last:null}}
+function aggregate(start,end,lab){
+  const mk=start+'|'+end+'|'+lab;if(S.memo[mk])return S.memo[mk];
+  const per=new Map(),byDay=new Map(),guest={runs:0,visits:0,labs:{}},bad={ts:0,usage:0},D=S.D,today=dayKey(new Date());
+  const U=uid=>{let o=per.get(uid);if(!o){o=blankU();per.set(uid,o)}return o};
+  const L=(o,l)=>o.labs[l]||(o.labs[l]={secs:0,runs:0,visits:0,downloads:0});
+  const BD=(k,uid)=>{let m=byDay.get(k);if(!m){m=new Map();byDay.set(k,m)}let x=m.get(uid);if(!x){x={secs:0,runs:0};m.set(uid,x)}return x};
+  D.events.forEach(e=>{
+    const t=toDate(e.ts);if(!okDate(t)){bad.ts++;return}
+    const k=dayKey(t);if(start&&k<start)return;if(end&&k>end)return;if(lab!=='all'&&e.lab!==lab)return;
+    const f={run:'runs',visit:'visits',download:'downloads'}[e.type];
+    if(!e.uid){if(f==='runs'||f==='visits'){guest[f]++;const g=guest.labs[e.lab]||(guest.labs[e.lab]={runs:0,visits:0});g[f]++}return}
+    const o=U(e.uid);if(!o.last||t>o.last)o.last=t;o.days.add(k);const b=BD(k,e.uid);
+    if(f){o[f]++;L(o,e.lab)[f]++;if(f==='runs')b.runs++}
+  });
+  (D.usage||[]).forEach(r=>{
+    const ok=r&&typeof r.uid==='string'&&Number.isFinite(r.secs)&&r.secs>0&&r.secs<=86400&&/^\d{4}-\d{2}-\d{2}$/.test(r.day||'')&&r.day<=today;
+    if(!ok){bad.usage++;return}
+    if(start&&r.day<start)return;if(end&&r.day>end)return;if(lab!=='all'&&r.lab!==lab)return;
+    const o=U(r.uid);o.secs+=r.secs;o.days.add(r.day);L(o,r.lab).secs+=r.secs;BD(r.day,r.uid).secs+=r.secs;
+  });
+  return S.memo[mk]={per,byDay,guest,bad};
+}
+const period=()=>{const t=dayKey(new Date()),p=S.F.days;return{p,today:t,start:p?addDays(t,-(p-1)):'',end:p?t:''}};
+const cur=()=>{const r=period();return aggregate(r.start,r.end,S.F.lab)};
+function prevAgg(){const r=period();if(!r.p)return null;const ps=addDays(r.start,-r.p),pe=addDays(r.start,-1);
+  const m=S.D.meta;if(m.eventsFrom&&m.eventsFrom>ps)return null;if(m.status.usage&&m.status.usage.capped)return null;return aggregate(ps,pe,S.F.lab)}
+function cohortUsers(){
+  const q=S.F.q.trim().toLowerCase(),k='c|'+S.F.role+S.F.org+S.F.sec+q;if(S.memo[k])return S.memo[k];
+  return S.memo[k]=S.D.users.filter(u=>u.role!=='admin'&&(S.F.role==='all'||u.role===S.F.role)&&(S.F.org==='all'||org(u.email)===S.F.org)&&(S.F.sec==='all'||secOf(u)===S.F.sec)&&(!q||(String(u.name)+' '+String(u.email)).toLowerCase().includes(q)));
+}
+function usageReadable(){const s=S.D.meta.status.usage;return!!(s&&s.ok)}
+function summarize(a,C){
+  const act=C.filter(u=>a.per.has(u.id)),ur=usageReadable();
+  let secs=0,runs=0,dl=0,visits=0;const per=[];
+  act.forEach(u=>{const o=a.per.get(u.id);secs+=o.secs;runs+=o.runs;dl+=o.downloads;visits+=o.visits;per.push(o.secs)});
+  const ret=act.filter(u=>a.per.get(u.id).days.size>=2).length;
+  return{act,secs,runs,dl,visits,ret,ur,median:ur?median(per):null,avg:ur&&act.length?secs/act.length:null};
+}
+const delta=(c,p)=>{if(p==null||!(p>0))return'';const d=Math.round((c-p)/p*100);return`<span class="delta ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}% vs previous period</span>`};
+function kpiCards(){
+  const C=cohortUsers(),a=cur(),s=summarize(a,C),r=period(),pa=prevAgg(),ps=pa?summarize(pa,C):null,D=S.D,lab=S.F.lab==='all'?'':' in '+NAMES[S.F.lab];
+  const todayN=C.filter(u=>{const o=a.per.get(u.id);return o&&o.days.has(r.today)}).length;
+  const plabel=r.p?(r.p===1?'today':'last '+r.p+' days'):'all time';
+  const reg=C.length,card=(t,v,h,sc,extra)=>`<div class="card kpi"><div class="label"><span>${t}</span><span class="scope${sc==='G'?' g':''}">${sc==='G'?'global':sc==='T'?'all time':'cohort'}</span></div><div class="value">${v}</div><div class="hint">${h}</div>${extra||''}</div>`;
+  const students=C.filter(u=>u.role==='student').length,teachers=C.filter(u=>u.role==='teacher').length;
+  const ret=s.act.length?`${pct(s.ret,s.act.length)} of active users`:'—';
+  return`<div class="grid kpis">
+   ${card('Registered users',num(reg),`${students} students · ${teachers} teachers · lifetime, not period activity`,'T')}
+   ${card('Active users',num(s.act.length),`signed in and active, ${plabel}${lab}`,'C',ps?delta(s.act.length,ps.act.length):'')}
+   ${card('Engagement rate',pct(s.act.length,reg),'active users ÷ registered cohort','C')}
+   ${card('Active today',num(todayN),`reporting day ${r.today} (Pakistan time)`,'C')}
+   ${card('Learning time',s.ur?dur(s.secs):'n/a',s.ur?`recorded while a lab was in use, ${plabel}`:'time data cannot be read','C',s.ur&&ps?delta(s.secs,ps.secs):'')}
+   ${card('Average per active user',s.avg==null?'—':dur(s.avg),'learning time ÷ active users','C')}
+   ${card('Median per active user',s.median==null?'—':dur(s.median),'users with no recorded time count as 0','C')}
+   ${card('Lab runs',num(s.runs),`signed-in runs, ${plabel}`,'C',ps?delta(s.runs,ps.runs):'')}
+   ${card('Returning activity',s.act.length?pct(s.ret,s.act.length):'—',`${s.ret} active on 2 or more different days`,'C')}
+   ${card('Inactive accounts',num(reg-s.act.length),'registered, but no activity in this period','C')}
+   ${card('Downloads',num(s.dl),'PDF and PowerPoint exports','C')}
+   ${card('Guest runs',num(a.guest.runs),`visitors who were not signed in, ${plabel}`,'G')}
+   ${card('Unique visitors',D.meta.status.visitors&&D.meta.status.visitors.ok?num(D.vis):'n/a','browsers seen, all time; not the same as people','G')}
+   ${card('Subscribers',D.subs?num(D.subs.length):'n/a','lab-update list, all time','G')}
+  </div>`;
+}
+/* ---------- charts and tables ---------- */
+function trendHTML(){
+  const C=cohortUsers(),a=cur(),r=period(),n=Math.min(r.p||30,30),ids=new Set(C.map(u=>u.id)),keys=[];
+  for(let i=n-1;i>=0;i--)keys.push(addDays(r.today,-i));
+  const pts=keys.map(k=>{const m=a.byDay.get(k);let u=0,mi=0;if(m)m.forEach((v,id)=>{if(ids.has(id)){u++;mi+=v.secs/60}});return[u,Math.round(mi)]});
+  const m1=Math.max(1,...pts.map(p=>p[0])),m2=Math.max(1,...pts.map(p=>p[1])),X=i=>46+i*(560/Math.max(1,n-1)),Y=(v,m)=>182-v/m*140;
+  const line=k=>pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p[k],k?m2:m1).toFixed(1)}`).join(' ');
+  const grid=[0,1,2,3,4].map(i=>`<line x1="46" x2="606" y1="${42+i*35}" y2="${42+i*35}" stroke="var(--line)"/><text x="40" y="${46+i*35}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(m1*(1-i/4))}</text><text x="612" y="${46+i*35}" font-size="10" fill="var(--muted)">${Math.round(m2*(1-i/4))}</text>`).join('');
+  const total=pts.reduce((s,p)=>s+p[0],0);
+  if(!total&&!pts.some(p=>p[1]))return'<div class="empty"><b>No activity in this period</b>Try a longer period or clear a filter.</div>';
+  const ur=usageReadable();
+  return`<svg class="chart" viewBox="0 0 660 215" role="img" aria-label="Daily active users and minutes in labs for the last ${n} days. A table with the same numbers follows.">${grid}<polyline points="${line(0)}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>${ur?`<polyline points="${line(1)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/>`:''}${pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p[0],m1).toFixed(1)}" r="3.5" fill="var(--accent)"><title>${shortDay(keys[i])}: ${p[0]} active users, ${p[1]} minutes</title></circle>`).join('')}<text x="46" y="206" fill="var(--muted)" font-size="11">${shortDay(keys[0])}</text><text x="606" y="206" text-anchor="end" fill="var(--muted)" font-size="11">${shortDay(keys[n-1])}</text></svg>
+  <div class="legend"><span><i class="dot"></i>Active users (left axis)</span>${ur?'<span><i class="dot" style="background:var(--blue)"></i>Minutes (right axis)</span>':'<span>Minutes: not readable</span>'}<span>Charts show at most the latest 30 days.</span></div>
+  <details class="alt"><summary>Show the numbers as a table</summary><div class="tablewrap" style="max-height:260px"><table><thead><tr><th scope="col">Date</th><th scope="col" class="num">Active users</th><th scope="col" class="num">Minutes</th></tr></thead><tbody>${keys.map((k,i)=>`<tr><td>${shortDay(k)}</td><td class="num">${pts[i][0]}</td><td class="num">${pts[i][1]}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function labRows(){
+  const C=cohortUsers(),a=cur(),rows=[];
+  LABS.filter(l=>S.F.lab==='all'||S.F.lab===l).forEach(l=>{
+    const x={lab:l,users:0,runs:0,visits:0,secs:0,dl:0,guest:(a.guest.labs[l]||{runs:0}).runs};
+    C.forEach(u=>{const o=a.per.get(u.id),y=o&&o.labs[l];if(y&&(y.secs||y.runs||y.visits||y.downloads)){x.users++;x.runs+=y.runs;x.visits+=y.visits;x.secs+=y.secs;x.dl+=y.downloads}});
+    rows.push(x)});
   return rows;
 }
-function labList(o){return LABS.filter(function(l){return o.labs[l]&&(o.labs[l].secs||o.labs[l].runs||o.labs[l].visits)}).map(function(l){return NAMES[l]}).join(', ')}
-
-/* ---------- page ---------- */
-function chart(G,field,cls,label){
-  var n=F.days&&F.days<30?Math.max(F.days,7):30,keys=[];for(var i=n-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);keys.push(key(d))}
-  var val=function(k){var x=G.byDay[k];if(!x)return 0;return field==='users'?Object.keys(x.users).length:field==='min'?Math.round(x.secs/60):x.runs};
-  var mx=Math.max(1,Math.max.apply(null,keys.map(val)));
-  return'<h2>'+label+'<span class="sp"></span><span class="note">peak '+mx+'</span></h2><div class="chart '+cls+'">'+keys.map(function(k,i){var v=val(k);return'<div title="'+k+': '+v+'"><i style="height:'+(v/mx*108)+'px"></i><small>'+(n<=14||i%3===0?k.slice(8):'')+'</small></div>'}).join('')+'</div>';
+function labBars(rows){
+  const ur=usageReadable(),key=ur?'secs':'runs',m=Math.max(1,...rows.map(x=>x[key]));
+  if(!rows.some(x=>x[key]))return'<div class="empty"><b>No lab activity</b>Nothing recorded for this selection.</div>';
+  return rows.map(x=>`<div class="barrow"><span>${esc(NAMES[x.lab])}</span><div class="track" aria-hidden="true"><div class="fill" style="width:${Math.round(x[key]/m*100)}%"></div></div><b>${ur?dur(x.secs):x.runs+' runs'}</b></div>`).join('');
 }
-function render(){
-  var G=figures(),rows=ranked(G),pop=D.users.filter(inFilter);
-  var act=pop.filter(function(u){return G.per[u.id]}),today=key(new Date());
-  var secs=act.reduce(function(s,u){return s+G.per[u.id].secs},0),runs=act.reduce(function(s,u){return s+G.per[u.id].runs},0);
-  var ret=act.filter(function(u){return Object.keys(G.per[u.id].days).length>1}).length;
-  var activeToday=pop.filter(function(u){var o=G.per[u.id];return o&&o.days[today]}).length;
-  var period=F.days?'last '+F.days+' days':'all time';
-  var kp=[['Signed-in users',pop.length,pop.filter(function(u){return u.role==='student'}).length+' students · '+pop.filter(function(u){return u.role==='teacher'}).length+' teachers'],
-    ['Active users',act.length,period],['Active today',activeToday,'signed-in'],['Time in labs',dur(secs),period],['Average per active user',dur(act.length?secs/act.length:0),period],
-    ['Lab runs',runs,'plus '+G.guest.runs+' by guests'],['Returning users',ret,act.length?Math.round(ret/act.length*100)+'% came on 2+ days':'–'],['Unique visitors',D.vis,'all time, any device'],['Subscribers',D.subs?D.subs.length:'–','lab updates']];
-  var maxLab=Math.max(1,Math.max.apply(null,LABS.map(function(l){return G.labs[l].secs||G.labs[l].runs})));
-  var labRows=LABS.map(function(l){var x=G.labs[l];return'<tr><td>'+NAMES[l]+'</td><td class="num">'+Object.keys(x.users).length+'</td><td class="num">'+x.runs+'</td><td><span class="bar" style="width:'+Math.round((x.secs||x.runs)/maxLab*70)+'px"></span>'+dur(x.secs)+'</td><td class="num">'+x.downloads+'</td></tr>'}).join('');
-  var urows=rows.map(function(r,i){return'<tr class="u" tabindex="0" data-id="'+esc(r.u.id)+'"><td class="num">'+(i+1)+'</td><td><b>'+esc(r.u.name)+'</b><br><span class="note">'+esc(r.u.email)+'</span></td><td><span class="tag '+esc(r.u.role)+'">'+esc(r.u.role)+'</span></td><td>'+org(r.u.email)+'</td><td>'+secCell(r.u)+'</td><td class="num">'+dur(r.o.secs)+'</td><td class="num">'+r.o.runs+'</td><td class="num">'+r.o.visits+'</td><td class="num">'+r.days+'</td><td>'+esc(labList(r.o))+'</td><td class="note">'+fmt(r.last)+'</td></tr>'}).join('')||'<tr><td colspan="11" class="note">No users match.</td></tr>';
-  var who={};D.users.forEach(function(u){who[u.id]=u.name});
-  var erows=D.events.slice(0,80).map(function(e){return'<tr><td class="note">'+fmt(e.ts)+'</td><td>'+(e.uid&&who[e.uid]?esc(who[e.uid]):'<span class="note">guest</span>')+'</td><td>'+esc(e.type)+'</td><td>'+esc(NAMES[e.lab]||e.lab)+'</td><td class="note">'+esc(e.detail)+'</td></tr>'}).join('');
-  var opt=function(v,t,cur){return'<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+t+'</option>'};
-  M.innerHTML=(D.usage?'':'<div class="box" style="border-color:#F5C77E;background:#FFF9EE">Time spent cannot be read yet. Publish the updated <code>firestore.rules</code> in the Firebase console.</div>')+
-  '<div class="filters"><label>Period<select id="f-days">'+opt(1,'Today',F.days)+opt(7,'Last 7 days',F.days)+opt(30,'Last 30 days',F.days)+opt(0,'All time',F.days)+'</select></label><label>Role<select id="f-role">'+opt('all','Everyone',F.role)+opt('student','Students',F.role)+opt('teacher','Teachers',F.role)+'</select></label><label>Institution<select id="f-org">'+opt('all','All',F.org)+opt('UOL','UOL',F.org)+opt('FAST','FAST',F.org)+opt('Other','Other',F.org)+'</select></label>'+secSelect()+'<input type="search" id="f-q" placeholder="Search name or email" value="'+esc(F.q)+'"><span class="note">Admin activity is not counted. Time is recorded from 3 December 2026.</span></div>'+
-  '<div class="kpis">'+kp.map(function(k){return'<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b><i>'+k[2]+'</i></div>'}).join('')+'</div>'+
-  '<div class="grid2"><div class="box">'+chart(G,'users','','Active users per day')+'</div><div class="box">'+chart(G,'min','b','Minutes in labs per day')+'</div></div>'+
-  '<div class="box"><h2>By lab <span class="note">'+period+', everyone including guests for runs</span></h2><table><tr><th>Lab</th><th class="num">Users</th><th class="num">Runs</th><th>Time</th><th class="num">Downloads</th></tr>'+labRows+'</table></div>'+
-  secBox()+'<div class="box"><h2>Who uses the platform most <span class="note">click a person for the full history and PDF report</span><span class="sp"></span><label class="note">Rank by <select id="f-sort">'+opt('time','time spent',F.sort)+opt('runs','lab runs',F.sort)+opt('visits','visits',F.sort)+opt('days','days active',F.sort)+opt('last','last seen',F.sort)+'</select></label><button class="btn s" id="csv">Download CSV</button></h2><div class="scroll"><table><tr><th class="num">#</th><th>Name</th><th>Role</th><th>From</th><th>Section</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th><th class="num">Days</th><th>Labs</th><th>Last seen</th></tr>'+urows+'</table></div></div>'+
-  voiceBox()+
-  '<div class="box"><h2>Lab-update subscribers<span class="sp"></span><button class="btn s" id="subcsv">Download CSV</button></h2>'+(D.subs?'<div class="scroll" style="max-height:220px"><table><tr><th>Email</th><th>Since</th><th>Status</th></tr>'+(D.subs.map(function(s){return'<tr><td>'+esc(s.email)+'</td><td>'+fmt(s.ts)+'</td><td><span class="tag">'+esc(s.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="3" class="note">No subscribers yet.</td></tr>')+'</table></div>':'<p class="note">Cannot read subscribers.</p>')+'</div>'+
-  '<div class="box"><h2>Recent activity</h2><div class="scroll"><table><tr><th>When</th><th>Who</th><th>Event</th><th>Lab</th><th>Detail</th></tr>'+erows+'</table></div>'+(D.capped?'<p class="note">Showing figures from the latest 5000 events.</p>':'')+'</div>';
-
-  $('#f-days').onchange=function(){F.days=+this.value;render()};
-  $('#f-role').onchange=function(){F.role=this.value;render()};
-  $('#f-org').onchange=function(){F.org=this.value;render()};
-  $('#f-sec').onchange=function(){F.sec=this.value;render()};
-  if($('#sec-clear'))$('#sec-clear').onclick=function(){if(confirm('Remove the sections list from this browser?')){if(!A.test)localStorage.removeItem('al_sections');SEC={};D.sec={};F.sec='all';render()}};
-  $('#sec-file').onchange=function(){var fl=[].slice.call(this.files);this.value='';if(fl.length)importSections(fl)};
-  $('#f-sort').onchange=function(){F.sort=this.value;render()};
-  $('#f-q').oninput=function(){F.q=this.value;var p=this.selectionStart;render();var n=$('#f-q');n.focus();n.setSelectionRange(p,p)};
-  [].forEach.call(document.querySelectorAll('tr.u'),function(tr){tr.onclick=function(){openUser(tr.dataset.id)};tr.onkeydown=function(e){if(e.key==='Enter')openUser(tr.dataset.id)}});
-  $('#csv').onclick=function(){csv('ahsaan-labs-users.csv',[['rank','name','email','role','institution','roll','section','minutes','runs','visits','days_active','labs','last_seen']].concat(ranked(figures()).map(function(r,i){return[i+1,r.u.name,r.u.email,r.u.role,org(r.u.email),roll(r.u.email),secOf(r.u)==='none'?'not listed':secOf(r.u)==='noroll'?'':secOf(r.u),Math.round(r.o.secs/60),r.o.runs,r.o.visits,r.days,labList(r.o),fmt(r.last)]})))};
-  [].forEach.call(document.querySelectorAll('[data-voice]'),function(b){b.onclick=function(){setVoice(b.dataset.voice,b.dataset.act,b)}});
-  $('#subcsv').onclick=function(){csv('ahsaanlabs-subscribers.csv',[['email','since','source','status']].concat((D.subs||[]).map(function(s){return[s.email,fmt(s.ts),s.source,s.status]})))};
+function rosterStats(){
+  const sec=S.SEC,rolls=Object.keys(sec);if(!rolls.length)return null;
+  const a=cur(),accounts=new Map();
+  S.D.users.filter(u=>u.role==='student').forEach(u=>{const r=roll(u.email);if(r&&sec[r]){(accounts.get(r)||accounts.set(r,[]).get(r)).push(u)}});
+  const rows={};rolls.forEach(r=>{const s=sec[r],x=rows[s]||(rows[s]={sec:s,roster:0,joined:0,active:0,dup:0});x.roster++;const us=accounts.get(r);if(us){x.joined++;if(us.length>1)x.dup++;if(us.some(u=>a.per.has(u.id)))x.active++}});
+  let list=Object.values(rows).sort((p,q)=>p.sec<q.sec?-1:1);if(/^[A-Z0-9]{1,8}$/.test(S.F.sec))list=list.filter(x=>x.sec===S.F.sec);
+  const notJoined=rolls.filter(r=>!accounts.has(r)&&(!/^[A-Z0-9]{1,8}$/.test(S.F.sec)||sec[r]===S.F.sec)).sort();
+  const unmatched=S.D.users.filter(u=>u.role==='student'&&secOf(u)==='none').length,noroll=S.D.users.filter(u=>u.role==='student'&&secOf(u)==='noroll').length;
+  return{list,notJoined,unmatched,noroll,total:rolls.length};
 }
-function voiceBox(){
-  if(!D.voices)return'<div class="box"><h2>Testimonials</h2><p class="note">Cannot read testimonials. Publish the updated <code>firestore.rules</code>.</p></div>';
-  var order={pending:0,approved:1,rejected:2},v=D.voices.slice().sort(function(a,b){return order[a.status]-order[b.status]});
-  var pending=v.filter(function(t){return t.status==='pending'}).length;
-  var btn=function(t,act,label,cls){return'<button class="btn s '+(cls||'')+'" data-voice="'+esc(t.id)+'" data-act="'+act+'">'+label+'</button> '};
-  return'<div class="box"><h2>Testimonials <span class="tag'+(pending?' admin':'')+'">'+pending+' waiting</span> <span class="note">only approved ones appear on the home page</span></h2><div class="scroll"><table><tr><th>Who</th><th>Rating</th><th>Comment</th><th>Status</th><th></th></tr>'+
-  (v.map(function(t){var by=D.users.filter(function(u){return u.id===t.id})[0];return'<tr><td><b>'+esc(t.name)+'</b><br><span class="note">'+esc(t.role)+(by?' · '+esc(by.email):'')+'</span></td><td>'+'★'.repeat(Math.max(0,Math.min(5,t.rating|0)))+'</td><td style="max-width:460px;white-space:pre-line;overflow-wrap:anywhere">'+esc(t.text)+'</td><td><span class="tag">'+esc(t.status)+'</span></td><td style="white-space:nowrap">'+(t.status!=='approved'?btn(t,'approved','Approve','p'):'')+(t.status!=='rejected'?btn(t,'rejected','Hide'):'')+btn(t,'delete','Delete')+'</td></tr>'}).join('')||'<tr><td colspan="5" class="note">No testimonials yet.</td></tr>')+'</table></div></div>';
+function adoptionTable(st){
+  if(!st)return`<div class="empty"><b>No sections list yet</b>Open <a href="#sections" data-go="sections">Class sections</a> and import your section files.</div>`;
+  const t=st.list.reduce((s,x)=>({roster:s.roster+x.roster,joined:s.joined+x.joined,active:s.active+x.active,dup:s.dup+x.dup}),{roster:0,joined:0,active:0,dup:0});
+  return`<div class="tablewrap"><table><thead><tr><th scope="col">Section</th><th scope="col" class="num">On the list</th><th scope="col" class="num">Joined</th><th scope="col" class="num">Active</th><th scope="col">Joined %</th></tr></thead><tbody>${st.list.map(x=>`<tr><td><b>Section ${esc(x.sec)}</b></td><td class="num">${x.roster}</td><td class="num">${x.joined}</td><td class="num">${x.active}</td><td><span class="bar" style="width:${Math.round(x.joined/Math.max(1,x.roster)*60)}px"></span>${pct(x.joined,x.roster)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">All shown</th><th class="num">${t.roster}</th><th class="num">${t.joined}</th><th class="num">${t.active}</th><th>${pct(t.joined,t.roster)}</th></tr></tfoot></table></div>
+  <p class="note">Joined = list roll numbers with at least one registered account (fixed list, not affected by filters). Active = joined and active in the selected period.${t.dup?` ${t.dup} roll numbers have more than one account.`:''}</p>`;
 }
-async function setVoice(id,act,b){
-  if(act==='delete'&&!confirm('Delete this testimonial permanently?'))return;
-  b.disabled=true;
+function userRows(){
+  const C=cohortUsers(),a=cur(),rows=C.map(u=>{const o=a.per.get(u.id)||blankU();return{u,o,days:o.days.size,last:o.last||toDate(u.lastLogin)}});
+  const by={time:r=>r.o.secs,runs:r=>r.o.runs,visits:r=>r.o.visits,days:r=>r.days,last:r=>r.last?+r.last:0}[S.F.sort];
+  rows.sort(S.F.sort==='name'?(p,q)=>String(p.u.name).localeCompare(String(q.u.name)):(p,q)=>by(q)-by(p)||q.o.runs-p.o.runs||String(p.u.name).localeCompare(String(q.u.name)));
+  return rows;
+}
+const labList=o=>LABS.filter(l=>o.labs[l]&&(o.labs[l].secs||o.labs[l].runs||o.labs[l].visits)).map(l=>NAMES[l]).join(', ')||'—';
+function secCell(u){const s=secOf(u);return(s===''?'–':s==='none'?'<span class="pill mut">not listed</span>':s==='noroll'?'<span class="pill mut">no roll number</span>':'<b>'+esc(s)+'</b>')}
+function userTable(rows,start,opts){
+  opts=opts||{};const cols=opts.compact?{role:0,org:0,sec:1,time:1,runs:1,visits:0,days:0,labs:0,downloads:0,logins:0,last:1}:S.cols,ur=usageReadable();
+  const th=[['role','Role'],['org','From'],['sec','Section'],['time','Time',1],['runs','Runs',1],['visits','Visits',1],['days','Days',1],['labs','Labs'],['downloads','Downloads',1],['logins','Sign-ins',1],['last','Last seen']].filter(c=>cols[c[0]]);
+  const cell={role:r=>`<span class="pill mut">${esc(r.u.role)}</span>`,org:r=>org(r.u.email),sec:r=>secCell(r.u),time:r=>ur?dur(r.o.secs):'n/a',runs:r=>r.o.runs,visits:r=>r.o.visits,days:r=>r.days,labs:r=>esc(labList(r.o)),downloads:r=>r.o.downloads,logins:r=>Number(r.u.loginCount)||0,last:r=>fmtDT(r.last)};
+  if(!rows.length)return'<div class="empty"><b>No users match</b>Change or reset the filters.</div>';
+  return`<div class="tablewrap"><table><thead><tr><th scope="col" class="num">#</th><th scope="col">User</th>${th.map(c=>`<th scope="col"${c[2]?' class="num"':''}>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="u" tabindex="0" data-user="${esc(r.u.id)}"><td class="num">${start+i+1}</td><td><b>${esc(r.u.name)}</b><br><span class="note">${esc(r.u.email)}</span></td>${th.map(c=>`<td${c[2]?' class="num"':''}>${cell[c[0]](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function pager(id,n,page,size){
+  const pages=Math.max(1,Math.ceil(n/size));
+  return`<div class="spread" style="margin-top:12px"><button data-pg="${id}" data-d="-1" ${page<=0?'disabled':''}>← Previous</button><span aria-live="polite">Page ${page+1} of ${pages} · ${num(n)} ${n===1?'row':'rows'}</span><button data-pg="${id}" data-d="1" ${(page+1)>=pages?'disabled':''}>Next →</button></div>`;
+}
+/* ---------- partial-data banners ---------- */
+function banners(){
+  const m=S.D.meta,b=[];
+  if(S.D.demo)b.push('<div class="banner info"><b>Demo data.</b> This is local test mode with invented records. It is never shown on the live site.</div>');
+  const names={users:'Users',events:'Events',usage:'Time usage',subs:'Subscribers',voices:'Testimonials',plans:'Teacher plans',visitors:'Visitor count'};
+  Object.keys(m.status).forEach(k=>{const s=m.status[k];
+    if(!s.ok)b.push(`<div class="banner err"><b>${names[k]||k} could not be read</b> (${esc(s.err)}). Numbers that depend on it show “n/a” instead of 0. Check that the latest <code>firestore.rules</code> are published, then press Refresh.</div>`);
+    else if(s.capped)b.push(`<div class="banner"><b>${names[k]||k} are limited to ${num(LIMITS[k]||s.n)} records.</b> Figures may be incomplete${k==='events'&&m.eventsFrom?`; events before ${shortDay(m.eventsFrom)} are not loaded`:''}.</div>`)});
+  const a=cur();if(a.bad.usage||a.bad.ts)b.push(`<div class="banner info">Skipped ${a.bad.usage} usage rows and ${a.bad.ts} events with invalid dates or seconds.</div>`);
+  return b.join('');
+}
+/* ---------- pages ---------- */
+function pageOverview(){
+  const C=cohortUsers(),a=cur(),rows=userRows(),st=rosterStats(),sum=summarize(a,C),D=S.D;
+  const nameOf={};D.users.forEach(u=>nameOf[u.id]=u.name);
+  const recent=D.events.slice(0,8).map(e=>`<tr><td class="note">${fmtDT(e.ts)}</td><td>${e.uid&&nameOf[e.uid]?esc(nameOf[e.uid]):'<span class="pill mut">guest</span>'}</td><td>${esc(e.type)}</td><td>${esc(NAMES[e.lab]||e.lab)}</td></tr>`).join('');
+  const one=sum.act.filter(u=>a.per.get(u.id).days.size===1).length;
+  return kpiCards()+`<div class="grid two"><div class="card"><h2>Learning activity</h2><p>Cohort only · active users per day and minutes in labs</p>${trendHTML()}</div><div class="card"><h2>Time by lab</h2><p>${usageReadable()?'Recorded learning time':'Runs (time cannot be read)'} for the cohort</p>${labBars(labRows())}</div></div>
+  <div class="grid equal"><div class="card"><h2>Class adoption</h2><p>Roster list against registered accounts</p>${adoptionTable(st)}</div>
+  <div class="card"><h2>Engagement signals</h2><p>Indicators to act on, not grades</p><div class="callout">${num(C.length-sum.act.length)} registered accounts have no activity in this period.</div><div class="callout">${num(one)} active accounts used the platform on only one day.</div><p class="note">Completion, quiz mastery and guest-to-sign-in conversion need new telemetry (planned, see Data &amp; settings).</p></div></div>
+  <div class="card"><h2>Most engaged users</h2><p>Ranked by ${esc({time:'learning time',runs:'runs',visits:'visits',days:'active days',last:'last seen',name:'name'}[S.F.sort])}</p>${userTable(rows.slice(0,5),0,{compact:1})}<div style="margin-top:10px"><button data-go="users">Open the full user directory →</button></div></div>
+  <div class="card"><h2>Recent activity</h2><p>Latest events from all visitors (not filtered)</p>${recent?`<div class="tablewrap" style="max-height:300px"><table><thead><tr><th scope="col">When (Pakistan time)</th><th scope="col">Who</th><th scope="col">Event</th><th scope="col">Lab</th></tr></thead><tbody>${recent}</tbody></table></div>`:'<div class="empty"><b>No events yet</b></div>'}</div>`;
+}
+function pageUsers(){
+  const rows=userRows(),pages=Math.max(1,Math.ceil(rows.length/PAGE));if(S.pg.users>=pages)S.pg.users=pages-1;const start=S.pg.users*PAGE;
+  return`<div class="card"><div class="spread"><div><h2>User directory</h2><p>${num(rows.length)} registered accounts match · click a person for their report</p></div><div class="row"><label class="note">Rank by <select id="sort" aria-label="Rank users by">${[['time','Time'],['runs','Runs'],['visits','Visits'],['days','Active days'],['last','Last seen'],['name','Name']].map(o=>`<option value="${o[0]}"${S.F.sort===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+  <details class="cols"><summary>Columns ▾</summary><div class="menu">${COLS.map(c=>`<label><input type="checkbox" data-col="${c[0]}" ${S.cols[c[0]]?'checked':''}> ${c[1]}</label>`).join('')}</div></details></div></div>
+  ${userTable(rows.slice(start,start+PAGE),start)}${pager('users',rows.length,S.pg.users,PAGE)}</div>`;
+}
+function pageLabs(){
+  const rows=labRows(),ur=usageReadable();
+  return`<div class="grid two"><div class="card"><h2>Usage by lab</h2><p>Cohort learning time</p>${labBars(rows)}</div><div class="card"><h2>Learning activity</h2>${trendHTML()}</div></div>
+  <div class="card"><h2>Lab performance</h2><p>Cohort figures; guest runs are all visitors who were not signed in</p><div class="tablewrap"><table><thead><tr><th scope="col">Lab</th><th scope="col" class="num">Users</th><th scope="col" class="num">Runs</th><th scope="col" class="num">Visits</th><th scope="col" class="num">Learning time</th><th scope="col" class="num">Downloads</th><th scope="col" class="num">Guest runs</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(NAMES[x.lab])}</b></td><td class="num">${x.users}</td><td class="num">${x.runs}</td><td class="num">${x.visits}</td><td class="num">${ur?dur(x.secs):'n/a'}</td><td class="num">${x.dl}</td><td class="num">${x.guest}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h2>Learning funnel (planned)</h2><p>Lab opened → step started → sign-in gate reached → signed in → final step completed → quiz attempted. These steps are not recorded yet, so no completion or conversion percentage is shown. See Data &amp; settings.</p></div>`;
+}
+function pageSections(){
+  const st=rosterStats(),C=cohortUsers(),a=cur();
+  const follow=C.filter(u=>u.role==='student'&&!a.per.has(u.id)),fl=follow.slice(0,50);
+  const L=secLetters().length;
+  return`<div class="card"><div class="spread"><div><h2>Roster adoption</h2><p>Counts use the list you import. The list stays in this browser only; names are never stored.</p></div><div class="row"><label class="btn-like"><button type="button" class="primary" id="impbtn">${L?'Replace sections (files)':'Import sections (files)'}</button><input type="file" id="secfile" accept=".csv,.xlsx" multiple hidden></label>${L?'<button id="secclear" class="danger">Clear list</button>':''}</div></div>
+  ${adoptionTable(st)}${st?`<p class="note">${st.unmatched} registered students are not on any list${st.noroll?`, ${st.noroll} have no 8-digit roll number in the email`:''}. ${st.notJoined.length} list roll numbers have no account yet. <button class="sm" id="notjoined">Download those roll numbers</button></p>`:''}<p class="note" id="secmsg" role="status"></p>
+  <p class="note">Import Excel files named by section (for example <code>Section A.xlsx</code>; roll numbers are read from the first two columns) or CSV lines like <code>roll,section</code>. Up to 10 files, 5 MB each.</p></div>
+  <div class="card"><h2>Students with no activity</h2><p>Registered students in this cohort with nothing recorded in the selected period (${num(follow.length)})</p>${fl.length?userTable(fl.map(u=>({u,o:blankU(),days:0,last:toDate(u.lastLogin)})),0,{compact:1}):'<div class="empty"><b>Everyone in this cohort was active</b></div>'}${follow.length>50?`<p class="note">Showing the first 50. Use Users with filters for the full list.</p>`:''}</div>`;
+}
+function pagePlans(){
+  const D=S.D,a=cur(),q=S.F.q.trim().toLowerCase();
+  const T=D.users.filter(u=>u.role==='teacher'&&(S.F.org==='all'||org(u.email)===S.F.org)&&(!q||(u.name+' '+u.email).toLowerCase().includes(q)));
+  return`<div class="card"><h2>Teacher download policy</h2><p>Teachers get a limited number of PDF and PowerPoint exports per time window. The default is 2 downloads per 5 hours. The limit is enforced by the Firestore rules, not by this page.</p>${T.length?`<div class="tablewrap"><table><thead><tr><th scope="col">Teacher</th><th scope="col">Institution</th><th scope="col">Allowance</th><th scope="col" class="num">Downloads (period)</th><th scope="col">Action</th></tr></thead><tbody>${T.map(u=>{const p=D.plans[u.id],o=a.per.get(u.id);return`<tr><td><b>${esc(u.name)}</b><br><span class="note">${esc(u.email)}</span></td><td>${org(u.email)}</td><td>${p?`${esc(p.downloads)} per ${esc(p.hours)} h`:'2 per 5 h <span class="pill mut">default</span>'}</td><td class="num">${o?o.downloads:0}</td><td><button class="sm" data-plan="${esc(u.id)}">Edit allowance</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty"><b>No teachers have signed in yet</b></div>'}</div>`;
+}
+function pageVoices(){
+  const v=S.D.voices;if(!v)return`<div class="card"><div class="empty"><b>Testimonials cannot be read</b>Publish the latest firestore.rules, then press Refresh.</div></div>`;
+  const ord={pending:0,approved:1,rejected:2},list=v.slice().sort((x,y)=>(ord[x.status]-ord[y.status])||0),pend=v.filter(t=>t.status==='pending').length,by={};S.D.users.forEach(u=>by[u.id]=u);
+  return`<div class="card"><h2>Moderation queue <span class="pill${pend?' warn':''}">${pend} waiting</span></h2><p>Only approved comments appear on the home page.</p>${list.length?`<div class="tablewrap"><table><thead><tr><th scope="col">Author</th><th scope="col">Rating</th><th scope="col">Comment</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>${list.map(t=>`<tr><td><b>${esc(t.name)}</b><br><span class="note">${esc(t.role)}${by[t.id]?' · '+esc(by[t.id].email):''}</span></td><td aria-label="${t.rating|0} of 5">${'★'.repeat(Math.max(0,Math.min(5,t.rating|0)))}</td><td class="wrap2" style="white-space:pre-line">${esc(t.text)}</td><td><span class="pill ${t.status==='approved'?'':t.status==='rejected'?'err':'warn'}">${esc(t.status)}</span></td><td>${t.status!=='approved'?`<button class="sm primary" data-voice="${esc(t.id)}" data-act="approved">Approve</button> `:''}${t.status!=='rejected'?`<button class="sm" data-voice="${esc(t.id)}" data-act="rejected">Hide</button> `:''}<button class="sm danger" data-voice="${esc(t.id)}" data-act="delete">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty"><b>No testimonials yet</b></div>'}</div>`;
+}
+function pageSubs(){
+  const s=S.D.subs;if(!s)return`<div class="card"><div class="empty"><b>Subscribers cannot be read</b>Publish the latest firestore.rules, then press Refresh.</div></div>`;
+  const pages=Math.max(1,Math.ceil(s.length/SUBPAGE));if(S.pg.subs>=pages)S.pg.subs=pages-1;const st=S.pg.subs*SUBPAGE;
+  return`<div class="card"><h2>Update subscribers</h2><p>${num(s.length)} addresses · all time · not affected by the filters</p>${s.length?`<div class="tablewrap"><table><thead><tr><th scope="col">Email</th><th scope="col">Since</th><th scope="col">Source</th><th scope="col">Status</th></tr></thead><tbody>${s.slice(st,st+SUBPAGE).map(x=>`<tr><td>${esc(x.email)}</td><td>${fmtDT(x.ts)}</td><td>${esc(x.source)}</td><td><span class="pill ${x.status==='confirmed'?'':'warn'}">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>${pager('subs',s.length,S.pg.subs,SUBPAGE)}`:'<div class="empty"><b>No subscribers yet</b></div>'}</div>`;
+}
+function pageData(){
+  const m=S.D.meta,names={users:'Users',events:'Events',usage:'Time usage',plans:'Teacher plans',subs:'Subscribers',voices:'Testimonials',visitors:'Visitor count'};
+  const rows=Object.keys(names).map(k=>{const s=m.status[k];const lim=LIMITS[k];return`<tr><td>${names[k]}</td><td>${!s?'—':s.ok?(s.capped?'<span class="pill warn">limited</span>':'<span class="pill">complete</span>'):'<span class="pill err">not readable</span>'}</td><td class="num">${s&&s.ok?num(s.n):'—'}</td><td class="num">${lim?num(lim):'—'}</td></tr>`}).join('');
+  const L=secLetters();
+  return`<div class="card"><h2>Data coverage</h2><p>What this page was able to read in the last refresh${S.loadedAt?' ('+fmtDT(S.loadedAt)+')':''}. Reads this refresh: ${m.reads?num(m.reads):'not measured in demo mode'}. The Spark plan allows 50,000 reads per day.</p><div class="tablewrap"><table><thead><tr><th scope="col">Collection</th><th scope="col">Status</th><th scope="col" class="num">Records</th><th scope="col" class="num">Limit</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+  <div class="grid equal"><div class="card"><h2>Definitions</h2><ul class="note" style="padding-left:18px;line-height:1.7"><li><b>Registered users</b>: signed-in accounts in the filtered cohort, lifetime.</li><li><b>Active users</b>: cohort accounts with any recorded event or learning time in the period. Guests are separate.</li><li><b>Learning time</b>: seconds recorded while a lab was in use, not proof of learning.</li><li><b>Engagement rate</b>: active ÷ registered. Not a conversion rate.</li><li><b>Returning</b>: active on 2 or more different days.</li><li><b>Unique visitors</b>: browsers seen, not people.</li><li><b>Reporting day</b>: Pakistan time (Asia/Karachi). Older time records use the learner's own device date.</li><li>Previous-period change appears only when the data covers it and the earlier value is above zero.</li></ul></div>
+  <div class="card"><h2>Local settings</h2><p>Sections list: ${L.length?num(Object.keys(S.SEC).length)+' students in '+L.length+' sections':'none'} (stored only in this browser).</p><p class="row"><button id="clearsec" ${L.length?'':'disabled'}>Clear sections list</button><button id="clearprefs">Reset saved filters</button></p><p class="note">Filters and column choices are saved on this device. Names and emails are never put in the address bar. Signing out clears everything shown on screen.</p></div></div>
+  <div class="card"><h2>Planned (not available yet)</h2><p>These need new, privacy-reviewed telemetry before they can be shown honestly: lab completion, step drop-off, guest-gate conversion, day 7 and day 30 retention, quiz results, error rates, and teacher export success. Cloud-saved sections and an audit log of moderation and plan changes are also planned.</p></div>`;
+}
+const VIEWS={overview:pageOverview,users:pageUsers,labs:pageLabs,sections:pageSections,plans:pagePlans,voices:pageVoices,subs:pageSubs,data:pageData};
+/* ---------- shell rendering ---------- */
+function renderNav(){
+  $('#nav').innerHTML=PAGES.map((p,i)=>(i===0?'<div class="navlabel">ANALYTICS</div>':i===4?'<div class="navlabel">MANAGEMENT</div>':'')+`<button data-page="${p[0]}"${p[0]===S.page?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p[3]}"/></svg>${p[1]}</button>`).join('');
+}
+function renderFilters(){
+  const o=(v,l,c)=>`<option value="${esc(v)}"${String(c)===String(v)?' selected':''}>${esc(l)}</option>`,F=S.F,pg=S.page;
+  const show=pg!=='data'?FILTERED.has(pg)||pg==='plans':false;
+  $('#filters').hidden=!show;if(!show)return;
+  const per=`<label>Period<select id="f-days">${o(1,'Today',F.days)}${o(7,'Last 7 days',F.days)}${o(30,'Last 30 days',F.days)}${o(0,'All time',F.days)}</select></label>`;
+  const orgF=`<label>Institution<select id="f-org">${o('all','All',F.org)}${o('UOL','UOL',F.org)}${o('FAST','FAST',F.org)}${o('Other','Other',F.org)}</select></label>`;
+  const role=`<label>Role<select id="f-role">${o('all','Everyone',F.role)}${o('student','Students',F.role)}${o('teacher','Teachers',F.role)}</select></label>`;
+  const sec=`<label>Section<select id="f-sec">${o('all','All',F.sec)}${secLetters().map(s=>o(s,'Section '+s,F.sec)).join('')}${o('none','Not listed',F.sec)}${o('noroll','No roll number',F.sec)}</select></label>`;
+  const lab=`<label>Lab<select id="f-lab">${o('all','All labs',F.lab)}${LABS.map(l=>o(l,NAMES[l],F.lab)).join('')}</select></label>`;
+  const q=`<label>Search<input id="f-q" type="search" placeholder="Name or email" value="${esc(F.q)}" autocomplete="off"></label>`;
+  $('#filters').innerHTML=pg==='plans'?orgF+q:per+orgF+role+sec+lab+q;
+}
+function renderChrome(){
+  const p=PAGES.find(x=>x[0]===S.page);
+  $('#title').textContent=S.page==='overview'?'Platform overview':p[1];$('#crumb').textContent=p[1];$('#subtitle').textContent=p[2];document.title=p[1]+' · Admin Studio · Ahsaan Labs';
+  const exp=['overview','users','labs','sections','plans','subs'].includes(S.page)&&S.state==='ready';
+  $('#export').hidden=!exp;$('#reset').hidden=!(S.state==='ready'&&$('#filters').hidden===false);
+  $('#fresh').textContent=S.loadedAt?'Updated '+S.loadedAt.toLocaleTimeString('en-GB',{timeStyle:'short',timeZone:TZ})+' PKT':'';
+  renderNav();
+}
+function skeleton(){return`<div class="grid kpis">${'<div class="skel" style="height:104px"></div>'.repeat(8)}</div><div class="grid two"><div class="skel" style="height:290px"></div><div class="skel" style="height:290px"></div></div>`}
+function renderContent(){
+  const c=$('#content');
+  if(S.state==='loading'||S.state==='idle'){c.innerHTML=skeleton();return}
+  if(S.state==='error'){c.innerHTML=`<div class="card center"><h2>Could not load the data</h2><p>${esc(S.err)}</p><button class="primary" id="retry">Try again</button></div>`;return}
+  const y=window.scrollY;c.innerHTML=banners()+VIEWS[S.page]();window.scrollTo(0,y);bindContent();
+}
+function renderAll(){
+  const user=A&&A.state&&A.state.user;document.body.classList.toggle('anon',!(S.state!=='anon'&&user&&A.isAdmin()));
+  renderFilters();renderChrome();renderContent();
+}
+function bindContent(){
+  const c=$('#content');
+  const sort=$('#sort');if(sort)sort.onchange=()=>{S.F.sort=SAFE.sort(sort.value);S.pg.users=0;savePrefs();renderContent()};
+  $$('[data-col]').forEach(i=>i.onchange=()=>{S.cols[i.dataset.col]=i.checked;savePrefs();const d=$('details.cols');const open=d&&d.open;renderContent();const n=$('details.cols');if(n&&open)n.open=true});
+  const f=$('#secfile');if(f){f.onchange=()=>{const fl=[...f.files];f.value='';if(fl.length)importSections(fl)};$('#impbtn').onclick=()=>f.click()}
+}
+/* ---------- events ---------- */
+function setFilter(k,v){S.F[k]=k==='q'?String(v).slice(0,80):SAFE[k](v);S.pg.users=0;S.pg.subs=0;savePrefs();renderContent();renderChrome()}
+document.addEventListener('change',e=>{const t=e.target,m=/^f-(days|org|role|sec|lab)$/.exec(t.id||'');if(m)setFilter(m[1],t.value)});
+let qt;document.addEventListener('input',e=>{if(e.target.id==='f-q'){clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>setFilter('q',v),200)}});
+function goPage(p){if(!PAGES.some(x=>x[0]===p))return;S.page=p;savePrefs();$('#sidebar').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');renderAll();window.scrollTo(0,0);$('#content').focus({preventScroll:true})}
+document.addEventListener('click',e=>{
+  const t=e.target,b=t.closest&&t.closest('button,a,[data-user]');if(!b)return;
+  if(b.dataset.page)return goPage(b.dataset.page);
+  if(b.dataset.go){e.preventDefault();return goPage(b.dataset.go)}
+  if(b.dataset.user)return openUser(b.dataset.user);
+  if(b.dataset.pg){const k=b.dataset.pg;S.pg[k]=Math.max(0,S.pg[k]+(+b.dataset.d));savePrefs();return renderContent()}
+  if(b.dataset.plan)return editPlan(b.dataset.plan);
+  if(b.dataset.voice)return setVoice(b.dataset.voice,b.dataset.act);
+  if(b.id==='retry')return load();
+  if(b.id==='secclear'||b.id==='clearsec')return clearSections();
+  if(b.id==='clearprefs'){localStorage.removeItem('al_admin_filters');localStorage.removeItem('al_admin_cols');S.F=Object.assign({},DEFAULT_F);COLS.forEach(c=>S.cols[c[0]]=!!c[2]);savePrefs();renderAll();return toast('Saved filters reset')}
+  if(b.id==='notjoined'){const st=rosterStats();return download('roll-numbers-without-account.csv',[['roll','section']].concat(st.notJoined.map(r=>[r,S.SEC[r]])))}
+});
+$('#nav').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const b=$$('#nav button'),i=b.indexOf(document.activeElement);if(i<0)return;e.preventDefault();b[(i+(e.key==='ArrowDown'?1:b.length-1))%b.length].focus()});
+$('#content').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.user)openUser(e.target.dataset.user)});
+$('#menu').onclick=()=>{const o=$('#sidebar').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o)};
+$('#theme').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('al_admin_theme',document.body.classList.contains('dark')?'dark':'light')}catch(e){}};
+$('#refresh').onclick=()=>{if(S.state!=='loading')load()};
+$('#reset').onclick=()=>{S.F=Object.assign({},DEFAULT_F);S.pg.users=0;savePrefs();renderAll();toast('Filters reset')};
+$('#export').onclick=()=>exportCSV();
+$('#out').onclick=()=>A.signOut();
+/* ---------- CSV export (current scope) ---------- */
+function exportCSV(){
+  const D=S.D;if(!D)return;const stamp=dayKey(new Date());
+  if(S.page==='subs')return download('ahsaanlabs-subscribers-'+stamp+'.csv',[['email','since','source','status']].concat((D.subs||[]).map(s=>[s.email,fmtDT(s.ts),s.source,s.status])));
+  if(S.page==='labs')return download('ahsaanlabs-labs-'+stamp+'.csv',[['lab','users','runs','visits','minutes','downloads','guest_runs']].concat(labRows().map(x=>[NAMES[x.lab],x.users,x.runs,x.visits,Math.round(x.secs/60),x.dl,x.guest])));
+  if(S.page==='sections'){const st=rosterStats();return st?download('ahsaanlabs-sections-'+stamp+'.csv',[['section','on_list','joined','active','joined_percent']].concat(st.list.map(x=>[x.sec,x.roster,x.joined,x.active,Math.round(x.joined/Math.max(1,x.roster)*100)]))):toast('Import a sections list first')}
+  if(S.page==='plans'){const a=cur();return download('ahsaanlabs-teachers-'+stamp+'.csv',[['name','email','institution','downloads_allowed','window_hours','downloads_in_period']].concat(D.users.filter(u=>u.role==='teacher').map(u=>{const p=D.plans[u.id],o=a.per.get(u.id);return[u.name,u.email,org(u.email),p?p.downloads:2,p?p.hours:5,o?o.downloads:0]})))}
+  const ur=usageReadable();
+  download('ahsaanlabs-users-'+stamp+'.csv',[['rank','name','email','role','institution','roll','section','minutes','runs','visits','active_days','downloads','sign_ins','labs','last_seen']].concat(userRows().map((r,i)=>[i+1,r.u.name,r.u.email,r.u.role,org(r.u.email),roll(r.u.email),secLabel(r.u),ur?Math.round(r.o.secs/60):'',r.o.runs,r.o.visits,r.days,r.o.downloads,Number(r.u.loginCount)||0,labList(r.o),fmtDT(r.last)])));
+}
+/* ---------- dialogs with focus handling ---------- */
+let lastFocus=null;
+function trap(box,e){if(e.key!=='Tab')return;const f=[...box.querySelectorAll('button,input,select,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
+function openModal(html,onKey){lastFocus=document.activeElement;const m=$('#modal');m.innerHTML=html;m.hidden=$('#mback').hidden=false;m.onkeydown=e=>{trap(m,e);if(e.key==='Escape'){e.stopPropagation();closeModal()}};const f=m.querySelector('input,button');f&&f.focus();return m}
+function closeModal(){$('#modal').hidden=$('#mback').hidden=true;$('#modal').innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function ask(title,body,ok,danger){return new Promise(res=>{const m=openModal(`<h2>${esc(title)}</h2><div class="note" style="white-space:pre-line;margin:8px 0 16px">${esc(body)}</div><div class="row" style="justify-content:flex-end"><button id="mno">Cancel</button><button id="myes" class="${danger?'danger':'primary'}">${esc(ok)}</button></div>`);m.querySelector('#mno').onclick=()=>{closeModal();res(false)};m.querySelector('#myes').onclick=()=>{closeModal();res(true)};m.querySelector('#mno').focus();$('#mback').onclick=()=>{closeModal();res(false)}})}
+async function editPlan(id){
+  const u=S.D.users.find(x=>x.id===id);if(!u)return;const p=S.D.plans[id]||{downloads:2,hours:5};
+  const m=openModal(`<h2>Download allowance</h2><p class="note">${esc(u.name)} · ${esc(u.email)}</p><form id="pf" novalidate><label>Downloads allowed per window<input id="pd" type="number" min="0" max="1000" step="1" value="${esc(p.downloads)}" required></label><label>Window length in hours<input id="ph" type="number" min="1" max="720" step="1" value="${esc(p.hours)}" required></label><div class="field-err" id="pe" role="alert"></div><div class="row" style="justify-content:flex-end"><button type="button" id="pc">Cancel</button><button type="submit" class="primary">Save allowance</button></div></form>`);
+  m.querySelector('#pc').onclick=closeModal;$('#mback').onclick=closeModal;
+  m.querySelector('#pf').onsubmit=async ev=>{ev.preventDefault();const d=m.querySelector('#pd').value,h=m.querySelector('#ph').value,er=m.querySelector('#pe');
+    if(!/^\d+$/.test(d)||!/^\d+$/.test(h)||+d>1000||+h<1||+h>720){er.textContent='Enter whole numbers: downloads 0 to 1000, hours 1 to 720.';return}
+    try{if(!A.test){const f=await A.firebase();await f.fs.setDoc(f.fs.doc(f.db,'plans',id),{downloads:+d,hours:+h})}S.D.plans[id]={downloads:+d,hours:+h};closeModal();renderContent();toast('Allowance saved')}catch(e){er.textContent='Could not save: '+(e&&e.message||e)}};
+}
+async function setVoice(id,act){
+  if(act==='delete'&&!await ask('Delete testimonial','This permanently removes the comment. It cannot be undone.','Delete',true))return;
   try{
-    if(A.test){var m=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');if(act==='delete')delete m[id];else if(m[id])m[id].status=act;localStorage.setItem('labs_test_voices',JSON.stringify(m))}
-    else{var f=await A.firebase(),ref=f.fs.doc(f.db,'testimonials',id);if(act==='delete')await f.fs.deleteDoc(ref);else await f.fs.updateDoc(ref,{status:act})}
-    if(act==='delete')D.voices=D.voices.filter(function(t){return t.id!==id});else D.voices.forEach(function(t){if(t.id===id)t.status=act});
-    render();
-  }catch(e){b.disabled=false;alert('Could not save: '+(e&&e.message||e))}
+    if(A.test){const m=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');if(act==='delete')delete m[id];else if(m[id])m[id].status=act;localStorage.setItem('labs_test_voices',JSON.stringify(m))}
+    else{const f=await A.firebase(),ref=f.fs.doc(f.db,'testimonials',id);if(act==='delete')await f.fs.deleteDoc(ref);else await f.fs.updateDoc(ref,{status:act})}
+    if(act==='delete')S.D.voices=S.D.voices.filter(t=>t.id!==id);else S.D.voices.forEach(t=>{if(t.id===id)t.status=act});
+    renderContent();toast(act==='delete'?'Deleted':act==='approved'?'Approved':'Hidden');
+  }catch(e){toast('Could not save: '+(e&&e.message||e))}
 }
-function csv(name,rows){
-  var text=rows.map(function(r){return r.map(function(c){var s=String(c==null?'':c);if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}).join(',')}).join('\n');
-  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();
-}
-
-/* ---------- one person: history and printable report ---------- */
+/* ---------- user report drawer ---------- */
 function reportHTML(u){
-  var G=figures(),o=G.per[u.id]||blank(),from=since(),period=F.days?'Last '+F.days+' days':'All time';
-  var days={};
-  function d(k){return days[k]||(days[k]={secs:0,runs:0,downloads:0,labs:{}})}
-  D.events.forEach(function(e){if(e.uid!==u.id)return;var t=date(e.ts);if(!t)return;var k=key(t);if(from&&k<from)return;var x=d(k);if(NAMES[e.lab])x.labs[NAMES[e.lab]]=1;if(e.type==='run')x.runs++;if(e.type==='download')x.downloads++});
-  (D.usage||[]).forEach(function(r){if(r.uid!==u.id||(from&&r.day<from))return;var x=d(r.day);x.secs+=r.secs;x.labs[NAMES[r.lab]]=1});
-  var cell=function(a,b){return'<div class="kpi"><span>'+a+'</span><b style="font-size:21px">'+b+'</b></div>'};
-  return'<h2 style="font-size:20px;margin-bottom:2px">'+esc(u.name)+'</h2><div class="note">'+esc(u.email)+' · '+esc(u.role)+(u.role==='student'?' · '+esc(secName(u))+(roll(u.email)?' · roll '+esc(roll(u.email)):''):'')+' · first sign-in '+fmt(u.firstLogin)+' · last '+fmt(u.lastLogin)+' · '+(Number(u.loginCount)||0)+' sign-ins</div>'+
-  '<div class="note" style="margin:6px 0 12px"><b>Period:</b> '+period+'</div>'+
-  '<div class="kpis">'+cell('Time in labs',dur(o.secs))+cell('Lab runs',o.runs)+cell('Visits',o.visits)+cell('Days active',Object.keys(o.days).length)+cell('Downloads',o.downloads)+'</div>'+
-  '<h2>By lab</h2><table><tr><th>Lab</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th></tr>'+LABS.map(function(l){var x=o.labs[l]||{secs:0,runs:0,visits:0};return'<tr><td>'+NAMES[l]+'</td><td class="num">'+dur(x.secs)+'</td><td class="num">'+x.runs+'</td><td class="num">'+x.visits+'</td></tr>'}).join('')+'</table>'+
-  '<h2 style="margin-top:16px">Day by day</h2><table><tr><th>Date</th><th>Labs</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Downloads</th></tr>'+(Object.keys(days).sort().reverse().map(function(k){var x=days[k];return'<tr><td>'+k+'</td><td>'+esc(Object.keys(x.labs).join(', '))+'</td><td class="num">'+dur(x.secs)+'</td><td class="num">'+x.runs+'</td><td class="num">'+x.downloads+'</td></tr>'}).join('')||'<tr><td colspan="5" class="note">No activity in this period.</td></tr>')+'</table>';
+  const a=cur(),o=a.per.get(u.id)||blankU(),r=period(),days={};
+  const d=k=>days[k]||(days[k]={secs:0,runs:0,downloads:0,labs:new Set()});
+  S.D.events.forEach(e=>{if(e.uid!==u.id)return;const t=toDate(e.ts);if(!okDate(t))return;const k=dayKey(t);if(r.start&&k<r.start)return;if(S.F.lab!=='all'&&e.lab!==S.F.lab)return;const x=d(k);if(NAMES[e.lab])x.labs.add(NAMES[e.lab]);if(e.type==='run')x.runs++;if(e.type==='download')x.downloads++});
+  (S.D.usage||[]).forEach(q=>{if(q.uid!==u.id||(r.start&&q.day<r.start)||(S.F.lab!=='all'&&q.lab!==S.F.lab))return;if(!(q.secs>0&&q.secs<=86400))return;const x=d(q.day);x.secs+=q.secs;if(NAMES[q.lab])x.labs.add(NAMES[q.lab])});
+  const ur=usageReadable(),cell=(t,v)=>`<div class="card kpi" style="padding:12px"><div class="label"><span>${t}</span></div><div class="value" style="font-size:21px">${v}</div></div>`;
+  const per=r.p?(r.p===1?'Today':'Last '+r.p+' days'):'All time';
+  return`<h1 style="font-size:22px">${esc(u.name)}</h1><p>${esc(u.email)} · ${esc(u.role)}${u.role==='student'?' · '+esc(secLabel(u))+(roll(u.email)?' · roll '+esc(roll(u.email)):''):''}</p><p class="note">First sign-in ${fmtDT(u.firstLogin)} · last ${fmtDT(u.lastLogin)} · ${Number(u.loginCount)||0} sign-ins · Period: ${per}${S.F.lab!=='all'?' · '+esc(NAMES[S.F.lab]):''}</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:14px 0">${cell('Time in labs',ur?dur(o.secs):'n/a')}${cell('Lab runs',o.runs)}${cell('Visits',o.visits)}${cell('Days active',o.days.size)}${cell('Downloads',o.downloads)}</div>
+  <h2>By lab</h2><table><thead><tr><th scope="col">Lab</th><th scope="col" class="num">Time</th><th scope="col" class="num">Runs</th><th scope="col" class="num">Visits</th></tr></thead><tbody>${LABS.map(l=>{const x=o.labs[l]||{secs:0,runs:0,visits:0};return`<tr><td>${esc(NAMES[l])}</td><td class="num">${ur?dur(x.secs):'n/a'}</td><td class="num">${x.runs}</td><td class="num">${x.visits}</td></tr>`}).join('')}</tbody></table>
+  <h2 style="margin-top:16px">Day by day</h2><table><thead><tr><th scope="col">Date</th><th scope="col">Labs</th><th scope="col" class="num">Time</th><th scope="col" class="num">Runs</th><th scope="col" class="num">Downloads</th></tr></thead><tbody>${Object.keys(days).sort().reverse().map(k=>{const x=days[k];return`<tr><td>${esc(k)}</td><td style="white-space:normal">${esc([...x.labs].join(', '))}</td><td class="num">${ur?dur(x.secs):'n/a'}</td><td class="num">${x.runs}</td><td class="num">${x.downloads}</td></tr>`}).join('')||'<tr><td colspan="5" class="note">No activity in this period.</td></tr>'}</tbody></table>`;
 }
 function openUser(id){
-  var u=D.users.filter(function(x){return x.id===id})[0];if(!u)return;
-  var plan=D.plans[u.id];
-  var mail='mailto:'+encodeURIComponent(u.email)+'?subject='+encodeURIComponent('Your Ahsaan Labs usage report')+'&body='+encodeURIComponent('Assalam o alaikum '+u.name+',\n\nPlease find your Ahsaan Labs usage report attached.\n\nRegards');
-  $('#sheet').innerHTML='<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:8px">'+
-    (u.role==='teacher'?'<span class="note" style="margin-right:auto">Downloads: '+(plan?plan.downloads+' per '+plan.hours+'h':'2 per 5h (default)')+' <button class="btn s" id="setplan">Change</button></span>':'')+
-    '<button class="btn p" id="pdf">Save as PDF</button><a class="btn" style="text-decoration:none" href="'+mail+'">Email '+esc(String(u.name).split(' ')[0])+'</a><button class="btn" id="close">Close</button></div>'+
-    '<div id="rep">'+reportHTML(u)+'</div><p class="note">Email opens your mail app; attach the saved PDF yourself.</p>';
-  $('#ov').classList.add('on');
-  $('#close').onclick=closeUser;
-  $('#pdf').onclick=function(){printReport(u)};
-  var sp=$('#setplan');if(sp)sp.onclick=function(){setPlan(u)};
+  const u=S.D.users.find(x=>x.id===id);if(!u)return;lastFocus=document.activeElement;
+  const plan=S.D.plans[u.id],mail='mailto:'+encodeURIComponent(u.email)+'?subject='+encodeURIComponent('Your Ahsaan Labs usage report')+'&body='+encodeURIComponent('Assalam o alaikum '+u.name+',\n\nPlease find your Ahsaan Labs usage report attached.\n\nRegards');
+  const d=$('#drawer');d.innerHTML=`<div class="spread" style="margin-bottom:10px"><span class="eyebrow">Individual report</span><button id="dclose">✕ Close</button></div><div class="row" style="margin-bottom:12px">${u.role==='teacher'?`<span class="note">Downloads: ${plan?esc(plan.downloads)+' per '+esc(plan.hours)+' h':'2 per 5 h (default)'}</span><button class="sm" id="dplan">Change</button>`:''}<span style="flex:1"></span><button class="primary" id="dpdf">Save as PDF</button><a class="sm" style="text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:5px 12px;color:inherit" href="${mail}">Email ${esc(String(u.name).split(' ')[0])}</a></div><div id="rep">${reportHTML(u)}</div><p class="note">The email opens your mail app; attach the saved PDF yourself.</p>`;
+  d.hidden=$('#overlay').hidden=false;d.onkeydown=e=>{trap(d,e);if(e.key==='Escape')closeDrawer()};
+  $('#dclose').onclick=closeDrawer;$('#overlay').onclick=closeDrawer;$('#dpdf').onclick=()=>printReport(u);
+  const dp=$('#dplan');if(dp)dp.onclick=()=>{closeDrawer(true);editPlan(u.id)};$('#dclose').focus();
 }
-function closeUser(){$('#ov').classList.remove('on')}
-$('#ov').onclick=function(e){if(e.target.id==='ov')closeUser()};
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeUser()});
+function closeDrawer(keep){$('#drawer').hidden=$('#overlay').hidden=true;$('#drawer').innerHTML='';if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus()}
 function printReport(u){
-  var old=$('#printframe');if(old)old.remove();
-  var f=document.createElement('iframe');f.id='printframe';f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
-  var css=[].map.call(document.querySelectorAll('style'),function(s){return s.textContent}).join('\n');
-  var doc=f.contentDocument;doc.open();
-  doc.write('<!doctype html><meta charset="utf-8"><title>Ahsaan Labs report - '+esc(u.name)+'</title><style>'+css+' body{background:#fff;padding:0}.kpis{grid-template-columns:repeat(5,1fr)}th{position:static}@page{margin:16mm}</style>'+
-    '<div style="display:flex;justify-content:space-between;border-bottom:3px solid #0D9488;padding-bottom:8px;margin-bottom:14px"><b style="font-size:18px">Ahsaan Labs · Usage report</b><span class="note">Generated '+fmt(new Date())+'</span></div>'+reportHTML(u)+
-    '<p class="note" style="margin-top:16px">Time counts only while a lab was on screen and in use. Time is recorded from 3 December 2026.</p>');
-  doc.close();
-  setTimeout(function(){f.contentWindow.focus();f.contentWindow.print()},250);
+  const old=$('#printframe');if(old)old.remove();
+  const f=document.createElement('iframe');f.id='printframe';f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
+  const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n'),doc=f.contentDocument;doc.open();
+  doc.write('<!doctype html><meta charset="utf-8"><title>Ahsaan Labs report - '+esc(u.name)+'</title><style>'+css+' body{background:#fff;padding:0}th{position:static}.tablewrap{max-height:none}@page{margin:16mm}</style><div style="display:flex;justify-content:space-between;border-bottom:3px solid #087F75;padding-bottom:8px;margin-bottom:14px"><b style="font-size:18px">Ahsaan Labs · Usage report</b><span class="note">Generated '+fmtDT(new Date())+' (Pakistan time)</span></div>'+reportHTML(u)+'<p class="note" style="margin-top:16px">Time counts only while a lab was on screen and in use. Time is recorded from 3 December 2026.</p>');
+  doc.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print()},250);
 }
-async function setPlan(u){
-  var d=prompt('Downloads allowed for '+u.name+' per window?','2');if(d===null)return;var h=prompt('Window length in whole hours?','5');if(h===null)return;
-  d=parseInt(d,10);h=parseInt(h,10);if(!(d>=0)||!(h>0)){alert('Please enter valid numbers.');return}
-  try{if(!A.test){var f=await A.firebase();await f.fs.setDoc(f.fs.doc(f.db,'plans',u.id),{downloads:d,hours:h})}D.plans[u.id]={downloads:d,hours:h};openUser(u.id)}catch(e){alert('Could not save: '+(e&&e.message||e))}
+/* ---------- sections: import (CSV and Excel), clear ---------- */
+function secFromName(n){const b=String(n||'').replace(/\.[A-Za-z0-9]+$/,'');const m=b.match(/(?:^|[^A-Za-z0-9])([A-Za-z0-9])\s*$/);return m?m[1].toUpperCase():''}
+async function inflateRaw(u8){const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),dec=new TextDecoder(),files={};let eo=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--){if(dv.getUint32(i,true)===0x06054b50){eo=i;break}}
+  if(eo<0)throw new Error('not a valid xlsx file');
+  const n=dv.getUint16(eo+10,true);let p=dv.getUint32(eo+16,true);
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=dec.decode(u8.subarray(p+46,p+46+nl));
+    p+=46+nl+el+cl;if(!/^xl\/(sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(name))continue;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+csize);
+    files[name]=dec.decode(method===8?await inflateRaw(raw):raw);
+  }
+  return files;
 }
-
-function show(s){
-  if(!A||!A.enabled){M.innerHTML='<div class="box center"><h2>Sign-in is not set up yet</h2></div>';return}
-  if(!s.ready){M.innerHTML='<div class="center note">Loading…</div>';return}
-  $('#who').textContent=s.user?s.user.email:'';$('#out').style.display=s.user?'':'none';$('#out').onclick=A.signOut;
-  if(!s.user){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Admin sign-in</h2><p class="note">Sign in with the admin Google account.</p><button class="btn p" id="in">Continue with Google</button><p class="note">'+esc(s.msg||'')+'</p></div>';$('#in').onclick=function(){A.signIn()};return}
-  if(!A.isAdmin()){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Not authorised</h2><p class="note">'+esc(s.user.email)+' is not an admin account.</p></div>';closeUser();return}
-  M.innerHTML='<div class="center note">Loading stats…</div>';
-  (A.test?Promise.resolve(sample()):real()).then(function(d){D=d;SEC=d.sec||{};render()}).catch(function(e){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Could not load stats</h2><p class="note">'+esc(e&&e.message||e)+'</p></div>'});
+async function rollsFromXlsx(file){
+  const f=await unzip(await file.arrayBuffer()),dp=new DOMParser(),ss=[],out={};
+  if(f['xl/sharedStrings.xml'])[...dp.parseFromString(f['xl/sharedStrings.xml'],'text/xml').getElementsByTagName('si')].forEach(si=>ss.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join('')));
+  Object.keys(f).forEach(nm=>{if(nm.indexOf('worksheets')<0)return;[...dp.parseFromString(f[nm],'text/xml').getElementsByTagName('c')].forEach(c=>{
+    if(!/^[AB][0-9]+$/.test(c.getAttribute('r')||''))return;const v=c.getElementsByTagName('v')[0];if(!v)return;
+    const s=String(c.getAttribute('t')==='s'?ss[+v.textContent]:v.textContent).trim();if(/^\d{8}$/.test(s))out[s]=1})});
+  return Object.keys(out);
 }
-if(A){A.onChange(show)}else show({});
+async function rollsFromCsv(file){
+  const out=[];(await file.text()).replace(/^﻿/,'').split(/\r?\n|\r/).forEach(l=>{l=l.replace(/["']/g,'').trim();const m=l.match(/^(?:[^0-9]*)(\d{8})(?:\s*[,;\t]\s*([A-Za-z0-9]{1,8}))?\s*(?:[,;\t].*)?$/);if(m)out.push([m[1],m[2]?m[2].toUpperCase():''])});
+  return out;
+}
+async function importSections(list){
+  const msg=$('#secmsg'),files=[...list],say=t=>{if(msg)msg.textContent=t;else toast(t)};
+  try{
+    if(files.length>10)throw new Error('Please choose at most 10 files.');
+    const map={};let conf=0,miss=0;const notes=[];
+    for(const f of files){
+      const ns=secFromName(f.name);let rows;
+      if(f.size>5000000)throw new Error(f.name+' is too large (limit 5 MB).');
+      if(/\.xlsx$/i.test(f.name))rows=(await rollsFromXlsx(f)).map(r=>[r,'']);
+      else if(/\.(csv|txt)$/i.test(f.name))rows=await rollsFromCsv(f);
+      else throw new Error(f.name+': please choose .xlsx or .csv files.');
+      const named=rows.some(x=>!x[1]);
+      rows.forEach(x=>{const s=x[1]||ns;if(!s){miss++;return}if(map[x[0]]&&map[x[0]]!==s){conf++;return}map[x[0]]=s});
+      notes.push(f.name+': '+rows.length+' roll numbers'+(named?(ns?' → Section '+ns:' → no section found in the file name'):''));
+    }
+    const n=Object.keys(map).length;if(!n)throw new Error('No roll numbers with a section were found. Name each file like "Section A.xlsx", or use CSV lines like 70100001,A.');
+    if(n>2000)throw new Error('Too many students (limit 2000).');
+    const secs=[...new Set(Object.values(map))].sort();
+    const ok=await ask('Save sections list','Save '+n+' students in '+secs.length+' sections ('+secs.join(', ')+')?\n\n'+notes.join('\n')+(conf?'\n\n'+conf+' roll numbers were in two different sections and were skipped.':'')+(miss?'\n'+miss+' lines had no section and were skipped.':'')+'\n\nThis replaces the current list.','Save list');
+    if(!ok)return;
+    if(!A.test)localStorage.setItem('al_sections',JSON.stringify(map));
+    S.SEC=map;S.memo={};renderAll();toast('Sections list saved ('+n+' students)');
+  }catch(e){say('Could not import: '+(e&&e.message||e))}
+}
+async function clearSections(){
+  if(!await ask('Clear sections list','Remove the sections list from this browser? Imported files are not touched.','Clear list',true))return;
+  if(!A.test)localStorage.removeItem('al_sections');S.SEC={};S.memo={};S.F.sec='all';savePrefs();renderAll();toast('Sections list cleared');
+}
+/* ---------- sign-in states ---------- */
+function authScreen(html){
+  document.body.classList.add('anon');$('#filters').hidden=true;$('#export').hidden=true;$('#reset').hidden=true;
+  $('#content').innerHTML=`<div class="card center">${html}</div>`;$('#title').textContent='Admin Studio';$('#subtitle').textContent='';$('#crumb').textContent='Sign in';
+}
+function wipe(){S.D=null;S.SEC={};S.memo={};S.state='idle';S.loadedAt=null;closeDrawer(true);closeModal();$('#who').textContent=''}
+let lastUid=null;
+function onAuth(s){
+  if(!A||!A.enabled){authScreen('<h2>Sign-in is not set up yet</h2>');return}
+  if(!s.ready){authScreen('<p>Loading…</p>');return}
+  $('#who').textContent=s.user?s.user.email:'';$('#out').hidden=!s.user;
+  if(!s.user){wipe();lastUid=null;authScreen(`<h2>Admin sign-in</h2><p>Sign in with the admin Google account.</p><button class="primary" id="signin">Continue with Google</button><p class="note">${esc(s.msg||'')}</p>`);$('#signin').onclick=()=>A.signIn();return}
+  if(!A.isAdmin()){wipe();authScreen(`<h2>Not authorised</h2><p>${esc(s.user.email)} is not an admin account.</p>`);return}
+  document.body.classList.remove('anon');
+  if(lastUid!==s.user.uid||S.state==='idle'){lastUid=s.user.uid;load()}
+}
+/* ---------- start ---------- */
+try{if(localStorage.getItem('al_admin_theme')==='dark'||(localStorage.getItem('al_admin_theme')==null&&matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark')}catch(e){}
+loadPrefs();renderNav();
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==S.page&&PAGES.some(p=>p[0]===h)&&S.D){S.page=h;renderAll()}});
+if(A)A.onChange(onAuth);else authScreen('<h2>Sign-in is not set up yet</h2>');
 })();
 </script>
 </body>
