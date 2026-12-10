@@ -117,6 +117,17 @@ function init(){
     if(a){window.__it=a.dataset.w;paint();}if(m){window.__mask=+m.dataset.i;paint();}if(g){window.__gen=+g.dataset.i;paint();}showCalc(e.target);});
   $('#viz').addEventListener('keydown',e=>{if(e.key==='Enter'){showCalc(e.target);}});
   document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'){stopPlay();go(S.i+1);}if(e.key==='ArrowLeft'){stopPlay();go(S.i-1);}});
+  /* PDF and PowerPoint export (the shared code is in common.js) */
+  window.LAB_SVGCSS='svg{font-family:"IBM Plex Sans",Arial,sans-serif}.dim{opacity:.22}';
+  Object.defineProperty(S,'cfg',{get(){const [en,fr]=TM.PAIRS[NS.pair],r=translate(en.split(' '),TW),p=Math.min(NS.pass,r.passes.length-1);
+    return{'English sentence':en,'French translation':fr,'Decoder is writing':`word ${p+1}: ${r.passes[p].word}`,'Numbers per word':'4 (original: 512)','Attention':'2 heads of 2 numbers (original: 8 of 64)','Feed-forward width':'8 (original: 2048)','Layers':'1 encoder + 1 decoder (original: 6 + 6)','Vocabulary':'5 English words, 7 French tokens'};}});
+  PH_NAMES.S='Overview';PH_NAMES.F='Walkthrough';
+  const stepTab=()=>{if(tab!=='step')setTab('step');};
+  const _pd=openPdf;openPdf=function(){stepTab();_pd();};
+  const _op=openPptx;openPptx=function(){stepTab();_op();const lab=(id,t)=>{const l=document.querySelector('#'+id);if(l&&l.parentElement)l.parentElement.lastChild.textContent=' '+t;};
+    const n=ph=>steps.filter(s=>s.ph===ph).length;lab('px-s',`Overview (${n('S')})`);lab('px-f',`Walkthrough steps (${n('F')})`);
+    for(const id of ['px-b','px-u']){const l=document.querySelector('#'+id);if(l&&l.parentElement)l.parentElement.style.display='none';}};
+  initPdf();
   steps=buildNumSteps();document.body.classList.add('num');fillPass();
   $('#foot').textContent='The picture shows where you are. Click a block to jump to its calculation.';
   paint();

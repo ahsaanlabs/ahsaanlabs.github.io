@@ -1,5 +1,11 @@
 # Changelog
 
+## 10 December 2026 (Transformer export, colour logo)
+
+- Transformer Lab now has PDF and PowerPoint export like the other labs: cover, 8 concept cards, 23 numbered steps with the architecture diagram and the real matrices, closing notice.
+- The Ahsaan Labs atom logo is now in colour (blue, pink and green orbits; orange, blue, purple, green and pink nodes), on the site, labs, favicon, PDF/PPTX and the student report. Brand rules in BRAND.md are unchanged.
+- Home page chip says Non-commercial instead of Open Source, to match the licence.
+
 ## 10 December 2026 (licensing and governance)
 
 - **Licensing restructured.** Future versions of founder-owned code move from MIT to the official, unmodified **PolyForm Noncommercial 1.0.0** (`LICENSE`). Original educational content and generated documents are **CC BY-NC-ND 4.0** (`CONTENT-LICENSE.md`). The name, logo and identity are reserved (`BRAND.md`). Third-party components keep their own licences (`THIRD-PARTY-NOTICES.md`). The earlier MIT text is kept in `LICENSE-MIT-HISTORICAL.txt`: copies already obtained under MIT stay under MIT. `NOTICE.md` maps every kind of material to its licence.

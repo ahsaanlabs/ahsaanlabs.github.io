@@ -1,5 +1,15 @@
 /* ================= Step by step with real numbers: every value below is computed by transformer_model.js ================= */
 const NS={pair:0,pass:1};
+/* the eight components, as concept cards for the PDF and PowerPoint export */
+const GLOSS=[
+ {title:'Embedding',what:'Turns each word (token) into a vector of numbers by looking it up in a learned table.',why:'A network can only calculate with numbers, and words with similar meanings should get similar vectors.'},
+ {title:'Positional encoding',what:'A vector added to each word vector that tells the model **where** the word is in the sentence.',why:'Attention ignores order by itself. Without positions, “dog bites man” and “man bites dog” would look the same.'},
+ {title:'Multi-head attention',what:'Every word makes a **query**, a **key** and a **value**. It compares its query with all keys, turns the scores into weights with softmax, and mixes the values. Several heads do this in parallel.',why:'Every word can look at every other word at once, and different heads can follow different relations together.'},
+ {title:'Add & Norm',what:'**Add:** the input is added back to the output of a sub-layer (a skip connection). **Norm:** the numbers are rescaled to a stable range (layer normalisation).',why:'Nothing is lost on the way, gradients flow back easily, and deep stacks can be trained.'},
+ {title:'Feed-forward network',what:'A small two-layer network applied to every word separately: expand, apply a non-linearity, shrink back.',why:'Attention moves information between words; this layer processes what each word has gathered.'},
+ {title:'Masked attention',what:'Self-attention in the decoder where a word may only look at the words **before** it.',why:'While writing, the decoder must not peek at words it has not produced yet.'},
+ {title:'Cross-attention',what:'The decoder makes queries and uses the **encoder output** as keys and values.',why:'It connects the French being written to the English sentence that was read.'},
+ {title:'Linear + Softmax',what:'A linear layer gives a score to every word in the vocabulary; softmax turns the scores into probabilities.',why:'The word with the highest probability is the next word of the translation.'}];
 let CALC=[];
 const f2=v=>v===-Infinity?'−∞':fix(v).replace('-','−');
 const par=v=>v<0?`(${f2(v)})`:f2(v);
@@ -35,7 +45,7 @@ function buildNumSteps(){
   const pass=Math.min(NS.pass,run.passes.length-1),input=all.slice(0,pass+1),D=decode(input,E.out,W),pred=run.passes[pass].word;
   const sl=src.map(wd),dl=input.map(wd),last=input.length-1,vocab=TM.TGT.map(wd);
   const L=[];
-  const step=(ph,title,comp,on,viz,what,say)=>L.push({ph,title,comp,on,viz,what,say,src,dec:input,out:null});
+  const step=(ph,title,comp,on,viz,what,say)=>L.push({ph:ph==='L'?'F':ph,title,comp,on,viz,what,say,src,dec:input,out:null,phName:ph==='L'?'Training':comp?`Component ${comp} · ${COMPS[comp-1][1]}`:'The big picture'});
 
   step('S','Our tiny Transformer',0,[],()=>`${mx('',[['4 (original: 512)'],['2 heads of 2 numbers (original: 8 of 64)'],['8 (original: 2048)'],['1 encoder + 1 decoder (original: 6 + 6)'],['5 English words, 7 French tokens']],{rows:['numbers per word','attention','feed-forward width','layers','vocabulary']})}
     <div class="vcap">It was trained on just these four sentences:</div>${mx('',TM.PAIRS.map(p=>[p[0],p[1]]),{cols:['English','French'],lit:[NS.pair]})}`,
@@ -125,5 +135,6 @@ function buildNumSteps(){
   step('L','Training: teacher forcing and the loss',0,[],()=>`${mx('',tar.map((t,i)=>[wd(tin[i]),wd(t),ps[i].toFixed(3),(-Math.log(ps[i])).toFixed(3)]),{cols:['decoder input','target','p(target)','−ln p']})}${K(R`L=\frac14\sum_{t=1}^{4}-\ln p_t=${loss.toFixed(4)}`,true)}`,
     ['In training the decoder gets all the correct words at once and predicts every next word in parallel.','Training changes all the matrices to make this loss smaller. Guessing at random among 7 tokens would give about ln 7 = 1.95.'],'Our weights are already trained, which is why the loss is small.');
   L[L.length-1].dec=tin;
+  L.gloss=GLOSS;
   return L;
 }

@@ -312,6 +312,8 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .pnqr{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#6b7280;flex:none}
 #pdfpage .pnqr svg{width:84px;height:84px;border:1px solid #e2e8f0;border-radius:5px;display:block}
 
+#pdfpage .pviz .seg2,#pdfpage .pviz .hint{display:none}
+#pdfpage .pviz{overflow:visible;margin-top:6px}
 #pdfpage .pnotice{break-before:page;page-break-before:always;margin-top:0}
 #pdfpage .pnhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 #pdfpage .pnhead svg{width:40px;height:40px;display:block}
@@ -326,3 +328,4 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @media screen{#pdfpage .pnotice{margin-top:36px;padding-top:26px;border-top:2px dashed #cfd8d6}}
 @media print{#pdfpage .pcover{page:cover;margin:0;width:210mm;height:297mm;min-height:0;box-sizing:border-box;break-after:page}#pdfpage .cvhero{min-height:0}}
 #pdfpage .cvhero svg.cvart{width:100%;max-width:520px;height:auto}
+#pdfpage .psvg svg[viewBox^="0 100 760"]{display:block;width:58%;margin:0 auto}
