@@ -123,6 +123,16 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
+    // class sections: one private document, { map: { rollNumber: 'A' }, updated }, read and written by the admin only
+    match /config/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && id == 'sections'
+        && request.resource.data.keys().hasOnly(['map','updated'])
+        && request.resource.data.map is map && request.resource.data.map.size() <= 2000
+        && request.resource.data.updated == request.time;
+      allow delete: if isAdmin();
+    }
+
     // lab-update subscribers (home page form). Doc id = the email itself, so one doc per address.
     // Anyone may add or refresh their own entry; only the admin can read, change status or delete.
     match /subscribers/{email} {

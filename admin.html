@@ -43,10 +43,16 @@ td{padding:7px 8px;border-bottom:1px solid #EEF2F7;vertical-align:top}tr.u{curso
 var $=function(s){return document.querySelector(s)};
 var A=window.LabsAuth,M=$('#m');
 var LABS=['neural-network','cnn','rnn','lstm','ngram','transformer'],NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU',ngram:'N-Gram',transformer:'Transformer'};
-var F={days:30,role:'all',org:'all',q:'',sort:'time'},D=null;
+var F={days:30,role:'all',org:'all',sec:'all',q:'',sort:'time'},D=null,SEC={};
 /* institution, worked out from the email domain (nothing extra is stored) */
 function org(email){var d=String(email||'').toLowerCase().split('@')[1]||'';return /(^|\.)uol\.edu\.pk$/.test(d)?'UOL':/(^|\.)nu\.edu\.pk$/.test(d)?'FAST':'Other'}
-function inFilter(u){return u.role!=='admin'&&(F.role==='all'||u.role===F.role)&&(F.org==='all'||org(u.email)===F.org)}
+/* class section, worked out from the 8-digit roll number inside the student's email and a private list (roll,section) kept in Firestore, readable by the admin only */
+function roll(email){var m=String(email||'').split('@')[0].match(/\d{8}/);return m?m[0]:''}
+function secOf(u){if(u.role==='teacher')return'';var r=roll(u.email);return r?(SEC[r]||'none'):'noroll'}
+function secName(u){var s=secOf(u);return s===''?'–':s==='none'?'Not in a listed section':s==='noroll'?'No roll number':'Section '+s}
+function secCell(u){var s=secOf(u);return(s===''?'–':s==='none'?'<span class="note">not listed</span>':s==='noroll'?'<span class="note">no roll number</span>':'<b>'+esc(s)+'</b>')+(roll(u.email)?'<br><span class="note">'+esc(roll(u.email))+'</span>':'')}
+function secLetters(){var o={};Object.keys(SEC).forEach(function(k){o[SEC[k]]=1});return Object.keys(o).sort()}
+function inFilter(u){return u.role!=='admin'&&(F.role==='all'||u.role===F.role)&&(F.org==='all'||org(u.email)===F.org)&&(F.sec==='all'||secOf(u)===F.sec)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function date(d){if(!d)return null;return d.toDate?d.toDate():new Date(d)}
 function fmt(d){var x=date(d);return x?x.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):''}
@@ -64,7 +70,7 @@ function sample(){
   events.push({type:'download',lab:'lstm',uid:'u0',role:'teacher',detail:'pdf:lstm',ts:new Date(now-864e5)},{type:'run',lab:'cnn',uid:null,role:'guest',detail:'guest',ts:new Date(now-72e5)});
   events.sort(function(a,b){return b.ts-a.ts});
   var voices;try{var tm=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');voices=Object.keys(tm).map(function(k){var x=tm[k];x.id=k;return x})}catch(e){voices=[]}
-  return{voices:voices,vis:128,users:users,events:events,usage:usage,plans:{},subs:[{email:'reader.one@example.com',source:'home',status:'pending',ts:new Date(now-864e5)}],capped:false};
+  return{sec:{'70100001':'A','70100002':'A','70100003':'B'},voices:voices,vis:128,users:users,events:events,usage:usage,plans:{},subs:[{email:'reader.one@example.com',source:'home',status:'pending',ts:new Date(now-864e5)}],capped:false};
 }
 async function real(){
   var f=await A.firebase(),db=f.db,fs=f.fs,C=function(n){return fs.collection(db,n)},all=function(q){return fs.getDocs(q).then(function(s){return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})})};
@@ -74,8 +80,9 @@ async function real(){
   var plans={};try{(await all(C('plans'))).forEach(function(p){plans[p.id]=p})}catch(e){}
   var usage=null;try{usage=await all(fs.query(C('usage'),fs.limit(10000)))}catch(e){console.warn('usage not readable (publish the new firestore.rules)',e)}
   var subs=null;try{subs=await all(fs.query(C('subscribers'),fs.orderBy('ts','desc'),fs.limit(5000)))}catch(e){console.warn('subscribers not readable',e)}
+  var sec={};try{var sd=await fs.getDoc(fs.doc(db,'config','sections'));if(sd.exists())sec=sd.data().map||{}}catch(e){console.warn('sections not readable (publish the new firestore.rules)',e)}
   var voices=null;try{voices=await all(fs.query(C('testimonials'),fs.limit(500)))}catch(e){console.warn('testimonials not readable (publish the new firestore.rules)',e)}
-  return{voices:voices,vis:vis,users:users,events:events,usage:usage,plans:plans,subs:subs,capped:events.length>=5000};
+  return{sec:sec,voices:voices,vis:vis,users:users,events:events,usage:usage,plans:plans,subs:subs,capped:events.length>=5000};
 }
 
 /* ---------- per-user figures for the chosen period ---------- */
@@ -98,6 +105,29 @@ function figures(){
     if(labs[u.lab]){labs[u.lab].secs+=u.secs;labs[u.lab].users[u.uid]=1}day(u.day).secs+=u.secs;day(u.day).users[u.uid]=1;
   });
   return{per:per,guest:guest,labs:labs,byDay:byDay};
+}
+function secSelect(){var o=function(v,l){return'<option value="'+v+'"'+(F.sec===v?' selected':'')+'>'+l+'</option>'};
+  return'<label>Section<select id="f-sec">'+o('all','All')+secLetters().map(function(s){return o(s,'Section '+s)}).join('')+o('none','Not in a listed section')+'</select></label>'}
+function secBox(){
+  var L=secLetters(),students=D.users.filter(function(u){return u.role==='student'}),rows=L.map(function(s){
+    var listed=Object.keys(SEC).filter(function(k){return SEC[k]===s}).length,inn=students.filter(function(u){return secOf(u)===s}).length;
+    return'<tr><td><b>Section '+esc(s)+'</b></td><td class="num">'+listed+'</td><td class="num">'+inn+'</td><td><span class="bar" style="width:'+Math.round(inn/Math.max(listed,1)*100)+'%"></span> <span class="note">'+Math.round(inn/Math.max(listed,1)*100)+'%</span></td></tr>'}).join('');
+  var other=students.filter(function(u){return secOf(u)==='none'}).length,nor=students.filter(function(u){return secOf(u)==='noroll'}).length;
+  return'<div class="box"><h2>Class sections <span class="note">worked out from the roll number in each student email</span><span class="sp"></span><label class="btn s" style="cursor:pointer">'+(L.length?'Replace sections list':'Import sections list')+'<input type="file" id="sec-file" accept=".csv,text/csv" hidden></label></h2>'+
+  (L.length?'<table><tr><th>Section</th><th class="num">Students on the list</th><th class="num">Signed in so far</th><th>Joined</th></tr>'+rows+'</table><p class="note">Other students signed in: '+other+' not on any list'+(nor?', '+nor+' without an 8-digit roll number in the email':'')+'. Use the Section filter below to see one section at a time.</p>':'<p class="note">No sections yet. Import a CSV file with two columns, <code>roll,section</code>, one student per line. Names are not needed. It is stored in the private Firestore collection <code>config</code>, which only the admin can read.</p>')+'<p class="note" id="sec-msg"></p></div>'}
+async function importSections(file){
+  var msg=$('#sec-msg');
+  try{
+    if(file.size>300000)throw new Error('File is too large (limit 300 KB).');
+    var lines=(await file.text()).split(/\r?\n/),map={},bad=0;
+    lines.forEach(function(l,i){l=l.trim();if(!l)return;var c=l.split(',');var r=(c[0]||'').trim(),s=(c[1]||'').trim().toUpperCase();
+      if(i===0&&!/^\d/.test(r))return;if(/^\d{8}$/.test(r)&&/^[A-Z0-9]{1,8}$/.test(s))map[r]=s;else bad++});
+    var n=Object.keys(map).length;if(!n)throw new Error('No valid lines found. Each line must look like 70100001,A.');
+    if(n>2000)throw new Error('Too many lines (limit 2000).');
+    if(!confirm('Save '+n+' students in '+Object.keys(map).map(function(k){return map[k]}).filter(function(v,i,a){return a.indexOf(v)===i}).length+' sections'+(bad?' ('+bad+' invalid lines skipped)':'')+'? This replaces the current list.'))return;
+    if(!A.test){var f=await A.firebase();await f.fs.setDoc(f.fs.doc(f.db,'config','sections'),{map:map,updated:f.fs.serverTimestamp()})}
+    SEC=map;D.sec=map;render();
+  }catch(e){if(msg)msg.textContent='Could not import: '+(e&&e.message||e);else alert('Could not import: '+(e&&e.message||e))}
 }
 function ranked(G){
   var q=F.q.toLowerCase();
@@ -128,16 +158,16 @@ function render(){
     ['Lab runs',runs,'plus '+G.guest.runs+' by guests'],['Returning users',ret,act.length?Math.round(ret/act.length*100)+'% came on 2+ days':'–'],['Unique visitors',D.vis,'all time, any device'],['Subscribers',D.subs?D.subs.length:'–','lab updates']];
   var maxLab=Math.max(1,Math.max.apply(null,LABS.map(function(l){return G.labs[l].secs||G.labs[l].runs})));
   var labRows=LABS.map(function(l){var x=G.labs[l];return'<tr><td>'+NAMES[l]+'</td><td class="num">'+Object.keys(x.users).length+'</td><td class="num">'+x.runs+'</td><td><span class="bar" style="width:'+Math.round((x.secs||x.runs)/maxLab*70)+'px"></span>'+dur(x.secs)+'</td><td class="num">'+x.downloads+'</td></tr>'}).join('');
-  var urows=rows.map(function(r,i){return'<tr class="u" tabindex="0" data-id="'+esc(r.u.id)+'"><td class="num">'+(i+1)+'</td><td><b>'+esc(r.u.name)+'</b><br><span class="note">'+esc(r.u.email)+'</span></td><td><span class="tag '+esc(r.u.role)+'">'+esc(r.u.role)+'</span></td><td>'+org(r.u.email)+'</td><td class="num">'+dur(r.o.secs)+'</td><td class="num">'+r.o.runs+'</td><td class="num">'+r.o.visits+'</td><td class="num">'+r.days+'</td><td>'+esc(labList(r.o))+'</td><td class="note">'+fmt(r.last)+'</td></tr>'}).join('')||'<tr><td colspan="10" class="note">No users match.</td></tr>';
+  var urows=rows.map(function(r,i){return'<tr class="u" tabindex="0" data-id="'+esc(r.u.id)+'"><td class="num">'+(i+1)+'</td><td><b>'+esc(r.u.name)+'</b><br><span class="note">'+esc(r.u.email)+'</span></td><td><span class="tag '+esc(r.u.role)+'">'+esc(r.u.role)+'</span></td><td>'+org(r.u.email)+'</td><td>'+secCell(r.u)+'</td><td class="num">'+dur(r.o.secs)+'</td><td class="num">'+r.o.runs+'</td><td class="num">'+r.o.visits+'</td><td class="num">'+r.days+'</td><td>'+esc(labList(r.o))+'</td><td class="note">'+fmt(r.last)+'</td></tr>'}).join('')||'<tr><td colspan="11" class="note">No users match.</td></tr>';
   var who={};D.users.forEach(function(u){who[u.id]=u.name});
   var erows=D.events.slice(0,80).map(function(e){return'<tr><td class="note">'+fmt(e.ts)+'</td><td>'+(e.uid&&who[e.uid]?esc(who[e.uid]):'<span class="note">guest</span>')+'</td><td>'+esc(e.type)+'</td><td>'+esc(NAMES[e.lab]||e.lab)+'</td><td class="note">'+esc(e.detail)+'</td></tr>'}).join('');
   var opt=function(v,t,cur){return'<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+t+'</option>'};
   M.innerHTML=(D.usage?'':'<div class="box" style="border-color:#F5C77E;background:#FFF9EE">Time spent cannot be read yet. Publish the updated <code>firestore.rules</code> in the Firebase console.</div>')+
-  '<div class="filters"><label>Period<select id="f-days">'+opt(1,'Today',F.days)+opt(7,'Last 7 days',F.days)+opt(30,'Last 30 days',F.days)+opt(0,'All time',F.days)+'</select></label><label>Role<select id="f-role">'+opt('all','Everyone',F.role)+opt('student','Students',F.role)+opt('teacher','Teachers',F.role)+'</select></label><label>Institution<select id="f-org">'+opt('all','All',F.org)+opt('UOL','UOL',F.org)+opt('FAST','FAST',F.org)+opt('Other','Other',F.org)+'</select></label><input type="search" id="f-q" placeholder="Search name or email" value="'+esc(F.q)+'"><span class="note">Admin activity is not counted. Time is recorded from 3 December 2026.</span></div>'+
+  '<div class="filters"><label>Period<select id="f-days">'+opt(1,'Today',F.days)+opt(7,'Last 7 days',F.days)+opt(30,'Last 30 days',F.days)+opt(0,'All time',F.days)+'</select></label><label>Role<select id="f-role">'+opt('all','Everyone',F.role)+opt('student','Students',F.role)+opt('teacher','Teachers',F.role)+'</select></label><label>Institution<select id="f-org">'+opt('all','All',F.org)+opt('UOL','UOL',F.org)+opt('FAST','FAST',F.org)+opt('Other','Other',F.org)+'</select></label>'+secSelect()+'<input type="search" id="f-q" placeholder="Search name or email" value="'+esc(F.q)+'"><span class="note">Admin activity is not counted. Time is recorded from 3 December 2026.</span></div>'+
   '<div class="kpis">'+kp.map(function(k){return'<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b><i>'+k[2]+'</i></div>'}).join('')+'</div>'+
   '<div class="grid2"><div class="box">'+chart(G,'users','','Active users per day')+'</div><div class="box">'+chart(G,'min','b','Minutes in labs per day')+'</div></div>'+
   '<div class="box"><h2>By lab <span class="note">'+period+', everyone including guests for runs</span></h2><table><tr><th>Lab</th><th class="num">Users</th><th class="num">Runs</th><th>Time</th><th class="num">Downloads</th></tr>'+labRows+'</table></div>'+
-  '<div class="box"><h2>Who uses the platform most <span class="note">click a person for the full history and PDF report</span><span class="sp"></span><label class="note">Rank by <select id="f-sort">'+opt('time','time spent',F.sort)+opt('runs','lab runs',F.sort)+opt('visits','visits',F.sort)+opt('days','days active',F.sort)+opt('last','last seen',F.sort)+'</select></label><button class="btn s" id="csv">Download CSV</button></h2><div class="scroll"><table><tr><th class="num">#</th><th>Name</th><th>Role</th><th>From</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th><th class="num">Days</th><th>Labs</th><th>Last seen</th></tr>'+urows+'</table></div></div>'+
+  secBox()+'<div class="box"><h2>Who uses the platform most <span class="note">click a person for the full history and PDF report</span><span class="sp"></span><label class="note">Rank by <select id="f-sort">'+opt('time','time spent',F.sort)+opt('runs','lab runs',F.sort)+opt('visits','visits',F.sort)+opt('days','days active',F.sort)+opt('last','last seen',F.sort)+'</select></label><button class="btn s" id="csv">Download CSV</button></h2><div class="scroll"><table><tr><th class="num">#</th><th>Name</th><th>Role</th><th>From</th><th>Section</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th><th class="num">Days</th><th>Labs</th><th>Last seen</th></tr>'+urows+'</table></div></div>'+
   voiceBox()+
   '<div class="box"><h2>Lab-update subscribers<span class="sp"></span><button class="btn s" id="subcsv">Download CSV</button></h2>'+(D.subs?'<div class="scroll" style="max-height:220px"><table><tr><th>Email</th><th>Since</th><th>Status</th></tr>'+(D.subs.map(function(s){return'<tr><td>'+esc(s.email)+'</td><td>'+fmt(s.ts)+'</td><td><span class="tag">'+esc(s.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="3" class="note">No subscribers yet.</td></tr>')+'</table></div>':'<p class="note">Cannot read subscribers.</p>')+'</div>'+
   '<div class="box"><h2>Recent activity</h2><div class="scroll"><table><tr><th>When</th><th>Who</th><th>Event</th><th>Lab</th><th>Detail</th></tr>'+erows+'</table></div>'+(D.capped?'<p class="note">Showing figures from the latest 5000 events.</p>':'')+'</div>';
@@ -145,10 +175,12 @@ function render(){
   $('#f-days').onchange=function(){F.days=+this.value;render()};
   $('#f-role').onchange=function(){F.role=this.value;render()};
   $('#f-org').onchange=function(){F.org=this.value;render()};
+  $('#f-sec').onchange=function(){F.sec=this.value;render()};
+  $('#sec-file').onchange=function(){if(this.files[0])importSections(this.files[0])};
   $('#f-sort').onchange=function(){F.sort=this.value;render()};
   $('#f-q').oninput=function(){F.q=this.value;var p=this.selectionStart;render();var n=$('#f-q');n.focus();n.setSelectionRange(p,p)};
   [].forEach.call(document.querySelectorAll('tr.u'),function(tr){tr.onclick=function(){openUser(tr.dataset.id)};tr.onkeydown=function(e){if(e.key==='Enter')openUser(tr.dataset.id)}});
-  $('#csv').onclick=function(){csv('ahsaan-labs-users.csv',[['rank','name','email','role','institution','minutes','runs','visits','days_active','labs','last_seen']].concat(ranked(figures()).map(function(r,i){return[i+1,r.u.name,r.u.email,r.u.role,org(r.u.email),Math.round(r.o.secs/60),r.o.runs,r.o.visits,r.days,labList(r.o),fmt(r.last)]})))};
+  $('#csv').onclick=function(){csv('ahsaan-labs-users.csv',[['rank','name','email','role','institution','roll','section','minutes','runs','visits','days_active','labs','last_seen']].concat(ranked(figures()).map(function(r,i){return[i+1,r.u.name,r.u.email,r.u.role,org(r.u.email),roll(r.u.email),secOf(r.u)==='none'?'not listed':secOf(r.u)==='noroll'?'':secOf(r.u),Math.round(r.o.secs/60),r.o.runs,r.o.visits,r.days,labList(r.o),fmt(r.last)]})))};
   [].forEach.call(document.querySelectorAll('[data-voice]'),function(b){b.onclick=function(){setVoice(b.dataset.voice,b.dataset.act,b)}});
   $('#subcsv').onclick=function(){csv('ahsaanlabs-subscribers.csv',[['email','since','source','status']].concat((D.subs||[]).map(function(s){return[s.email,fmt(s.ts),s.source,s.status]})))};
 }
@@ -183,7 +215,7 @@ function reportHTML(u){
   D.events.forEach(function(e){if(e.uid!==u.id)return;var t=date(e.ts);if(!t)return;var k=key(t);if(from&&k<from)return;var x=d(k);if(NAMES[e.lab])x.labs[NAMES[e.lab]]=1;if(e.type==='run')x.runs++;if(e.type==='download')x.downloads++});
   (D.usage||[]).forEach(function(r){if(r.uid!==u.id||(from&&r.day<from))return;var x=d(r.day);x.secs+=r.secs;x.labs[NAMES[r.lab]]=1});
   var cell=function(a,b){return'<div class="kpi"><span>'+a+'</span><b style="font-size:21px">'+b+'</b></div>'};
-  return'<h2 style="font-size:20px;margin-bottom:2px">'+esc(u.name)+'</h2><div class="note">'+esc(u.email)+' · '+esc(u.role)+' · first sign-in '+fmt(u.firstLogin)+' · last '+fmt(u.lastLogin)+' · '+(Number(u.loginCount)||0)+' sign-ins</div>'+
+  return'<h2 style="font-size:20px;margin-bottom:2px">'+esc(u.name)+'</h2><div class="note">'+esc(u.email)+' · '+esc(u.role)+(u.role==='student'?' · '+esc(secName(u))+(roll(u.email)?' · roll '+esc(roll(u.email)):''):'')+' · first sign-in '+fmt(u.firstLogin)+' · last '+fmt(u.lastLogin)+' · '+(Number(u.loginCount)||0)+' sign-ins</div>'+
   '<div class="note" style="margin:6px 0 12px"><b>Period:</b> '+period+'</div>'+
   '<div class="kpis">'+cell('Time in labs',dur(o.secs))+cell('Lab runs',o.runs)+cell('Visits',o.visits)+cell('Days active',Object.keys(o.days).length)+cell('Downloads',o.downloads)+'</div>'+
   '<h2>By lab</h2><table><tr><th>Lab</th><th class="num">Time</th><th class="num">Runs</th><th class="num">Visits</th></tr>'+LABS.map(function(l){var x=o.labs[l]||{secs:0,runs:0,visits:0};return'<tr><td>'+NAMES[l]+'</td><td class="num">'+dur(x.secs)+'</td><td class="num">'+x.runs+'</td><td class="num">'+x.visits+'</td></tr>'}).join('')+'</table>'+
@@ -229,7 +261,7 @@ function show(s){
   if(!s.user){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Admin sign-in</h2><p class="note">Sign in with the admin Google account.</p><button class="btn p" id="in">Continue with Google</button><p class="note">'+esc(s.msg||'')+'</p></div>';$('#in').onclick=function(){A.signIn()};return}
   if(!A.isAdmin()){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Not authorised</h2><p class="note">'+esc(s.user.email)+' is not an admin account.</p></div>';closeUser();return}
   M.innerHTML='<div class="center note">Loading stats…</div>';
-  (A.test?Promise.resolve(sample()):real()).then(function(d){D=d;render()}).catch(function(e){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Could not load stats</h2><p class="note">'+esc(e&&e.message||e)+'</p></div>'});
+  (A.test?Promise.resolve(sample()):real()).then(function(d){D=d;SEC=d.sec||{};render()}).catch(function(e){M.innerHTML='<div class="box center"><h2 style="justify-content:center">Could not load stats</h2><p class="note">'+esc(e&&e.message||e)+'</p></div>'});
 }
 if(A){A.onChange(show)}else show({});
 })();
