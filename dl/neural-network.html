@@ -939,12 +939,12 @@ function widxG(l,j,i){const sz=S.cfg.sizes;let k=0;for(let q=1;q<l;q++)k+=sz[q-1
 const tW=(l,j,i)=>`w_{${widxG(l,j,i)}}`;
 const tB=(l,j)=>lect()?(l===1?`b_${j+1}`:`c_${j+1}`):`b^{(${l})}_{${j+1}}`;
 const tZ=(l,j)=>lect()?(l===1?`z_${j+1}`:`u_${j+1}`):`z^{(${l})}_{${j+1}}`;
-const tA=(l,j)=>l===0?`x_${j+1}`:l===NL?`y_${j+1}`:(lect()?`a_${j+1}`:`a^{(${l})}_{${j+1}}`);
-const tDA=(l,j)=>lect()?(l===2?R`\delta^y_${j+1}`:R`\delta^a_${j+1}`):R`\delta^{a(${l})}_{${j+1}}`;
+const tA=(l,j)=>l===0?`x_${j+1}`:l===NL?`\\hat y_{${j+1}}`:(lect()?`a_${j+1}`:`a^{(${l})}_{${j+1}}`);
+const tDA=(l,j)=>lect()?(l===2?R`\delta^{\hat y}_${j+1}`:R`\delta^a_${j+1}`):R`\delta^{a(${l})}_{${j+1}}`;
 const tDZ=(l,j)=>lect()?(l===2?R`\delta^u_${j+1}`:R`\delta^z_${j+1}`):R`\delta^{z(${l})}_{${j+1}}`;
-const tZv=l=>lect()?(l===1?'z':'u'):`z^{(${l})}`;const tAv=l=>l===0?'x':l===NL?'y':(lect()?'a':`a^{(${l})}`);
+const tZv=l=>lect()?(l===1?'z':'u'):`z^{(${l})}`;const tAv=l=>l===0?'x':l===NL?'\\hat y':(lect()?'a':`a^{(${l})}`);
 const tWm=l=>lect()?(l===1?'W':'V'):`W^{(${l})}`;const tBv=l=>lect()?(l===1?'b':'c'):`b^{(${l})}`;
-const tDZv=l=>lect()?(l===2?R`\delta^u`:R`\delta^z`):R`\delta^{z(${l})}`;const tDAv=l=>lect()?(l===2?R`\delta^y`:R`\delta^a`):R`\delta^{a(${l})}`;
+const tDZv=l=>lect()?(l===2?R`\delta^u`:R`\delta^z`):R`\delta^{z(${l})}`;const tDAv=l=>lect()?(l===2?R`\delta^{\hat y}`:R`\delta^a`):R`\delta^{a(${l})}`;
 const nodeTxt={z:l=>lect()?(l===1?'z':'u'):'z',a:l=>l===NL?'y':'a',dz:l=>lect()?(l===2?'δu':'δz'):'δz',da:l=>lect()?(l===2?'δy':'δa'):'δa'};
 /* a neuron drawn as ONE circle split in two: left = z (weighted sum + bias), right = a (after the activation; this is what the next weights multiply) */
 const nnSplit=(x,y,R,fl,fr,st,sw,tl,tr,ll,lr,fs,dv)=>`<path d="M${x} ${y-R}A${R} ${R} 0 0 0 ${x} ${y+R}Z" fill="${fl}"/><path d="M${x} ${y-R}A${R} ${R} 0 0 1 ${x} ${y+R}Z" fill="${fr}"/><circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${st}" stroke-width="${sw}"/><line x1="${x}" y1="${y-R+1}" x2="${x}" y2="${y+R-1}" stroke="${dv}" stroke-width="2"/><text x="${x-R*.5}" y="${y+fs*.3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tl}">${ll}</text><text x="${x+R*.5}" y="${y+fs*.3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tr}">${lr}</text>`;
@@ -966,8 +966,8 @@ function build(){
   const actTex=(l)=>l<L?A.tex:(cfg.out==='sigmoid'?R`\sigma`:cfg.out==='linear'?'':R`\mathrm{softmax}`);
   const layerMode=cfg.gran==='layer';
   const soft=cfg.out==='softmax',tgt=cfg.t;
-  const plainN=s=>s.replace(/[_{}^()\\]/g,'');
-  const outLearn=()=>[...(cfg.out==='sigmoid'?L_('sigout','Sigmoid output',R`$y=\sigma(u)$ squashes each output to a number between 0 and 1.`,`Targets of 0 or 1 live in exactly this range.`):cfg.out==='linear'?L_('linout','Linear output',`The output is just the weighted sum $u$: no squashing.`,`Used when we predict a quantity (price, temperature) rather than a probability.`):L_('softmax','Softmax',R`Turns the scores $u_k$ into probabilities $y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$ that are positive and add up to 1.`,`When exactly one class is correct, the classes compete: raising one probability lowers the others.`))];
+  const plainN=s=>s.replace(/\\hat y/g,'ŷ').replace(/[_{}^()\\]/g,'');
+  const outLearn=()=>[...(cfg.out==='sigmoid'?L_('sigout','Sigmoid output',R`$\hat y=\sigma(u)$ squashes each output to a number between 0 and 1.`,`Targets of 0 or 1 live in exactly this range.`):cfg.out==='linear'?L_('linout','Linear output',`The output is just the weighted sum $u$: no squashing.`,`Used when we predict a quantity (price, temperature) rather than a probability.`):L_('softmax','Softmax',R`Turns the scores $u_k$ into probabilities $\hat y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$ that are positive and add up to 1.`,`When exactly one class is correct, the classes compete: raising one probability lowers the others.`))];
   const bpL=()=>[...L_('backprop','Backpropagation',`The error starts at the loss and is sent **backwards**, layer by layer, using the chain rule. Each weight learns how much it contributed to the error.`,`To improve a weight we must know how it changed the loss. Backpropagation computes that for all weights with one backward sweep.`),
     ...L_('delta','Error signal $\\delta$',R`$\delta=\dfrac{\partial L}{\partial(\text{value})}$: how much the loss changes if that value changes a little. Red numbers in the picture are $\delta$ values.`,`It tells every number which way and how strongly to change.`)];
   const slopeL=()=>L_('slope','Activation slope $f\'(\\cdot)$',R`How steep the activation curve is at the current value: sigmoid $a(1-a)$, tanh $1-a^2$, ReLU 1 or 0.`,`The error has to pass through the activation on its way back, so it is multiplied by this slope. Where the curve is flat the error is cut down (vanishing gradient).`);
@@ -991,11 +991,11 @@ function build(){
         what:[R`$${tZv(l)}=${tWm(l)}\,${tAv(l-1)}+${tBv(l)}$ (matrix times vector, plus bias).`,`Row $j$ of the matrix is the weights of neuron $j$.`],
         res:[R`${tZv(l)}=${ccol(PC.a,bmM(cfg.W[l-1])+bmc(m.a[l-1]))}+${ccol(PC.bias,bmc(cfg.b[l-1]))}=${bmc(m.z[l-1])}`],
         gives:m.z[l-1].map((v,j)=>({k:`z:${l}:${j}`})),say:`Layer ${l} computes all its weighted sums at once.`});
-      if(!(l===L&&cfg.out==='linear'))P({ph:'F',title:l<L?`Forward: activation of layer ${l}`:`Forward: output $y$`,path:`${tZv(l)} → ${tAv(l)}`,act:{n:layerNodes(l),e:[]},
+      if(!(l===L&&cfg.out==='linear'))P({ph:'F',title:l<L?`Forward: activation of layer ${l}`:`Forward: output $\\hat y$`,path:`${tZv(l)} → ${tAv(l)}`,act:{n:layerNodes(l),e:[]},
         learn:l<L?L_('act',ACTINFO2[cfg.act].t,ACTINFO2[cfg.act].w,ACTINFO2[cfg.act].y):outLearn(),
-        what:[l<L?R`$${tAv(l)}=${A.tex}(${tZv(l)})$ applied to every neuron.`:cfg.out==='softmax'?R`$y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$ (softmax).`:R`$y=\sigma(${tZv(l)})$ (sigmoid output).`],
+        what:[l<L?R`$${tAv(l)}=${A.tex}(${tZv(l)})$ applied to every neuron.`:cfg.out==='softmax'?R`$\hat y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$ (softmax).`:R`$\hat y=\sigma(${tZv(l)})$ (sigmoid output).`],
         res:[R`${tAv(l)}=${actTex(l)}\!\left(${bmc(m.z[l-1])}\right)=${bmc(m.a[l])}`,...(l<L||cfg.out==='sigmoid'?[R`\text{Neuron 1 in detail:}`,...actFormulaLines(l<L?cfg.act:'sigmoid',m.z[l-1][0],m.a[l][0],tA(l,0),tZ(l,0))]:[])],gives:m.a[l].map((v,j)=>({k:`a:${l}:${j}`})),say:`Same activation for every neuron of the layer.`});
-      else P({ph:'F',title:'Forward: linear output $y=z$',path:`${tZv(l)} → y`,act:{n:layerNodes(l),e:[]},learn:outLearn(),what:['Linear output: no squashing, $y=z$.'],res:[R`y=${bmc(m.a[l])}`],gives:m.a[l].map((v,j)=>({k:`a:${l}:${j}`})),say:'Useful for regression.'});
+      else P({ph:'F',title:'Forward: linear output $\\hat y=z$',path:`${tZv(l)} → ŷ`,act:{n:layerNodes(l),e:[]},learn:outLearn(),what:['Linear output: no squashing, $\\hat y=z$.'],res:[R`\hat y=${bmc(m.a[l])}`],gives:m.a[l].map((v,j)=>({k:`a:${l}:${j}`})),say:'Useful for regression.'});
     }else{
       for(let j=0;j<sz[l];j++){
         const terms=cfg.W[l-1][j].map((w,i)=>ccol(PC.a,`${Q(w)}${Q(m.a[l-1][i])}`)),srcs=cfg.W[l-1][j].map((_,i)=>tW(l,j,i)+tA(l-1,i)).join('+');
@@ -1007,32 +1007,32 @@ function build(){
           say:`Weighted sum plus bias: the same dot product as a single neuron.`});
         if(!(l===L&&(cfg.out==='softmax'||cfg.out==='linear'))){
           const zz=m.z[l-1][j],isOut=l===L;
-          P({ph:'F',title:isOut?`Forward: prediction $y_${j+1}$`:`Forward: activation $${tA(l,j)}$`,path:`${plainN(tZ(l,j))} → ${plainN(tA(l,j))}`,act:{n:[nk(l,j)],e:[]},
+          P({ph:'F',title:isOut?`Forward: prediction $\\hat y_{${j+1}}$`:`Forward: activation $${tA(l,j)}$`,path:`${plainN(tZ(l,j))} → ${plainN(tA(l,j))}`,act:{n:[nk(l,j)],e:[]},
             learn:isOut?outLearn():L_('act',ACTINFO2[cfg.act].t,ACTINFO2[cfg.act].w,ACTINFO2[cfg.act].y),
-            what:[isOut?R`$y_${j+1}=\sigma(${tZ(l,j)})$ (sigmoid output). Compare with the target $t_${j+1}=${N(cfg.t[j])}$ next.`:R`Squash $${tZ(l,j)}$ with ${A.name}: $${tA(l,j)}=${A.tex}(${tZ(l,j)})$.`,cfg.act==='relu'&&!isOut?`ReLU keeps positive values and sets negative ones to 0.`:`The output of this neuron feeds the next layer.`],
+            what:[isOut?R`$\hat y_{${j+1}}=\sigma(${tZ(l,j)})$ (sigmoid output). Compare with the target $t_${j+1}=${N(cfg.t[j])}$ next.`:R`Squash $${tZ(l,j)}$ with ${A.name}: $${tA(l,j)}=${A.tex}(${tZ(l,j)})$.`,cfg.act==='relu'&&!isOut?`ReLU keeps positive values and sets negative ones to 0.`:`The output of this neuron feeds the next layer.`],
             res:actFormulaLines(isOut?'sigmoid':cfg.act,zz,m.a[l][j],tA(l,j),tZ(l,j)),gives:[{k:`a:${l}:${j}`}],say:isOut?`Target is ${N(cfg.t[j])}, prediction is ${N(m.a[l][j])}.`:`The nonlinearity is what lets a network model more than a straight line.`});
         }else if(l===L&&cfg.out==='linear'){
-          P({ph:'F',title:`Forward: linear output $y_${j+1}$`,path:`${plainN(tZ(l,j))} → y`,act:{n:[nk(l,j)],e:[]},learn:outLearn(),what:[R`Linear output: $y_${j+1}=${tZ(l,j)}$, no squashing (regression).`],res:[R`y_${j+1}=${tZ(l,j)}=${hl(m.a[l][j])}`],gives:[{k:`a:${l}:${j}`}],say:`Target is ${N(cfg.t[j])}, prediction is ${N(m.a[l][j])}.`});
+          P({ph:'F',title:`Forward: linear output $\\hat y_{${j+1}}$`,path:`${plainN(tZ(l,j))} → ŷ`,act:{n:[nk(l,j)],e:[]},learn:outLearn(),what:[R`Linear output: $\hat y_{${j+1}}=${tZ(l,j)}$, no squashing (regression).`],res:[R`\hat y_{${j+1}}=${tZ(l,j)}=${hl(m.a[l][j])}`],gives:[{k:`a:${l}:${j}`}],say:`Target is ${N(cfg.t[j])}, prediction is ${N(m.a[l][j])}.`});
         }
       }
       if(l===L&&cfg.out==='softmax'){const pi=m.a[L].indexOf(Math.max(...m.a[L])),ti=cfg.t.indexOf(Math.max(...cfg.t));
         P({ph:'F',title:'Forward: softmax over all outputs',path:'u → y',act:{n:layerNodes(L),e:[]},learn:outLearn(),
-          what:[R`$y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$: positive numbers that sum to 1.`,`Prediction: output **${pi+1}** (${trimZ((m.a[L][pi]*100).toFixed(1))}%). The target output **${ti+1}** gets ${trimZ((m.a[L][ti]*100).toFixed(1))}%. A random guess would give each ${(100/sz[L]).toFixed(1)}%.`],
-          res:[R`\sum_j e^{u_j}=${m.z[L-1].map(v=>`e^{${N(v)}}`).join('+')}=${N(m.z[L-1].reduce((s,v)=>s+Math.exp(v),0))}`,R`\begin{aligned}${m.a[L].map((v,k)=>`y_${k+1}&=\\frac{e^{${N(m.z[L-1][k])}}}{${N(m.z[L-1].reduce((s,q)=>s+Math.exp(q),0))}}=${hl(v)}`).join(R` \\ `)}\end{aligned}`],gives:m.a[L].map((v,k)=>({k:`a:${L}:${k}`})),say:`Class probabilities. The target is one-hot.`});}
+          what:[R`$\hat y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$: positive numbers that sum to 1.`,`Prediction: output **${pi+1}** (${trimZ((m.a[L][pi]*100).toFixed(1))}%). The target output **${ti+1}** gets ${trimZ((m.a[L][ti]*100).toFixed(1))}%. A random guess would give each ${(100/sz[L]).toFixed(1)}%.`],
+          res:[R`\sum_j e^{u_j}=${m.z[L-1].map(v=>`e^{${N(v)}}`).join('+')}=${N(m.z[L-1].reduce((s,v)=>s+Math.exp(v),0))}`,R`\begin{aligned}${m.a[L].map((v,k)=>`\\hat y_{${k+1}}&=\\frac{e^{${N(m.z[L-1][k])}}}{${N(m.z[L-1].reduce((s,q)=>s+Math.exp(q),0))}}=${hl(v)}`).join(R` \\ `)}\end{aligned}`],gives:m.a[L].map((v,k)=>({k:`a:${L}:${k}`})),say:`Class probabilities. The target is one-hot.`});}
     }
   }
   // ---- loss
   const lossNodes=[...layerNodes(L),'n:loss'],lossEdges=[...Array(sz[L]).keys()].map(j=>`eL:${j}`);
   const lossOps=()=>({nodes:{...Object.fromEntries(layerNodes(L).map((id,k)=>[id,soft?(tgt[k]>0?PC.loss:PC.dim):PC.loss])),'n:loss':PC.loss},edges:Object.fromEntries(lossEdges.map((e,k)=>[e,soft?(tgt[k]>0?PC.loss:PC.dim):PC.loss])),
-    key:soft?[[PC.loss,'probability of the **target** output ($t=1$): the only one that counts'],[PC.dim,'other outputs ($t=0$): multiplied by 0, they drop out']]:[[PC.loss,'each prediction $y$ is compared with its target $t$']]});
-  if(soft)P({ph:'F',title:'Forward: cross-entropy loss $L$',path:'y, t → L',act:{n:lossNodes,e:lossEdges},ops:lossOps(),
-    learn:L_('ce','Cross-entropy loss',R`$L=-\sum_k t_k\ln y_k$. With a one-hot target only the true class counts: the loss is $-\ln$ of the probability given to it.`,`Small when the true class gets a high probability, very large when it gets a low one. With softmax it gives the simple error $y-t$.`),
-    what:[R`$L=-\sum_k t_k\ln y_k$ (note the minus sign: $\ln$ of a probability is negative, so the loss is positive).`,`The target output is outlined in amber, the others in grey: only the amber one is used.`],
-    res:[R`L=-\sum_k t_k\ln y_k`,R`=-\left[${m.a[L].map((v,k)=>ccol(cfg.t[k]>0?PC.loss:'#9aa0a6',cfg.t[k]>0?R`\mathbf{${N(cfg.t[k])}\cdot\ln(${N(v)})}`:R`${N(cfg.t[k])}\cdot\ln(${N(v)})`)).join('+')}\right]=${hl(m.L)}`],gives:[{k:'L'}],say:`Forward pass finished. Every backward step reuses the numbers already shown.`});
-  else P({ph:'F',title:'Forward: squared-error loss $L$',path:'y, t → L',act:{n:lossNodes,e:lossEdges},ops:lossOps(),
-    learn:L_('mse','Squared-error loss',R`$L=\tfrac12\sum_k (y_k-t_k)^2$: the squared gap between each prediction $y$ and its target $t$.`,`Training needs one number that says how wrong the network is. Squaring makes errors positive and punishes big mistakes more. The $\\tfrac12$ only tidies the derivative.`),
-    what:[R`$L=\tfrac12\sum_k (y_k-t_k)^2$`,`Every prediction $y$ (amber) is compared with its own target $t$.`],
-    res:[R`L=\tfrac12\sum_k (y_k-t_k)^2=\tfrac12\left[${m.a[L].map((v,k)=>ccol(PC.loss,`(${N(v)}-${N(cfg.t[k])})^2`)).join('+')}\right]=${hl(m.L)}`],gives:[{k:'L'}],say:`Forward pass finished. Every backward step reuses the numbers already shown.`});
+    key:soft?[[PC.loss,'probability of the **target** output ($t=1$): the only one that counts'],[PC.dim,'other outputs ($t=0$): multiplied by 0, they drop out']]:[[PC.loss,'each prediction $\\hat y$ is compared with its target $t$']]});
+  if(soft)P({ph:'F',title:'Forward: cross-entropy loss $L$',path:'ŷ, t → L',act:{n:lossNodes,e:lossEdges},ops:lossOps(),
+    learn:L_('ce','Cross-entropy loss',R`$L=-\sum_k t_k\ln \hat y_k$. With a one-hot target only the true class counts: the loss is $-\ln$ of the probability given to it.`,`Small when the true class gets a high probability, very large when it gets a low one. With softmax it gives the simple error $\\hat y-t$.`),
+    what:[R`$L=-\sum_k t_k\ln \hat y_k$ (note the minus sign: $\ln$ of a probability is negative, so the loss is positive).`,`The target output is outlined in amber, the others in grey: only the amber one is used.`],
+    res:[R`L=-\sum_k t_k\ln \hat y_k`,R`=-\left[${m.a[L].map((v,k)=>ccol(cfg.t[k]>0?PC.loss:'#9aa0a6',cfg.t[k]>0?R`\mathbf{${N(cfg.t[k])}\cdot\ln(${N(v)})}`:R`${N(cfg.t[k])}\cdot\ln(${N(v)})`)).join('+')}\right]=${hl(m.L)}`],gives:[{k:'L'}],say:`Forward pass finished. Every backward step reuses the numbers already shown.`});
+  else P({ph:'F',title:'Forward: squared-error loss $L$',path:'ŷ, t → L',act:{n:lossNodes,e:lossEdges},ops:lossOps(),
+    learn:L_('mse','Squared-error loss',R`$L=\tfrac12\sum_k (\hat y_k-t_k)^2$: the squared gap between each prediction $\hat y$ and its target $t$.`,`Training needs one number that says how wrong the network is. Squaring makes errors positive and punishes big mistakes more. The $\\tfrac12$ only tidies the derivative.`),
+    what:[R`$L=\tfrac12\sum_k (\hat y_k-t_k)^2$`,`Every prediction $\\hat y$ (amber) is compared with its own target $t$.`],
+    res:[R`L=\tfrac12\sum_k (\hat y_k-t_k)^2=\tfrac12\left[${m.a[L].map((v,k)=>ccol(PC.loss,`(${N(v)}-${N(cfg.t[k])})^2`)).join('+')}\right]=${hl(m.L)}`],gives:[{k:'L'}],say:`Forward pass finished. Every backward step reuses the numbers already shown.`});
   // ---- backward: ONE weight (or bias) per step, each with its complete chain rule
   const dyk=k=>R`${Q(m.a[L][k])}-${Q(cfg.t[k])}`;
   const sigOut=cfg.out==='sigmoid',linOut=cfg.out==='linear';
@@ -1044,7 +1044,7 @@ function build(){
       lines:[R`\dfrac{\partial L}{\partial ${zt}}=${at}-t_${j+1}=${dyk(j)}=${N(g.dz[l-1][j])}\quad\text{(softmax with cross-entropy collapses to this)}`],
       head:R`\dfrac{\partial L}{\partial ${zt}}`,vals:[g.dz[l-1][j]],names:[]};
     const f1=g.da[l][j],f2=isOut?(sigOut?a*(1-a):1):A.d(m.z[l-1][j],a);
-    const l1=isOut?R`\dfrac{\partial L}{\partial ${at}}=\dfrac{\partial}{\partial ${at}}\tfrac12\sum_k(y_k-t_k)^2=${at}-t_${j+1}=${dyk(j)}=${N(f1)}`
+    const l1=isOut?R`\dfrac{\partial L}{\partial ${at}}=\dfrac{\partial}{\partial ${at}}\tfrac12\sum_k(\hat y_k-t_k)^2=${at}-t_${j+1}=${dyk(j)}=${N(f1)}`
       :R`\dfrac{\partial L}{\partial ${at}}=${N(f1)}\quad\text{(the error that arrived here, previous step)}`;
     const l2=isOut?(sigOut?R`\dfrac{\partial ${at}}{\partial ${zt}}=${at}(1-${at})=${Q(a)}(1-${N(a)})=${N(f2)}`:R`\dfrac{\partial ${at}}{\partial ${zt}}=1\quad\text{(linear output: no activation)}`)
       :R`\dfrac{\partial ${at}}{\partial ${zt}}=f'(${zt})=${A.dtex}=${N(f2)}`;
@@ -1106,8 +1106,8 @@ function build(){
       learn:[...(isOut?bpL():[]),...wLearn(),...(useChain?slopeL():[])],
       ops:{nodes:{...nodeCols(layerNodes(l),PC.g),...nodeCols(layerNodes(l-1),PC.a)},edges:Object.fromEntries(layerEdges(l).map(e=>[e,PC.g])),key:[[PC.g,'neurons that hold the error, and the weights that receive a gradient'],[PC.a,'values that went into the weights']]},
       what:useChain?[R`$\dfrac{\partial L}{\partial ${tWm(l)}}=\Big(\dfrac{\partial L}{\partial ${tAv(l)}}\odot\dfrac{\partial ${tAv(l)}}{\partial ${tZv(l)}}\Big)(${tAv(l-1)})^{\top}=${tDZv(l)}\,(${tAv(l-1)})^{\top}$`,`Entry $(j,i)$: the error at neuron $j$ times the value that fed the weight. The bias gradient is the error itself.`]
-        :[R`Softmax + cross-entropy give $${tDZv(l)}=y-t$, then $\mathrm{d}${tWm(l)}=${tDZv(l)}\,(${tAv(l-1)})^{\top}$.`],
-      res:[...(useChain?[R`\dfrac{\partial L}{\partial ${tAv(l)}}=${bmc(f1)}`,R`\dfrac{\partial ${tAv(l)}}{\partial ${tZv(l)}}=${bmc(f2)}`,R`${tDZv(l)}=${bmc(f1)}\odot${bmc(f2)}=${bmc(g.dz[l-1])}`]:[R`${tDZv(l)}=y-t=${bmc(g.dz[l-1])}`]),
+        :[R`Softmax + cross-entropy give $${tDZv(l)}=\hat y-t$, then $\mathrm{d}${tWm(l)}=${tDZv(l)}\,(${tAv(l-1)})^{\top}$.`],
+      res:[...(useChain?[R`\dfrac{\partial L}{\partial ${tAv(l)}}=${bmc(f1)}`,R`\dfrac{\partial ${tAv(l)}}{\partial ${tZv(l)}}=${bmc(f2)}`,R`${tDZv(l)}=${bmc(f1)}\odot${bmc(f2)}=${bmc(g.dz[l-1])}`]:[R`${tDZv(l)}=\hat y-t=${bmc(g.dz[l-1])}`]),
         R`\mathrm{d}${tWm(l)}=${ccol(PC.g,bmc(g.dz[l-1]))}${ccol(PC.a,R`\begin{bmatrix}${m.a[l-1].map(N).join(' & ')}\end{bmatrix}`)}=${bmM(g.dW[l-1])}`,R`\mathrm{d}${tBv(l)}=${bmc(g.db[l-1])}`],
       say:`All weights of this layer get their gradients, each one a full chain rule.`});
   };
@@ -1138,7 +1138,7 @@ function build(){
     res:[R`\small ${colLines(items,2)}`],say:`Gradient descent. Edge labels on the diagram now show the new weights.`});
   P({ph:'C',title:'Check: run the forward pass again',path:'new weights → y → L′',act:{n:[],e:[]},upd:true,check:true,
     what:[`Same inputs, **new** weights.`,R`$L'=${N(m1.L)}$ against $L=${N(m.L)}$`,m1.L<m.L?`**The loss went down**, so the update helped.`:`The loss did **not** go down: try a smaller $\\eta$.`],
-    res:[R`y'=(${m1.a[L].map(N).join(',\\,')}),\quad t=(${cfg.t.map(N).join(',\\,')})`,R`L'=${hl(m1.L)}\;${m1.L<m.L?'<':'\\ge'}\;${N(m.L)}=L`],say:`Repeat this loop many times and you get training (see the Training tab).`});
+    res:[R`\hat y'=(${m1.a[L].map(N).join(',\\,')}),\quad t=(${cfg.t.map(N).join(',\\,')})`,R`L'=${hl(m1.L)}\;${m1.L<m.L?'<':'\\ge'}\;${N(m.L)}=L`],say:`Repeat this loop many times and you get training (see the Training tab).`});
   st.gloss=LL.gloss;
   return st;
 }
