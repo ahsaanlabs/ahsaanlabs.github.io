@@ -16,9 +16,11 @@ function scDraw(ctx){
   const cf=ctx.cf||11.5,st=id=>ctx.on.has(id)?'on':ctx.done.has(id)?'done':'';
   const lit=id=>ctx.tint[id]||(ctx.back?SC.g:SC.halo),mkId=c=>'url(#sc-'+c.replace('#','')+')';
   const alpha=s=>s==='on'?1:s==='done'?(ctx.on.size?.55:.95):.2;
+  const heads=[]; /* arrowheads are drawn last (heads()) so shapes, halos and moving dashes never cover them */
   const wire=(id,pts,col,w=3)=>{const s=st(id),d='M'+pts.map(p=>p.join(' ')).join(' L'),on=s==='on',c=on?(ctx.tint[id]||(ctx.back?SC.g:col)):s==='done'?col:SC.wire;
-    const m=ctx.back&&on?'marker-start':'marker-end';
-    return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${on?w+1.6:w}" stroke-linecap="round" stroke-linejoin="round" opacity="${on?1:s==='done'?.55:.8}" ${m}="${mkId(c)}"/>`
+    const m=ctx.back&&on?'marker-start':'marker-end',op=on?1:s==='done'?.55:.8;
+    heads.push(`<path d="${d}" fill="none" stroke="none" stroke-width="${on?w+1.6:w}" opacity="${op}" ${m}="${mkId(c)}"/>`);
+    return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${on?w+1.6:w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`
       +(on?`<path class="scflow${ctx.back?' rev':''}" d="${d}" fill="none" stroke="#fff" stroke-width="${w-1}" stroke-linecap="round" stroke-dasharray="3 11" opacity=".9"/>`:'');};
   const halo=(id,shape)=>st(id)==='on'?shape.replace('/>',` data-lit="1" fill="none" stroke="${lit(id)}" stroke-width="5" opacity=".85"/>`):'';
   const circ=(id,x,y,r,fill,label,sub)=>{const s=st(id);return`<g data-p="${id}">${halo(id,`<circle cx="${x}" cy="${y}" r="${r+6}"/>`)}<g opacity="${alpha(s)}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${label}${sub?`<tspan font-size="9.5" dy="3">${sub}</tspan>`:''}</text></g></g>`;};
@@ -27,7 +29,7 @@ function scDraw(ctx){
   const chip=(x,y,anc,text,grad,lit,tip)=>{if(!text&&!grad)return'';const W=t=>t.length*cf*.556+14;
     const one=(t,yy,red)=>{const w=W(t),x0=anc==='start'?x:anc==='end'?x-w:x-w/2;return`<rect x="${x0}" y="${yy-14}" width="${w}" height="20" rx="10" fill="${red?'#FDECEA':'#fff'}" stroke="${red?'#E3A59D':lit?SC.h:'#CFD8E3'}" stroke-width="${lit?1.8:1}"/><text x="${x0+w/2}" y="${yy}" text-anchor="middle" font-size="${cf}" font-weight="${lit?700:600}" fill="${red?'#8E2A1F':SC.ink}">${esc(t)}</text>`;};
     return`<g opacity="${lit?1:.85}">${tip?`<title>${esc(tip)}</title>`:''}${text?one(text,y,false):''}${grad?one(grad,text?y+22:y,true):''}</g>`;};
-  return{st,lit,wire,circ,box,chip};
+  return{st,lit,wire,circ,box,chip,heads:()=>heads.join('')};
 }
 
 /* ---------- the time strip: which step of the sequence we are looking at ---------- */

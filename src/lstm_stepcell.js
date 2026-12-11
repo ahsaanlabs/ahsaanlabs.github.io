@@ -140,6 +140,7 @@ function paintCellLSTM(cur,cs,M,th,G,showG){
   }else s+=`<text x="880" y="14" text-anchor="end" font-size="13" fill="${SC.mut}">no output at this step</text>`;
   if(outs.length>1&&cs.vis.has('L'))s+=D.chip(300,-44,'middle','total L = '+N(M.L),'',phase==='F'&&whole);
   if(seenGrad(new RegExp(`^Gradient t=${tt}: contributions`)))s+=D.chip(420,396,'start','','∇W, ∇U, ∇b of the four gates ready',false);
+  s+=D.heads();
   s+='</g>';
   const note=phase==='S'?'The same cell, with the same weights, is used at every time step':phase==='U'?'The weights of the four gates and of the read-out are updated: every time step uses the new values':back&&whole?'Gradients of all time steps are added up for the shared weights':phase==='C'?'Forward pass again with the new weights':'';
   if(note)s+=`<text x="540" y="590" text-anchor="middle" font-size="14" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;

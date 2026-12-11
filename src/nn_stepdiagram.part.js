@@ -13,7 +13,7 @@
     let heads = ''; /* arrowheads are drawn after every line so animated lines never cover them */
     const edge = (x1, y1, x2, y2, col, wd, op, active, rev, arrow) => {
       const pts = rev ? [[x2, y2], [x1, y1]] : [[x1, y1], [x2, y2]], d = 'M' + pts.map(p => p.join(' ')).join(' L');
-      return `<path class="ln${active ? ' enter' : ''}" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}" stroke-linecap="round"/>` + (arrow ? (heads += `<path d="${d}" fill="none" stroke="none" stroke-width="${wd}" opacity="${op}" marker-end="url(#${marker(col)})" pointer-events="none"/>`, '') : '') + (active ? `<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${wd}" stroke-linecap="round"/>` : '');
+      return `<path class="ln${active ? ' enter' : ''}" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}" stroke-linecap="round"/>` + (arrow ? (heads += `<path class="hd${active ? ' enter' : ''}" d="${d}" fill="none" stroke="none" stroke-width="${wd}" opacity="${op}" marker-end="url(#${marker(col)})" pointer-events="none"/>`, '') : '') + (active ? `<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${wd}" stroke-linecap="round"/>` : '');
     };
     let chips = '';
     /* weights */

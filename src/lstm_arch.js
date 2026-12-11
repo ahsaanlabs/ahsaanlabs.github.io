@@ -14,8 +14,10 @@ const GS=()=>A.g.on&&A.mode==='cell';
 const dm=tags=>(GS()||A.focus==='all'||tags.split(' ').includes(FOC[A.focus]))?'':'dim';
 const V=rv=>GS()&&rv!=null?(rv>A.g.s?'hid':rv===A.g.s?'enter':''):'';
 const cls=(tags,rv)=>(dm(tags)+' '+V(rv)).trim();
+let HEADS=[]; /* arrowheads are collected and drawn last, above every line and shape */
 const Ln=(pts,mk,tags,rv,arrow=true,w=3)=>{const d=`M${pts.map(p=>p.join(' ')).join(' L')}`,c=cls(tags,rv);
-  return `<path class="ln ${c}" pathLength="1" d="${d}" fill="none" stroke="${MK[mk]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${arrow?` marker-end="url(#ah-${mk})"`:''}/>`+(V(rv)==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
+  if(arrow)HEADS.push(`<path class="hd ${c}" d="${d}" fill="none" stroke="none" stroke-width="${w}" marker-end="url(#ah-${mk})"/>`);
+  return `<path class="ln ${c}" pathLength="1" d="${d}" fill="none" stroke="${MK[mk]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`+(V(rv)==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
 const lab=(b,s)=>`${b}<tspan dy="3" font-size="9">${s}</tspan>`;
 const circ=(x,y,r,fill,tags,rv,txt,col='#fff',fs=13)=>`<g class="nd ${cls(tags,rv)}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${col}">${txt}</text></g>`;
 const chip=(t,x,y,anc,rv)=>{if(!A.vals)return'';const w=t.length*6.3+12,x0=anc==='start'?x:anc==='end'?x-w:x-w/2;return`<g class="${V(rv)}"><rect class="chipbg" x="${x0}" y="${y-13}" width="${w}" height="19" rx="9.5"/><text class="chip" x="${x0+w/2}" y="${y}" text-anchor="middle">${t}</text></g>`;};
@@ -76,13 +78,13 @@ function cmpCell(t,ox,left,right){
   else s+=chip('c'+tt+' = '+vs(ct),230,56,'end');
   return s+'</g>';
 }
-function archSVG(){
+function archSVG(){HEADS=[];
   const cfg=S.cfg,T=cfg.T,times=A.mode==='cell'?[A.t]:[...Array(T).keys()];let off=30,body='';
   times.forEach((t,n)=>{const exp=A.mode==='cell'||A.open.has(t),left=n===0,right=n===times.length-1,w=exp?880:240;
     body+=exp?expCell(t,off,left,right,A.mode==='time'):cmpCell(t,off,left,right);off+=w;});
   const W=off+50,Hh=470;
   const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="9.5" markerHeight="9.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
-  return{W,H:Hh,html:`${defs}${body}`};
+  return{W,H:Hh,html:`${defs}${body}${HEADS.join('')}`};
 }
 function archInfo(nm,t,noHead){
   const cfg=S.cfg,M=A.m,P=cfg.p,x=cfg.x[t],hp=M.h[t],cp=M.c[t],G=M.G[t],ct=M.c[t+1],ht=M.h[t+1],tt=t+1,th=ct.map(Math.tanh);

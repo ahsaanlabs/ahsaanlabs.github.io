@@ -121,6 +121,7 @@ function paintCell(cur,cs,M,th,G,showG){
     s+=D.chip(628,414,'start','target '+scVec(tg,()=>true),'',on.has('tg'));
   }
   if(outs.length>1&&cs.vis.has('L'))s+=D.chip(604,262,'middle','total L = '+N(M.L),'',phase==='F'&&whole);
+  s+=D.heads();
   s+='</g>';
   const note=phase==='S'?'The same cell is used at every time step':phase==='U'?'The weights inside the blue boxes (and the bias) are updated: every time step uses the new values':back&&whole?'Gradients of all time steps are added up for the shared weights':phase==='C'?'Forward pass again with the new weights':'';
   if(note)s+=`<text x="450" y="532" text-anchor="middle" font-size="13.5" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;

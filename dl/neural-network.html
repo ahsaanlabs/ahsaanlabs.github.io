@@ -340,6 +340,9 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @media print{#pdfpage .pcover{page:cover;margin:0;width:210mm;height:297mm;min-height:0;box-sizing:border-box;break-after:page}#pdfpage .cvhero{min-height:0}}
 #pdfpage .cvhero svg.cvart{width:100%;max-width:520px;height:auto}
 #pdfpage .psvg svg[viewBox^="0 100 760"]{display:block;width:58%;margin:0 auto}
+/* arrowheads appear when their line has finished drawing */
+@keyframes headin{0%,82%{opacity:0}100%{opacity:1}}
+#archroot.guided #a-svg path.hd.enter,#svg path.hd.enter{animation:headin 2.6s ease-in-out both}
 
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
@@ -1590,7 +1593,7 @@ function wireCustom(){const cfg=S.cfg,L=cfg.sizes.length-1;
     let heads = ''; /* arrowheads are drawn after every line so animated lines never cover them */
     const edge = (x1, y1, x2, y2, col, wd, op, active, rev, arrow) => {
       const pts = rev ? [[x2, y2], [x1, y1]] : [[x1, y1], [x2, y2]], d = 'M' + pts.map(p => p.join(' ')).join(' L');
-      return `<path class="ln${active ? ' enter' : ''}" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}" stroke-linecap="round"/>` + (arrow ? (heads += `<path d="${d}" fill="none" stroke="none" stroke-width="${wd}" opacity="${op}" marker-end="url(#${marker(col)})" pointer-events="none"/>`, '') : '') + (active ? `<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${wd}" stroke-linecap="round"/>` : '');
+      return `<path class="ln${active ? ' enter' : ''}" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}" stroke-linecap="round"/>` + (arrow ? (heads += `<path class="hd${active ? ' enter' : ''}" d="${d}" fill="none" stroke="none" stroke-width="${wd}" opacity="${op}" marker-end="url(#${marker(col)})" pointer-events="none"/>`, '') : '') + (active ? `<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${wd}" stroke-linecap="round"/>` : '');
     };
     let chips = '';
     /* weights: every weight keeps its value; its gradient appears right under it */

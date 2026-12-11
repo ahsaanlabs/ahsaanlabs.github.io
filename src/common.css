@@ -329,3 +329,6 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @media print{#pdfpage .pcover{page:cover;margin:0;width:210mm;height:297mm;min-height:0;box-sizing:border-box;break-after:page}#pdfpage .cvhero{min-height:0}}
 #pdfpage .cvhero svg.cvart{width:100%;max-width:520px;height:auto}
 #pdfpage .psvg svg[viewBox^="0 100 760"]{display:block;width:58%;margin:0 auto}
+/* arrowheads appear when their line has finished drawing */
+@keyframes headin{0%,82%{opacity:0}100%{opacity:1}}
+#archroot.guided #a-svg path.hd.enter,#svg path.hd.enter{animation:headin 2.6s ease-in-out both}

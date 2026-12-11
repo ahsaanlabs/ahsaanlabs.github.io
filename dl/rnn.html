@@ -340,6 +340,9 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @media print{#pdfpage .pcover{page:cover;margin:0;width:210mm;height:297mm;min-height:0;box-sizing:border-box;break-after:page}#pdfpage .cvhero{min-height:0}}
 #pdfpage .cvhero svg.cvart{width:100%;max-width:520px;height:auto}
 #pdfpage .psvg svg[viewBox^="0 100 760"]{display:block;width:58%;margin:0 auto}
+/* arrowheads appear when their line has finished drawing */
+@keyframes headin{0%,82%{opacity:0}100%{opacity:1}}
+#archroot.guided #a-svg path.hd.enter,#svg path.hd.enter{animation:headin 2.6s ease-in-out both}
 
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
@@ -1092,9 +1095,11 @@ function scDraw(ctx){
   const cf=ctx.cf||11.5,st=id=>ctx.on.has(id)?'on':ctx.done.has(id)?'done':'';
   const lit=id=>ctx.tint[id]||(ctx.back?SC.g:SC.halo),mkId=c=>'url(#sc-'+c.replace('#','')+')';
   const alpha=s=>s==='on'?1:s==='done'?(ctx.on.size?.55:.95):.2;
+  const heads=[]; /* arrowheads are drawn last (heads()) so shapes, halos and moving dashes never cover them */
   const wire=(id,pts,col,w=3)=>{const s=st(id),d='M'+pts.map(p=>p.join(' ')).join(' L'),on=s==='on',c=on?(ctx.tint[id]||(ctx.back?SC.g:col)):s==='done'?col:SC.wire;
-    const m=ctx.back&&on?'marker-start':'marker-end';
-    return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${on?w+1.6:w}" stroke-linecap="round" stroke-linejoin="round" opacity="${on?1:s==='done'?.55:.8}" ${m}="${mkId(c)}"/>`
+    const m=ctx.back&&on?'marker-start':'marker-end',op=on?1:s==='done'?.55:.8;
+    heads.push(`<path d="${d}" fill="none" stroke="none" stroke-width="${on?w+1.6:w}" opacity="${op}" ${m}="${mkId(c)}"/>`);
+    return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${on?w+1.6:w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`
       +(on?`<path class="scflow${ctx.back?' rev':''}" d="${d}" fill="none" stroke="#fff" stroke-width="${w-1}" stroke-linecap="round" stroke-dasharray="3 11" opacity=".9"/>`:'');};
   const halo=(id,shape)=>st(id)==='on'?shape.replace('/>',` data-lit="1" fill="none" stroke="${lit(id)}" stroke-width="5" opacity=".85"/>`):'';
   const circ=(id,x,y,r,fill,label,sub)=>{const s=st(id);return`<g data-p="${id}">${halo(id,`<circle cx="${x}" cy="${y}" r="${r+6}"/>`)}<g opacity="${alpha(s)}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${label}${sub?`<tspan font-size="9.5" dy="3">${sub}</tspan>`:''}</text></g></g>`;};
@@ -1103,7 +1108,7 @@ function scDraw(ctx){
   const chip=(x,y,anc,text,grad,lit,tip)=>{if(!text&&!grad)return'';const W=t=>t.length*cf*.556+14;
     const one=(t,yy,red)=>{const w=W(t),x0=anc==='start'?x:anc==='end'?x-w:x-w/2;return`<rect x="${x0}" y="${yy-14}" width="${w}" height="20" rx="10" fill="${red?'#FDECEA':'#fff'}" stroke="${red?'#E3A59D':lit?SC.h:'#CFD8E3'}" stroke-width="${lit?1.8:1}"/><text x="${x0+w/2}" y="${yy}" text-anchor="middle" font-size="${cf}" font-weight="${lit?700:600}" fill="${red?'#8E2A1F':SC.ink}">${esc(t)}</text>`;};
     return`<g opacity="${lit?1:.85}">${tip?`<title>${esc(tip)}</title>`:''}${text?one(text,y,false):''}${grad?one(grad,text?y+22:y,true):''}</g>`;};
-  return{st,lit,wire,circ,box,chip};
+  return{st,lit,wire,circ,box,chip,heads:()=>heads.join('')};
 }
 
 /* ---------- the time strip: which step of the sequence we are looking at ---------- */
@@ -1254,6 +1259,7 @@ function paintCell(cur,cs,M,th,G,showG){
     s+=D.chip(628,414,'start','target '+scVec(tg,()=>true),'',on.has('tg'));
   }
   if(outs.length>1&&cs.vis.has('L'))s+=D.chip(604,262,'middle','total L = '+N(M.L),'',phase==='F'&&whole);
+  s+=D.heads();
   s+='</g>';
   const note=phase==='S'?'The same cell is used at every time step':phase==='U'?'The weights inside the blue boxes (and the bias) are updated: every time step uses the new values':back&&whole?'Gradients of all time steps are added up for the shared weights':phase==='C'?'Forward pass again with the new weights':'';
   if(note)s+=`<text x="450" y="532" text-anchor="middle" font-size="13.5" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;
@@ -1262,6 +1268,10 @@ function paintCell(cur,cs,M,th,G,showG){
 }
 
 /* ================= layout (SVG): older grid view, ?view=grid ================= */
+/* arrowheads live in their own top layer so dashed animated lines and nodes never hide them */
+const headMk=(svg,col)=>{const id='arh'+String(col).replace(/[^0-9a-z]/gi,'');if(!svg.querySelector('#'+id)){const d=svg.querySelector('defs');if(d)d.insertAdjacentHTML('beforeend',`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`);}return id;};
+const buildHeads=svg=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='arrheads';g.setAttribute('pointer-events','none');svg.querySelectorAll('.arr').forEach(l=>{const h=document.createElementNS('http://www.w3.org/2000/svg','line');h.setAttribute('id','h-'+l.id);['x1','y1','x2','y2'].forEach(k=>h.setAttribute(k,l.getAttribute(k)));h.setAttribute('stroke','none');h.setAttribute('marker-end','url(#'+headMk(svg,'#9aa0a6')+')');h.style.opacity=.55;g.appendChild(h);});svg.appendChild(g);};
+const setHead=(svg,id,col,on)=>{const h=svg.querySelector('#h-'+CSS.escape(id));if(!h)return;h.setAttribute('marker-end','url(#'+headMk(svg,col)+')');h.style.opacity=on?1:.55;};
 let geo={},cellEls={},arrEls={},LAY=null,VH=420;
 const SVN='http://www.w3.org/2000/svg';
 const RC={x:'#64748B',s:'#0D9488',h:'#0D9488',u:'#7C4DDB',y:'#7C4DDB',l:'#E0A100',L:'#E0A100'};
@@ -1306,11 +1316,11 @@ function makeLayout(){
   let h=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a929a"/></marker></defs>`;
   for(const [row,lab] of [['x','input x'],['s','pre-activation s'],['h','hidden h'],['u','output pre-act u'],['y','prediction y'],['l','loss']])if(row!=='u'&&row!=='y'&&row!=='l'||outs.length)h+=`<text x="3" y="${rowY[row]+c/2+3}" font-size="9" fill="#9aa0a6" transform="rotate(-90 9 ${rowY[row]+c/2})" text-anchor="middle" style="display:none">${lab}</text>`;
   for(const t of texts)h+=`<text x="${t.x}" y="${t.y}" text-anchor="${t.a}" font-size="${t.s||(t.b?12:10.5)}" fill="${t.col||(t.b?'#444':'#6b7280')}" font-weight="${t.b?700:400}">${esc(t.t)}</text>`;
-  h+='<g id="arrg">';for(const a of arrows)h+=`<line class="arr" id="${a.id}" x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round" marker-end="url(#ar)"/>${a.label?`<text x="${a.lx}" y="${a.ly}" font-size="10.5" fill="#115E59" font-weight="700">${a.label.replace('_xh','ₓₕ').replace('_hh','ₕₕ').replace('_hy','ₕᵧ')}</text>`:''}`;h+='</g>';
+  h+='<g id="arrg">';for(const a of arrows)h+=`<line class="arr" id="${a.id}" x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round"/>${a.label?`<text x="${a.lx}" y="${a.ly}" font-size="10.5" fill="#115E59" font-weight="700">${a.label.replace('_xh','ₓₕ').replace('_hh','ₕₕ').replace('_hy','ₕᵧ')}</text>`:''}`;h+='</g>';
   for(const [key,r] of Object.entries(geo))h+=`<g class="cell" data-k="${key}"><title></title><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"/><text class="tv" x="${r.x+r.w/2}" y="${r.y+r.h/2}" text-anchor="middle" font-size="${Math.max(7.5,c*.32)}"></text><text class="tg" x="${r.x+r.w/2}" y="${r.y+r.h-Math.max(2,c*.09)}" text-anchor="middle" font-size="${Math.max(6.5,c*.25)}" fill="#C0392B" font-weight="700"></text></g>`;
   svg.innerHTML=h;LAY={c,rowY,md};arrowKey();
   cellEls={};svg.querySelectorAll('.cell').forEach(g=>{cellEls[g.dataset.k]={g,ti:g.querySelector('title'),r:g.querySelector('rect'),tv:g.querySelector('.tv'),tg:g.querySelector('.tg')};});
-  arrEls={};svg.querySelectorAll('.arr').forEach(l=>arrEls[l.id]=l);
+  arrEls={};svg.querySelectorAll('.arr').forEach(l=>arrEls[l.id]=l);buildHeads(svg);
 }
 const f2=v=>{const a=Math.abs(v)<.005?0:v;return trimZ(a.toFixed(2))};
 function valOf(key,M,cfg){const [p,t,i]=key.split(':'),T=+t,I=+i;
@@ -1339,7 +1349,7 @@ function paint(){
     e.tv.textContent=keep?txt:'';e.tv.setAttribute('fill',tcol);e.tg.textContent=(gvv===undefined||!keep)?'':f2(gvv);e.tv.setAttribute('dy',gvv===undefined?'.34em':'-.05em');
     e.ti.textContent=shown?`${cellName(key)} = ${N(key.startsWith('h:0:')?0:valOf(key,M,th))}${gvv===undefined?'':' · gradient '+N(gvv)}`:'';}
   if(CELLVIEW)paintCell(cur,cs,M,th,g,showG);
-  for(const [id,ln] of Object.entries(arrEls)){const on=act.has(id)||!!(cur.ops&&cur.ops.arrows&&cur.ops.arrows[id]);ln.style.stroke=on?((cur.ops&&cur.ops.arrows&&cur.ops.arrows[id])||(back?ERR:ACC)):'#9aa0a6';ln.style.strokeWidth=on?3.2:1.6;ln.style.opacity=on?1:.55;ln.classList.toggle('flow',on);ln.classList.toggle('rev',on&&back);ln.setAttribute('marker-end',on?'':'url(#ar)');}
+  for(const [id,ln] of Object.entries(arrEls)){const on=act.has(id)||!!(cur.ops&&cur.ops.arrows&&cur.ops.arrows[id]);ln.style.stroke=on?((cur.ops&&cur.ops.arrows&&cur.ops.arrows[id])||(back?ERR:ACC)):'#9aa0a6';ln.style.strokeWidth=on?3.2:1.6;ln.style.opacity=on?1:.55;ln.classList.toggle('flow',on);ln.classList.toggle('rev',on&&back);setHead($('#svg'),id,ln.style.stroke,on);}
   // matrices strip
   const hi=new Set(cur.mats||[]),om=cur.ops&&cur.ops.mats;const mats=[['Wxh',R`W_{xh}`,'H×d'],['Whh',R`W_{hh}`,'H×H'],['b',R`b_h`,'H'],['Why',R`W_{hy}`,'C×H'],['by',R`b_y`,'C']];
   $('#mats').innerHTML=mats.map(([n,tex,sh])=>{const A=th[n],is2=Array.isArray(A[0]),rows=is2?A:A.map(v=>[v]),mx=Math.max(.05,...rows.flat().map(Math.abs)),sp=om&&om[n];
@@ -1602,10 +1612,13 @@ const SEQ=()=>RA.g.back?BSEQ():FSEQ();
 const curId=()=>GS()?SEQ()[Math.min(RA.g.s,SEQ().length-1)].id:null;
 const V=rv=>{if(!GS()||rv==null)return'';if(RA.g.back)return'fade';const c=curId();return rv>c?'hid':rv===c?'enter':'';};
 const VB=rb=>{if(!GS()||!RA.g.back)return'hid';const c=curId();return rb>c?'hid':rb===c?'enter':'';};
+let HEADS=[]; /* arrowheads are collected and drawn last, above every line and shape */
 const Ln=(pts,mk,rv,arrow=true,w=3,xc='')=>{const d=`M${pts.map(p=>p.join(' ')).join(' L')}`,c=(V(rv)+' '+xc).trim();
-  return `<path class="ln ${c}" pathLength="1" d="${d}" fill="none" stroke="${MK[mk]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${arrow?` marker-end="url(#ah-${mk})"`:''}/>`+(V(rv)==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
+  if(arrow)HEADS.push(`<path class="hd ${c}" d="${d}" fill="none" stroke="none" stroke-width="${w}" marker-end="url(#ah-${mk})"/>`);
+  return `<path class="ln ${c}" pathLength="1" d="${d}" fill="none" stroke="${MK[mk]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`+(V(rv)==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
 const Gr=(pts,rb,w=3.5)=>{if(!(GS()&&RA.g.back))return'';const d=`M${pts.map(p=>p.join(' ')).join(' L')}`,c=VB(rb);
-  return `<path class="ln grad ${c}" pathLength="1" d="${d}" fill="none" stroke="${AC.g}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-g)"/>`+(c==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
+  HEADS.push(`<path class="hd grad ${c}" d="${d}" fill="none" stroke="none" stroke-width="${w}" marker-end="url(#ah-g)"/>`);
+  return `<path class="ln grad ${c}" pathLength="1" d="${d}" fill="none" stroke="${AC.g}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`+(c==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
 const lab=(b,s)=>`${b}<tspan dy="3" font-size="9">${s}</tspan>`;
 const circ=(x,y,r,fill,rv,txt,col='#fff',fs=13)=>`<g class="nd ${V(rv)}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${col}">${txt}</text></g>`;
 const chipH=(t,x,y,anc,cl,g)=>{const w=t.length*6.3+12,x0=anc==='start'?x:anc==='end'?x-w:x-w/2;return`<g class="${cl}"><rect class="${g?'chipbg gbg':'chipbg'}" x="${x0}" y="${y-13}" width="${w}" height="19" rx="9.5"/><text class="chip${g?' gtx':''}" x="${x0+w/2}" y="${y}" text-anchor="middle">${t}</text></g>`;};
@@ -1670,14 +1683,14 @@ function cmpRCell(t,ox,left,right){
   if(oh)s+=Ln([[120,40],[120,44]],'o',null,false,3)+circ(120,20,16,AC.out,null,lab('y','t'))+chip(vs(m.y[t]),146,24,'start')+'';
   return s+'</g>';
 }
-function archRSVG(){
+function archRSVG(){HEADS=[];
   const cfg=S.cfg,T=cfg.T,times=RA.mode==='cell'?[RA.t]:[...Array(T).keys()];let off=30,body='',prev=null;
   times.forEach((t,n)=>{const exp=RA.mode==='cell'||RA.open.has(t),left=n===0,right=n===times.length-1,w=exp?780:240;
-    if(prev){body+=`<path class="ln" d="M${prev} 70 L${prev+30} 70 L${prev+30} 250 L${off+(exp?0:0)} 250" fill="none" stroke="${AC.h}" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah-h)"/>`;}
+    if(prev){body+=`<path class="ln" d="M${prev} 70 L${prev+30} 70 L${prev+30} 250 L${off+(exp?0:0)} 250" fill="none" stroke="${AC.h}" stroke-width="3" stroke-linejoin="round"/>`;HEADS.push(`<path class="hd" d="M${prev} 70 L${prev+30} 70 L${prev+30} 250 L${off+(exp?0:0)} 250" fill="none" stroke="none" stroke-width="3" marker-end="url(#ah-h)"/>`);}
     body+=exp?expRCell(t,off,left,right,RA.mode==='time'):cmpRCell(t,off,left,right);prev=off+w;off+=w+60;});
   const W=off+10,Hh=490;
   const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="9.5" markerHeight="9.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
-  return{W,H:Hh,html:`${defs}${body}`};
+  return{W,H:Hh,html:`${defs}${body}${HEADS.join('')}`};
 }
 /* ---------- explanations of the parts (side panel) ---------- */
 function rInfo(nm,t,noHead){

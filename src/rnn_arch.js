@@ -30,10 +30,13 @@ const SEQ=()=>RA.g.back?BSEQ():FSEQ();
 const curId=()=>GS()?SEQ()[Math.min(RA.g.s,SEQ().length-1)].id:null;
 const V=rv=>{if(!GS()||rv==null)return'';if(RA.g.back)return'fade';const c=curId();return rv>c?'hid':rv===c?'enter':'';};
 const VB=rb=>{if(!GS()||!RA.g.back)return'hid';const c=curId();return rb>c?'hid':rb===c?'enter':'';};
+let HEADS=[]; /* arrowheads are collected and drawn last, above every line and shape */
 const Ln=(pts,mk,rv,arrow=true,w=3,xc='')=>{const d=`M${pts.map(p=>p.join(' ')).join(' L')}`,c=(V(rv)+' '+xc).trim();
-  return `<path class="ln ${c}" pathLength="1" d="${d}" fill="none" stroke="${MK[mk]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${arrow?` marker-end="url(#ah-${mk})"`:''}/>`+(V(rv)==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
+  if(arrow)HEADS.push(`<path class="hd ${c}" d="${d}" fill="none" stroke="none" stroke-width="${w}" marker-end="url(#ah-${mk})"/>`);
+  return `<path class="ln ${c}" pathLength="1" d="${d}" fill="none" stroke="${MK[mk]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`+(V(rv)==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
 const Gr=(pts,rb,w=3.5)=>{if(!(GS()&&RA.g.back))return'';const d=`M${pts.map(p=>p.join(' ')).join(' L')}`,c=VB(rb);
-  return `<path class="ln grad ${c}" pathLength="1" d="${d}" fill="none" stroke="${AC.g}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-g)"/>`+(c==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
+  HEADS.push(`<path class="hd grad ${c}" d="${d}" fill="none" stroke="none" stroke-width="${w}" marker-end="url(#ah-g)"/>`);
+  return `<path class="ln grad ${c}" pathLength="1" d="${d}" fill="none" stroke="${AC.g}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`+(c==='enter'?`<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`:'');};
 const lab=(b,s)=>`${b}<tspan dy="3" font-size="9">${s}</tspan>`;
 const circ=(x,y,r,fill,rv,txt,col='#fff',fs=13)=>`<g class="nd ${V(rv)}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${col}">${txt}</text></g>`;
 const chipH=(t,x,y,anc,cl,g)=>{const w=t.length*6.3+12,x0=anc==='start'?x:anc==='end'?x-w:x-w/2;return`<g class="${cl}"><rect class="${g?'chipbg gbg':'chipbg'}" x="${x0}" y="${y-13}" width="${w}" height="19" rx="9.5"/><text class="chip${g?' gtx':''}" x="${x0+w/2}" y="${y}" text-anchor="middle">${t}</text></g>`;};
@@ -98,14 +101,14 @@ function cmpRCell(t,ox,left,right){
   if(oh)s+=Ln([[120,40],[120,44]],'o',null,false,3)+circ(120,20,16,AC.out,null,lab('y','t'))+chip(vs(m.y[t]),146,24,'start')+'';
   return s+'</g>';
 }
-function archRSVG(){
+function archRSVG(){HEADS=[];
   const cfg=S.cfg,T=cfg.T,times=RA.mode==='cell'?[RA.t]:[...Array(T).keys()];let off=30,body='',prev=null;
   times.forEach((t,n)=>{const exp=RA.mode==='cell'||RA.open.has(t),left=n===0,right=n===times.length-1,w=exp?780:240;
-    if(prev){body+=`<path class="ln" d="M${prev} 70 L${prev+30} 70 L${prev+30} 250 L${off+(exp?0:0)} 250" fill="none" stroke="${AC.h}" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah-h)"/>`;}
+    if(prev){body+=`<path class="ln" d="M${prev} 70 L${prev+30} 70 L${prev+30} 250 L${off+(exp?0:0)} 250" fill="none" stroke="${AC.h}" stroke-width="3" stroke-linejoin="round"/>`;HEADS.push(`<path class="hd" d="M${prev} 70 L${prev+30} 70 L${prev+30} 250 L${off+(exp?0:0)} 250" fill="none" stroke="none" stroke-width="3" marker-end="url(#ah-h)"/>`);}
     body+=exp?expRCell(t,off,left,right,RA.mode==='time'):cmpRCell(t,off,left,right);prev=off+w;off+=w+60;});
   const W=off+10,Hh=490;
   const defs=`<defs>${Object.entries(MK).map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="7" refY="5" markerUnits="userSpaceOnUse" markerWidth="9.5" markerHeight="9.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
-  return{W,H:Hh,html:`${defs}${body}`};
+  return{W,H:Hh,html:`${defs}${body}${HEADS.join('')}`};
 }
 /* ---------- explanations of the parts (side panel) ---------- */
 function rInfo(nm,t,noHead){

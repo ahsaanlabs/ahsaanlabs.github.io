@@ -309,6 +309,10 @@ const S={cfg:defaultCfg(),i:0};let steps=[],tab='step';
 /*INCLUDE:stepcell_common.js*/
 /*INCLUDE:rnn_stepcell.js*/
 /* ================= layout (SVG): older grid view, ?view=grid ================= */
+/* arrowheads live in their own top layer so dashed animated lines and nodes never hide them */
+const headMk=(svg,col)=>{const id='arh'+String(col).replace(/[^0-9a-z]/gi,'');if(!svg.querySelector('#'+id)){const d=svg.querySelector('defs');if(d)d.insertAdjacentHTML('beforeend',`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`);}return id;};
+const buildHeads=svg=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='arrheads';g.setAttribute('pointer-events','none');svg.querySelectorAll('.arr').forEach(l=>{const h=document.createElementNS('http://www.w3.org/2000/svg','line');h.setAttribute('id','h-'+l.id);['x1','y1','x2','y2'].forEach(k=>h.setAttribute(k,l.getAttribute(k)));h.setAttribute('stroke','none');h.setAttribute('marker-end','url(#'+headMk(svg,'#9aa0a6')+')');h.style.opacity=.55;g.appendChild(h);});svg.appendChild(g);};
+const setHead=(svg,id,col,on)=>{const h=svg.querySelector('#h-'+CSS.escape(id));if(!h)return;h.setAttribute('marker-end','url(#'+headMk(svg,col)+')');h.style.opacity=on?1:.55;};
 let geo={},cellEls={},arrEls={},LAY=null,VH=420;
 const SVN='http://www.w3.org/2000/svg';
 const RC={x:'#64748B',s:'#0D9488',h:'#0D9488',u:'#7C4DDB',y:'#7C4DDB',l:'#E0A100',L:'#E0A100'};
@@ -353,11 +357,11 @@ function makeLayout(){
   let h=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a929a"/></marker></defs>`;
   for(const [row,lab] of [['x','input x'],['s','pre-activation s'],['h','hidden h'],['u','output pre-act u'],['y','prediction y'],['l','loss']])if(row!=='u'&&row!=='y'&&row!=='l'||outs.length)h+=`<text x="3" y="${rowY[row]+c/2+3}" font-size="9" fill="#9aa0a6" transform="rotate(-90 9 ${rowY[row]+c/2})" text-anchor="middle" style="display:none">${lab}</text>`;
   for(const t of texts)h+=`<text x="${t.x}" y="${t.y}" text-anchor="${t.a}" font-size="${t.s||(t.b?12:10.5)}" fill="${t.col||(t.b?'#444':'#6b7280')}" font-weight="${t.b?700:400}">${esc(t.t)}</text>`;
-  h+='<g id="arrg">';for(const a of arrows)h+=`<line class="arr" id="${a.id}" x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round" marker-end="url(#ar)"/>${a.label?`<text x="${a.lx}" y="${a.ly}" font-size="10.5" fill="#115E59" font-weight="700">${a.label.replace('_xh','ₓₕ').replace('_hh','ₕₕ').replace('_hy','ₕᵧ')}</text>`:''}`;h+='</g>';
+  h+='<g id="arrg">';for(const a of arrows)h+=`<line class="arr" id="${a.id}" x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round"/>${a.label?`<text x="${a.lx}" y="${a.ly}" font-size="10.5" fill="#115E59" font-weight="700">${a.label.replace('_xh','ₓₕ').replace('_hh','ₕₕ').replace('_hy','ₕᵧ')}</text>`:''}`;h+='</g>';
   for(const [key,r] of Object.entries(geo))h+=`<g class="cell" data-k="${key}"><title></title><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"/><text class="tv" x="${r.x+r.w/2}" y="${r.y+r.h/2}" text-anchor="middle" font-size="${Math.max(7.5,c*.32)}"></text><text class="tg" x="${r.x+r.w/2}" y="${r.y+r.h-Math.max(2,c*.09)}" text-anchor="middle" font-size="${Math.max(6.5,c*.25)}" fill="#C0392B" font-weight="700"></text></g>`;
   svg.innerHTML=h;LAY={c,rowY,md};arrowKey();
   cellEls={};svg.querySelectorAll('.cell').forEach(g=>{cellEls[g.dataset.k]={g,ti:g.querySelector('title'),r:g.querySelector('rect'),tv:g.querySelector('.tv'),tg:g.querySelector('.tg')};});
-  arrEls={};svg.querySelectorAll('.arr').forEach(l=>arrEls[l.id]=l);
+  arrEls={};svg.querySelectorAll('.arr').forEach(l=>arrEls[l.id]=l);buildHeads(svg);
 }
 const f2=v=>{const a=Math.abs(v)<.005?0:v;return trimZ(a.toFixed(2))};
 function valOf(key,M,cfg){const [p,t,i]=key.split(':'),T=+t,I=+i;
@@ -386,7 +390,7 @@ function paint(){
     e.tv.textContent=keep?txt:'';e.tv.setAttribute('fill',tcol);e.tg.textContent=(gvv===undefined||!keep)?'':f2(gvv);e.tv.setAttribute('dy',gvv===undefined?'.34em':'-.05em');
     e.ti.textContent=shown?`${cellName(key)} = ${N(key.startsWith('h:0:')?0:valOf(key,M,th))}${gvv===undefined?'':' · gradient '+N(gvv)}`:'';}
   if(CELLVIEW)paintCell(cur,cs,M,th,g,showG);
-  for(const [id,ln] of Object.entries(arrEls)){const on=act.has(id)||!!(cur.ops&&cur.ops.arrows&&cur.ops.arrows[id]);ln.style.stroke=on?((cur.ops&&cur.ops.arrows&&cur.ops.arrows[id])||(back?ERR:ACC)):'#9aa0a6';ln.style.strokeWidth=on?3.2:1.6;ln.style.opacity=on?1:.55;ln.classList.toggle('flow',on);ln.classList.toggle('rev',on&&back);ln.setAttribute('marker-end',on?'':'url(#ar)');}
+  for(const [id,ln] of Object.entries(arrEls)){const on=act.has(id)||!!(cur.ops&&cur.ops.arrows&&cur.ops.arrows[id]);ln.style.stroke=on?((cur.ops&&cur.ops.arrows&&cur.ops.arrows[id])||(back?ERR:ACC)):'#9aa0a6';ln.style.strokeWidth=on?3.2:1.6;ln.style.opacity=on?1:.55;ln.classList.toggle('flow',on);ln.classList.toggle('rev',on&&back);setHead($('#svg'),id,ln.style.stroke,on);}
   // matrices strip
   const hi=new Set(cur.mats||[]),om=cur.ops&&cur.ops.mats;const mats=[['Wxh',R`W_{xh}`,'H×d'],['Whh',R`W_{hh}`,'H×H'],['b',R`b_h`,'H'],['Why',R`W_{hy}`,'C×H'],['by',R`b_y`,'C']];
   $('#mats').innerHTML=mats.map(([n,tex,sh])=>{const A=th[n],is2=Array.isArray(A[0]),rows=is2?A:A.map(v=>[v]),mx=Math.max(.05,...rows.flat().map(Math.abs)),sp=om&&om[n];
