@@ -110,11 +110,11 @@ function build(){
       }
       lines.push(R`\dfrac{\partial ${zt}}{\partial ${at}}=\dfrac{\partial}{\partial ${at}}\left(${prevSum(k)}\right)=${tW(l+1,k,j)}=${N(w)}`);
       const all=[...vals,w],val=all.reduce((p,v)=>p*v,1);
-      lines.push(R`\textcolor{#000000}{\textbf{path ${k+1}}\mathbf{=${all.map(Q).join('')}=${N(val)}}}`);terms.push({term,val});
+      lines.push(R`\textcolor{#3730A3}{\textbf{path ${k+1}}\mathbf{=${all.map(Q).join('')}=${N(val)}}}`);terms.push({term,val});
     }
     const more=nx>show;
     return{terms:terms.map(t=>t.term).join('+')+(more?R`+\cdots`:''),lines:more?[...lines,R`\text{the other ${nx-show} paths are found the same way}`]:lines,
-      sum:R`\dfrac{\partial L}{\partial ${at}}=${terms.map(t=>N(t.val)).join('+')}${more?R`+\cdots`:''}=${N(g.da[l][j])}`};
+      sum:R`\dfrac{\partial L}{\partial ${at}}=${terms.map(t=>R`\textcolor{#3730A3}{\mathbf{${N(t.val)}}}`).join('+')}${more?R`+\cdots`:''}=${N(g.da[l][j])}\quad\text{(the paths added)}`};
   };
   const hidErrL=()=>L_('hiderr','Error arriving at a hidden neuron',`A hidden neuron feeds **every** neuron of the next layer, so it receives error from all of them. The contributions add: each is (the weight that carried the value) × (the error at the next neuron).`,`Errors travel back along the same weights that carried the signal forward.`);
   const gradStep=(l,j,i)=>{   // i === null  ->  the bias
@@ -133,7 +133,7 @@ function build(){
       act:{n:[...(isOut?['n:loss']:[]),...nodes],e:[...edgesLoss,...(isB?[]:[ek(l,j,i)])]},grads:lead,gradsOut:isB?{b:[`gb:${l}:${j}`]}:{w:[`gw:${l}:${j}:${i}`]},
       learn:[...(isOut?bpL():[]),...wLearn(),...(isOut?[]:hidErrL()),...((!ch.soft)?slopeL():[])],
       ops:{nodes:isB?{[nk(l,j)]:PC.g}:{[nk(l,j)]:PC.g,[nk(l-1,i)]:PC.a},edges:isB?{}:{[ek(l,j,i)]:PC.g},key:[[PC.g,'the neuron and weight this gradient belongs to']].concat(isB?[]:[[PC.a,'the value that went into the weight']])},
-      what:[R`$${chainTex}$`,ch.soft?`Softmax with cross-entropy already gives the first factor in one go: prediction minus target.`:(isOut?`Derivation of each factor is written below, then the three numbers are multiplied.`:`This neuron feeds **every** neuron of the next layer, so the loss reaches it along several **paths** (the bold black lines below). They add up, then the last two derivatives lead to the weight.`)],
+      what:[R`$${chainTex}$`,ch.soft?`Softmax with cross-entropy already gives the first factor in one go: prediction minus target.`:(isOut?`Derivation of each factor is written below, then the three numbers are multiplied.`:`This neuron feeds **every** neuron of the next layer, so the loss reaches it along several **paths** (the bold blue lines below). They add up, then the last two derivatives lead to the weight.`)],
       res:isOut?[...ch.lines,last,prod]:(()=>{const pt=pathsOf(l,j);return[R`\dfrac{\partial L}{\partial ${par}}=\Big[${pt.terms}\Big]\cdot\dfrac{\partial ${at}}{\partial ${zt}}\cdot\dfrac{\partial ${zt}}{\partial ${par}}`,...pt.lines,pt.sum,ch.lines[1],last,prod];})(),
       say:isB?`A bias is a weight whose input is always 1, so its last factor is 1.`:`One weight, one chain. Only the last factor changes from weight to weight.`};
   };
