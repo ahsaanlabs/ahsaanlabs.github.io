@@ -1033,44 +1033,67 @@ function build(){
     learn:L_('mse','Squared-error loss',R`$L=\tfrac12\sum_k (y_k-t_k)^2$: the squared gap between each prediction $y$ and its target $t$.`,`Training needs one number that says how wrong the network is. Squaring makes errors positive and punishes big mistakes more. The $\\tfrac12$ only tidies the derivative.`),
     what:[R`$L=\tfrac12\sum_k (y_k-t_k)^2$`,`Every prediction $y$ (amber) is compared with its own target $t$.`],
     res:[R`L=\tfrac12\sum_k (y_k-t_k)^2=\tfrac12\left[${m.a[L].map((v,k)=>ccol(PC.loss,`(${N(v)}-${N(cfg.t[k])})^2`)).join('+')}\right]=${hl(m.L)}`],gives:[{k:'L'}],say:`Forward pass finished. Every backward step reuses the numbers already shown.`});
-  // ---- backward
-  const gradsOfLayer=(l)=>{
-    if(layerMode){
-      P({ph:'B',title:`Gradient: weights and biases of layer ${l}`,path:`${tDZv(l)}, ${tAv(l-1)} → d${tWm(l)}, d${tBv(l)}`,act:{n:[...layerNodes(l-1),...layerNodes(l)],e:layerEdges(l)},
-        gradsOut:{w:[...Array(sz[l]).keys()].flatMap(j=>[...Array(sz[l-1]).keys()].map(i=>`gw:${l}:${j}:${i}`)),b:[...Array(sz[l]).keys()].map(j=>`gb:${l}:${j}`)},
-        learn:L_('wgrad','Gradient of a weight',`For one weight: (error at the neuron it feeds) × (value that went into it). The bias gradient is just the error.`,`A weight on a busy input (large value) and on a neuron with a large error is the one most to blame, so it is changed the most.`),
-        ops:{nodes:{...nodeCols(layerNodes(l),PC.g),...nodeCols(layerNodes(l-1),PC.a)},edges:Object.fromEntries(layerEdges(l).map(e=>[e,PC.g])),key:[[PC.g,'neurons that hold the error, and the weights that receive a gradient'],[PC.a,'values that went into the weights']]},
-        what:[R`$\mathrm{d}${tWm(l)}=${tDZv(l)}\,(${tAv(l-1)})^{\top}$ (outer product) and $\mathrm{d}${tBv(l)}=${tDZv(l)}$.`,`Entry $(j,i)$ is the error at neuron $j$ times the activation that fed the weight.`],
-        res:[R`\mathrm{d}${tWm(l)}=${ccol(PC.g,bmc(g.dz[l-1]))}${ccol(PC.a,R`\begin{bmatrix}${m.a[l-1].map(N).join(' & ')}\end{bmatrix}`)}=${bmM(g.dW[l-1])}`,R`\mathrm{d}${tBv(l)}=${bmc(g.db[l-1])}`],say:`All weights of this layer get their gradients at once.`});
-    }else for(let j=0;j<sz[l];j++){
-      for(let i=0;i<sz[l-1];i++)P({ph:'B',title:`Gradient: $\\mathrm{d}${tW(l,j,i)}$`,path:`δ${j+1}, ${plainN(tA(l-1,i))} → d${plainN(tW(l,j,i))}`,act:{n:[nk(l,j),nk(l-1,i)],e:[ek(l,j,i)]},gradsOut:{w:[`gw:${l}:${j}:${i}`]},
-        learn:L_('wgrad','Gradient of a weight',`For one weight: (error at the neuron it feeds) × (value that went into it). The bias gradient is just the error.`,`A weight on a busy input (large value) and on a neuron with a large error is the one most to blame, so it is changed the most.`),
-        ops:{nodes:{[nk(l,j)]:PC.g,[nk(l-1,i)]:PC.a},edges:{[ek(l,j,i)]:PC.g},key:[[PC.g,'error at the neuron this weight feeds (and the weight itself)'],[PC.a,'the value that went into the weight']]},
-        what:[R`$\dfrac{\partial L}{\partial ${tW(l,j,i)}}=${tDZ(l,j)}\,${tA(l-1,i)}$`,`Error at the neuron (red) times the activation that fed this weight (orange).`],
-        res:[R`\mathrm{d}${tW(l,j,i)}=${tDZ(l,j)}\,${tA(l-1,i)}=${ccol(PC.g,Q(g.dz[l-1][j]))}${ccol(PC.a,Q(m.a[l-1][i]))}=${hl(g.dW[l-1][j][i])}`],say:`One weight, one gradient. A big activation means a big share of the blame.`});
-      P({ph:'B',title:`Gradient: $\\mathrm{d}${tB(l,j)}$ (bias)`,path:`δ${j+1} → bias`,act:{n:[nk(l,j)],e:[]},gradsOut:{b:[`gb:${l}:${j}`]},
-        what:[R`$\dfrac{\partial L}{\partial ${tB(l,j)}}=${tDZ(l,j)}$`,`A bias is a weight whose input is always 1.`],res:[R`\mathrm{d}${tB(l,j)}=${tDZ(l,j)}\cdot 1=${hl(g.db[l-1][j])}`],say:`Bias gradient equals the error signal itself.`});
-    }
-  };
+  // ---- backward: ONE weight (or bias) per step, each with its complete chain rule
   const dyk=k=>R`${Q(m.a[L][k])}-${Q(cfg.t[k])}`;
-  if(layerMode){
-    if(cfg.out==='sigmoid')P({ph:'B',title:'Backward: error at the output layer',path:'L → y → u',act:{n:[...lossNodes,...layerNodes(L)],e:lossEdges},grads:[...layerNodes(L).flatMap((_,k)=>[`da:${L}:${k}`,`dz:${L}:${k}`])],learn:[...bpL(),...slopeL()],
-      what:[R`$\delta^y=y-t$, then $\delta^u=\delta^y\odot y\odot(1-y)$ (sigmoid slope).`],res:[R`\delta^y=${bmc(g.da[L])},\quad\delta^u=${bmc(g.dz[L-1])}`],say:`Start of the chain rule.`});
-    else P({ph:'B',title:'Backward: error at the output layer',path:'L → y → z',act:{n:[...lossNodes,...layerNodes(L)],e:lossEdges},grads:layerNodes(L).map((_,k)=>`dz:${L}:${k}`),learn:bpL(),
-      what:[cfg.out==='softmax'?R`Softmax + cross-entropy give $\delta^u=y-t$.`:R`Linear output + squared error give $\delta^u=y-t$.`],res:[R`${tDZv(L)}=y-t=${bmc(g.dz[L-1])}`],say:`Prediction minus target. That is all.`});
-  }else if(cfg.out==='sigmoid'){
-    for(let k=0;k<sz[L];k++){
-      P({ph:'B',title:`Backward: error at output $y_${k+1}$`,path:`L → y${k+1}`,act:{n:['n:loss',nk(L,k)],e:[`eL:${k}`]},grads:[`da:${L}:${k}`],learn:bpL(),
-        what:[R`$${tDA(L,k)}=\dfrac{\partial L}{\partial y_${k+1}}=y_${k+1}-t_${k+1}$`,`Sign tells the direction: ${m.a[L][k]<cfg.t[k]?'prediction too low':'prediction too high'}.`],
-        res:[R`${tDA(L,k)}=y_${k+1}-t_${k+1}=${dyk(k)}=${hl(g.da[L][k])}`],say:`Start of the chain rule. The derivative of ½(y−t)² is simply y−t.`});
-      P({ph:'B',title:`Backward: error at $${tZ(L,k)}$ (through the sigmoid)`,path:`y${k+1} → ${plainN(tZ(L,k))}`,act:{n:[nk(L,k)],e:[]},grads:[`dz:${L}:${k}`],learn:slopeL(),
-        what:[R`$${tDZ(L,k)}=${tDA(L,k)}\,\sigma'(${tZ(L,k)})$, with $\sigma'=y(1-y)$`],
-        res:[R`${tDZ(L,k)}=${tDA(L,k)}\,y_${k+1}(1-y_${k+1})=${Q(g.da[L][k])}${Q(m.a[L][k])}(1-${N(m.a[L][k])})=${hl(g.dz[L-1][k])}`],say:`σ′ is at most 0.25, so errors shrink as they pass through sigmoids: the seed of vanishing gradients.`});}
-  }else{
-    for(let k=0;k<sz[L];k++)P({ph:'B',title:`Backward: error at $${tZ(L,k)}$`,path:`L → y${k+1} → ${plainN(tZ(L,k))}`,act:{n:['n:loss',nk(L,k)],e:[`eL:${k}`]},grads:[`dz:${L}:${k}`],learn:bpL(),
-      what:[cfg.out==='softmax'?R`Softmax + cross-entropy collapse to $${tDZ(L,k)}=y_${k+1}-t_${k+1}$.`:R`Linear output + squared error: $${tDZ(L,k)}=y_${k+1}-t_${k+1}$.`,`No separate activation-slope step is needed.`],
-      res:[R`${tDZ(L,k)}=y_${k+1}-t_${k+1}=${dyk(k)}=${hl(g.dz[L-1][k])}`],say:`Prediction minus target: the simplest possible error signal.`});
-  }
+  const sigOut=cfg.out==='sigmoid',linOut=cfg.out==='linear';
+  const wLearn=()=>L_('wgrad','Gradient of a weight (chain rule)',R`To change one weight we must know how the loss reacts to it. The **chain rule** multiplies small derivatives along the path from the weight to the loss: $\dfrac{\partial L}{\partial w}=\dfrac{\partial L}{\partial a}\cdot\dfrac{\partial a}{\partial z}\cdot\dfrac{\partial z}{\partial w}$.`,`Each factor is simple on its own: how the loss reacts to the output, how the activation reacts to its input, and the value that went into the weight.`);
+  /* the pieces of the chain for neuron j of layer l */
+  const chainOf=(l,j)=>{
+    const isOut=l===L,zt=tZ(l,j),at=tA(l,j),a=m.a[l][j];
+    if(isOut&&soft)return{soft:true,dz:g.dz[l-1][j],
+      lines:[R`\dfrac{\partial L}{\partial ${zt}}=${at}-t_${j+1}=${dyk(j)}=${N(g.dz[l-1][j])}\quad\text{(softmax with cross-entropy collapses to this)}`],
+      head:R`\dfrac{\partial L}{\partial ${zt}}`,vals:[g.dz[l-1][j]],names:[]};
+    const f1=g.da[l][j],f2=isOut?(sigOut?a*(1-a):1):A.d(m.z[l-1][j],a);
+    const l1=isOut?R`\dfrac{\partial L}{\partial ${at}}=\dfrac{\partial}{\partial ${at}}\tfrac12\sum_k(y_k-t_k)^2=${at}-t_${j+1}=${dyk(j)}=${N(f1)}`
+      :R`\dfrac{\partial L}{\partial ${at}}=${N(f1)}\quad\text{(the error that arrived here, previous step)}`;
+    const l2=isOut?(sigOut?R`\dfrac{\partial ${at}}{\partial ${zt}}=${at}(1-${at})=${Q(a)}(1-${N(a)})=${N(f2)}`:R`\dfrac{\partial ${at}}{\partial ${zt}}=1\quad\text{(linear output: no activation)}`)
+      :R`\dfrac{\partial ${at}}{\partial ${zt}}=f'(${zt})=${A.dtex}=${N(f2)}`;
+    return{soft:false,dz:g.dz[l-1][j],lines:[l1,l2],
+      head:R`\dfrac{\partial L}{\partial ${at}}\cdot\dfrac{\partial ${at}}{\partial ${zt}}`,vals:[f1,f2],
+      delta:R`${tDZ(l,j)}=\dfrac{\partial L}{\partial ${at}}\cdot\dfrac{\partial ${at}}{\partial ${zt}}=${Q(f1)}${Q(f2)}=${N(g.dz[l-1][j])}`};
+  };
+  const gradStep=(l,j,i)=>{   // i === null  ->  the bias
+    const isOut=l===L,isB=i===null,ch=chainOf(l,j),zt=tZ(l,j),at=tA(l,j);
+    const par=isB?tB(l,j):tW(l,j,i),inV=isB?1:m.a[l-1][i],total=isB?g.db[l-1][j]:g.dW[l-1][j][i];
+    const zsum=[...Array(sz[l-1]).keys()].map(ii=>`${tW(l,j,ii)}${tA(l-1,ii)}`).join('+')+'+'+tB(l,j);
+    const last=isB?R`\dfrac{\partial ${zt}}{\partial ${par}}=\dfrac{\partial}{\partial ${par}}\left(${zsum}\right)=1`
+      :R`\dfrac{\partial ${zt}}{\partial ${par}}=\dfrac{\partial}{\partial ${par}}\left(${zsum}\right)=${tA(l-1,i)}=${N(inV)}`;
+    const chainTex=ch.soft?R`\dfrac{\partial L}{\partial ${par}}=\dfrac{\partial L}{\partial ${zt}}\cdot\dfrac{\partial ${zt}}{\partial ${par}}`
+      :R`\dfrac{\partial L}{\partial ${par}}=\dfrac{\partial L}{\partial ${at}}\cdot\dfrac{\partial ${at}}{\partial ${zt}}\cdot\dfrac{\partial ${zt}}{\partial ${par}}`;
+    const prod=R`\dfrac{\partial L}{\partial ${par}}=${ch.vals.map(Q).join('')}${Q(inV)}=${hl(total)}`;
+    const lead=isOut?[...(ch.soft?[]:[`da:${l}:${j}`]),`dz:${l}:${j}`]:[`dz:${l}:${j}`];
+    const nodes=isB?[nk(l,j)]:[nk(l,j),nk(l-1,i)],edgesLoss=isOut?[`eL:${j}`]:[];
+    return{ph:'B',title:`Gradient: $\\mathrm{d}${par}$ (${isB?'bias, ':''}chain rule)`,
+      path:isOut?(ch.soft?`L → ${plainN(zt)} → ${plainN(par)}`:`L → ${plainN(at)} → ${plainN(zt)} → ${plainN(par)}`):`L → ${plainN(at)} → ${plainN(zt)} → ${plainN(par)}`,
+      act:{n:[...(isOut?['n:loss']:[]),...nodes],e:[...edgesLoss,...(isB?[]:[ek(l,j,i)])]},grads:lead,gradsOut:isB?{b:[`gb:${l}:${j}`]}:{w:[`gw:${l}:${j}:${i}`]},
+      learn:[...(isOut?bpL():[]),...wLearn(),...((!ch.soft)?slopeL():[])],
+      ops:{nodes:isB?{[nk(l,j)]:PC.g}:{[nk(l,j)]:PC.g,[nk(l-1,i)]:PC.a},edges:isB?{}:{[ek(l,j,i)]:PC.g},key:[[PC.g,'the neuron and weight this gradient belongs to']].concat(isB?[]:[[PC.a,'the value that went into the weight']])},
+      what:[R`$${chainTex}$`,ch.soft?`Softmax with cross-entropy already gives the first factor in one go: prediction minus target.`:`Derivation of each factor is written below, then the three numbers are multiplied.`,...(ch.delta?[`The first two factors together are the error at this neuron, $${tDZ(l,j)}$. Every weight of this neuron shares it.`]:[])],
+      res:[...ch.lines,...(ch.delta?[ch.delta]:[]),last,prod],
+      say:isB?`A bias is a weight whose input is always 1, so its last factor is 1.`:`One weight, one chain. Only the last factor changes from weight to weight.`};
+  };
+  const layerGrads=(l)=>{
+    const isOut=l===L,a_=m.a[l],nL=sz[l];
+    const f1=isOut?g.da[L]:g.da[l],f2=isOut?(sigOut?a_.map(a=>a*(1-a)):a_.map(()=>1)):a_.map((a,j)=>A.d(m.z[l-1][j],a));
+    const useChain=!(isOut&&soft);
+    P({ph:'B',title:`Gradient: weights and biases of layer ${l} (chain rule)`,path:`L → ${tAv(l)} → ${tZv(l)} → d${tWm(l)}, d${tBv(l)}`,
+      act:{n:[...(isOut?lossNodes:[]),...layerNodes(l-1),...layerNodes(l)],e:[...(isOut?lossEdges:[]),...layerEdges(l)]},
+      grads:layerNodes(l).flatMap((_,k)=>useChain&&isOut?[`da:${l}:${k}`,`dz:${l}:${k}`]:[`dz:${l}:${k}`]),
+      gradsOut:{w:[...Array(nL).keys()].flatMap(j=>[...Array(sz[l-1]).keys()].map(i=>`gw:${l}:${j}:${i}`)),b:[...Array(nL).keys()].map(j=>`gb:${l}:${j}`)},
+      learn:[...(isOut?bpL():[]),...wLearn(),...(useChain?slopeL():[])],
+      ops:{nodes:{...nodeCols(layerNodes(l),PC.g),...nodeCols(layerNodes(l-1),PC.a)},edges:Object.fromEntries(layerEdges(l).map(e=>[e,PC.g])),key:[[PC.g,'neurons that hold the error, and the weights that receive a gradient'],[PC.a,'values that went into the weights']]},
+      what:useChain?[R`$\dfrac{\partial L}{\partial ${tWm(l)}}=\Big(\dfrac{\partial L}{\partial ${tAv(l)}}\odot\dfrac{\partial ${tAv(l)}}{\partial ${tZv(l)}}\Big)(${tAv(l-1)})^{\top}=${tDZv(l)}\,(${tAv(l-1)})^{\top}$`,`Entry $(j,i)$: the error at neuron $j$ times the value that fed the weight. The bias gradient is the error itself.`]
+        :[R`Softmax + cross-entropy give $${tDZv(l)}=y-t$, then $\mathrm{d}${tWm(l)}=${tDZv(l)}\,(${tAv(l-1)})^{\top}$.`],
+      res:[...(useChain?[R`\dfrac{\partial L}{\partial ${tAv(l)}}=${bmc(f1)}`,R`\dfrac{\partial ${tAv(l)}}{\partial ${tZv(l)}}=${bmc(f2)}`,R`${tDZv(l)}=${bmc(f1)}\odot${bmc(f2)}=${bmc(g.dz[l-1])}`]:[R`${tDZv(l)}=y-t=${bmc(g.dz[l-1])}`]),
+        R`\mathrm{d}${tWm(l)}=${ccol(PC.g,bmc(g.dz[l-1]))}${ccol(PC.a,R`\begin{bmatrix}${m.a[l-1].map(N).join(' & ')}\end{bmatrix}`)}=${bmM(g.dW[l-1])}`,R`\mathrm{d}${tBv(l)}=${bmc(g.db[l-1])}`],
+      say:`All weights of this layer get their gradients, each one a full chain rule.`});
+  };
+  const gradsOfLayer=(l)=>{
+    if(layerMode){layerGrads(l);return;}
+    /* weights in the order of their numbers (w1, w2, ...), then the biases */
+    for(let i=0;i<sz[l-1];i++)for(let j=0;j<sz[l];j++)P(gradStep(l,j,i));
+    for(let j=0;j<sz[l];j++)P(gradStep(l,j,null));
+  };
   gradsOfLayer(L);
   for(let l=L-1;l>=1;l--){
     const hidLearn=L_('hiderr','Error arriving at a hidden neuron',`A hidden neuron feeds **every** neuron of the next layer, so it receives error from all of them. The contributions add: each is (the weight that carried the value) × (the error at the next neuron).`,`Errors travel back along the same weights that carried the signal forward.`);
@@ -1078,17 +1101,12 @@ function build(){
       P({ph:'B',title:`Backward: error arriving at layer ${l}`,path:`${tDZv(l+1)}, ${tWm(l+1)} → ${tDAv(l)}`,act:{n:[...layerNodes(l+1),...layerNodes(l)],e:layerEdges(l+1)},grads:layerNodes(l).map((_,j)=>`da:${l}:${j}`),learn:hidLearn,
         ops:{nodes:{...nodeCols(layerNodes(l+1),PC.c),...nodeCols(layerNodes(l),PC.g)},edges:Object.fromEntries(layerEdges(l+1).map(e=>[e,PC.c])),key:[[PC.c,'errors of the next layer and the weights they travel back along']]},
         what:[R`$${tDAv(l)}=(${tWm(l+1)})^{\top}${tDZv(l+1)}$: errors travel back along the same weights.`],res:[R`${tDAv(l)}=${bmM(cfg.W[l])}^{\top}${bmc(g.dz[l])}=${bmc(g.da[l])}`],say:`Every neuron gets error from all neurons it feeds; contributions add.`});
-      P({ph:'B',title:`Backward: error at the pre-activation of layer ${l}`,path:`${tDAv(l)} → ${tDZv(l)}`,act:{n:layerNodes(l),e:[]},grads:layerNodes(l).map((_,j)=>`dz:${l}:${j}`),learn:slopeL(),
-        what:[R`$${tDZv(l)}=${tDAv(l)}\odot f'(${tZv(l)})$ with $f'=${A.dtex}$`],res:[R`${tDZv(l)}=${bmc(g.da[l])}\odot${bmc(m.a[l].map((a,j)=>A.d(m.z[l-1][j],a)))}=${bmc(g.dz[l-1])}`],say:`Multiply by the slope of the activation.`});
     }else for(let j=0;j<sz[l];j++){
       const terms=cfg.W[l].map((row,k)=>ccol(PC.c,`${Q(row[j])}${Q(g.dz[l][k])}`));
       P({ph:'B',title:`Backward: error arriving at $${tA(l,j)}$`,path:`δ of next layer, weights → ${plainN(tA(l,j))}`,act:{n:[nk(l,j)],e:cfg.W[l].map((_,k)=>ek(l+1,k,j))},grads:[`da:${l}:${j}`],learn:hidLearn,
         ops:{nodes:nodeCols(layerNodes(l+1),PC.c),edges:Object.fromEntries(cfg.W[l].map((_,k)=>[ek(l+1,k,j),PC.c])),key:[[PC.c,`errors of the ${sz[l+1]} neuron${sz[l+1]>1?'s':''} of the next layer, each with the weight that connects it to this neuron`]]},
         what:[R`$${tDA(l,j)}=\sum_k W_{kj}\,\delta^{z}_k$ over the ${sz[l+1]} neuron${sz[l+1]>1?'s':''} it feeds`,sz[l+1]>1?`**All** of them send error back (teal), so the contributions add.`:`Only one neuron receives this value, so there is one contribution.`],
         res:[R`${tDA(l,j)}=${cfg.W[l].map((_,k)=>`${tW(l+1,k,j)}${tDZ(l+1,k)}`).join('+')}`,R`=${terms.join('+')}=${hl(g.da[l][j])}`],say:`This extra step (compared with a network without hidden layers) spreads the blame over earlier neurons.`});
-      P({ph:'B',title:`Backward: error at $${tZ(l,j)}$ (through ${A.name})`,path:`${plainN(tA(l,j))} → ${plainN(tZ(l,j))}`,act:{n:[nk(l,j)],e:[]},grads:[`dz:${l}:${j}`],learn:slopeL(),
-        what:[R`$${tDZ(l,j)}=${tDA(l,j)}\,f'(${tZ(l,j)})$, with $f'=${A.dtex}$`],
-        res:[R`${tDZ(l,j)}=${Q(g.da[l][j])}\cdot ${N(A.d(m.z[l-1][j],m.a[l][j]))}=${hl(g.dz[l-1][j])}`],say:cfg.act==='relu'?`ReLU slope is 1 where $z>0$ and 0 elsewhere.`:`Same slope scaling as before.`});
     }
     gradsOfLayer(l);
   }
@@ -1266,15 +1284,32 @@ function wireCustom(){const cfg=S.cfg,L=cfg.sizes.length-1;
     return { steps: out, rv };
   }
   function bwdSteps() {
-    const I = info(), { L } = I, out = []; let id = 0;
-    out.push({ id: id++, t: 'The loss starts the error', from: 'loss', to: 'δŷ = ŷ − t', key: ['dy'], say: 'Going backward starts at the loss. The error at each prediction is simply prediction minus target.' });
-    out.push({ id: id++, t: 'Through the output function', from: 'δŷ', to: 'δz (output layer)', key: ['dz', L], say: actName(L) === 'sigmoid' ? 'The error is multiplied by the sigmoid slope ŷ(1 − ŷ).' : 'For this output function the error passes straight through.' });
-    out.push({ id: id++, t: 'Gradients of the output weights', from: 'δz and the inputs of the layer', to: 'dw and db', key: ['dw', L], say: 'Each weight gets its own gradient: the error at its target neuron times the value it multiplied.' });
-    for (let l = L - 1; l >= 1; l--) {
-      out.push({ id: id++, t: `Back through the weights (layer ${l})`, from: `δz of layer ${l + 1}`, to: `δa of layer ${l}`, key: ['da', l], say: 'The error is sent back along the same weights it came through and added up for each neuron.' });
-      out.push({ id: id++, t: `Through the activation (layer ${l})`, from: 'δa', to: 'δz', key: ['dz', l], say: 'The error is multiplied by the activation slope.' });
-      out.push({ id: id++, t: `Gradients of the weights of layer ${l}`, from: 'δz and the layer inputs', to: 'dw and db', key: ['dw', l], say: 'Again each weight gets its gradient.' });
-    }
+    const I = info(), { L } = I, G = layout(), { sz, wIdx, nIdx } = G, out = []; let id = 0; const CAP = 16;
+    /* a small layer: ONE weight (or bias) per step, each with its whole chain rule. A big layer keeps the layer-wide steps. */
+    const parts = (l) => {
+      const per = sz[l] * sz[l - 1] <= CAP, isOut = l === L;
+      if (!per) {
+        if (isOut) {
+          out.push({ id: id++, t: 'The loss starts the error', from: 'loss', to: 'δŷ = ŷ − t', key: ['dy'], say: 'Going backward starts at the loss. The error at each prediction is simply prediction minus target.' });
+          out.push({ id: id++, t: 'Through the output function', from: 'δŷ', to: 'δz (output layer)', key: ['dz', L], say: actName(L) === 'sigmoid' ? 'The error is multiplied by the sigmoid slope ŷ(1 − ŷ).' : 'For this output function the error passes straight through.' });
+        } else {
+          out.push({ id: id++, t: `Back through the weights (layer ${l})`, from: `δz of layer ${l + 1}`, to: `δa of layer ${l}`, key: ['da', l], say: 'The error is sent back along the same weights it came through and added up for each neuron.' });
+          out.push({ id: id++, t: `Through the activation (layer ${l})`, from: 'δa', to: 'δz', key: ['dz', l], say: 'The error is multiplied by the activation slope.' });
+        }
+        out.push({ id: id++, t: isOut ? 'Gradients of the output weights' : `Gradients of the weights of layer ${l}`, from: 'δz and the layer inputs', to: 'dw and db', key: ['dw', l], say: 'Each weight gets its own gradient: the error at its target neuron times the value it multiplied.' });
+        return;
+      }
+      if (!isOut) out.push({ id: id++, t: `Back through the weights (layer ${l})`, from: `δz of layer ${l + 1}`, to: `δa of layer ${l}`, key: ['da', l], say: 'The error is sent back along the same weights it came through and added up for each neuron.' });
+      let first = true;
+      for (let i = 0; i < sz[l - 1]; i++) for (let j = 0; j < sz[l]; j++) {
+        const k = wIdx[l][j][i];
+        out.push({ id: id++, t: `Weight w${k}: its chain rule`, from: isOut ? `loss → ŷ${j + 1} → z${nIdx[l][j]}` : `δa → z${nIdx[l][j]}`, to: `dw${k}`, key: ['dw', l, k], reveal: first ? (isOut ? [['dy', 0], ['dz', l]] : [['dz', l]]) : [],
+          say: 'Three derivatives are multiplied: how the loss reacts to the output, how the activation reacts to its input, and the value that went into the weight.' });
+        first = false;
+      }
+      for (let j = 0; j < sz[l]; j++) out.push({ id: id++, t: `Bias b${nIdx[l][j]}: its chain rule`, from: `δz${nIdx[l][j]}`, to: `db${nIdx[l][j]}`, key: ['db', l, nIdx[l][j]], say: 'A bias is a weight whose input is always 1, so its last factor is 1.' });
+    };
+    for (let l = L; l >= 1; l--) parts(l);
     return out;
   }
   const seq = () => NA.g.back ? bwdSteps() : fwdSteps().steps;
@@ -1391,7 +1426,7 @@ function wireCustom(){const cfg=S.cfg,L=cfg.sizes.length-1;
   }
   function draw() {
     const G = layout('arch'), { cfg, sz, L, nIdx, wIdx, cx, y, LX, PW, PH, lv } = G, m = NA.m, gr = NA.gr, bk = NA.g.on && NA.g.back, F = fwdSteps(), RV = F.rv;
-    const BW = bk ? bwdSteps() : null, gid = (type, l) => { const st = BW.find(x => x.key[0] === type && (type === 'dy' || x.key[1] === l)); return st ? st.id : 0; };
+    const BW = bk ? bwdSteps() : null, gid = (type, l, k) => { const hit = x => x.key[0] === type && (type === 'dy' || x.key[1] === l); let st = k != null ? BW.find(x => x.key[0] === 'dw' && x.key[1] === l && x.key[2] === k) : null; if (!st) st = BW.find(x => hit(x) && (k == null || x.key[2] == null)); if (!st) st = BW.find(x => (x.reveal || []).some(r => r[0] === type && (type === 'dy' || r[1] === l))); return st ? st.id : 0; };
     const ir = PW / 2;
     let wchips = '';
     let s = '', mxw = .05; cfg.W.forEach(a => a.forEach(r => r.forEach(w => { mxw = Math.max(mxw, Math.abs(w)); })));
@@ -1406,7 +1441,7 @@ function wireCustom(){const cfg=S.cfg,L=cfg.sizes.length-1;
       const at = G.wpos[l + ':' + j + ':' + i], ty = at ? at.y - G.bh / 2 + 13 : 0;
       s += PT('w' + k, `weight w${k} = ${NF(w)}`, Hit([[x1, y1], [x2, y2]], rvz) + Ln([[x1, y1], [x2, y2]], col, rvz, wd, lv < 2, .75));
       if (at) wchips += PT('w' + k, `weight w${k} = ${NF(w)}`, chip(`w${k}=${NF(w)}`, at.x, ty, 'middle', rvz));
-      if (bk) { const rb = gid('dw', l); s += Gr([[x2 - 4, y2 + 5], [x1 + 4, y1 + 5]], rb, lv === 2 ? 1.4 : 2); if (at && lv === 0) wchips += gchip(`dw${k}=${NF(gr.dW[l - 1][j][i])}`, at.x, ty + (NA.vals ? 21 : 0), 'middle', rb); }
+      if (bk) { const rb = gid('dw', l, k); s += Gr([[x2 - 4, y2 + 5], [x1 + 4, y1 + 5]], rb, lv === 2 ? 1.4 : 2); if (at && lv === 0) wchips += gchip(`dw${k}=${NF(gr.dW[l - 1][j][i])}`, at.x, ty + (NA.vals ? 21 : 0), 'middle', rb); }
     }
     /* inputs */
     for (let i = 0; i < sz[0]; i++) s += PT('x', `input x${i + 1}`, `<g class="nd ${V(RV.x)}"><circle cx="${cx[0]}" cy="${y(0, i)}" r="${ir}" fill="${AC.x}" stroke="#fff" stroke-width="3"/><text x="${cx[0]}" y="${y(0, i) - 2}" text-anchor="middle" font-size="${lv === 2 ? 10 : 12}" font-weight="700" fill="#fff">x${i + 1}</text><text x="${cx[0]}" y="${y(0, i) + 11}" text-anchor="middle" font-size="${lv === 2 ? 8.5 : 10}" fill="#E2E8F0" class="tnum">${NF(cfg.x[i])}</text></g>`);
@@ -1459,6 +1494,26 @@ function wireCustom(){const cfg=S.cfg,L=cfg.sizes.length-1;
   function bInfo(key) {
     const G = layout(), { cfg, sz, L, nIdx, wIdx } = G, m = NA.m, g = NA.gr, D = s => K(s, true), [type, l] = key; let tex = [], note = '';
     const dzv = ll => g.dz[ll - 1], cap = 24;
+    if ((type === 'dw' && key[2] != null) || type === 'db') {
+      let j, i = null;
+      if (type === 'dw') { outer2: for (j = 0; j < sz[l]; j++) for (i = 0; i < sz[l - 1]; i++) if (wIdx[l][j][i] === key[2]) break outer2; } else j = nIdx[l].indexOf(key[2]);
+      const isOut = l === L, isB = type === 'db', n = nIdx[l][j], soft = isOut && cfg.out === 'softmax';
+      const z = `z_{${n}}`, a = isOut ? `\\hat y_{${j + 1}}` : `a_{${n}}`, par = isB ? `b_{${n}}` : `w_{${wIdx[l][j][i]}}`, inV = isB ? 1 : m.a[l - 1][i];
+      const inN = isB ? '' : (l === 1 ? `x_{${i + 1}}` : `a_{${nIdx[l - 1][i]}}`);
+      const sum = [...Array(sz[l - 1]).keys()].map(ii => `w_{${wIdx[l][j][ii]}}${l === 1 ? `x_{${ii + 1}}` : `a_{${nIdx[l - 1][ii]}}`}`).join('+') + `+b_{${n}}`;
+      const lines = []; let vals;
+      if (soft) { const v = g.dz[l - 1][j]; lines.push(R`\dfrac{\partial L}{\partial ${z}}=\hat y_{${j + 1}}-t_{${j + 1}}=${NF(v)}`); vals = [v]; }
+      else {
+        const f1 = g.da[l][j], y = m.a[l][j], f2 = isOut ? (cfg.out === 'sigmoid' ? y * (1 - y) : 1) : ACTS[cfg.act].d(m.z[l - 1][j], y);
+        lines.push(isOut ? R`\dfrac{\partial L}{\partial ${a}}=${a}-t_{${j + 1}}=${NF(y)}-${NF(cfg.t[j])}=${NF(f1)}` : R`\dfrac{\partial L}{\partial ${a}}=${NF(f1)}\ \text{(error that arrived from the layer above)}`);
+        lines.push(isOut ? (cfg.out === 'sigmoid' ? R`\dfrac{\partial ${a}}{\partial ${z}}=${a}(1-${a})=${NF(f2)}` : R`\dfrac{\partial ${a}}{\partial ${z}}=1`) : R`\dfrac{\partial ${a}}{\partial ${z}}=f'(${z})=${NF(f2)}`);
+        vals = [f1, f2];
+      }
+      lines.push(isB ? R`\dfrac{\partial ${z}}{\partial ${par}}=1` : R`\dfrac{\partial ${z}}{\partial ${par}}=\dfrac{\partial}{\partial ${par}}\left(${sum}\right)=${inN}=${NF(inV)}`);
+      const total = isB ? g.db[l - 1][j] : g.dW[l - 1][j][i];
+      const head = soft ? R`\dfrac{\partial L}{\partial ${par}}=\dfrac{\partial L}{\partial ${z}}\cdot\dfrac{\partial ${z}}{\partial ${par}}` : R`\dfrac{\partial L}{\partial ${par}}=\dfrac{\partial L}{\partial ${a}}\cdot\dfrac{\partial ${a}}{\partial ${z}}\cdot\dfrac{\partial ${z}}{\partial ${par}}`;
+      return [head, ...lines, R`\dfrac{\partial L}{\partial ${par}}=${[...vals, inV].map(v => `(${NF(v)})`).join('')}=\mathbf{${NF(total)}}`].map(D).join('') + `<div class="read">${esc2('The first two factors multiplied give the error at this neuron; every weight of the neuron shares it.')}</div>`;
+    }
     if (type === 'dy') tex = [R`\delta\hat y=\hat y-t=${bmc(m.a[L])}-${bmc(cfg.t)}=${bmc(g.da[L])}`];
     else if (type === 'dz') {
       if (l === L) { tex = cfg.out === 'sigmoid' ? [R`\delta z=\delta\hat y\odot\hat y\odot(1-\hat y)=${bmc(g.da[L])}\odot${bmc(m.a[L])}\odot${bmc(m.a[L].map(v => 1 - v))}=${bmc(dzv(L))}`] : [R`\delta z=\delta\hat y=${bmc(dzv(L))}`]; note = cfg.out === 'sigmoid' ? 'Sigmoid output: multiply by its slope.' : 'Softmax with cross-entropy (or an identity output with squared error) gives δz = ŷ − t directly.'; }

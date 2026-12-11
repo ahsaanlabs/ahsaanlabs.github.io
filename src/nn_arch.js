@@ -51,15 +51,32 @@
     return { steps: out, rv };
   }
   function bwdSteps() {
-    const I = info(), { L } = I, out = []; let id = 0;
-    out.push({ id: id++, t: 'The loss starts the error', from: 'loss', to: 'δŷ = ŷ − t', key: ['dy'], say: 'Going backward starts at the loss. The error at each prediction is simply prediction minus target.' });
-    out.push({ id: id++, t: 'Through the output function', from: 'δŷ', to: 'δz (output layer)', key: ['dz', L], say: actName(L) === 'sigmoid' ? 'The error is multiplied by the sigmoid slope ŷ(1 − ŷ).' : 'For this output function the error passes straight through.' });
-    out.push({ id: id++, t: 'Gradients of the output weights', from: 'δz and the inputs of the layer', to: 'dw and db', key: ['dw', L], say: 'Each weight gets its own gradient: the error at its target neuron times the value it multiplied.' });
-    for (let l = L - 1; l >= 1; l--) {
-      out.push({ id: id++, t: `Back through the weights (layer ${l})`, from: `δz of layer ${l + 1}`, to: `δa of layer ${l}`, key: ['da', l], say: 'The error is sent back along the same weights it came through and added up for each neuron.' });
-      out.push({ id: id++, t: `Through the activation (layer ${l})`, from: 'δa', to: 'δz', key: ['dz', l], say: 'The error is multiplied by the activation slope.' });
-      out.push({ id: id++, t: `Gradients of the weights of layer ${l}`, from: 'δz and the layer inputs', to: 'dw and db', key: ['dw', l], say: 'Again each weight gets its gradient.' });
-    }
+    const I = info(), { L } = I, G = layout(), { sz, wIdx, nIdx } = G, out = []; let id = 0; const CAP = 16;
+    /* a small layer: ONE weight (or bias) per step, each with its whole chain rule. A big layer keeps the layer-wide steps. */
+    const parts = (l) => {
+      const per = sz[l] * sz[l - 1] <= CAP, isOut = l === L;
+      if (!per) {
+        if (isOut) {
+          out.push({ id: id++, t: 'The loss starts the error', from: 'loss', to: 'δŷ = ŷ − t', key: ['dy'], say: 'Going backward starts at the loss. The error at each prediction is simply prediction minus target.' });
+          out.push({ id: id++, t: 'Through the output function', from: 'δŷ', to: 'δz (output layer)', key: ['dz', L], say: actName(L) === 'sigmoid' ? 'The error is multiplied by the sigmoid slope ŷ(1 − ŷ).' : 'For this output function the error passes straight through.' });
+        } else {
+          out.push({ id: id++, t: `Back through the weights (layer ${l})`, from: `δz of layer ${l + 1}`, to: `δa of layer ${l}`, key: ['da', l], say: 'The error is sent back along the same weights it came through and added up for each neuron.' });
+          out.push({ id: id++, t: `Through the activation (layer ${l})`, from: 'δa', to: 'δz', key: ['dz', l], say: 'The error is multiplied by the activation slope.' });
+        }
+        out.push({ id: id++, t: isOut ? 'Gradients of the output weights' : `Gradients of the weights of layer ${l}`, from: 'δz and the layer inputs', to: 'dw and db', key: ['dw', l], say: 'Each weight gets its own gradient: the error at its target neuron times the value it multiplied.' });
+        return;
+      }
+      if (!isOut) out.push({ id: id++, t: `Back through the weights (layer ${l})`, from: `δz of layer ${l + 1}`, to: `δa of layer ${l}`, key: ['da', l], say: 'The error is sent back along the same weights it came through and added up for each neuron.' });
+      let first = true;
+      for (let i = 0; i < sz[l - 1]; i++) for (let j = 0; j < sz[l]; j++) {
+        const k = wIdx[l][j][i];
+        out.push({ id: id++, t: `Weight w${k}: its chain rule`, from: isOut ? `loss → ŷ${j + 1} → z${nIdx[l][j]}` : `δa → z${nIdx[l][j]}`, to: `dw${k}`, key: ['dw', l, k], reveal: first ? (isOut ? [['dy', 0], ['dz', l]] : [['dz', l]]) : [],
+          say: 'Three derivatives are multiplied: how the loss reacts to the output, how the activation reacts to its input, and the value that went into the weight.' });
+        first = false;
+      }
+      for (let j = 0; j < sz[l]; j++) out.push({ id: id++, t: `Bias b${nIdx[l][j]}: its chain rule`, from: `δz${nIdx[l][j]}`, to: `db${nIdx[l][j]}`, key: ['db', l, nIdx[l][j]], say: 'A bias is a weight whose input is always 1, so its last factor is 1.' });
+    };
+    for (let l = L; l >= 1; l--) parts(l);
     return out;
   }
   const seq = () => NA.g.back ? bwdSteps() : fwdSteps().steps;
@@ -176,7 +193,7 @@
   }
   function draw() {
     const G = layout('arch'), { cfg, sz, L, nIdx, wIdx, cx, y, LX, PW, PH, lv } = G, m = NA.m, gr = NA.gr, bk = NA.g.on && NA.g.back, F = fwdSteps(), RV = F.rv;
-    const BW = bk ? bwdSteps() : null, gid = (type, l) => { const st = BW.find(x => x.key[0] === type && (type === 'dy' || x.key[1] === l)); return st ? st.id : 0; };
+    const BW = bk ? bwdSteps() : null, gid = (type, l, k) => { const hit = x => x.key[0] === type && (type === 'dy' || x.key[1] === l); let st = k != null ? BW.find(x => x.key[0] === 'dw' && x.key[1] === l && x.key[2] === k) : null; if (!st) st = BW.find(x => hit(x) && (k == null || x.key[2] == null)); if (!st) st = BW.find(x => (x.reveal || []).some(r => r[0] === type && (type === 'dy' || r[1] === l))); return st ? st.id : 0; };
     const ir = PW / 2;
     let wchips = '';
     let s = '', mxw = .05; cfg.W.forEach(a => a.forEach(r => r.forEach(w => { mxw = Math.max(mxw, Math.abs(w)); })));
@@ -191,7 +208,7 @@
       const at = G.wpos[l + ':' + j + ':' + i], ty = at ? at.y - G.bh / 2 + 13 : 0;
       s += PT('w' + k, `weight w${k} = ${NF(w)}`, Hit([[x1, y1], [x2, y2]], rvz) + Ln([[x1, y1], [x2, y2]], col, rvz, wd, lv < 2, .75));
       if (at) wchips += PT('w' + k, `weight w${k} = ${NF(w)}`, chip(`w${k}=${NF(w)}`, at.x, ty, 'middle', rvz));
-      if (bk) { const rb = gid('dw', l); s += Gr([[x2 - 4, y2 + 5], [x1 + 4, y1 + 5]], rb, lv === 2 ? 1.4 : 2); if (at && lv === 0) wchips += gchip(`dw${k}=${NF(gr.dW[l - 1][j][i])}`, at.x, ty + (NA.vals ? 21 : 0), 'middle', rb); }
+      if (bk) { const rb = gid('dw', l, k); s += Gr([[x2 - 4, y2 + 5], [x1 + 4, y1 + 5]], rb, lv === 2 ? 1.4 : 2); if (at && lv === 0) wchips += gchip(`dw${k}=${NF(gr.dW[l - 1][j][i])}`, at.x, ty + (NA.vals ? 21 : 0), 'middle', rb); }
     }
     /* inputs */
     for (let i = 0; i < sz[0]; i++) s += PT('x', `input x${i + 1}`, `<g class="nd ${V(RV.x)}"><circle cx="${cx[0]}" cy="${y(0, i)}" r="${ir}" fill="${AC.x}" stroke="#fff" stroke-width="3"/><text x="${cx[0]}" y="${y(0, i) - 2}" text-anchor="middle" font-size="${lv === 2 ? 10 : 12}" font-weight="700" fill="#fff">x${i + 1}</text><text x="${cx[0]}" y="${y(0, i) + 11}" text-anchor="middle" font-size="${lv === 2 ? 8.5 : 10}" fill="#E2E8F0" class="tnum">${NF(cfg.x[i])}</text></g>`);
@@ -244,6 +261,26 @@
   function bInfo(key) {
     const G = layout(), { cfg, sz, L, nIdx, wIdx } = G, m = NA.m, g = NA.gr, D = s => K(s, true), [type, l] = key; let tex = [], note = '';
     const dzv = ll => g.dz[ll - 1], cap = 24;
+    if ((type === 'dw' && key[2] != null) || type === 'db') {
+      let j, i = null;
+      if (type === 'dw') { outer2: for (j = 0; j < sz[l]; j++) for (i = 0; i < sz[l - 1]; i++) if (wIdx[l][j][i] === key[2]) break outer2; } else j = nIdx[l].indexOf(key[2]);
+      const isOut = l === L, isB = type === 'db', n = nIdx[l][j], soft = isOut && cfg.out === 'softmax';
+      const z = `z_{${n}}`, a = isOut ? `\\hat y_{${j + 1}}` : `a_{${n}}`, par = isB ? `b_{${n}}` : `w_{${wIdx[l][j][i]}}`, inV = isB ? 1 : m.a[l - 1][i];
+      const inN = isB ? '' : (l === 1 ? `x_{${i + 1}}` : `a_{${nIdx[l - 1][i]}}`);
+      const sum = [...Array(sz[l - 1]).keys()].map(ii => `w_{${wIdx[l][j][ii]}}${l === 1 ? `x_{${ii + 1}}` : `a_{${nIdx[l - 1][ii]}}`}`).join('+') + `+b_{${n}}`;
+      const lines = []; let vals;
+      if (soft) { const v = g.dz[l - 1][j]; lines.push(R`\dfrac{\partial L}{\partial ${z}}=\hat y_{${j + 1}}-t_{${j + 1}}=${NF(v)}`); vals = [v]; }
+      else {
+        const f1 = g.da[l][j], y = m.a[l][j], f2 = isOut ? (cfg.out === 'sigmoid' ? y * (1 - y) : 1) : ACTS[cfg.act].d(m.z[l - 1][j], y);
+        lines.push(isOut ? R`\dfrac{\partial L}{\partial ${a}}=${a}-t_{${j + 1}}=${NF(y)}-${NF(cfg.t[j])}=${NF(f1)}` : R`\dfrac{\partial L}{\partial ${a}}=${NF(f1)}\ \text{(error that arrived from the layer above)}`);
+        lines.push(isOut ? (cfg.out === 'sigmoid' ? R`\dfrac{\partial ${a}}{\partial ${z}}=${a}(1-${a})=${NF(f2)}` : R`\dfrac{\partial ${a}}{\partial ${z}}=1`) : R`\dfrac{\partial ${a}}{\partial ${z}}=f'(${z})=${NF(f2)}`);
+        vals = [f1, f2];
+      }
+      lines.push(isB ? R`\dfrac{\partial ${z}}{\partial ${par}}=1` : R`\dfrac{\partial ${z}}{\partial ${par}}=\dfrac{\partial}{\partial ${par}}\left(${sum}\right)=${inN}=${NF(inV)}`);
+      const total = isB ? g.db[l - 1][j] : g.dW[l - 1][j][i];
+      const head = soft ? R`\dfrac{\partial L}{\partial ${par}}=\dfrac{\partial L}{\partial ${z}}\cdot\dfrac{\partial ${z}}{\partial ${par}}` : R`\dfrac{\partial L}{\partial ${par}}=\dfrac{\partial L}{\partial ${a}}\cdot\dfrac{\partial ${a}}{\partial ${z}}\cdot\dfrac{\partial ${z}}{\partial ${par}}`;
+      return [head, ...lines, R`\dfrac{\partial L}{\partial ${par}}=${[...vals, inV].map(v => `(${NF(v)})`).join('')}=\mathbf{${NF(total)}}`].map(D).join('') + `<div class="read">${esc2('The first two factors multiplied give the error at this neuron; every weight of the neuron shares it.')}</div>`;
+    }
     if (type === 'dy') tex = [R`\delta\hat y=\hat y-t=${bmc(m.a[L])}-${bmc(cfg.t)}=${bmc(g.da[L])}`];
     else if (type === 'dz') {
       if (l === L) { tex = cfg.out === 'sigmoid' ? [R`\delta z=\delta\hat y\odot\hat y\odot(1-\hat y)=${bmc(g.da[L])}\odot${bmc(m.a[L])}\odot${bmc(m.a[L].map(v => 1 - v))}=${bmc(dzv(L))}`] : [R`\delta z=\delta\hat y=${bmc(dzv(L))}`]; note = cfg.out === 'sigmoid' ? 'Sigmoid output: multiply by its slope.' : 'Softmax with cross-entropy (or an identity output with squared error) gives δz = ŷ − t directly.'; }
