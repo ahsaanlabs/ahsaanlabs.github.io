@@ -394,7 +394,7 @@ function paint(){
   // matrices strip
   const hi=new Set(cur.mats||[]),om=cur.ops&&cur.ops.mats;const mats=[['Wxh',R`W_{xh}`,'H×d'],['Whh',R`W_{hh}`,'H×H'],['b',R`b_h`,'H'],['Why',R`W_{hy}`,'C×H'],['by',R`b_y`,'C']];
   $('#mats').innerHTML=mats.map(([n,tex,sh])=>{const A=th[n],is2=Array.isArray(A[0]),rows=is2?A:A.map(v=>[v]),mx=Math.max(.05,...rows.flat().map(Math.abs)),sp=om&&om[n];
-    const used=(r,c)=>sp&&(sp.all||(sp.rows&&sp.rows.includes(r))||(sp.cols&&sp.cols.includes(c))||(sp.idx&&sp.idx.includes(r)));
+    const used=(r,c)=>sp&&(sp.all||(sp.rows&&sp.rows.includes(r))||(sp.cols&&sp.cols.includes(c))||(sp.idx&&sp.idx.includes(r))||(sp.at&&sp.at.some(q=>q[0]===r&&q[1]===c)));
     const cells=rows.map((row,r)=>row.map((v,c)=>{const u=used(r,c);return`<i style="background:${v>=0?`rgba(13,148,136,${.1+.5*Math.abs(v)/mx})`:`rgba(224,123,57,${.1+.5*Math.abs(v)/mx})`};${u?`outline:3px solid ${sp.col};outline-offset:-1px;font-weight:800`:(om?'opacity:.3':'')}">${trimZ(v.toFixed(3))}</i>`;}).join('')).join('');
     return`<div class="mat ${(om?!!sp:hi.has(n))?'hi':''}" style="${om&&!sp?'opacity:.55':''}"><div class="mk">${K(tex)} · ${sh}</div><div class="mg" style="grid-template-columns:repeat(${rows[0].length},auto)">${cells}</div></div>`;}).join('');
   {const lr=cur.learn||[];$('#learn').innerHTML=lr.length?`<details class="concepts" ${window.__conceptsOpen===false?'':'open'}><summary>Concept${lr.length>1?'s':''} in this step</summary>${lr.map(l=>`<div class="lcard"><div class="lh">${rt(l.title)}</div><p><b>What it is:</b> ${rt(l.what)}</p><p><b>Why we use it:</b> ${rt(l.why)}</p></div>`).join('')}</details>`:'';}
