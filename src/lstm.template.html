@@ -358,7 +358,7 @@ function makeLayout(){
   svg.innerHTML=h;LAY={c};rowKey();cellEls={};svg.querySelectorAll('.cell').forEach(g=>{cellEls[g.dataset.k]={g,ti:g.querySelector('title'),r:g.querySelector('rect'),tv:g.querySelector('.tv'),tg:g.querySelector('.tg')};});
   arrEls={};svg.querySelectorAll('.arr').forEach(l=>arrEls[l.id]=l);
 }
-const f2=v=>{const a=Math.abs(v)<.005?0:v;return a.toFixed(2)};
+const f2=v=>{const a=Math.abs(v)<.005?0:v;return trimZ(a.toFixed(2))};
 const KC={x:'#64748B',f:'#E0A100',i:'#E0A100',o:'#E0A100',z:'#E0A100',r:'#E0A100',g:'#2E9E6B',n:'#2E9E6B',c:'#0D9488',h:'#0D9488',u:'#7C4DDB',y:'#7C4DDB',l:'#E0A100',L:'#E0A100'};
 function valOf(key,M,cfg){const [p,t,i]=key.split(':'),T=+t,I=+i;
   if(p==='x')return cfg.x[T-1][I];if(p==='c')return M.c[T][I];if(p==='h')return M.h[T][I];if(p==='u')return M.u[T-1][I];if(p==='y')return M.y[T-1][I];if(p==='l')return M.lt[T-1];if(p==='L')return M.L;return M.G[T-1][p][I];}
@@ -373,7 +373,7 @@ function paint(){
   const mxOf=p=>Math.max(1e-9,...Object.keys(geo).filter(k=>k.split(':')[0]===p&&!isZero0(k)).map(k=>Math.abs(valOf(k,M,th))));const nm={};['x','c','h','u'].forEach(p=>nm[p]=mxOf(p));
   for(const [key,r] of Object.entries(geo)){const e=cellEls[key],kind=r.kind;const given=kind==='x'||isZero0(key),shown=given||cs.vis.has(key);let fill='#EFEFEA',fo=1,stroke='#D6D6D0',txt='';
     if(shown){const v=isZero0(key)?0:valOf(key,M,th),nrm=nm[kind]||1;const gate='fiozr'.includes(kind);const base=v<0&&!gate?'#E07B39':KC[kind];
-      const mag=(gate||kind==='y'||kind==='l'||kind==='L')?Math.min(1,Math.abs(v)):Math.min(1,Math.abs(v)/nrm);fill=base;fo=.1+.62*mag;stroke=base;txt=(kind==='L'||kind==='l')?v.toFixed(3):f2(v);}
+      const mag=(gate||kind==='y'||kind==='l'||kind==='L')?Math.min(1,Math.abs(v)):Math.min(1,Math.abs(v)/nrm);fill=base;fo=.1+.62*mag;stroke=base;txt=(kind==='L'||kind==='l')?trimZ(v.toFixed(3)):f2(v);}
     e.r.setAttribute('fill',fill);e.r.setAttribute('fill-opacity',fo);const isAct=act.has(key);const oc=cur.ops&&cur.ops.cells&&cur.ops.cells[key];e.r.setAttribute('stroke',oc||(isAct?(back?ERR:ACC):stroke));e.r.setAttribute('stroke-width',oc?4:isAct?2.6:1);e.g.setAttribute('class','cell'+(isAct?(back?' err':' active'):''));
     const gvv=showG&&cs.gv.has(key)?gradOf(key,g):undefined;const keep=LAY.c>=19||isAct||!!oc;
     e.tv.textContent=keep?txt:'';e.tv.setAttribute('fill','#1d2229');e.tg.textContent=(gvv===undefined||!keep)?'':f2(gvv);e.tv.setAttribute('dy',gvv===undefined?'.34em':'-.05em');
@@ -382,7 +382,7 @@ function paint(){
   for(const [id,ln] of Object.entries(arrEls)){const ao=cur.ops&&cur.ops.arrows&&cur.ops.arrows[id],on=act.has(id)||!!ao;ln.style.stroke=on?(ao||(back?ERR:ACC)):'#9aa0a6';ln.style.strokeWidth=on?3.2:1.6;ln.style.opacity=on?1:.55;ln.classList.toggle('flow',on);ln.classList.toggle('rev',on&&back);ln.setAttribute('marker-end',on?'':'url(#ar)');}
   const hi=new Set(cur.mats||[]),om=cur.ops&&cur.ops.mats;
   const heat=(rows,sp)=>{const mx=Math.max(.05,...rows.flat().map(Math.abs));const used=(r,c)=>sp&&(sp.all||(sp.rows&&sp.rows.includes(r))||(sp.cols&&sp.cols.includes(c))||(sp.idx&&sp.idx.includes(r)));
-    return`<div class="mg" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.map((row,r)=>row.map((v,c)=>{const u=used(r,c);return`<i style="background:${v>=0?`rgba(13,148,136,${.1+.5*Math.abs(v)/mx})`:`rgba(224,123,57,${.1+.5*Math.abs(v)/mx})`};${u?`outline:3px solid ${sp.col};outline-offset:-1px;font-weight:800`:(om?'opacity:.3':'')}">${v.toFixed(2)}</i>`;}).join('')).join('')}</div>`;};
+    return`<div class="mg" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.map((row,r)=>row.map((v,c)=>{const u=used(r,c);return`<i style="background:${v>=0?`rgba(13,148,136,${.1+.5*Math.abs(v)/mx})`:`rgba(224,123,57,${.1+.5*Math.abs(v)/mx})`};${u?`outline:3px solid ${sp.col};outline-offset:-1px;font-weight:800`:(om?'opacity:.3':'')}">${trimZ(v.toFixed(2))}</i>`;}).join('')).join('')}</div>`;};
   $('#mats').innerHTML=GATES[cfg.cell].map(k=>{const sc=om&&om[k];return`<div class="mat ${(om?!!sc:hi.has(k))?'hi':''}" style="${om&&!sc?'opacity:.5':''}"><div class="mk">${GN[k]} ${K(GT[k])}</div><div class="row3"><div><div class="ml">W (H×d)</div>${heat(th.p[k].W,sc&&sc.W)}</div><div><div class="ml">U (H×H)</div>${heat(th.p[k].U,sc&&sc.U)}</div><div><div class="ml">b</div>${heat(th.p[k].b.map(v=>[v]),sc&&sc.b)}</div></div></div>`;}).join('')
     +(()=>{const sc=om&&om.Why;return`<div class="mat ${(om?!!sc:hi.has('Why'))?'hi':''}" style="${om&&!sc?'opacity:.5':''}"><div class="mk">read-out</div><div class="row3"><div><div class="ml">W<sub>hy</sub> (C×H)</div>${heat(th.Why,sc)}</div><div><div class="ml">b<sub>y</sub></div>${heat(th.by.map(v=>[v]),sc&&{all:1,col:sc.col})}</div></div></div>`;})();
   const names={S:'Setup',F:'Forward',B:'Backward',U:'Update',C:'Check'};
@@ -419,8 +419,8 @@ function trainReset(){TR.cfg=clone(S.cfg);TR.start=clone(S.cfg);TR.ep=0;TR.hist=
 function trainResetIfNeeded(){if(!TR.cfg)trainReset();}
 function trainN(n){for(let i=0;i<n;i++){const {g}=backward(TR.cfg);TR.cfg=apply(TR.cfg,g,S.cfg.eta);TR.ep++;TR.hist.push(forward(TR.cfg).L);}renderTrain();}
 function stopTrainPlay(){if(trainTimer){clearInterval(trainTimer);trainTimer=null;$('#tplay').textContent='▶ Run';}}
-function renderTrain(){const cfg=S.cfg;$('#tetav').textContent=cfg.eta.toFixed(2);$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;const m=forward(TR.cfg),outs=outSteps(cfg);
-  $('#tbars').innerHTML=outs.map((t,k)=>m.y[t].map((v,c)=>`<div class="b"><span style="width:62px;font-size:12px">${K(`y_{${t+1},${c+1}}`)}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v*100)).toFixed(1)}%"></div><div class="tg" style="left:${Math.max(0,Math.min(99,cfg.t[k][c]*100)).toFixed(1)}%"></div></div><span style="width:70px;text-align:right">${v.toFixed(4)}</span></div>`).join('')).join('');
+function renderTrain(){const cfg=S.cfg;$("#tetav").textContent=trimZ(cfg.eta.toFixed(2));$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;const m=forward(TR.cfg),outs=outSteps(cfg);
+  $('#tbars').innerHTML=outs.map((t,k)=>m.y[t].map((v,c)=>`<div class="b"><span style="width:62px;font-size:12px">${K(`y_{${t+1},${c+1}}`)}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v*100)).toFixed(1)}%"></div><div class="tg" style="left:${Math.max(0,Math.min(99,cfg.t[k][c]*100)).toFixed(1)}%"></div></div><span style="width:70px;text-align:right">${trimZ(v.toFixed(4))}</span></div>`).join('')).join('');
   $('#tl').innerHTML=`Red mark = target (bars show 0 to 1). ${K(`L=${m.L.toFixed(6)}`)}`;drawChart();}
 function drawChart(){const H=TR.hist,W=620,Ht=300,ml=58,mr=14,mt=14,mb=36,log=$('#tlog').checked,n=H.length-1;const vals=H.map(v=>Math.max(v,1e-12));let lo,hi;
   if(log){hi=Math.ceil(Math.log10(Math.max(...vals)));lo=Math.floor(Math.log10(Math.min(...vals)));if(hi===lo)lo=hi-1;}else{hi=Math.max(...vals)*1.05;lo=0;}

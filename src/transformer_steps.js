@@ -10,7 +10,7 @@ const table=(head,rows,cls='')=>`<table class="vt ${cls}"><thead><tr>${head.map(
 const tr=(...c)=>`<tr>${c.map(v=>`<td>${v}</td>`).join('')}</tr>`;
 const bars=list=>{const mx=Math.max(...list.map(l=>l[1]));return`<div class="vbars">${list.map(([w,v])=>`<div class="${v===mx?'top':''}"><span>${w}</span><span><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span>${v.toFixed(2)}</span></div>`).join('')}</div>`;};
 const words=(list,col)=>`<div class="words">${list.map(([w,v])=>`<span style="background:rgba(${col},${Math.min(.75,v*1.15).toFixed(2)})">${w}<small>${v.toFixed(2)}</small></span>`).join('')}</div>`;
-const fix=(v,n=2)=>(Math.abs(v)<.5/10**n?0:v).toFixed(n);
+const fix=(v,n=2)=>trimZ((Math.abs(v)<.5/10**n?0:v).toFixed(n));
 const softmax=a=>{const m=Math.max(...a),e=a.map(v=>Math.exp(v-m)),s=e.reduce((p,q)=>p+q,0);return e.map(v=>v/s);};
 
 /* ---------- pictures inside the side panel ---------- */

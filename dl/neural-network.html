@@ -651,7 +651,9 @@ body{padding-top:10px}
 /* ---------- shared helpers (Ahsaan Labs) ---------- */
 const R=String.raw, $=s=>document.querySelector(s);
 const ACC='#0D9488', EDGE='#115E59', ERR='#C0392B', GHOST='#D6D6D0';
-const N=v=>{const a=Math.abs(v)<5e-5?0:v;return a.toFixed(4)};
+/* numbers are shown without useless trailing zeros: 0.1000 -> 0.1, 2.0000 -> 2 */
+const trimZ=s=>/\./.test(s)&&!/e/i.test(s)?s.replace(/\.?0+$/,''):s;
+const N=v=>{const a=Math.abs(v)<5e-5?0:v;return trimZ(a.toFixed(4))};
 const Q=v=>`(${N(v)})`;
 const hl=v=>R`\textcolor{#115E59}{\mathbf{${N(v)}}}`;
 const cache=new Map();
@@ -1010,7 +1012,7 @@ function build(){
       }
       if(l===L&&cfg.out==='softmax'){const pi=m.a[L].indexOf(Math.max(...m.a[L])),ti=cfg.t.indexOf(Math.max(...cfg.t));
         P({ph:'F',title:'Forward: softmax over all outputs',path:'u → y',act:{n:layerNodes(L),e:[]},learn:outLearn(),
-          what:[R`$y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$: positive numbers that sum to 1.`,`Prediction: output **${pi+1}** (${(m.a[L][pi]*100).toFixed(1)}%). The target output **${ti+1}** gets ${(m.a[L][ti]*100).toFixed(1)}%. A random guess would give each ${(100/sz[L]).toFixed(1)}%.`],
+          what:[R`$y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$: positive numbers that sum to 1.`,`Prediction: output **${pi+1}** (${trimZ((m.a[L][pi]*100).toFixed(1))}%). The target output **${ti+1}** gets ${trimZ((m.a[L][ti]*100).toFixed(1))}%. A random guess would give each ${(100/sz[L]).toFixed(1)}%.`],
           res:[R`\sum_j e^{u_j}=${m.z[L-1].map(v=>`e^{${N(v)}}`).join('+')}=${N(m.z[L-1].reduce((s,v)=>s+Math.exp(v),0))}`,R`\begin{aligned}${m.a[L].map((v,k)=>`y_${k+1}&=\\frac{e^{${N(m.z[L-1][k])}}}{${N(m.z[L-1].reduce((s,q)=>s+Math.exp(q),0))}}=${hl(v)}`).join(R` \\ `)}\end{aligned}`],gives:m.a[L].map((v,k)=>({k:`a:${L}:${k}`})),say:`Class probabilities. The target is one-hot.`});}
     }
   }
@@ -1155,9 +1157,9 @@ function trainReset(){TR.cfg=clone(S.cfg);TR.start=clone(S.cfg);TR.ep=0;TR.hist=
 function trainResetIfNeeded(){if(!TR.cfg)trainReset();}
 function trainN(n){for(let i=0;i<n;i++){const {g}=backward(TR.cfg);TR.cfg=apply(TR.cfg,g,S.cfg.eta);TR.ep++;TR.hist.push(forward(TR.cfg).L);}renderTrain();}
 function stopTrainPlay(){if(trainTimer){clearInterval(trainTimer);trainTimer=null;$('#tplay').textContent='▶ Run';}}
-function renderTrain(){const cfg=S.cfg;NL=cfg.sizes.length-1;$('#tetav').textContent=cfg.eta.toFixed(2);$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;
+function renderTrain(){const cfg=S.cfg;NL=cfg.sizes.length-1;$("#tetav").textContent=trimZ(cfg.eta.toFixed(2));$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;
   const m=forward(TR.cfg),y=m.a[NL],rng=cfg.out==='linear'?Math.max(1,...y.map(Math.abs),...cfg.t.map(Math.abs)):1;
-  $('#tbars').innerHTML=y.map((v,k)=>`<div class="b"><span style="width:40px">${K(tA(NL,k))}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v/rng*100)).toFixed(1)}%"></div><div class="tg" style="left:${Math.max(0,Math.min(99,cfg.t[k]/rng*100)).toFixed(1)}%"></div></div><span style="width:70px;text-align:right">${v.toFixed(4)}</span></div>`).join('');
+  $('#tbars').innerHTML=y.map((v,k)=>`<div class="b"><span style="width:40px">${K(tA(NL,k))}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v/rng*100)).toFixed(1)}%"></div><div class="tg" style="left:${Math.max(0,Math.min(99,cfg.t[k]/rng*100)).toFixed(1)}%"></div></div><span style="width:70px;text-align:right">${trimZ(v.toFixed(4))}</span></div>`).join('');
   $('#tl').innerHTML=`Red mark = target. ${K(`L=${m.L.toFixed(6)}`)}`;
   $('#tpar').innerHTML=`<table class="t" style="font-size:12.5px">${paramList(cfg).map(pr=>`<tr><td>${K(pr.tex)}</td><td>${getP(TR.start,pr.path).toFixed(4)}</td><td>→ <b>${getP(TR.cfg,pr.path).toFixed(4)}</b></td></tr>`).join('')}</table>`;drawChart();}
 function drawChart(){const H=TR.hist,W=620,Ht=300,ml=58,mr=14,mt=14,mb=36,log=$('#tlog').checked,n=H.length-1;

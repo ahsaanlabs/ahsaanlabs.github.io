@@ -74,7 +74,7 @@ function renderStory(){
    <details class="cast" open><summary>The cast: every part of the LSTM as a character</summary><div class="castg">${CAST.map(c=>`<div class="cc"><div class="ce">${c.e}</div><div><b>${c.n}</b><div class="cf">${esc(c.f)}</div><div>${esc(c.d)}</div></div></div>`).join('')}</div></details>
    <h3 class="sh3">Memory over the whole sentence</h3>${tl}
    <div class="predrow"><div><b>Prediction if asked now</b> <span class="note">(${Math.max(...G.o)>0.5?'output gate open':'output gate closed, so the answer is not meaningful yet'})</span></div>
-     <div class="pbars"><span>Pakistani</span>${gbar(pr[0],'#D9730D')}<em>${(pr[0]*100).toFixed(1)}%</em><span>Italian</span>${gbar(pr[1],'#7C3AED')}<em>${(pr[1]*100).toFixed(1)}%</em></div>
+     <div class="pbars"><span>Pakistani</span>${gbar(pr[0],'#D9730D')}<em>${trimZ((pr[0]*100).toFixed(1))}%</em><span>Italian</span>${gbar(pr[1],'#7C3AED')}<em>${trimZ((pr[1]*100).toFixed(1))}%</em></div>
      ${fin?`<div class="ans">Answer: <b>${ans}</b></div>`:''}</div>
    <div class="note" style="margin-top:10px">All numbers are real LSTM gates ($f,i,\\tilde c,o$) computed in your browser. The weights are <b>set by hand</b> to teach the idea (Ahmed makes the Biryani slot forget, pasta writes the Pasta slot), not trained. The story slides from the lecture are shown with real arithmetic.</div>`;
   root.querySelectorAll('.note').forEach(el=>{if(el.textContent.includes('$'))el.innerHTML=rt(el.textContent);});

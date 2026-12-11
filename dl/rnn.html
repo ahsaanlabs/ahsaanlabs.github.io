@@ -620,7 +620,9 @@ details.concepts:not([open])>summary:after{content:" · tap to read";}
 /* ---------- shared helpers (Ahsaan Labs) ---------- */
 const R=String.raw, $=s=>document.querySelector(s);
 const ACC='#0D9488', EDGE='#115E59', ERR='#C0392B', GHOST='#D6D6D0';
-const N=v=>{const a=Math.abs(v)<5e-5?0:v;return a.toFixed(4)};
+/* numbers are shown without useless trailing zeros: 0.1000 -> 0.1, 2.0000 -> 2 */
+const trimZ=s=>/\./.test(s)&&!/e/i.test(s)?s.replace(/\.?0+$/,''):s;
+const N=v=>{const a=Math.abs(v)<5e-5?0:v;return trimZ(a.toFixed(4))};
 const Q=v=>`(${N(v)})`;
 const hl=v=>R`\textcolor{#115E59}{\mathbf{${N(v)}}}`;
 const cache=new Map();
@@ -934,7 +936,7 @@ function build(){
   const tkTxt=t=>cfg.tok?` (input “${cfg.tok.vocab[cfg.tok.seq[t]]}”)`:'';
   const tname=i=>cfg.tok?cfg.tok.vocab[i]:`class ${i+1}`;
   const predInfo=t=>{const y=m.y[t],k=outs.indexOf(t),tg=cfg.t[k],ti=tg.indexOf(Math.max(...tg)),pi=y.indexOf(Math.max(...y));return{pi,ti,py:y[pi],pt:y[ti]};};
-  const interp=t=>{if(cfg.out!=='softmax'||!outs.includes(t))return[];const q=predInfo(t);return[`Prediction: **${tname(q.pi)}** (${(q.py*100).toFixed(1)}%). The target **${tname(q.ti)}** gets ${(q.pt*100).toFixed(1)}%. A random guess would give every token ${(100/C).toFixed(1)}%.`,q.pi===q.ti?`The network already ranks the target first.`:`The target is not first yet. This gap is what training removes.`];};
+  const interp=t=>{if(cfg.out!=='softmax'||!outs.includes(t))return[];const q=predInfo(t);return[`Prediction: **${tname(q.pi)}** (${trimZ((q.py*100).toFixed(1))}%). The target **${tname(q.ti)}** gets ${trimZ((q.pt*100).toFixed(1))}%. A random guess would give every token ${trimZ((100/C).toFixed(1))}%.`,q.pi===q.ti?`The network already ranks the target first.`:`The target is not first yet. This gap is what training removes.`];};
   const predLine=t=>{if(cfg.out!=='softmax'||!cfg.tok)return[];const q=predInfo(t);return[R`\text{most likely next token: }\mathrm{${safeTok(tname(q.pi))}}\ (${N(q.py)}),\quad\text{target: }\mathrm{${safeTok(tname(q.ti))}}\ (${N(q.pt)})`];};
   const vanishL=()=>L_('vanish','Vanishing and exploding gradients',R`On the way back through time the error is multiplied again and again by $W_{hh}$ and by the activation slope. If these factors are mostly below 1 the error shrinks towards 0 (vanishing). If they are above 1 it grows without limit (exploding).`,`A vanishing gradient means early inputs hardly influence learning, so the network forgets long-range context. This is why LSTM and GRU cells were invented. The Gradient check tab shows the length of the error at every step.`);
   const setupExtra=[...L_('types','Kinds of sequence tasks',`One-to-many (an image gives a caption), many-to-one (a review gives positive/negative, or the words so far give the next word) and many-to-many (translation, or the next token at every step). This lab shows many-to-one and many-to-many.`,`The recurrent cell is the same in all of them. Only the place where the output is read changes.`),
@@ -1310,7 +1312,7 @@ function makeLayout(){
   cellEls={};svg.querySelectorAll('.cell').forEach(g=>{cellEls[g.dataset.k]={g,ti:g.querySelector('title'),r:g.querySelector('rect'),tv:g.querySelector('.tv'),tg:g.querySelector('.tg')};});
   arrEls={};svg.querySelectorAll('.arr').forEach(l=>arrEls[l.id]=l);
 }
-const f2=v=>{const a=Math.abs(v)<.005?0:v;return a.toFixed(2)};
+const f2=v=>{const a=Math.abs(v)<.005?0:v;return trimZ(a.toFixed(2))};
 function valOf(key,M,cfg){const [p,t,i]=key.split(':'),T=+t,I=+i;
   switch(p){case'x':return cfg.x[T-1][I];case's':return M.s[T-1][I];case'h':return M.h[T][I];case'u':return M.u[T-1][I];case'y':return M.y[T-1][I];case'l':return M.lt[T-1];case'L':return M.L;}}
 function gradOf(key,G){const [p,t,i]=key.split(':'),T=+t,I=+i;
@@ -1330,7 +1332,7 @@ function paint(){
     const given=kind==='x'||key.startsWith('h:0:'),shown=given||cs.vis.has(key);let fill='#EFEFEA',fo=1,stroke='#D6D6D0',txt='',tcol='#1d2229';
     if(shown){const v=key.startsWith('h:0:')?0:valOf(key,M,th);const nrm=nm[kind]||1;
       const base=v<0?'#E07B39':kind==='x'?'#64748B':kind==='u'||kind==='y'?'#7C4DDB':kind==='l'||kind==='L'?'#E0A100':'#0D9488';
-      const mag=(kind==='y'||kind==='l'||kind==='L')?Math.min(1,Math.abs(v)):Math.min(1,Math.abs(v)/nrm);fill=base;fo=.1+.62*mag;stroke=base;txt=kind==='L'||kind==='l'?v.toFixed(3):f2(v);}
+      const mag=(kind==='y'||kind==='l'||kind==='L')?Math.min(1,Math.abs(v)):Math.min(1,Math.abs(v)/nrm);fill=base;fo=.1+.62*mag;stroke=base;txt=kind==='L'||kind==='l'?trimZ(v.toFixed(3)):f2(v);}
     e.r.setAttribute('fill',fill);e.r.setAttribute('fill-opacity',fo);
     const isAct=act.has(key),oc=cur.ops&&cur.ops.cells&&cur.ops.cells[key];e.r.setAttribute('stroke',oc||(isAct?(back?ERR:ACC):stroke));e.r.setAttribute('stroke-width',oc?4:isAct?2.6:1);e.g.setAttribute('class','cell'+(isAct?(back?' err':' active'):''));
     const gvv=showG&&cs.gv.has(key)?gradOf(key,g):undefined;const keep=LAY.c>=19||isAct||!!oc;
@@ -1342,7 +1344,7 @@ function paint(){
   const hi=new Set(cur.mats||[]),om=cur.ops&&cur.ops.mats;const mats=[['Wxh',R`W_{xh}`,'H×d'],['Whh',R`W_{hh}`,'H×H'],['b',R`b_h`,'H'],['Why',R`W_{hy}`,'C×H'],['by',R`b_y`,'C']];
   $('#mats').innerHTML=mats.map(([n,tex,sh])=>{const A=th[n],is2=Array.isArray(A[0]),rows=is2?A:A.map(v=>[v]),mx=Math.max(.05,...rows.flat().map(Math.abs)),sp=om&&om[n];
     const used=(r,c)=>sp&&(sp.all||(sp.rows&&sp.rows.includes(r))||(sp.cols&&sp.cols.includes(c))||(sp.idx&&sp.idx.includes(r)));
-    const cells=rows.map((row,r)=>row.map((v,c)=>{const u=used(r,c);return`<i style="background:${v>=0?`rgba(13,148,136,${.1+.5*Math.abs(v)/mx})`:`rgba(224,123,57,${.1+.5*Math.abs(v)/mx})`};${u?`outline:3px solid ${sp.col};outline-offset:-1px;font-weight:800`:(om?'opacity:.3':'')}">${v.toFixed(3)}</i>`;}).join('')).join('');
+    const cells=rows.map((row,r)=>row.map((v,c)=>{const u=used(r,c);return`<i style="background:${v>=0?`rgba(13,148,136,${.1+.5*Math.abs(v)/mx})`:`rgba(224,123,57,${.1+.5*Math.abs(v)/mx})`};${u?`outline:3px solid ${sp.col};outline-offset:-1px;font-weight:800`:(om?'opacity:.3':'')}">${trimZ(v.toFixed(3))}</i>`;}).join('')).join('');
     return`<div class="mat ${(om?!!sp:hi.has(n))?'hi':''}" style="${om&&!sp?'opacity:.55':''}"><div class="mk">${K(tex)} · ${sh}</div><div class="mg" style="grid-template-columns:repeat(${rows[0].length},auto)">${cells}</div></div>`;}).join('');
   {const lr=cur.learn||[];$('#learn').innerHTML=lr.length?`<details class="concepts" ${window.__conceptsOpen===false?'':'open'}><summary>Concept${lr.length>1?'s':''} in this step</summary>${lr.map(l=>`<div class="lcard"><div class="lh">${rt(l.title)}</div><p><b>What it is:</b> ${rt(l.what)}</p><p><b>Why we use it:</b> ${rt(l.why)}</p></div>`).join('')}</details>`:'';}
   $('#opkey').innerHTML=(cur.ops&&cur.ops.key||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${rt(t)}</span>`).join('');
@@ -1388,9 +1390,9 @@ function trainReset(){TR.cfg=clone(S.cfg);TR.start=clone(S.cfg);TR.ep=0;TR.hist=
 function trainResetIfNeeded(){if(!TR.cfg)trainReset();}
 function trainN(n){for(let i=0;i<n;i++){const {g}=backward(TR.cfg);TR.cfg=apply(TR.cfg,g,S.cfg.eta);TR.ep++;TR.hist.push(forward(TR.cfg).L);}renderTrain();}
 function stopTrainPlay(){if(trainTimer){clearInterval(trainTimer);trainTimer=null;$('#tplay').textContent='▶ Run';}}
-function renderTrain(){const cfg=S.cfg;$('#tetav').textContent=cfg.eta.toFixed(2);$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;
+function renderTrain(){const cfg=S.cfg;$("#tetav").textContent=trimZ(cfg.eta.toFixed(2));$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;
   const m=forward(TR.cfg),outs=outSteps(cfg);
-  $('#tbars').innerHTML=outs.map((t,k)=>m.y[t].map((v,c)=>`<div class="b"><span style="width:62px;font-size:12px">${K(`y_{${t+1},${c+1}}`)}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v*100)).toFixed(1)}%"></div><div class="tg" style="left:${Math.max(0,Math.min(99,cfg.t[k][c]*100)).toFixed(1)}%"></div></div><span style="width:70px;text-align:right">${v.toFixed(4)}</span></div>`).join('')).join('');
+  $('#tbars').innerHTML=outs.map((t,k)=>m.y[t].map((v,c)=>`<div class="b"><span style="width:62px;font-size:12px">${K(`y_{${t+1},${c+1}}`)}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v*100)).toFixed(1)}%"></div><div class="tg" style="left:${Math.max(0,Math.min(99,cfg.t[k][c]*100)).toFixed(1)}%"></div></div><span style="width:70px;text-align:right">${trimZ(v.toFixed(4))}</span></div>`).join('')).join('');
   $('#tl').innerHTML=`Red mark = target (bars show 0 to 1). ${K(`L=${m.L.toFixed(6)}`)}`;
   $('#tpar').innerHTML=`<table class="t" style="font-size:12.5px">${paramList(cfg).map(pr=>`<tr><td>${K(pr.tex)}</td><td>${getP(TR.start,pr.path).toFixed(4)}</td><td>→ <b>${getP(TR.cfg,pr.path).toFixed(4)}</b></td></tr>`).join('')}</table>`;drawChart();}
 function drawChart(){const H=TR.hist,W=620,Ht=300,ml=58,mr=14,mt=14,mb=36,log=$('#tlog').checked,n=H.length-1;
@@ -1502,7 +1504,7 @@ function updateVocabline(){const el=$('#vocabline'),cfg=S.cfg;if(!cfg.tok){el.in
   const cs=cum(S.i),{m}=backward(cfg),outs=outSteps(cfg),tk=cfg.tok;
   let h=`<b>Vocabulary</b> (position in the input and output rows): `+tk.vocab.map((w,i)=>`<span class="tkn">${i+1}·${esc(w)}</span>`).join('');
   const lines=[];outs.forEach((t,k)=>{if(!cs.vis.has(`y:${t+1}:0`))return;const y=m.y[t],pi=y.indexOf(Math.max(...y)),ti=cfg.t[k].indexOf(1);
-    lines.push(`step ${t+1}: input <b>${esc(tk.vocab[tk.seq[t]])}</b> → predicts <b>${esc(tk.vocab[pi])}</b> (${(y[pi]*100).toFixed(1)}%), target <b>${esc(tk.vocab[ti])}</b> gets ${(y[ti]*100).toFixed(1)}%`);});
+    lines.push(`step ${t+1}: input <b>${esc(tk.vocab[tk.seq[t]])}</b> → predicts <b>${esc(tk.vocab[pi])}</b> (${trimZ((y[pi]*100).toFixed(1))}%), target <b>${esc(tk.vocab[ti])}</b> gets ${trimZ((y[ti]*100).toFixed(1))}%`);});
   el.innerHTML=h+(lines.length?`<div class="vl2">${lines.join('<br>')}</div>`:'');}
 const _paint=paint;paint=function(){_paint();updateVocabline();};
 $('#learn').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('concepts'))window.__conceptsOpen=e.target.open;},true);
@@ -1510,14 +1512,14 @@ $('#learn').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classL
 function rollout(cfg,tokens,n){const tk=cfg.tok,A=ACTS[cfg.act];let h=Array(cfg.H).fill(0),seq=tokens.slice(),probs=null;
   const step=i=>{const a=mv(cfg.Wxh,tokVec(cfg,i)),r=mv(cfg.Whh,h);h=a.map((v,j)=>A.f(v+r[j]+cfg.b[j]));const u=mv(cfg.Why,h).map((v,c)=>v+cfg.by[c]),mx=Math.max(...u),e=u.map(v=>Math.exp(v-mx)),s=e.reduce((p,q)=>p+q,0);probs=e.map(v=>v/s);return probs;};
   for(const i of tokens)step(i);const gen=[];for(let q=0;q<n;q++){const pi=probs.indexOf(Math.max(...probs));gen.push([pi,probs[pi]]);step(pi);}return{gen};}
-const hv=(v)=>`(${v.map(x=>x.toFixed(3)).join(', ')})`;
+const hv=(v)=>`(${v.map(x=>trimZ(x.toFixed(3))).join(', ')})`;
 function trainExtra(){const el=$('#textra'),cfg=S.cfg;if(!TR.cfg||!TR.start){el.innerHTML='';return;}
   const m0=forward(TR.start),m1=forward(TR.cfg),outs=outSteps(cfg),tk=cfg.tok;
   const inTok=t=>tk?esc(tk.vocab[tk.seq[t]]):`x${t+1}`;
   let h=`<h3 style="font-size:15px;margin:18px 0 6px">Hidden state after each step: start → now</h3><div class="note">Different inputs, or the same input at a different position, should leave different hidden states if the network has learned to remember.</div><table class="t"><tr><th>step</th><th>input</th><th>h at start</th><th>h now</th></tr>`
     +Array.from({length:cfg.T},(_,t)=>`<tr><td>${t+1}</td><td>${inTok(t)}</td><td>${hv(m0.h[t+1])}</td><td><b>${hv(m1.h[t+1])}</b></td></tr>`).join('')+'</table>';
   if(cfg.out==='softmax'){const nm=i=>tk?esc(tk.vocab[i]):`class ${i+1}`;
-    const row=(t,k)=>{const f=m=>{const y=m.y[t],pi=y.indexOf(Math.max(...y)),ti=cfg.t[k].indexOf(1);return{pi,ti,py:y[pi],pt:y[ti]};},a=f(m0),b=f(m1);return`<tr><td>${t+1}</td><td>${inTok(t)}</td><td>${nm(a.ti)}</td><td>${nm(a.pi)} (${(a.py*100).toFixed(1)}%) · target ${(a.pt*100).toFixed(1)}%</td><td><b>${nm(b.pi)} (${(b.py*100).toFixed(1)}%)</b> · target ${(b.pt*100).toFixed(1)}%</td></tr>`;};
+    const row=(t,k)=>{const f=m=>{const y=m.y[t],pi=y.indexOf(Math.max(...y)),ti=cfg.t[k].indexOf(1);return{pi,ti,py:y[pi],pt:y[ti]};},a=f(m0),b=f(m1);return`<tr><td>${t+1}</td><td>${inTok(t)}</td><td>${nm(a.ti)}</td><td>${nm(a.pi)} (${trimZ((a.py*100).toFixed(1))}%) · target ${trimZ((a.pt*100).toFixed(1))}%</td><td><b>${nm(b.pi)} (${trimZ((b.py*100).toFixed(1))}%)</b> · target ${trimZ((b.pt*100).toFixed(1))}%</td></tr>`;};
     h+=`<h3 style="font-size:15px;margin:18px 0 6px">Predictions: untrained → trained</h3><table class="t"><tr><th>step</th><th>input</th><th>target</th><th>at start</th><th>now</th></tr>${outs.map((t,k)=>row(t,k)).join('')}</table>`;}
   if(tk){const toks=tk.seq.slice(0,cfg.T),a=rollout(TR.start,toks,5).gen,b=rollout(TR.cfg,toks,5).gen,nm=i=>esc(tk.vocab[i]);
     h+=`<h3 style="font-size:15px;margin:18px 0 6px">Generate text: feed each prediction back as the next input</h3><div class="note">Start with “${toks.map(i=>esc(tk.vocab[i])).join(' ')}” and always take the most likely next token (greedy). This is exactly how a language model writes text, one token at a time.</div>

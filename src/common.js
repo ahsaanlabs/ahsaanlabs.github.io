@@ -1,7 +1,9 @@
 /* ---------- shared helpers (Ahsaan Labs) ---------- */
 const R=String.raw, $=s=>document.querySelector(s);
 const ACC='#0D9488', EDGE='#115E59', ERR='#C0392B', GHOST='#D6D6D0';
-const N=v=>{const a=Math.abs(v)<5e-5?0:v;return a.toFixed(4)};
+/* numbers are shown without useless trailing zeros: 0.1000 -> 0.1, 2.0000 -> 2 */
+const trimZ=s=>/\./.test(s)&&!/e/i.test(s)?s.replace(/\.?0+$/,''):s;
+const N=v=>{const a=Math.abs(v)<5e-5?0:v;return trimZ(a.toFixed(4))};
 const Q=v=>`(${N(v)})`;
 const hl=v=>R`\textcolor{#115E59}{\mathbf{${N(v)}}}`;
 const cache=new Map();

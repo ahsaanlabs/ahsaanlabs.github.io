@@ -63,8 +63,8 @@ function ngGenerate(m,mode,rnd,smooth,maxWords=12){
   }
   return{words:out,steps,stop};
 }
-const ngFmt=p=>p===0?'0':p>=0.001?p.toFixed(3):p.toExponential(2);
-const ngTex=p=>{if(p===0)return'0';if(p>=0.001)return p.toFixed(3);const[a,b]=p.toExponential(2).split('e');return`${a}\\times10^{${+b}}`;};
+const ngFmt=p=>p===0?'0':p>=0.001?trimZ(p.toFixed(3)):p.toExponential(2);
+const ngTex=p=>{if(p===0)return'0';if(p>=0.001)return trimZ(p.toFixed(3));const[a,b]=p.toExponential(2).split('e');return`${a}\\times10^{${+b}}`;};
 const ngPlain=h=>h;
 /* a token inside a formula: words in text style, the start and end tokens as angle brackets */
 const txw=w=>w===NG.START?String.raw`\langle s\rangle`:w===NG.END?String.raw`\langle /s\rangle`:String.raw`\text{${w}}`;

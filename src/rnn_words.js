@@ -26,7 +26,7 @@ function updateVocabline(){const el=$('#vocabline'),cfg=S.cfg;if(!cfg.tok){el.in
   const cs=cum(S.i),{m}=backward(cfg),outs=outSteps(cfg),tk=cfg.tok;
   let h=`<b>Vocabulary</b> (position in the input and output rows): `+tk.vocab.map((w,i)=>`<span class="tkn">${i+1}·${esc(w)}</span>`).join('');
   const lines=[];outs.forEach((t,k)=>{if(!cs.vis.has(`y:${t+1}:0`))return;const y=m.y[t],pi=y.indexOf(Math.max(...y)),ti=cfg.t[k].indexOf(1);
-    lines.push(`step ${t+1}: input <b>${esc(tk.vocab[tk.seq[t]])}</b> → predicts <b>${esc(tk.vocab[pi])}</b> (${(y[pi]*100).toFixed(1)}%), target <b>${esc(tk.vocab[ti])}</b> gets ${(y[ti]*100).toFixed(1)}%`);});
+    lines.push(`step ${t+1}: input <b>${esc(tk.vocab[tk.seq[t]])}</b> → predicts <b>${esc(tk.vocab[pi])}</b> (${trimZ((y[pi]*100).toFixed(1))}%), target <b>${esc(tk.vocab[ti])}</b> gets ${trimZ((y[ti]*100).toFixed(1))}%`);});
   el.innerHTML=h+(lines.length?`<div class="vl2">${lines.join('<br>')}</div>`:'');}
 const _paint=paint;paint=function(){_paint();updateVocabline();};
 $('#learn').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('concepts'))window.__conceptsOpen=e.target.open;},true);
@@ -34,14 +34,14 @@ $('#learn').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classL
 function rollout(cfg,tokens,n){const tk=cfg.tok,A=ACTS[cfg.act];let h=Array(cfg.H).fill(0),seq=tokens.slice(),probs=null;
   const step=i=>{const a=mv(cfg.Wxh,tokVec(cfg,i)),r=mv(cfg.Whh,h);h=a.map((v,j)=>A.f(v+r[j]+cfg.b[j]));const u=mv(cfg.Why,h).map((v,c)=>v+cfg.by[c]),mx=Math.max(...u),e=u.map(v=>Math.exp(v-mx)),s=e.reduce((p,q)=>p+q,0);probs=e.map(v=>v/s);return probs;};
   for(const i of tokens)step(i);const gen=[];for(let q=0;q<n;q++){const pi=probs.indexOf(Math.max(...probs));gen.push([pi,probs[pi]]);step(pi);}return{gen};}
-const hv=(v)=>`(${v.map(x=>x.toFixed(3)).join(', ')})`;
+const hv=(v)=>`(${v.map(x=>trimZ(x.toFixed(3))).join(', ')})`;
 function trainExtra(){const el=$('#textra'),cfg=S.cfg;if(!TR.cfg||!TR.start){el.innerHTML='';return;}
   const m0=forward(TR.start),m1=forward(TR.cfg),outs=outSteps(cfg),tk=cfg.tok;
   const inTok=t=>tk?esc(tk.vocab[tk.seq[t]]):`x${t+1}`;
   let h=`<h3 style="font-size:15px;margin:18px 0 6px">Hidden state after each step: start → now</h3><div class="note">Different inputs, or the same input at a different position, should leave different hidden states if the network has learned to remember.</div><table class="t"><tr><th>step</th><th>input</th><th>h at start</th><th>h now</th></tr>`
     +Array.from({length:cfg.T},(_,t)=>`<tr><td>${t+1}</td><td>${inTok(t)}</td><td>${hv(m0.h[t+1])}</td><td><b>${hv(m1.h[t+1])}</b></td></tr>`).join('')+'</table>';
   if(cfg.out==='softmax'){const nm=i=>tk?esc(tk.vocab[i]):`class ${i+1}`;
-    const row=(t,k)=>{const f=m=>{const y=m.y[t],pi=y.indexOf(Math.max(...y)),ti=cfg.t[k].indexOf(1);return{pi,ti,py:y[pi],pt:y[ti]};},a=f(m0),b=f(m1);return`<tr><td>${t+1}</td><td>${inTok(t)}</td><td>${nm(a.ti)}</td><td>${nm(a.pi)} (${(a.py*100).toFixed(1)}%) · target ${(a.pt*100).toFixed(1)}%</td><td><b>${nm(b.pi)} (${(b.py*100).toFixed(1)}%)</b> · target ${(b.pt*100).toFixed(1)}%</td></tr>`;};
+    const row=(t,k)=>{const f=m=>{const y=m.y[t],pi=y.indexOf(Math.max(...y)),ti=cfg.t[k].indexOf(1);return{pi,ti,py:y[pi],pt:y[ti]};},a=f(m0),b=f(m1);return`<tr><td>${t+1}</td><td>${inTok(t)}</td><td>${nm(a.ti)}</td><td>${nm(a.pi)} (${trimZ((a.py*100).toFixed(1))}%) · target ${trimZ((a.pt*100).toFixed(1))}%</td><td><b>${nm(b.pi)} (${trimZ((b.py*100).toFixed(1))}%)</b> · target ${trimZ((b.pt*100).toFixed(1))}%</td></tr>`;};
     h+=`<h3 style="font-size:15px;margin:18px 0 6px">Predictions: untrained → trained</h3><table class="t"><tr><th>step</th><th>input</th><th>target</th><th>at start</th><th>now</th></tr>${outs.map((t,k)=>row(t,k)).join('')}</table>`;}
   if(tk){const toks=tk.seq.slice(0,cfg.T),a=rollout(TR.start,toks,5).gen,b=rollout(TR.cfg,toks,5).gen,nm=i=>esc(tk.vocab[i]);
     h+=`<h3 style="font-size:15px;margin:18px 0 6px">Generate text: feed each prediction back as the next input</h3><div class="note">Start with “${toks.map(i=>esc(tk.vocab[i])).join(' ')}” and always take the most likely next token (greedy). This is exactly how a language model writes text, one token at a time.</div>

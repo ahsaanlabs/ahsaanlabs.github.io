@@ -30,7 +30,7 @@ function dWindows(){
 
 function dUnigram(m){
   const d=m.words.map(w=>({w,c:m.vocab.get(w)})).sort((a,b)=>b.c-a.c||(a.w<b.w?-1:1)),mx=d[0].c;let s=T(40,32,'How often each token appears (N = '+m.total+' tokens)',{fs:16,w:700,fill:'#334155'});
-  d.forEach((x,i)=>{const y=48+i*32;s+=T(150,y+14,ngPlain(x.w),{a:'end',fs:14.5,w:isTag(x.w)?700:600,fill:isTag(x.w)?'#115E59':'#1f2937'})+bar(166,y,x.c/mx*470,isTag(x.w)?'#7DB8B1':'#0D9488',20)+T(166+x.c/mx*470+12,y+15,`${x.c} / ${m.total} = ${(x.c/m.total).toFixed(3)}`,{fs:13.5,fill:'#334155'});});
+  d.forEach((x,i)=>{const y=48+i*32;s+=T(150,y+14,ngPlain(x.w),{a:'end',fs:14.5,w:isTag(x.w)?700:600,fill:isTag(x.w)?'#115E59':'#1f2937'})+bar(166,y,x.c/mx*470,isTag(x.w)?'#7DB8B1':'#0D9488',20)+T(166+x.c/mx*470+12,y+15,`${x.c} / ${m.total} = ${trimZ((x.c/m.total).toFixed(3))}`,{fs:13.5,fill:'#334155'});});
   return s;}
 
 function dMatrix(m,hl){
@@ -50,7 +50,7 @@ function dRowBars(panels,title){
   let s=T(40,30,title,{fs:15.5,w:700,fill:'#334155'});
   panels.forEach((pn,k)=>{const x0=40+k*470,d=ngDist(pn.m,pn.h,pn.smooth).filter(x=>x.p>0);
     s+=T(x0,74,`after “${histWords(pn.h)}”   (seen ${ngHist(pn.m,pn.h)} times)`,{fs:14.5,w:700,fill:'#0F766E'});
-    d.forEach((x,i)=>{const y=92+i*34;s+=T(x0+74,y+15,ngPlain(x.w),{a:'end',fs:14.5,w:600})+bar(x0+86,y,x.p*280,i===0?'#0D9488':'#7DB8B1',20)+T(x0+86+x.p*280+10,y+15,pn.smooth?`${x.c+1}/${ngHist(pn.m,pn.h)+pn.m.V} = ${x.p.toFixed(3)}`:`${x.c}/${ngHist(pn.m,pn.h)} = ${x.p.toFixed(3)}`,{fs:13,fill:'#334155'});});});
+    d.forEach((x,i)=>{const y=92+i*34;s+=T(x0+74,y+15,ngPlain(x.w),{a:'end',fs:14.5,w:600})+bar(x0+86,y,x.p*280,i===0?'#0D9488':'#7DB8B1',20)+T(x0+86+x.p*280+10,y+15,pn.smooth?`${x.c+1}/${ngHist(pn.m,pn.h)+pn.m.V} = ${trimZ(x.p.toFixed(3))}`:`${x.c}/${ngHist(pn.m,pn.h)} = ${trimZ(x.p.toFixed(3))}`,{fs:13,fill:'#334155'});});});
   return s;}
 
 function dChain(m,words,smooth,title){
@@ -62,7 +62,7 @@ function dChain(m,words,smooth,title){
     s+=T(450,y+19,smooth?`(${f.c} + 1) / (${f.ch} + ${m.V})`:`${f.c} / ${f.ch||'?'}`,{fs:14,fill:zero?'#B42318':'#334155'})+T(570,y+19,ngFmt(f.p),{fs:14.5,w:700,fill:zero?'#B42318':'#115E59'});
     s+=bar(700,y+4,f.p*200,zero?'#E3A59D':'#0D9488',18);});
   const y=70+r.factors.length*38+4;
-  return s+`<line x1="40" y1="${y-6}" x2="920" y2="${y-6}" stroke="#CBD5E1"/>`+T(40,y+18,'Probability of the whole sentence (the product)',{fs:14.5,w:700})+T(570,y+18,ngFmt(r.prob),{fs:15,w:800,fill:r.prob?'#115E59':'#B42318'})+(r.prob?T(700,y+18,'perplexity '+r.ppl.toFixed(2),{fs:13,fill:'#64748B'}):'');}
+  return s+`<line x1="40" y1="${y-6}" x2="920" y2="${y-6}" stroke="#CBD5E1"/>`+T(40,y+18,'Probability of the whole sentence (the product)',{fs:14.5,w:700})+T(570,y+18,ngFmt(r.prob),{fs:15,w:800,fill:r.prob?'#115E59':'#B42318'})+(r.prob?T(700,y+18,'perplexity '+trimZ(r.ppl.toFixed(2)),{fs:13,fill:'#64748B'}):'');}
 
 function dTrigramTable(m,hl){
   const hs=[...m.next.keys()],half=Math.ceil(hs.length/2);
@@ -80,7 +80,7 @@ function dGenerate(g2,g3){
   [[g2,'Bigram (1 word of history)',2,86],[g3,'Trigram (2 words of history)',3,250]].forEach(([g,lab,n,y])=>{
     s+=T(40,y-14,lab,{fs:14,w:700,fill:'#0F766E'});let x=40;
     for(let k=0;k<n-1;k++){const w=chipW(NG.START,14);s+=chip(x,y,NG.START,{...tokStyle(NG.START),w,bold:1,h:30});x+=w+8;}
-    g.steps.slice(0,11).forEach(st=>{const w=chipW(st.w,14);s+=chip(x,y,st.w,{...tokStyle(st.w),w,h:30,bold:isTag(st.w)})+T(x+w/2,y+48,st.p.toFixed(2),{a:'middle',fs:12,fill:'#64748B'});x+=w+8;});
+    g.steps.slice(0,11).forEach(st=>{const w=chipW(st.w,14);s+=chip(x,y,st.w,{...tokStyle(st.w),w,h:30,bold:isTag(st.w)})+T(x+w/2,y+48,trimZ(st.p.toFixed(2)),{a:'middle',fs:12,fill:'#64748B'});x+=w+8;});
     if(g.stop)s+=T(x+4,y+21,'… never ends',{fs:14,w:700,fill:'#B42318'});
     s+=T(40,y+80,g.stop?'Result: it loops forever ('+g.words.slice(0,8).join(' ')+' …)':'Result: “'+g.words.join(' ')+'”',{fs:14,w:600,fill:g.stop?'#B42318':'#115E59'});});
   return s+T(40,410,'Numbers under the words: the probability of the chosen word.',{fs:12.5,fill:'#64748B'});}
@@ -89,14 +89,14 @@ function dSmooth(m3){
   const h='on the',d0=ngDist(m3,h,false),d1=Object.fromEntries(ngDist(m3,h,true).map(x=>[x.w,x]));
   let s=T(40,30,'Next-word probabilities after “on the”',{fs:15.5,w:700,fill:'#334155'})+T(60,64,'before: counts only',{fs:14,w:700,fill:'#B42318'})+T(500,64,'after: add-one smoothing',{fs:14,w:700,fill:'#0F766E'});
   d0.forEach((x,i)=>{const y=76+i*31,y1=d1[x.w];
-    s+=T(120,y+15,ngPlain(x.w),{a:'end',fs:13.5,w:600})+bar(132,y,x.p*330,x.p?'#7DB8B1':'#E3A59D',18)+T(132+x.p*330+8,y+14,x.p.toFixed(3),{fs:12.5,w:x.p?600:800,fill:x.p?'#334155':'#B42318'});
-    s+=T(560,y+15,ngPlain(x.w),{a:'end',fs:13.5,w:600})+bar(572,y,y1.p*330,'#0D9488',18)+T(572+y1.p*330+8,y+14,y1.p.toFixed(3),{fs:12.5,w:600,fill:'#134E4A'});});
+    s+=T(120,y+15,ngPlain(x.w),{a:'end',fs:13.5,w:600})+bar(132,y,x.p*330,x.p?'#7DB8B1':'#E3A59D',18)+T(132+x.p*330+8,y+14,trimZ(x.p.toFixed(3)),{fs:12.5,w:x.p?600:800,fill:x.p?'#334155':'#B42318'});
+    s+=T(560,y+15,ngPlain(x.w),{a:'end',fs:13.5,w:600})+bar(572,y,y1.p*330,'#0D9488',18)+T(572+y1.p*330+8,y+14,trimZ(y1.p.toFixed(3)),{fs:12.5,w:600,fill:'#134E4A'});});
   return s;}
 
 function dPerplexity(rows){
   const fin=rows.filter(r=>isFinite(r.v)),mx=Math.max(...fin.map(r=>r.v));let s=T(40,30,'Perplexity of “the dog sat on the mat” (lower is better)',{fs:15.5,w:700,fill:'#334155'});
   rows.forEach((r,i)=>{const y=70+i*70;s+=T(40,y+18,r.l,{fs:14.5,w:700})+T(40,y+38,r.sub,{fs:12,fill:'#64748B'});
-    if(isFinite(r.v))s+=bar(300,y,r.v/mx*500,r.c,28)+T(300+r.v/mx*500+12,y+20,r.v.toFixed(2),{fs:15,w:800,fill:'#134E4A'});
+    if(isFinite(r.v))s+=bar(300,y,r.v/mx*500,r.c,28)+T(300+r.v/mx*500+12,y+20,trimZ(r.v.toFixed(2)),{fs:15,w:800,fill:'#134E4A'});
     else s+=`<rect x="300" y="${y}" width="500" height="28" rx="6" fill="#FDECEA" stroke="#E3A59D" stroke-dasharray="5 4"/>`+T(550,y+19,'∞  (probability 0)',{a:'middle',fs:14.5,w:800,fill:'#B42318'});});
   return s;}
 
@@ -205,7 +205,7 @@ function buildSteps(){
   const ppRows=[{l:'Unigram',sub:'no history',v:t1.ppl,c:'#94A3B8'},{l:'Bigram',sub:'1 word of history',v:t2.ppl,c:'#7DB8B1'},{l:'Trigram',sub:'2 words of history',v:t3.ppl,c:'#0D9488'},{l:'Trigram + add-one',sub:'smoothed',v:t3s.ppl,c:'#115E59'}];
   step('F','Perplexity: how good is the model?','Measure the model on a sentence it did not see',
     ['**Perplexity** is the inverse probability of the sentence, normalised by its length T.','Think of it as “how many words is the model choosing between at each step”: lower is better.',`Test sentence: “the dog sat on the mat”, ${t1.T} tokens. It is not in the corpus as such, but all its pieces are.`],
-    [String.raw`\mathrm{PP}=P(w_1\dots w_T)^{-1/T}=\sqrt[T]{\dfrac{1}{P(w_1\dots w_T)}}`,`\\mathrm{PP}_{\\text{uni}}=${t1.ppl.toFixed(2)}\\quad\\mathrm{PP}_{\\text{bi}}=${t2.ppl.toFixed(2)}\\quad\\mathrm{PP}_{\\text{tri}}=${t3.ppl.toFixed(2)}\\quad\\mathrm{PP}_{\\text{tri+1}}=${t3s.ppl.toFixed(2)}`],
+    [String.raw`\mathrm{PP}=P(w_1\dots w_T)^{-1/T}=\sqrt[T]{\dfrac{1}{P(w_1\dots w_T)}}`,`\\mathrm{PP}_{\\text{uni}}=${trimZ(t1.ppl.toFixed(2))}\\quad\\mathrm{PP}_{\\text{bi}}=${trimZ(t2.ppl.toFixed(2))}\\quad\\mathrm{PP}_{\\text{tri}}=${trimZ(t3.ppl.toFixed(2))}\\quad\\mathrm{PP}_{\\text{tri+1}}=${trimZ(t3s.ppl.toFixed(2))}`],
     'A perfect model that always knows the next word has perplexity 1. Notice that add-one smoothing makes this sentence look worse: it moved probability to words that never occur here. It pays off on text with unseen combinations.',dPerplexity(ppRows),
     L('ppl','Perplexity','The probability of a test text, inverted and normalised by its length: PP = P^(−1/T).','It is the standard score of a language model: the lower, the less “surprised” the model is.'));
 

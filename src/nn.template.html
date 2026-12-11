@@ -356,9 +356,9 @@ function trainReset(){TR.cfg=clone(S.cfg);TR.start=clone(S.cfg);TR.ep=0;TR.hist=
 function trainResetIfNeeded(){if(!TR.cfg)trainReset();}
 function trainN(n){for(let i=0;i<n;i++){const {g}=backward(TR.cfg);TR.cfg=apply(TR.cfg,g,S.cfg.eta);TR.ep++;TR.hist.push(forward(TR.cfg).L);}renderTrain();}
 function stopTrainPlay(){if(trainTimer){clearInterval(trainTimer);trainTimer=null;$('#tplay').textContent='▶ Run';}}
-function renderTrain(){const cfg=S.cfg;NL=cfg.sizes.length-1;$('#tetav').textContent=cfg.eta.toFixed(2);$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;
+function renderTrain(){const cfg=S.cfg;NL=cfg.sizes.length-1;$("#tetav").textContent=trimZ(cfg.eta.toFixed(2));$('#teta').value=cfg.eta;$('#tep').textContent=TR.ep;
   const m=forward(TR.cfg),y=m.a[NL],rng=cfg.out==='linear'?Math.max(1,...y.map(Math.abs),...cfg.t.map(Math.abs)):1;
-  $('#tbars').innerHTML=y.map((v,k)=>`<div class="b"><span style="width:40px">${K(tA(NL,k))}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v/rng*100)).toFixed(1)}%"></div><div class="tg" style="left:${Math.max(0,Math.min(99,cfg.t[k]/rng*100)).toFixed(1)}%"></div></div><span style="width:70px;text-align:right">${v.toFixed(4)}</span></div>`).join('');
+  $('#tbars').innerHTML=y.map((v,k)=>`<div class="b"><span style="width:40px">${K(tA(NL,k))}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v/rng*100)).toFixed(1)}%"></div><div class="tg" style="left:${Math.max(0,Math.min(99,cfg.t[k]/rng*100)).toFixed(1)}%"></div></div><span style="width:70px;text-align:right">${trimZ(v.toFixed(4))}</span></div>`).join('');
   $('#tl').innerHTML=`Red mark = target. ${K(`L=${m.L.toFixed(6)}`)}`;
   $('#tpar').innerHTML=`<table class="t" style="font-size:12.5px">${paramList(cfg).map(pr=>`<tr><td>${K(pr.tex)}</td><td>${getP(TR.start,pr.path).toFixed(4)}</td><td>→ <b>${getP(TR.cfg,pr.path).toFixed(4)}</b></td></tr>`).join('')}</table>`;drawChart();}
 function drawChart(){const H=TR.hist,W=620,Ht=300,ml=58,mr=14,mt=14,mb=36,log=$('#tlog').checked,n=H.length-1;

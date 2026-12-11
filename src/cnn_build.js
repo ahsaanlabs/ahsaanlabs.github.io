@@ -70,7 +70,7 @@ function build(){
   const pi=m.p.indexOf(Math.max(...m.p));
   P({ph:'F',title:'Softmax: turn logits into probabilities',path:'u → p',act:[...uKeys,...pKeys],gives:pKeys,
     learn:L_('softmax','Softmax',R`Turns the scores $u_c$ into probabilities $p_c=\dfrac{e^{u_c}}{\sum_j e^{u_j}}$ that are positive and add up to 1.`,`The classes compete: raising one probability lowers the others. The result can be read as "how sure the network is".`),
-    what:[R`$p_c=\dfrac{e^{u_c}}{\sum_j e^{u_j}}$`,`Probabilities are positive and sum to 1.`,`Prediction: **${esc(cls(cfg,pi))}** (${(m.p[pi]*100).toFixed(1)}%). The true class **${esc(cls(cfg,Tg))}** gets ${(m.p[Tg]*100).toFixed(1)}%. A random guess would give every class ${(100/C).toFixed(1)}%.`],
+    what:[R`$p_c=\dfrac{e^{u_c}}{\sum_j e^{u_j}}$`,`Probabilities are positive and sum to 1.`,`Prediction: **${esc(cls(cfg,pi))}** (${trimZ((m.p[pi]*100).toFixed(1))}%). The true class **${esc(cls(cfg,Tg))}** gets ${trimZ((m.p[Tg]*100).toFixed(1))}%. A random guess would give every class ${trimZ((100/C).toFixed(1))}%.`],
     res:[R`\sum_j e^{u_j}=${m.u.map(x=>`e^{${N(x)}}`).join('+')}=${N(m.u.reduce((t,x)=>t+Math.exp(x),0))}`,R`\begin{aligned}${m.p.map((x,c)=>`p_${c+1}&=\\frac{e^{${N(m.u[c])}}}{${N(m.u.reduce((t,y)=>t+Math.exp(y),0))}}=${hl(x)}`).join(R` \\ `)}\end{aligned}`],
     say:`The network currently gives ${N(m.p[Tg])} to the true class (${esc(cls(cfg,Tg))}).`});
   // ---- loss
