@@ -1112,28 +1112,31 @@ function build(){
         R`\mathrm{d}${tWm(l)}=${ccol(PC.g,bmc(g.dz[l-1]))}${ccol(PC.a,R`\begin{bmatrix}${m.a[l-1].map(N).join(' & ')}\end{bmatrix}`)}=${bmM(g.dW[l-1])}`,R`\mathrm{d}${tBv(l)}=${bmc(g.db[l-1])}`],
       say:`All weights of this layer get their gradients, each one a full chain rule.`});
   };
-  const gradsOfLayer=(l)=>{
+  const gradsOfLayer=(l,arrive)=>{
     if(layerMode){layerGrads(l);return;}
     /* weights in the order of their numbers (w1, w2, ...), then the biases */
-    for(let i=0;i<sz[l-1];i++)for(let j=0;j<sz[l];j++)P(gradStep(l,j,i));
-    for(let j=0;j<sz[l];j++)P(gradStep(l,j,null));
+    /* a hidden neuron's 'error arriving' step comes right before the first weight that needs it, so one weight is finished before moving on */
+    const done=new Set(),pre=j=>{if(arrive&&!done.has(j)){done.add(j);arrive(j);}};
+    for(let i=0;i<sz[l-1];i++)for(let j=0;j<sz[l];j++){pre(j);P(gradStep(l,j,i));}
+    for(let j=0;j<sz[l];j++){pre(j);P(gradStep(l,j,null));}
   };
   gradsOfLayer(L);
   for(let l=L-1;l>=1;l--){
     const hidLearn=L_('hiderr','Error arriving at a hidden neuron',`A hidden neuron feeds **every** neuron of the next layer, so it receives error from all of them. The contributions add: each is (the weight that carried the value) × (the error at the next neuron).`,`Errors travel back along the same weights that carried the signal forward.`);
+    let arrive=null;
     if(layerMode){
       P({ph:'B',title:`Backward: error arriving at layer ${l}`,path:`${tDZv(l+1)}, ${tWm(l+1)} → ${tDAv(l)}`,act:{n:[...layerNodes(l+1),...layerNodes(l)],e:layerEdges(l+1)},grads:layerNodes(l).map((_,j)=>`da:${l}:${j}`),learn:hidLearn,
         ops:{nodes:{...nodeCols(layerNodes(l+1),PC.c),...nodeCols(layerNodes(l),PC.g)},edges:Object.fromEntries(layerEdges(l+1).map(e=>[e,PC.c])),key:[[PC.c,'errors of the next layer and the weights they travel back along']]},
         what:[R`$${tDAv(l)}=(${tWm(l+1)})^{\top}${tDZv(l+1)}$: errors travel back along the same weights.`],res:[R`${tDAv(l)}=${bmM(cfg.W[l])}^{\top}${bmc(g.dz[l])}=${bmc(g.da[l])}`],say:`Every neuron gets error from all neurons it feeds; contributions add.`});
-    }else for(let j=0;j<sz[l];j++){
+    }else arrive=(j)=>{
       const terms=cfg.W[l].map((row,k)=>ccol(PC.c,`${Q(row[j])}${Q(g.dz[l][k])}`));
       P({ph:'B',title:`Backward: error arriving at $${tA(l,j)}$`,path:`δ of next layer, weights → ${plainN(tA(l,j))}`,act:{n:[nk(l,j)],e:cfg.W[l].map((_,k)=>ek(l+1,k,j))},grads:[`da:${l}:${j}`],learn:hidLearn,
         ops:{nodes:nodeCols(layerNodes(l+1),PC.c),edges:Object.fromEntries(cfg.W[l].map((_,k)=>[ek(l+1,k,j),PC.c])),key:[[PC.c,`errors of the ${sz[l+1]} neuron${sz[l+1]>1?'s':''} of the next layer, each with the weight that connects it to this neuron`]]},
         what:[R`$${tDA(l,j)}=\sum_k W_{kj}\,\delta^{z}_k$ over the ${sz[l+1]} neuron${sz[l+1]>1?'s':''} it feeds`,sz[l+1]>1?`**All** of them send error back (teal), so the contributions add. The **short method** is on top, the **full chain rule** (one path per neuron) below.`:`Only one neuron receives this value, so there is one contribution.`],
         res:(()=>{const pt=pathsOf(l,j);return[R`\textbf{Short method}`,R`${tDA(l,j)}=${cfg.W[l].map((_,k)=>`${tW(l+1,k,j)}${tDZ(l+1,k)}`).join('+')}`,R`=${terms.join('+')}=${hl(g.da[l][j])}`,
           R`\textbf{Full chain rule: every path from }${tA(l,j)}\textbf{ to the loss}`,R`\dfrac{\partial L}{\partial ${tA(l,j)}}=${pt.terms}`,...pt.lines,pt.sum.replace(/=([^=]*)$/,'=')+hl(g.da[l][j])];})(),say:`This extra step (compared with a network without hidden layers) spreads the blame over earlier neurons.`});
-    }
-    gradsOfLayer(l);
+    };
+    gradsOfLayer(l,arrive);
   }
   // ---- update
   const pl=paramList(cfg),an=analytic(cfg);
@@ -1324,11 +1327,11 @@ function wireCustom(){const cfg=S.cfg,L=cfg.sizes.length-1;
         out.push({ id: id++, t: isOut ? 'Gradients of the output weights' : `Gradients of the weights of layer ${l}`, from: 'δz and the layer inputs', to: 'dw and db', key: ['dw', l], say: 'Each weight gets its own gradient: the error at its target neuron times the value it multiplied.' });
         return;
       }
-      if (!isOut) out.push({ id: id++, t: `Back through the weights (layer ${l})`, from: `δz of layer ${l + 1}`, to: `δa of layer ${l}`, key: ['da', l], say: 'The error is sent back along the same weights it came through and added up for each neuron.' });
+      /* a hidden weight step already carries every path to the loss, so no separate layer-wide step */
       let first = true;
       for (let i = 0; i < sz[l - 1]; i++) for (let j = 0; j < sz[l]; j++) {
         const k = wIdx[l][j][i];
-        out.push({ id: id++, t: `Weight w${k}: its chain rule`, from: isOut ? `loss → ŷ${j + 1} → z${nIdx[l][j]}` : `δa → z${nIdx[l][j]}`, to: `dw${k}`, key: ['dw', l, k], reveal: first ? (isOut ? [['dy', 0], ['dz', l]] : [['dz', l]]) : [],
+        out.push({ id: id++, t: `Weight w${k}: its chain rule`, from: isOut ? `loss → ŷ${j + 1} → z${nIdx[l][j]}` : `δa → z${nIdx[l][j]}`, to: `dw${k}`, key: ['dw', l, k], reveal: first ? (isOut ? [['dy', 0], ['dz', l]] : [['da', l], ['dz', l]]) : [],
           say: 'Three derivatives are multiplied: how the loss reacts to the output, how the activation reacts to its input, and the value that went into the weight.' });
         first = false;
       }

@@ -66,11 +66,11 @@
         out.push({ id: id++, t: isOut ? 'Gradients of the output weights' : `Gradients of the weights of layer ${l}`, from: 'δz and the layer inputs', to: 'dw and db', key: ['dw', l], say: 'Each weight gets its own gradient: the error at its target neuron times the value it multiplied.' });
         return;
       }
-      if (!isOut) out.push({ id: id++, t: `Back through the weights (layer ${l})`, from: `δz of layer ${l + 1}`, to: `δa of layer ${l}`, key: ['da', l], say: 'The error is sent back along the same weights it came through and added up for each neuron.' });
+      /* a hidden weight step already carries every path to the loss, so no separate layer-wide step */
       let first = true;
       for (let i = 0; i < sz[l - 1]; i++) for (let j = 0; j < sz[l]; j++) {
         const k = wIdx[l][j][i];
-        out.push({ id: id++, t: `Weight w${k}: its chain rule`, from: isOut ? `loss → ŷ${j + 1} → z${nIdx[l][j]}` : `δa → z${nIdx[l][j]}`, to: `dw${k}`, key: ['dw', l, k], reveal: first ? (isOut ? [['dy', 0], ['dz', l]] : [['dz', l]]) : [],
+        out.push({ id: id++, t: `Weight w${k}: its chain rule`, from: isOut ? `loss → ŷ${j + 1} → z${nIdx[l][j]}` : `δa → z${nIdx[l][j]}`, to: `dw${k}`, key: ['dw', l, k], reveal: first ? (isOut ? [['dy', 0], ['dz', l]] : [['da', l], ['dz', l]]) : [],
           say: 'Three derivatives are multiplied: how the loss reacts to the output, how the activation reacts to its input, and the value that went into the weight.' });
         first = false;
       }
