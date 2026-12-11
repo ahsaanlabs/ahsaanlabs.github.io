@@ -110,12 +110,13 @@ function build(){
       }
       lines.push(R`\dfrac{\partial ${zt}}{\partial ${at}}=\dfrac{\partial}{\partial ${at}}\left(${prevSum(k)}\right)=${tW(l+1,k,j)}=${N(w)}`);
       const all=[...vals,w],val=all.reduce((p,v)=>p*v,1);
-      lines.push(R`\text{path ${k+1}}=${all.map(Q).join('')}=${N(val)}`);terms.push({term,val});
+      lines.push(R`\textcolor{#000000}{\textbf{path ${k+1}}\mathbf{=${all.map(Q).join('')}=${N(val)}}}`);terms.push({term,val});
     }
     const more=nx>show;
     return{terms:terms.map(t=>t.term).join('+')+(more?R`+\cdots`:''),lines:more?[...lines,R`\text{the other ${nx-show} paths are found the same way}`]:lines,
       sum:R`\dfrac{\partial L}{\partial ${at}}=${terms.map(t=>N(t.val)).join('+')}${more?R`+\cdots`:''}=${N(g.da[l][j])}`};
   };
+  const hidErrL=()=>L_('hiderr','Error arriving at a hidden neuron',`A hidden neuron feeds **every** neuron of the next layer, so it receives error from all of them. The contributions add: each is (the weight that carried the value) × (the error at the next neuron).`,`Errors travel back along the same weights that carried the signal forward.`);
   const gradStep=(l,j,i)=>{   // i === null  ->  the bias
     const isOut=l===L,isB=i===null,ch=chainOf(l,j),zt=tZ(l,j),at=tA(l,j);
     const par=isB?tB(l,j):tW(l,j,i),inV=isB?1:m.a[l-1][i],total=isB?g.db[l-1][j]:g.dW[l-1][j][i];
@@ -130,12 +131,10 @@ function build(){
     return{ph:'B',title:`Gradient: $\\mathrm{d}${par}$ (${isB?'bias, ':''}chain rule)`,
       path:isOut?(ch.soft?`L → ${plainN(zt)} → ${plainN(par)}`:`L → ${plainN(at)} → ${plainN(zt)} → ${plainN(par)}`):`L → ${plainN(at)} → ${plainN(zt)} → ${plainN(par)}`,
       act:{n:[...(isOut?['n:loss']:[]),...nodes],e:[...edgesLoss,...(isB?[]:[ek(l,j,i)])]},grads:lead,gradsOut:isB?{b:[`gb:${l}:${j}`]}:{w:[`gw:${l}:${j}:${i}`]},
-      learn:[...(isOut?bpL():[]),...wLearn(),...((!ch.soft)?slopeL():[])],
+      learn:[...(isOut?bpL():[]),...wLearn(),...(isOut?[]:hidErrL()),...((!ch.soft)?slopeL():[])],
       ops:{nodes:isB?{[nk(l,j)]:PC.g}:{[nk(l,j)]:PC.g,[nk(l-1,i)]:PC.a},edges:isB?{}:{[ek(l,j,i)]:PC.g},key:[[PC.g,'the neuron and weight this gradient belongs to']].concat(isB?[]:[[PC.a,'the value that went into the weight']])},
-      what:[R`$${chainTex}$`,ch.soft?`Softmax with cross-entropy already gives the first factor in one go: prediction minus target.`:(isOut?`Derivation of each factor is written below, then the three numbers are multiplied.`:`**Short method** (top) uses the error that already arrived at this neuron. **Full chain rule** (below) writes every path from this weight to the loss and ends with the last two derivatives.`)],
-      res:isOut?[...ch.lines,last,prod]:(()=>{const pt=pathsOf(l,j);return[R`\textbf{Short method}`,...ch.lines,last,prod,R`\textbf{Full chain rule: every path from }${par}\textbf{ to the loss}`,
-        R`\dfrac{\partial L}{\partial ${par}}=\Big[${pt.terms}\Big]\cdot\dfrac{\partial ${at}}{\partial ${zt}}\cdot\dfrac{\partial ${zt}}{\partial ${par}}`,...pt.lines,pt.sum,
-        ch.lines[1],last,prod];})(),
+      what:[R`$${chainTex}$`,ch.soft?`Softmax with cross-entropy already gives the first factor in one go: prediction minus target.`:(isOut?`Derivation of each factor is written below, then the three numbers are multiplied.`:`This neuron feeds **every** neuron of the next layer, so the loss reaches it along several **paths** (the bold black lines below). They add up, then the last two derivatives lead to the weight.`)],
+      res:isOut?[...ch.lines,last,prod]:(()=>{const pt=pathsOf(l,j);return[R`\dfrac{\partial L}{\partial ${par}}=\Big[${pt.terms}\Big]\cdot\dfrac{\partial ${at}}{\partial ${zt}}\cdot\dfrac{\partial ${zt}}{\partial ${par}}`,...pt.lines,pt.sum,ch.lines[1],last,prod];})(),
       say:isB?`A bias is a weight whose input is always 1, so its last factor is 1.`:`One weight, one chain. Only the last factor changes from weight to weight.`};
   };
   const layerGrads=(l)=>{
@@ -165,20 +164,12 @@ function build(){
   gradsOfLayer(L);
   for(let l=L-1;l>=1;l--){
     const hidLearn=L_('hiderr','Error arriving at a hidden neuron',`A hidden neuron feeds **every** neuron of the next layer, so it receives error from all of them. The contributions add: each is (the weight that carried the value) × (the error at the next neuron).`,`Errors travel back along the same weights that carried the signal forward.`);
-    let arrive=null;
     if(layerMode){
       P({ph:'B',title:`Backward: error arriving at layer ${l}`,path:`${tDZv(l+1)}, ${tWm(l+1)} → ${tDAv(l)}`,act:{n:[...layerNodes(l+1),...layerNodes(l)],e:layerEdges(l+1)},grads:layerNodes(l).map((_,j)=>`da:${l}:${j}`),learn:hidLearn,
         ops:{nodes:{...nodeCols(layerNodes(l+1),PC.c),...nodeCols(layerNodes(l),PC.g)},edges:Object.fromEntries(layerEdges(l+1).map(e=>[e,PC.c])),key:[[PC.c,'errors of the next layer and the weights they travel back along']]},
         what:[R`$${tDAv(l)}=(${tWm(l+1)})^{\top}${tDZv(l+1)}$: errors travel back along the same weights.`],res:[R`${tDAv(l)}=${bmM(cfg.W[l])}^{\top}${bmc(g.dz[l])}=${bmc(g.da[l])}`],say:`Every neuron gets error from all neurons it feeds; contributions add.`});
-    }else arrive=(j)=>{
-      const terms=cfg.W[l].map((row,k)=>ccol(PC.c,`${Q(row[j])}${Q(g.dz[l][k])}`));
-      P({ph:'B',title:`Backward: error arriving at $${tA(l,j)}$`,path:`δ of next layer, weights → ${plainN(tA(l,j))}`,act:{n:[nk(l,j)],e:cfg.W[l].map((_,k)=>ek(l+1,k,j))},grads:[`da:${l}:${j}`],learn:hidLearn,
-        ops:{nodes:nodeCols(layerNodes(l+1),PC.c),edges:Object.fromEntries(cfg.W[l].map((_,k)=>[ek(l+1,k,j),PC.c])),key:[[PC.c,`errors of the ${sz[l+1]} neuron${sz[l+1]>1?'s':''} of the next layer, each with the weight that connects it to this neuron`]]},
-        what:[R`$${tDA(l,j)}=\sum_k W_{kj}\,\delta^{z}_k$ over the ${sz[l+1]} neuron${sz[l+1]>1?'s':''} it feeds`,sz[l+1]>1?`**All** of them send error back (teal), so the contributions add. The **short method** is on top, the **full chain rule** (one path per neuron) below.`:`Only one neuron receives this value, so there is one contribution.`],
-        res:(()=>{const pt=pathsOf(l,j);return[R`\textbf{Short method}`,R`${tDA(l,j)}=${cfg.W[l].map((_,k)=>`${tW(l+1,k,j)}${tDZ(l+1,k)}`).join('+')}`,R`=${terms.join('+')}=${hl(g.da[l][j])}`,
-          R`\textbf{Full chain rule: every path from }${tA(l,j)}\textbf{ to the loss}`,R`\dfrac{\partial L}{\partial ${tA(l,j)}}=${pt.terms}`,...pt.lines,pt.sum.replace(/=([^=]*)$/,'=')+hl(g.da[l][j])];})(),say:`This extra step (compared with a network without hidden layers) spreads the blame over earlier neurons.`});
-    };
-    gradsOfLayer(l,arrive);
+    }
+    gradsOfLayer(l);
   }
   // ---- update
   const pl=paramList(cfg),an=analytic(cfg);

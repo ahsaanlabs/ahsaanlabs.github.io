@@ -294,11 +294,11 @@
           terms.push(soft2 ? R`\underbrace{\dfrac{\partial L}{\partial ${zk}}\cdot\dfrac{\partial ${zk}}{\partial ${a}}}_{\text{path ${k + 1}}}` : R`\underbrace{\dfrac{\partial L}{\partial ${yk}}\cdot\dfrac{\partial ${yk}}{\partial ${zk}}\cdot\dfrac{\partial ${zk}}{\partial ${a}}}_{\text{path ${k + 1}}}`);
         } else { vs = [g.dz[l][k]]; pl.push(R`\dfrac{\partial L}{\partial ${zk}}=${NF(vs[0])}\ \text{(error at that neuron, found earlier)}`); terms.push(R`\underbrace{\dfrac{\partial L}{\partial ${zk}}\cdot\dfrac{\partial ${zk}}{\partial ${a}}}_{\text{path ${k + 1}}}`); }
         pl.push(R`\dfrac{\partial ${zk}}{\partial ${a}}=\dfrac{\partial}{\partial ${a}}\left(${prevS}\right)=w_{${wIdx[l + 1][k][j]}}=${NF(w)}`);
-        pl.push(R`\text{path ${k + 1}}=${[...vs, w].map(v => `(${NF(v)})`).join('')}=${NF([...vs, w].reduce((p, v) => p * v, 1))}`);
+        pl.push(R`\textcolor{#000000}{\textbf{path ${k + 1}}\mathbf{=${[...vs, w].map(v => `(${NF(v)})`).join('')}=${NF([...vs, w].reduce((p, v) => p * v, 1))}}}`);
       }
       const more = nx > show, sumP = [...Array(show).keys()].map(k => 0);
       const headFull = R`\dfrac{\partial L}{\partial ${par}}=\Big[${terms.join('+')}${more ? '+\\cdots' : ''}\Big]\cdot\dfrac{\partial ${a}}{\partial ${z}}\cdot\dfrac{\partial ${z}}{\partial ${par}}`;
-      return [R`\textbf{Short method}`, head, ...lines, fin, R`\textbf{Full chain rule: every path from }${par}\textbf{ to the loss}`, headFull, ...pl, R`\dfrac{\partial L}{\partial ${a}}=${NF(vals[0])}`, lines[1], lines[2], fin].map(D).join('') + `<div class="read">${esc2('Short method uses the error that already arrived at this neuron. The full chain rule adds every path to the loss, then ends with the last two derivatives.')}</div>`;
+      return [headFull, ...pl, R`\dfrac{\partial L}{\partial ${a}}=${NF(vals[0])}`, lines[1], lines[2], fin].map(D).join('') + `<div class="read">${esc2('The loss reaches this neuron along several paths (the bold black lines). They add up, then the last two derivatives lead to the weight.')}</div>`;
     }
     if (type === 'dy') tex = [R`\delta\hat y=\hat y-t=${bmc(m.a[L])}-${bmc(cfg.t)}=${bmc(g.da[L])}`];
     else if (type === 'dz') {
