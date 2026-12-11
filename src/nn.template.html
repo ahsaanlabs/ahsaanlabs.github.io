@@ -284,13 +284,15 @@ function widxG(l,j,i){const sz=S.cfg.sizes;let k=0;for(let q=1;q<l;q++)k+=sz[q-1
 const tW=(l,j,i)=>`w_{${widxG(l,j,i)}}`;
 const tB=(l,j)=>lect()?(l===1?`b_${j+1}`:`c_${j+1}`):`b^{(${l})}_{${j+1}}`;
 const tZ=(l,j)=>lect()?(l===1?`z_${j+1}`:`u_${j+1}`):`z^{(${l})}_{${j+1}}`;
-const tA=(l,j)=>l===0?`x_${j+1}`:l===NL?`y_${j+1}`:(lect()?`h_${j+1}`:`a^{(${l})}_{${j+1}}`);
-const tDA=(l,j)=>lect()?(l===2?R`\delta^y_${j+1}`:R`\delta^h_${j+1}`):R`\delta^{a(${l})}_{${j+1}}`;
+const tA=(l,j)=>l===0?`x_${j+1}`:l===NL?`y_${j+1}`:(lect()?`a_${j+1}`:`a^{(${l})}_{${j+1}}`);
+const tDA=(l,j)=>lect()?(l===2?R`\delta^y_${j+1}`:R`\delta^a_${j+1}`):R`\delta^{a(${l})}_{${j+1}}`;
 const tDZ=(l,j)=>lect()?(l===2?R`\delta^u_${j+1}`:R`\delta^z_${j+1}`):R`\delta^{z(${l})}_{${j+1}}`;
-const tZv=l=>lect()?(l===1?'z':'u'):`z^{(${l})}`;const tAv=l=>l===0?'x':l===NL?'y':(lect()?'h':`a^{(${l})}`);
+const tZv=l=>lect()?(l===1?'z':'u'):`z^{(${l})}`;const tAv=l=>l===0?'x':l===NL?'y':(lect()?'a':`a^{(${l})}`);
 const tWm=l=>lect()?(l===1?'W':'V'):`W^{(${l})}`;const tBv=l=>lect()?(l===1?'b':'c'):`b^{(${l})}`;
-const tDZv=l=>lect()?(l===2?R`\delta^u`:R`\delta^z`):R`\delta^{z(${l})}`;const tDAv=l=>lect()?(l===2?R`\delta^y`:R`\delta^h`):R`\delta^{a(${l})}`;
-const nodeTxt={z:l=>lect()?(l===1?'z':'u'):'z',a:l=>l===NL?'y':(lect()?'h':'a'),dz:l=>lect()?(l===2?'δu':'δz'):'δz',da:l=>lect()?(l===2?'δy':'δh'):'δa'};
+const tDZv=l=>lect()?(l===2?R`\delta^u`:R`\delta^z`):R`\delta^{z(${l})}`;const tDAv=l=>lect()?(l===2?R`\delta^y`:R`\delta^a`):R`\delta^{a(${l})}`;
+const nodeTxt={z:l=>lect()?(l===1?'z':'u'):'z',a:l=>l===NL?'y':'a',dz:l=>lect()?(l===2?'δu':'δz'):'δz',da:l=>lect()?(l===2?'δy':'δa'):'δa'};
+/* a neuron drawn as ONE circle split in two: left = z (weighted sum + bias), right = a (after the activation; this is what the next weights multiply) */
+const nnSplit=(x,y,R,fl,fr,st,sw,tl,tr,ll,lr,fs,dv)=>`<path d="M${x} ${y-R}A${R} ${R} 0 0 0 ${x} ${y+R}Z" fill="${fl}"/><path d="M${x} ${y-R}A${R} ${R} 0 0 1 ${x} ${y+R}Z" fill="${fr}"/><circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${st}" stroke-width="${sw}"/><line x1="${x}" y1="${y-R+1}" x2="${x}" y2="${y+R-1}" stroke="${dv}" stroke-width="2"/><text x="${x-R*.5}" y="${y+fs*.3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tl}">${ll}</text><text x="${x+R*.5}" y="${y+fs*.3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tr}">${lr}</text>`;
 const bmc=v=>R`\begin{bmatrix}${v.map(N).join(R` \\ `)}\end{bmatrix}`;
 const bmM=M=>R`\begin{bmatrix}${M.map(r=>r.map(N).join(' & ')).join(R` \\ `)}\end{bmatrix}`;
 const colLines=(items,per)=>{const rows=[];for(let i=0;i<items.length;i+=per)rows.push(items.slice(i,i+per));return R`\begin{array}{${'l'.repeat(per)}}${rows.map(r=>r.join(' & ')).join(R` \\[1pt] `)}\end{array}`;};

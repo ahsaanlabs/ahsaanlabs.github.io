@@ -109,7 +109,7 @@
     intro: 'See the whole network on one screen, look inside a neuron, and watch the forward and backward pass travel through it.',
     prepare: toArch(0),
     steps: [
-      { sel: '#a-wrap', before: toArch(0), wait: 400, title: 'The whole network', text: 'Every neuron is one round node <b>z</b>. Above it: z, the activation function and the output a. Below it: the bias. On the lines: the weights.' },
+      { sel: '#a-wrap', before: toArch(0), wait: 400, title: 'The whole network', text: 'Every neuron is one round node split in two: <b>z</b> on the left, <b>a</b> on the right (what the next weights multiply). Above it: z, the activation function and a. Below it: the bias. On the lines: the weights.' },
       { sel: '#a-svg [data-p="n1"] g.nd', click: true, before: toArch(0), wait: 400, title: 'Look inside a neuron', text: 'Every shape here can be clicked.', act: 'Click the neuron z1.' },
       { sel: '#a-ov', use: true, wait: 700, title: 'Inside neuron z1', text: 'Here is exactly what this neuron receives, how it adds it up, and what its function does to the result.' },
       { sel: '#a-run [data-r="1"]', click: true, before: toArch(0), wait: 400, title: 'Forward, step by step', text: 'Now let the data travel through the network.', act: 'Click "▶ Forward, step by step".' },

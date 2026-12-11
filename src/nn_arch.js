@@ -161,7 +161,10 @@
   function neuronSVG(G, l, j, rvz, rva) {
     const { cfg, nIdx, cx, y, PW, lv, L } = G, n = nIdx[l][j], yy = y(l, j), R = PW / 2, m = NA.m, isOut = l === L, zv = m.z[l - 1][j], av = m.a[l][j], x = cx[l];
     const fs = lv === 0 ? 14 : lv === 1 ? 12.5 : 11, cy = yy - R - 17;
-    let s = `<g class="nd ${V(rvz)}"><circle cx="${x}" cy="${yy}" r="${R}" fill="${isOut ? AC.out : AC.hid}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${yy + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">z${n}</text></g>`;
+    const cc = isOut ? AC.out : AC.hid, fs2 = fs * .84, hp = (sd) => `<path d="M${x} ${yy - R}A${R} ${R} 0 0 ${sd} ${x} ${yy + R}Z" fill="${cc}"/>`;
+    let s = `<g class="nd ${V(rvz)}">${hp(0)}<text x="${x - R * .5}" y="${yy + fs2 * .3}" text-anchor="middle" font-size="${fs2}" font-weight="700" fill="#fff">z${n}</text></g>` +
+      `<g class="nd ${V(rva)}">${hp(1)}<text x="${x + R * .5}" y="${yy + fs2 * .3}" text-anchor="middle" font-size="${fs2}" font-weight="700" fill="#fff">${isOut ? 'ŷ' + (j + 1) : 'a' + n}</text></g>` +
+      `<g class="nd ${V(rvz)}"><circle cx="${x}" cy="${yy}" r="${R}" fill="none" stroke="#fff" stroke-width="3"/><line x1="${x}" y1="${yy - R + 1}" x2="${x}" y2="${yy + R - 1}" stroke="#fff" stroke-width="2"/></g>`;
     const bw = Math.max(32, actLabel(l).length * 7.5 + 16);
     s += `<g class="nd ${V(rva)}"><rect x="${x - bw / 2}" y="${cy - 11}" width="${bw}" height="22" rx="11" fill="${actCol(l)}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${cy + 4.5}" text-anchor="middle" font-size="${lv === 2 ? 11 : 12.5}" font-weight="700" ${actLabel(l) === 'σ' ? 'font-family="Georgia,serif" font-style="italic"' : ''} fill="${actDark(l) ? '#3b2f00' : '#fff'}">${actLabel(l)}</text></g>`;
     if (lv < 2 && NA.vals && !(NA.g.on && NA.g.back)) {
@@ -344,7 +347,7 @@
     const gd = NA.g.on;
     document.querySelectorAll('#a-run button').forEach(b => b.classList.toggle('on', (b.dataset.r === '0' && !gd) || (b.dataset.r === '1' && gd && !NA.g.back) || (b.dataset.r === '2' && gd && NA.g.back)));
     $('#a-vl').style.display = gd ? 'none' : ''; $('#a-gbar').style.display = gd ? '' : 'none';
-    $('#a-cap').style.display = gd ? 'none' : ''; $('#a-cap').innerHTML = rt('Every neuron is one round node **z**. Above it you read, left to right: the calculated **z** value, the **activation function**, and the resulting **a** value, which is what the next weights multiply. Below it is its **bias b**. Click any node, weight, the target or the loss. Weights are numbered **w1, w2, …** input by input.');
+    $('#a-cap').style.display = gd ? 'none' : ''; $('#a-cap').innerHTML = rt('Every neuron is one round node split in two: the left half is **z** (the weighted sum plus bias) and the right half is **a** (z after the activation function), which is what the next weights multiply. Above it you read the calculated **z** value, the **activation function**, and the resulting **a** value. Below it is its **bias b**. Click any node, weight, the target or the loss. Weights are numbered **w1, w2, …** input by input.');
     if (gd) { const n = seq().length; $('#g-dots').innerHTML = seq().map((_, i) => `<i class="${i < NA.g.s ? 'd' : i === NA.g.s ? 'a' : ''}" data-i="${i}" title="${esc2(seq()[i].t)}"></i>`).join(''); $('#g-play').textContent = NA.g.play ? '⏸ Pause' : '▶ Play'; $('#g-prev').disabled = NA.g.s === 0; $('#g-next').disabled = NA.g.s === n - 1; }
     const g = draw(), svg = $('#a-svg'), z = NA.zoom || fit(g.W, g.H); svg.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`); svg.style.width = Math.round(g.W * z) + 'px'; svg.style.height = Math.round(g.H * z) + 'px'; svg.innerHTML = g.html; NA._W = g.W; NA._H = g.H;
     $('#a-key').innerHTML = keyHTML();
@@ -408,9 +411,9 @@
     for (let l = 1; l <= L; l++) for (let j = 0; j < sz[l]; j++) {
       const id = `n:${l}:${j}`, n = nIdx[l][j], yy = y(l, j), x = cx[l], isOut = l === L, c = isOut ? AC.out : AC.hid, a = act.n.has(id), done = cs.dn.has(id), no = opsN && opsN[id];
       const zs = cs.vis.has(`z:${l}:${j}`), as = cs.vis.has(`a:${l}:${j}`), fs = lv === 0 ? 14 : lv === 1 ? 12.5 : 11;
-      let fill, stroke = c, tcol = '#fff';
-      if (a) { fill = back ? '#FDE8E6' : c; stroke = back ? ERR : c; tcol = back ? ERR : '#fff'; } else if (done || zs) { fill = tint(c); tcol = c; } else { fill = '#EFEFEA'; stroke = '#D6D6D0'; tcol = '#a6a6a0'; }
-      s += `<g class="nd${a ? ' enter' : ''}"><circle cx="${x}" cy="${yy}" r="${R}" fill="${fill}" stroke="${no || stroke}" stroke-width="${no ? 5.5 : 2.6}"/><text x="${x}" y="${yy + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tcol}">z${n}</text></g>`;
+      const st1 = (vis) => a ? { f: back ? '#FDE8E6' : c, t: back ? ERR : '#fff' } : (done || vis) ? { f: tint(c), t: c } : { f: '#EFEFEA', t: '#a6a6a0' };
+      const L1 = st1(zs), R1 = st1(as), stroke = a ? (back ? ERR : c) : (done || zs) ? c : '#D6D6D0', fs2 = fs * .84;
+      s += `<g class="nd${a ? ' enter' : ''}">${nnSplit(x, yy, R, L1.f, R1.f, no || stroke, no ? 5.5 : 2.6, L1.t, R1.t, 'z' + n, isOut ? 'ŷ' + (j + 1) : 'a' + n, fs2, a ? (back ? ERR : '#fff') : '#fff')}</g>`;
       const cy = yy - R - 17, bwid = Math.max(32, actLabel(l).length * 7.5 + 16), on = as || zs;
       s += `<g class="nd${a && as ? ' enter' : ''}"><rect x="${x - bwid / 2}" y="${cy - 11}" width="${bwid}" height="22" rx="11" fill="${on ? actCol(l) : '#E5E7EB'}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${cy + 4.5}" text-anchor="middle" font-size="${lv === 2 ? 11 : 12.5}" font-weight="700" ${actLabel(l) === 'σ' ? 'font-family="Georgia,serif" font-style="italic"' : ''} fill="${on ? (actDark(l) ? '#3b2f00' : '#fff') : '#9CA3AF'}">${actLabel(l)}</text></g>`;
       if (lv < 2) {
