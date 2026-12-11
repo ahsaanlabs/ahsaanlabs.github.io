@@ -279,7 +279,26 @@
       lines.push(isB ? R`\dfrac{\partial ${z}}{\partial ${par}}=1` : R`\dfrac{\partial ${z}}{\partial ${par}}=\dfrac{\partial}{\partial ${par}}\left(${sum}\right)=${inN}=${NF(inV)}`);
       const total = isB ? g.db[l - 1][j] : g.dW[l - 1][j][i];
       const head = soft ? R`\dfrac{\partial L}{\partial ${par}}=\dfrac{\partial L}{\partial ${z}}\cdot\dfrac{\partial ${z}}{\partial ${par}}` : R`\dfrac{\partial L}{\partial ${par}}=\dfrac{\partial L}{\partial ${a}}\cdot\dfrac{\partial ${a}}{\partial ${z}}\cdot\dfrac{\partial ${z}}{\partial ${par}}`;
-      return [head, ...lines, R`\dfrac{\partial L}{\partial ${par}}=${[...vals, inV].map(v => `(${NF(v)})`).join('')}=\mathbf{${NF(total)}}`].map(D).join('') + `<div class="read">${esc2('The first two factors multiplied give the error at this neuron; every weight of the neuron shares it.')}</div>`;
+      const fin = R`\dfrac{\partial L}{\partial ${par}}=${[...vals, inV].map(v => `(${NF(v)})`).join('')}=\mathbf{${NF(total)}}`;
+      if (isOut) return [head, ...lines, fin].map(D).join('') + `<div class="read">${esc2('Three derivatives are multiplied. Only the last factor changes from weight to weight.')}</div>`;
+      /* hidden neuron: short method on top, then every path from the weight to the loss */
+      const nx = sz[l + 1], show = Math.min(nx, 3), toOut = l + 1 === L, pl = [], terms = [];
+      for (let k = 0; k < show; k++) {
+        const nn = nIdx[l + 1][k], zk = `z_{${nn}}`, yk = l + 1 === L ? `\\hat y_{${k + 1}}` : `a_{${nn}}`, w = cfg.W[l][k][j];
+        const prevS = [...Array(sz[l]).keys()].map(ii => `w_{${wIdx[l + 1][k][ii]}}a_{${nIdx[l][ii]}}`).join('+') + `+b_{${nn}}`;
+        let vs;
+        if (toOut) {
+          const yv = m.a[L][k], soft2 = cfg.out === 'softmax', sg = cfg.out === 'sigmoid', e1 = g.da[L][k], e2 = sg ? yv * (1 - yv) : 1;
+          if (soft2) { vs = [g.dz[L - 1][k]]; pl.push(R`\dfrac{\partial L}{\partial ${zk}}=${yk}-t_{${k + 1}}=${NF(vs[0])}`); }
+          else { vs = [e1, e2]; pl.push(R`\dfrac{\partial L}{\partial ${yk}}=${yk}-t_{${k + 1}}=${NF(yv)}-${NF(cfg.t[k])}=${NF(e1)}`, sg ? R`\dfrac{\partial ${yk}}{\partial ${zk}}=${yk}(1-${yk})=${NF(e2)}` : R`\dfrac{\partial ${yk}}{\partial ${zk}}=1`); }
+          terms.push(soft2 ? R`\underbrace{\dfrac{\partial L}{\partial ${zk}}\cdot\dfrac{\partial ${zk}}{\partial ${a}}}_{\text{path ${k + 1}}}` : R`\underbrace{\dfrac{\partial L}{\partial ${yk}}\cdot\dfrac{\partial ${yk}}{\partial ${zk}}\cdot\dfrac{\partial ${zk}}{\partial ${a}}}_{\text{path ${k + 1}}}`);
+        } else { vs = [g.dz[l][k]]; pl.push(R`\dfrac{\partial L}{\partial ${zk}}=${NF(vs[0])}\ \text{(error at that neuron, found earlier)}`); terms.push(R`\underbrace{\dfrac{\partial L}{\partial ${zk}}\cdot\dfrac{\partial ${zk}}{\partial ${a}}}_{\text{path ${k + 1}}}`); }
+        pl.push(R`\dfrac{\partial ${zk}}{\partial ${a}}=\dfrac{\partial}{\partial ${a}}\left(${prevS}\right)=w_{${wIdx[l + 1][k][j]}}=${NF(w)}`);
+        pl.push(R`\text{path ${k + 1}}=${[...vs, w].map(v => `(${NF(v)})`).join('')}=${NF([...vs, w].reduce((p, v) => p * v, 1))}`);
+      }
+      const more = nx > show, sumP = [...Array(show).keys()].map(k => 0);
+      const headFull = R`\dfrac{\partial L}{\partial ${par}}=\Big[${terms.join('+')}${more ? '+\\cdots' : ''}\Big]\cdot\dfrac{\partial ${a}}{\partial ${z}}\cdot\dfrac{\partial ${z}}{\partial ${par}}`;
+      return [R`\textbf{Short method}`, head, ...lines, fin, R`\textbf{Full chain rule: every path from }${par}\textbf{ to the loss}`, headFull, ...pl, R`\dfrac{\partial L}{\partial ${a}}=${NF(vals[0])}`, lines[1], lines[2], fin].map(D).join('') + `<div class="read">${esc2('Short method uses the error that already arrived at this neuron. The full chain rule adds every path to the loss, then ends with the last two derivatives.')}</div>`;
     }
     if (type === 'dy') tex = [R`\delta\hat y=\hat y-t=${bmc(m.a[L])}-${bmc(cfg.t)}=${bmc(g.da[L])}`];
     else if (type === 'dz') {
