@@ -330,6 +330,7 @@ function paint(){
   $('#fabn').textContent=i+1;$('#bar').style.width=((i+1)/steps.length*100)+'%';
   $('#prev').disabled=i===0;$('#next').disabled=i===steps.length-1;$('#prev2').disabled=i===0;$('#next2').disabled=i===steps.length-1;
 }
+const tintK=(c,k)=>{const n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,m=v=>Math.round(v+(255-v)*k);return`rgb(${m(r)},${m(g)},${m(b)})`;};
 const tint=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,m=v=>Math.round(v+(255-v)*.84);return`rgb(${m(r)},${m(g)},${m(b)})`;};
 const tWshort=(l,j,i)=>`w${widxG(l,j,i)}`;
 /* ================= controls ================= */
