@@ -33,7 +33,7 @@
     /* inputs */
     for (let ii = 0; ii < sz[0]; ii++) {
       const id = `n:0:${ii}`, no = opsN && opsN[id];
-      s += `<g class="nd"><circle cx="${cx[0]}" cy="${y(0, ii)}" r="${R}" fill="#fff" stroke="${no || AC.x}" stroke-width="${no ? 3.4 : 2.4}"/><text x="${cx[0]}" y="${y(0, ii) - 2}" text-anchor="middle" font-size="${lv === 2 ? 10 : 12}" font-weight="700" fill="${AC.x}">x${ii + 1}</text><text x="${cx[0]}" y="${y(0, ii) + 11}" text-anchor="middle" font-size="${lv === 2 ? 8.5 : 10}" fill="#64748B" class="tnum">${NF(cfg.x[ii])}</text></g>`;
+      s += `<g class="nd"><circle cx="${cx[0]}" cy="${y(0, ii)}" r="${R}" fill="#fff" stroke="${no || AC.x}" stroke-width="${no ? 2.5 : 2.4}"/><text x="${cx[0]}" y="${y(0, ii) - 2}" text-anchor="middle" font-size="${lv === 2 ? 10 : 12}" font-weight="700" fill="${AC.x}">x${ii + 1}</text><text x="${cx[0]}" y="${y(0, ii) + 11}" text-anchor="middle" font-size="${lv === 2 ? 8.5 : 10}" fill="#64748B" class="tnum">${NF(cfg.x[ii])}</text></g>`;
     }
     /* neurons */
     for (let l = 1; l <= L; l++) for (let j = 0; j < sz[l]; j++) {
@@ -41,7 +41,7 @@
       const zs = cs.vis.has(`z:${l}:${j}`), as = cs.vis.has(`a:${l}:${j}`), fs = lv === 0 ? 14 : lv === 1 ? 12.5 : 11;
       const st1 = (vis, right) => (a && (vis || back)) ? (back ? { f: '#FDE8E6', t: ERR } : right ? { f: c, t: '#fff' } : { f: tintK(c, .72), t: c }) : (done || vis) ? (right ? { f: c, t: '#fff' } : { f: tint(c), t: c }) : { f: '#EFEFEA', t: '#a6a6a0' }; /* each half is coloured only once its own value exists: z first, a after the activation */
       const L1 = st1(zs, false), R1 = st1(as, true), stroke = a ? (back ? ERR : c) : (done || zs) ? c : '#D6D6D0', fs2 = fs * .84;
-      s += `<g class="nd${a ? ' enter' : ''}">${nnSplit(x, yy, R, L1.f, R1.f, no || stroke, no ? 3.4 : 2.6, L1.t, R1.t, 'z' + n, isOut ? 'ŷ' + (j + 1) : 'a' + n, fs2, a ? (back ? ERR : '#fff') : '#fff')}</g>`;
+      s += `<g class="nd${a ? ' enter' : ''}">${nnSplit(x, yy, R, L1.f, R1.f, no || stroke, no ? 2.5 : 2.6, L1.t, R1.t, 'z' + n, isOut ? 'ŷ' + (j + 1) : 'a' + n, fs2, a ? (back ? ERR : '#fff') : '#fff')}</g>`;
       const cy = yy - R - 17, bwid = Math.max(32, actLabel(l).length * 7.5 + 16), on = as || zs;
       s += `<g class="nd${a && as ? ' enter' : ''}"><rect x="${x - bwid / 2}" y="${cy - 11}" width="${bwid}" height="22" rx="11" fill="${on ? actCol(l) : '#E5E7EB'}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${cy + 4.5}" text-anchor="middle" font-size="${lv === 2 ? 11 : 12.5}" font-weight="700" ${actLabel(l) === 'σ' ? 'font-family="Georgia,serif" font-style="italic"' : ''} fill="${on ? (actDark(l) ? '#3b2f00' : '#fff') : '#9CA3AF'}">${actLabel(l)}</text></g>`;
       if (lv < 2) {
@@ -61,7 +61,7 @@
       s += edge(x1, y1, x2, y2, back && a ? ERR : AC.loss, 2.4, op, a, a && back, lv < 2);
     }
     const ln = act.n.has('n:loss'), lno = opsN && opsN['n:loss'], lv_ = cs.vis.has('L');
-    s += `<g class="nd${ln ? ' enter' : ''}"><circle cx="${LX}" cy="${yl}" r="${lr}" fill="${ln ? (back ? '#FDE8E6' : AC.loss) : (lv_ ? tint(AC.loss) : '#EFEFEA')}" stroke="${lno || (ln ? (back ? ERR : AC.loss) : (lv_ ? AC.loss : '#D6D6D0'))}" stroke-width="${lno ? 3.4 : 2.6}"/><text x="${LX}" y="${yl + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="${ln ? (back ? ERR : '#fff') : (lv_ ? AC.loss : '#a6a6a0')}">L</text></g>`;
+    s += `<g class="nd${ln ? ' enter' : ''}"><circle cx="${LX}" cy="${yl}" r="${lr}" fill="${ln ? (back ? '#FDE8E6' : AC.loss) : (lv_ ? tint(AC.loss) : '#EFEFEA')}" stroke="${lno || (ln ? (back ? ERR : AC.loss) : (lv_ ? AC.loss : '#D6D6D0'))}" stroke-width="${lno ? 2.5 : 2.6}"/><text x="${LX}" y="${yl + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="${ln ? (back ? ERR : '#fff') : (lv_ ? AC.loss : '#a6a6a0')}">L</text></g>`;
     if (lv_) chips += chipH(`L=${NF(M.L)}`, LX, yl - lr - 14, 'middle', '', false);
     s += `<line x1="${LX}" x2="${LX}" y1="${yt - 22}" y2="${yl + lr + 4}" stroke="#334155" stroke-width="2" stroke-opacity=".5"/><g class="nd"><rect x="${LX - 52}" y="${yt - 20}" width="104" height="40" rx="12" fill="${AC.x}" stroke="#fff" stroke-width="3"/><text x="${LX}" y="${yt + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">target t</text></g>`;
     chips += chipH(`t = [${short(cfg.t, 4)}]`, LX, yt + 40, 'middle', '', false);
