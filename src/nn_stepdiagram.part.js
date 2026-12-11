@@ -39,7 +39,7 @@
     for (let l = 1; l <= L; l++) for (let j = 0; j < sz[l]; j++) {
       const id = `n:${l}:${j}`, n = nIdx[l][j], yy = y(l, j), x = cx[l], isOut = l === L, c = isOut ? AC.out : AC.hid, a = act.n.has(id), done = cs.dn.has(id), no = opsN && opsN[id];
       const zs = cs.vis.has(`z:${l}:${j}`), as = cs.vis.has(`a:${l}:${j}`), fs = lv === 0 ? 14 : lv === 1 ? 12.5 : 11;
-      const st1 = (vis) => a ? { f: back ? '#FDE8E6' : c, t: back ? ERR : '#fff' } : (done || vis) ? { f: tint(c), t: c } : { f: '#EFEFEA', t: '#a6a6a0' };
+      const st1 = (vis) => (a && (vis || back)) ? { f: back ? '#FDE8E6' : c, t: back ? ERR : '#fff' } : (done || vis) ? { f: tint(c), t: c } : { f: '#EFEFEA', t: '#a6a6a0' }; /* each half is coloured only once its own value exists: z first, a after the activation */
       const L1 = st1(zs), R1 = st1(as), stroke = a ? (back ? ERR : c) : (done || zs) ? c : '#D6D6D0', fs2 = fs * .84;
       s += `<g class="nd${a ? ' enter' : ''}">${nnSplit(x, yy, R, L1.f, R1.f, no || stroke, no ? 5.5 : 2.6, L1.t, R1.t, 'z' + n, isOut ? 'ŷ' + (j + 1) : 'a' + n, fs2, a ? (back ? ERR : '#fff') : '#fff')}</g>`;
       const cy = yy - R - 17, bwid = Math.max(32, actLabel(l).length * 7.5 + 16), on = as || zs;
