@@ -10,9 +10,10 @@
     const hdr = l => l === 0 ? 'INPUT' : l === L ? 'OUTPUT' : (sz.length > 3 ? 'HIDDEN ' + l : 'HIDDEN');
     for (let l = 0; l <= L; l++) s += `<text class="zl" x="${cx[l]}" y="26" text-anchor="middle">${hdr(l)}</text><text class="ntag" x="${cx[l]}" y="42" text-anchor="middle">${sz[l]} neuron${sz[l] > 1 ? 's' : ''}${l > 0 ? ' · ' + actName(l) : ''}</text>`;
     s += `<text class="zl" x="${LX}" y="26" text-anchor="middle">LOSS</text><text class="ntag" x="${LX}" y="42" text-anchor="middle">${cfg.out === 'softmax' ? 'cross-entropy' : '½ squared error'}</text>`;
+    let heads = ''; /* arrowheads are drawn after every line so animated lines never cover them */
     const edge = (x1, y1, x2, y2, col, wd, op, active, rev, arrow) => {
       const pts = rev ? [[x2, y2], [x1, y1]] : [[x1, y1], [x2, y2]], d = 'M' + pts.map(p => p.join(' ')).join(' L');
-      return `<path class="ln${active ? ' enter' : ''}" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}" stroke-linecap="round"${arrow ? ` marker-end="url(#${marker(col)})"` : ''}/>` + (active ? `<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${wd}" stroke-linecap="round"/>` : '');
+      return `<path class="ln${active ? ' enter' : ''}" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-opacity="${op}" stroke-linecap="round"/>` + (arrow ? (heads += `<path d="${d}" fill="none" stroke="none" stroke-width="${wd}" opacity="${op}" marker-end="url(#${marker(col)})" pointer-events="none"/>`, '') : '') + (active ? `<path class="flowdash" pathLength="1" d="${d}" fill="none" stroke-width="${wd}" stroke-linecap="round"/>` : '');
     };
     let chips = '';
     /* weights */
@@ -65,6 +66,6 @@
     s += `<line x1="${LX}" x2="${LX}" y1="${yt - 22}" y2="${yl + lr + 4}" stroke="#334155" stroke-width="2" stroke-opacity=".5"/><g class="nd"><rect x="${LX - 52}" y="${yt - 20}" width="104" height="40" rx="12" fill="${AC.x}" stroke="#fff" stroke-width="3"/><text x="${LX}" y="${yt + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">target t</text></g>`;
     chips += chipH(`t = [${short(cfg.t, 4)}]`, LX, yt + 40, 'middle', '', false);
     const defs = `<defs>${[...mk].map(([c, id]) => `<marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
-    return { W: G.WD, H: G.VH, html: defs + s + chips };
+    return { W: G.WD, H: G.VH, html: defs + s + heads + chips };
   }
   window.stepLayout = stepLayout; window.stepDiagram = stepDiagram;
