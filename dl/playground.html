@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playground · Ahsaan Labs</title>
+<style>
+/* shared Ahsaan Labs shell (same identity as the home page) */
+.al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
+.al-shell a{text-decoration:none}
+.al-brand{display:flex;align-items:center;gap:8px;font-weight:700;color:#0F1722!important;font-size:15px;letter-spacing:-.01em}
+.al-brand svg{width:34px;height:34px;margin:-4px -2px}
+.al-labs{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.al-labs a{padding:7px 12px;border-radius:999px;color:#4A5666!important;font-weight:600}
+.al-labs a:hover{background:#F3F5F8;color:#0F1722!important}
+.al-labs a[aria-current=page]{background:rgba(13,148,136,.10);color:#0D9488!important}
+.al-pf{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 4px;border-radius:999px;border:1px solid rgba(13,148,136,.55);background:rgba(13,148,136,.08);color:#0F1722!important;font-weight:600;white-space:nowrap}
+.al-pf span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0D9488;color:#fff;font-size:10.5px;font-weight:700}
+.al-pf b{color:#0D9488}
+.al-foot{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin-top:34px;padding:18px 4px 0;border-top:1px solid #E3E7EC;font-size:13px;color:#4A5666}
+.al-foot b{color:#0F1722}.al-foot span{color:#0D9488;font-weight:600}
+.al-foot nav{display:flex;gap:16px;flex-wrap:wrap}.al-foot a{color:#4A5666;text-decoration:none}.al-foot a:hover{color:#0D9488}
+.al-foot .al-c{font-size:12px;color:#6B7685}
+.al-labs a{white-space:nowrap}.al-menu{display:none}
+@media(max-width:1150px){.al-shell{gap:8px}.al-menu{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid #E3E7EC;border-radius:10px;background:#fff;color:#0F1722;font-size:18px;cursor:pointer}.al-pf{margin-left:auto;padding:0 8px 0 4px}.al-labs{display:none;order:9;width:100%;margin-left:0;grid-template-columns:1fr 1fr;gap:4px}.al-labs.open{display:grid}.al-labs a{border-radius:10px;padding:11px 12px;background:#F6F8FA}}
+@media(max-width:420px){.al-pf{font-size:0;gap:0;padding:0 4px}.al-pf b{display:none}.al-pf span{font-size:10.5px}}
+
+:root{--deep:#102B31;--teal:#087F75;--ink:#172437;--muted:#5C6B80;--line:#D5DEE5;--soft:#EAF6F3;--bad:#B42318}
+*{box-sizing:border-box}
+body{margin:0;font:14.5px/1.55 "IBM Plex Sans",Arial,sans-serif;color:var(--ink);background:#F6F8F9}
+main{display:grid;grid-template-columns:330px 1fr;gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+main>section{min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}.muted{color:var(--muted);font-size:12.5px;margin:4px 0 10px}.sr{position:absolute;left:-9999px}
+h1{font-size:19px;margin:0 0 6px;color:var(--deep)}h2{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+p{margin:0 0 8px}ul{margin:0;padding-left:18px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 11px}
+button:hover{border-color:var(--teal)}button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+.pal{display:flex;flex-wrap:wrap;gap:6px}.pal button{font-size:13px;padding:4px 9px}
+#msg{min-height:44px;border-left:4px solid var(--line)}
+#msg.ok{border-left-color:var(--teal);background:var(--soft)}#msg.bad{border-left-color:var(--bad);background:#FEF3F2}
+.hint{border-top:1px dashed var(--line);padding-top:6px;margin-top:6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}.bar span{color:var(--muted);font-size:13px}
+.scroll{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+#board{position:relative;width:1080px;height:600px;background:radial-gradient(rgba(8,127,117,.22) 1px,transparent 1.2px) 0 0/22px 22px}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wires path{fill:none;stroke:var(--teal);stroke-width:2}
+#wires path.hit{stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+#wires path.hit:hover+path{stroke:var(--bad)}
+#wires path.flow{stroke-dasharray:8 6;animation:flow .8s linear infinite;stroke-width:3}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){#wires path.flow{animation:none}}
+.nd{position:absolute;width:148px;height:60px;border:1.6px solid var(--teal);border-radius:10px;background:#fff;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:13px;font-weight:600;line-height:1.25;cursor:grab;user-select:none;touch-action:none;padding:4px 14px}
+.nd small{font-weight:400;color:var(--muted);font-size:10.5px}
+.nd.given{background:var(--deep);border-color:var(--deep);color:#fff}.nd.given small{color:#BFD8D4}
+.nd.sel{box-shadow:0 0 0 3px rgba(8,127,117,.35)}.nd.stop{border-color:var(--bad);box-shadow:0 0 0 4px rgba(180,35,24,.25)}
+.nd button{position:absolute;padding:0;border-radius:50%;line-height:1}
+.port{width:18px;height:18px;top:20px;border:2px solid var(--teal);background:#fff}
+.port.in{left:-10px}.port.out{right:-10px;background:var(--teal)}
+.del{width:18px;height:18px;top:-9px;right:-7px;font-size:12px;color:var(--muted)}
+.pg-note{color:var(--muted);font-size:12px;text-align:center;padding:6px 14px}
+.al-shell{max-width:1472px;margin:10px auto 0;width:calc(100% - 28px)}.al-foot{max-width:1472px;margin-left:auto;margin-right:auto;padding-left:14px;padding-right:14px}
+@media (max-width:1100px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
+  <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
+  <button type="button" class="al-menu" aria-expanded="false" aria-controls="al-labs" aria-label="Menu">☰</button>
+  <nav class="al-labs" id="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a><a href="playground.html">Playground</a></nav>
+  <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
+</div>
+<script>(function(){var f=location.pathname.split('/').pop();document.querySelectorAll('.al-labs a').forEach(function(a){if(a.getAttribute('href')===f)a.setAttribute('aria-current','page')});var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if(m)m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'✕':'☰'}})()</script>
+
+<main>
+<section>
+  <div class="card">
+    <label for="pick" class="sr">Choose a scenario</label><select id="pick"></select>
+    <p class="muted" id="done"></p>
+    <h2 id="meta"></h2>
+    <h1 id="title"></h1>
+    <p id="story"></p>
+    <ul id="reqs"></ul>
+  </div>
+  <div class="card"><h2>Components (click to add)</h2><div class="pal" id="pal"></div></div>
+  <div class="card" id="msg" role="status" aria-live="polite">Add components, then join them: click the filled dot (output) of one box, then the box it should feed.</div>
+  <div class="card"><h2>Stuck?</h2><button id="hint">Show hint</button><div id="hints"></div></div>
+</section>
+<section>
+  <div class="bar"><button class="pri" id="run">▶ Check my design</button><button id="tidy">Tidy up</button><button id="reset">Reset</button><span id="stat"></span><span>Click a line to remove it. Drag boxes to move them.</span></div>
+  <div class="scroll"><div id="board"><svg id="wires" aria-hidden="true"></svg></div></div>
+</section>
+</main>
+<p class="pg-note">Practice tool: the checking happens in your browser, so it is not for graded assessment.</p>
+<footer class="al-foot">
+  <div><b>Ahsaan Labs</b> · Built in Pakistan. <span>Open to the World.</span></div>
+  <nav aria-label="Footer"><a href="../">Home</a><a href="../#labs">All labs</a><a href="../#voices">Leave a comment</a><a href="https://github.com/ahsaanlabs/ahsaanlabs.github.io">GitHub</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></nav>
+  <div class="al-c">© 2026 Asif Ahsaan · Free for non-commercial use · <a href="../about.html#licensing">Licensing</a></div>
+</footer>
+
+<script>
+/* Playground data: components and scenarios. All scenarios are fictional.
+   A scenario lists the links a working design needs, from the answer backwards:
+   [from (or a list of accepted alternatives), to, what is wrong, gentle hint, AshMind concept] */
+const part=(n,s,out,inp,extra)=>Object.assign({n,s,out,in:inp||[]},extra);
+const PARTS={
+  docs:part('Documents','given','docs',[],{given:1}),
+  ques:part('User question','given','question',[],{given:1}),
+  goal:part('Answer with sources','goal',null,['answer'],{given:1}),
+  hist:part('Chat history','given','history',[],{given:1}),
+  role:part('Signed-in user role','given','role',[],{given:1}),
+  table:part('Sales database','given','table',[],{given:1}),
+  chunk:part('Chunker','splits text','chunks',['docs']),
+  embd:part('Embed chunks','embedding model','cvec',['chunks']),
+  vdb:part('Vector database','stores vectors','index',['cvec'],{multi:1}),
+  embq:part('Embed question','same embedding model','qvec',['question']),
+  retr:part('Retriever','similarity search','hits',['qvec','index']),
+  filt:part('Version filter','keeps current only','hits',['hits']),
+  perm:part('Permission filter','keeps allowed only','hits',['hits','role']),
+  rank:part('Re-ranker','best passages first','hits',['hits']),
+  grade:part('Relevance grader','are these useful?','hits',['hits','question']),
+  merge:part('Merge results','joins result lists','hits',['hits'],{multi:1}),
+  prom:part('Prompt builder','question + passages','prompt',['hits','question']),
+  llm:part('LLM','writes the answer','answer',['prompt']),
+  vlm:part('Multimodal LLM','reads text and images','answer',['prompt']),
+  tuned:part('Fine-tuned model','trained on the data','answer',['question']),
+  web:part('Web search','public internet','hits',['question']),
+  kwix:part('Keyword index','exact words','kindex',['chunks']),
+  kwret:part('Keyword search','exact-match search','hits',['question','kindex']),
+  rew:part('Query rewriter','makes it standalone','question',['question','history']),
+  figs:part('Figure extractor','pulls out diagrams','images',['docs']),
+  img:part('Image encoder','for pictures','cvec',['images']),
+  ents:part('Relation extractor','who links to whom','triples',['docs']),
+  graph:part('Knowledge graph','stores relations','graph',['triples']),
+  gsearch:part('Graph search','follows relations','hits',['question','graph']),
+  agent:part('Agent router','plans which tools','question',['question']),
+  sql:part('SQL tool','queries the database','hits',['question','table'])
+};
+const NEEDS={docs:'raw documents',chunks:'text chunks',cvec:'vectors',index:'a vector index',question:'the question',qvec:'a question vector',hits:'retrieved passages',prompt:'a prompt',answer:'an answer',images:'images',history:'the chat history',role:"the user's role",table:'database tables',kindex:'a keyword index',triples:'relations',graph:'a knowledge graph'};
+/* pass-through components: a required link may run through them */
+const PASS=['filt','rank','perm','grade','merge'];
+/* why a tempting connection is refused: "from>to" */
+const WHY={
+  'docs>llm':'An LLM does not read your document store by itself. The documents must be prepared and searched first.',
+  'ques>llm':'The LLM here takes a prompt. A bare question gives it no source text to answer from.',
+  'docs>embd':'Whole documents are too long to embed well. Something must cut them into pieces first.',
+  'docs>vdb':'A vector database stores vectors, not files. Two steps are missing in between.',
+  'chunk>vdb':'These are still pieces of text. A vector database stores vectors.',
+  'vdb>llm':'The database does not push text into the model. Something must search it for this question and build a prompt.',
+  'ques>retr':'Similarity search compares vectors. The question is still text.',
+  'ques>vdb':'The question is not stored in the index. It is used to search it.',
+  'retr>llm':'The passages alone are not a request. The model needs them together with the question.'
+};
+const CN={76:'Basic RAG Workflow',78:'Advanced RAG',79:'Hybrid RAG',80:'Graph RAG',81:'Agentic RAG',82:'Corrective RAG',83:'Multimodal RAG',84:'Conversational RAG',87:'Where Basic RAG Goes Wrong',88:'Keyword vs Semantic Search',90:'RAG, Fine-Tuning or Long Context?'};
+
+const answerL=(m='llm',c=76)=>[[m,'goal','Nothing produces the answer yet.','Start from the end: what writes the answer?',c],['prom',m,'The model receives nothing.','Something must combine the question with evidence.',76]];
+const promQ=(src='ques')=>[src,'prom','The prompt does not contain the question.','The model has evidence but does not know what was asked.',76];
+const hitsL=['retr','prom','The prompt has no passages from the documents.','You need a component that searches the stored documents.',76];
+const searchL=[
+  ['embq','retr','The retriever has no question vector to search with.','Search compares like with like: the question must become numbers too.',88],
+  ['vdb','retr','The retriever has nothing to search in.','Where are the document vectors kept?',76]];
+const askL=['ques','embq','The question is never turned into a vector.','Search compares like with like.',88];
+const indexL=[
+  ['embd','vdb','The vector database is empty.','Text must become vectors before it is stored.',76],
+  ['chunk','embd','There is nothing to embed.','Long documents cannot go in as one block.',87],
+  ['docs','chunk','The chunker has no documents.','The source files are already on the board.',76]];
+const vecL=[askL,...searchL];
+const tunedBad=['A fine-tuned model answers from memory: it cannot show a source, and every change means training again.','The knowledge should stay outside the model and be looked up.',90];
+const webBad=['Web search returns public pages, not the organisation\'s own documents.','Search inside your own indexed documents.',76];
+const basicPal=['llm','retr','chunk','tuned','vdb','prom','embq','web','embd'];
+
+const SCEN=[
+{id:'handbook',level:'Easy',title:'University handbook helper',docs:'Student handbook',who:'Student question',
+ story:'Students keep asking the same questions about attendance, fees and exams. The answers are all in a long handbook. Design an assistant.',
+ reqs:['Answers must come from the handbook.','Every answer must show its source.','Next year\'s handbook must work without training a model.'],
+ pal:[...basicPal,'img','rank'],bad:{tuned:tunedBad,web:webBad},
+ links:[...answerL(),promQ(),hitsL,...vecL,...indexL],
+ done:'The handbook is chunked and indexed, the question retrieves passages and the model answers from them.'},
+{id:'hospital',level:'Easy',title:'Hospital policy assistant',docs:'Policy documents',who:'Nurse question',
+ story:'Nurses ask questions about internal policies. The policies are long documents and they are revised often.',
+ reqs:['Answers must come from the hospital\'s own documents.','Every answer must show its source.','A replaced (old) policy version must never be used.','A policy update must not require training a model again.'],
+ pal:[...basicPal,'rank','img','filt'],bad:{tuned:tunedBad,web:webBad},
+ links:[...answerL(),promQ(),['filt','prom','It can quote a replaced policy: similarity search does not know which version is current.','Retrieved passages need a check on their version before they reach the prompt.',87],['retr','filt','The version filter is not working on the search results.','A filter needs something to filter.',87],...vecL,...indexL],
+ done:'Old versions are filtered out and the model answers from current policy passages.'},
+{id:'codes',level:'Medium',title:'Appliance error-code desk',docs:'Service manuals',who:'Technician question',
+ story:'Technicians ask things like "What does E-4071 mean?" and also "Why does the drum stop mid-cycle?". Codes must match exactly; symptoms are described in many different words.',
+ reqs:['An exact error code must always be found.','A symptom described in other words must also be found.','Both kinds of result must reach the model together.','Answers show the manual they came from.'],
+ pal:[...basicPal,'kwix','kwret','merge','rank'],bad:{tuned:tunedBad,web:webBad},
+ links:[...answerL(),promQ(),['merge','prom','Only one kind of search reaches the model. Exact codes and reworded symptoms need two searches joined.','Two result lists have to become one.',79],['retr','merge','Search by meaning is missing, so a reworded symptom can be missed.','One of the two searches compares meaning.',88],['kwret','merge','Exact-match search is missing: embeddings often confuse codes such as E-4071 and E-4017.','One of the two searches must match the exact word.',88],['ques','kwret','Keyword search has no query.','What is being searched for?',79],['kwix','kwret','Keyword search has no index.','Exact words are looked up in their own index.',79],['chunk','kwix','The keyword index is empty.','Both indexes are built from the same pieces of text.',79],...vecL,...indexL],
+ done:'This is hybrid search: exact codes and similar meanings are both retrieved and merged.'},
+{id:'bank',level:'Medium',title:'Bank staff assistant',docs:'Internal circulars',who:'Employee question',given:['role'],
+ story:'A bank wants one assistant for all staff. Some circulars are for branch managers only.',
+ reqs:['Answers come from internal circulars with sources.','A user must never receive text from a document they may not open.','The rule must be enforced before the model sees any text.'],
+ pal:[...basicPal,'perm','rank','filt'],bad:{tuned:['A fine-tuned model has read every circular. It cannot hide restricted text from a particular user.','Knowledge that needs permissions must stay outside the model.',90],web:webBad},
+ links:[...answerL(),promQ(),['perm','prom','Restricted passages can reach the model. Asking the model to keep secrets is not access control.','Something between search and prompt must drop what this user may not see.',78],['retr','perm','The permission filter has no search results to check.','It works on what the search returns.',78],['role','perm','The filter does not know who is asking.','Permissions depend on the person.',78],...vecL,...indexL],
+ done:'Passages are removed according to the user\'s role before the model ever sees them.'},
+{id:'chat',level:'Medium',title:'Admissions chatbot with follow-ups',docs:'Admission guide',who:'Applicant message',given:['hist'],
+ story:'An applicant asks "What is the fee for BSCS?" and then "And for the evening one?". The second message means nothing on its own.',
+ reqs:['Follow-up messages must be understood.','Search must receive a complete question.','Answers come from the admission guide with sources.'],
+ pal:[...basicPal,'rew','rank'],bad:{tuned:tunedBad,web:webBad},
+ links:[...answerL(),promQ(['ques','rew']),hitsL,['rew','embq','Search gets "And for the evening one?" as it is, and finds nothing useful.','The message must be rewritten into a full question before it is searched. Remove any direct line into Embed question.',84],['ques','rew','The rewriter has not received the new message.','It needs the latest message.',84],['hist','rew','The rewriter cannot know what "the evening one" refers to.','Earlier turns hold the missing words.',84],...searchL,...indexL],
+ done:'The follow-up is rewritten using the history, then searched like any question.'},
+{id:'corrective',level:'Medium',title:'Product support with a safety net',docs:'Product documents',who:'Customer question',
+ story:'A company has product documents, but they do not cover new operating-system updates. Weak search results currently produce confident wrong answers.',
+ reqs:['Retrieved passages must be checked for usefulness.','When the documents do not cover a question, public web results may be added.','The model receives the checked result.'],
+ pal:[...basicPal,'grade','merge','rank'],bad:{tuned:tunedBad},
+ links:[...answerL(),promQ(),['merge','prom','The prompt does not receive one combined set of checked internal results and web results.','Internal and web results have to become one list.',82],['grade','merge','Passages are used without anyone checking that they are relevant.','Something should judge what the search returned.',82],['ques','grade','The grader cannot judge relevance without the question.','Relevant to what?',82],['retr','grade','The grader has no passages to judge.','It works on what the search returns.',82],['web','merge','There is no fallback when the documents have nothing useful.','Where else could an answer come from?',82],['ques','web','Web search has no query.','What is being searched for?',82],...vecL,...indexL],
+ done:'This is corrective RAG: passages are graded and a web fallback covers the gaps.'},
+{id:'manuals',level:'Hard',title:'Machine repair with wiring diagrams',docs:'Manuals with diagrams',who:'Engineer question',
+ story:'Half of the repair knowledge is in wiring diagrams, not in the text.',
+ reqs:['Text and diagrams must both be searchable.','The answering model must be able to look at a retrieved diagram.','Answers show the manual and page.'],
+ pal:['llm','vlm','retr','chunk','vdb','prom','embq','embd','figs','img','tuned','web'],bad:{tuned:tunedBad,web:webBad,llm:['A text-only LLM cannot look at a wiring diagram.','The model that answers must accept images.',83]},
+ links:[...answerL('vlm',83),promQ(),hitsL,...vecL,['img','vdb','Diagrams are not searchable: nothing about them is in the index.','Pictures need their own encoder, and the vectors go into the same store.',83],['figs','img','The image encoder has no pictures.','The diagrams must first be taken out of the manuals.',83],['docs','figs','The figure extractor has no documents.','The diagrams are inside the manuals.',83],...indexL],
+ done:'Text and diagrams are both indexed, and a multimodal model reads what is retrieved.'},
+{id:'supply',level:'Hard',title:'Who is affected if a supplier stops?',docs:'Supplier contracts',who:'Manager question',
+ story:'"If factory X closes, which of our products are affected?" The answer is a chain: supplier, part, assembly, product. No single paragraph contains it.',
+ reqs:['Relations between suppliers, parts and products must be followed across documents.','Answers show which contracts they came from.'],
+ pal:['llm','ents','graph','gsearch','prom','retr','chunk','embd','embq','vdb','tuned','web'],bad:{tuned:tunedBad,web:webBad},
+ links:[...answerL(),promQ(),['gsearch','prom','Similar passages are not a chain. Nothing follows the relation from factory to product.','You need search that walks along relations.',80],['ques','gsearch','Graph search has no question.','Where should the walk start?',80],['graph','gsearch','Graph search has no graph to walk.','Relations are stored as nodes and links.',80],['ents','graph','The knowledge graph is empty.','Someone has to read the contracts and pull out the relations.',80],['docs','ents','The relation extractor has nothing to read.','The contracts are already on the board.',80]],
+ done:'This is graph RAG: relations are extracted once, then followed for each question.'},
+{id:'agentic',level:'Hard',title:'Sales question desk',docs:'Return and pricing policies',who:'Manager question',given:['table'],
+ story:'Managers ask mixed questions such as "What did item 12 sell last month, and does our return policy allow the refund they ask for?"',
+ reqs:['Numbers must come from the sales database, not from documents.','Policy text must come from the documents, with sources.','Something must decide which tools a question needs.'],
+ pal:[...basicPal,'agent','sql','merge','rank'],bad:{tuned:tunedBad,web:webBad},
+ links:[...answerL(),promQ(),['merge','prom','Figures and policy text do not reach the model together.','Two kinds of results have to become one.',81],['retr','merge','Policy text is missing from the evidence.','One tool searches the documents.',81],['sql','merge','The numbers are missing: exact figures come from a database query, not from similar text.','One tool queries the database.',81],['table','sql','The SQL tool is not connected to the database.','What should it query?',81],['agent','sql','Nothing decides when the database is needed.','A component should plan the tool calls.',81],['agent','embq','Nothing decides when the documents are needed.','Document search should also be one of the agent\'s tools. Remove any direct line into Embed question.',81],['ques','agent','The agent has not received the question.','Planning starts from the question.',81],...searchL,...indexL],
+ done:'This is agentic RAG: an agent routes the question to a database tool and to document search.'}
+];
+
+/* Ahsaan Labs Playground engine (data: playground_data.js).
+   A component accepts a connection only when the sender's output type is in its "in" list.
+   evaluate() reports the first required link that is missing, or a component that must not be used. */
+const nodes={},edges=[];let width=1080,zoom=1/* board is scaled to fit narrower screens */,S=SCEN[0],sel=null,hintLevel=0,hintKey='',tries=0,hintsUsed=0;
+const $=s=>document.querySelector(s),board=$('#board'),wires=$('#wires'),NS='http://www.w3.org/2000/svg';
+const name=id=>id==='docs'?S.docs:id==='ques'?S.who:PARTS[id].n;
+
+function say(html,kind){const m=$('#msg');m.className='card '+(kind||'');m.innerHTML=html;}
+function connect(a,b){
+  if(a===b||!nodes[a]||!nodes[b])return false;
+  const A=PARTS[a],B=PARTS[b];
+  if(edges.some(e=>e[0]===a&&e[1]===b))return false;
+  if(!B.in.includes(A.out)){say('<b>Not connected.</b> '+(WHY[a+'>'+b]||`${name(b)} expects ${B.in.map(t=>NEEDS[t]).join(' or ')||'no input'}, but ${name(a)} gives ${NEEDS[A.out]}.`),'bad');return false;}
+  const busy=!B.multi&&edges.find(e=>e[1]===b&&PARTS[e[0]].out===A.out);
+  if(busy){say(`<b>Not connected.</b> ${name(b)} already receives ${NEEDS[A.out]} from ${name(busy[0])}. Click that line to remove it first.`,'bad');return false;}
+  edges.push([a,b]);say(`Connected: ${name(a)} → ${name(b)}.`,'ok');draw();return true;
+}
+/* is b fed by a, directly or through pass-through components? */
+function reaches(a,b,seen=new Set()){return edges.some(([x,y])=>x===a&&(y===b||(PASS.includes(y)&&PARTS[y].out===PARTS[a].out&&!seen.has(y)&&seen.add(y)&&reaches(y,b,seen))));}
+function ancestors(id,seen=new Set()){edges.forEach(([a,b])=>{if(b===id&&!seen.has(a)){seen.add(a);ancestors(a,seen);}});return seen;}
+
+/* first problem, or {ok:true}. h = three hints from gentle to exact; fix = the link hint 3 names */
+function evaluate(){
+  const up=ancestors('goal');
+  for(const [id,[msg,h2,c]] of Object.entries(S.bad||{}))if(up.has(id))return{ok:false,key:'bad-'+id,at:id,msg,c,bad:id,h:['Read the requirements again: one component on your path breaks one.',h2,`Remove <b>${name(id)}</b>.`]};
+  for(const [from,to,msg,nudge,c] of S.links){
+    const alts=[].concat(from);
+    if(alts.some(a=>reaches(a,to)))continue;
+    const a=alts[alts.length-1],type=PARTS[a].out,busy=edges.find(e=>e[1]===to&&PARTS[e[0]].out===type&&!PARTS[to].multi);
+    return{ok:false,key:a+'>'+to,at:to,msg,c,fix:[a,to],h:[nudge,`Look at what <b>${name(to)}</b> still needs: ${NEEDS[type]}.`,`Connect <b>${name(a)}</b> → <b>${name(to)}</b>${busy?` (first remove the line from ${name(busy[0])})`:''}. Add it from the list if it is not on the board.`]};
+  }
+  return{ok:true};
+}
+
+function draw(){
+  wires.innerHTML='';
+  const path=(d,cls)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);if(cls)p.setAttribute('class',cls);wires.appendChild(p);return p;};
+  edges.forEach((e,i)=>{const A=nodes[e[0]],B=nodes[e[1]],x1=A.x+148,y1=A.y+30,x2=B.x,y2=B.y+30,k=Math.max(40,Math.abs(x2-x1)/2),d=`M${x1} ${y1}C${x1+k} ${y1} ${x2-k} ${y2} ${x2} ${y2}`;
+    const hit=path(d,'hit');hit.onclick=()=>{edges.splice(i,1);clearRun();draw();say('Line removed.');};
+    path(d,e.flow?'flow':'');path(`M${x2-8} ${y2-5}L${x2} ${y2}L${x2-8} ${y2+5}`);});
+}
+function clearRun(){edges.forEach(e=>delete e.flow);document.querySelectorAll('.nd.stop').forEach(n=>n.classList.remove('stop'));}
+function select(id){sel=id;document.querySelectorAll('.nd').forEach(n=>n.classList.toggle('sel',n.dataset.id===id));}
+function freeSlot(){const taken=Object.values(nodes);for(let n=0;n<20;n++){const x=200+(n%4)*170,y=26+Math.floor(n/4)*112+(n%2)*14;if(!taken.some(t=>Math.abs(t.x-x)<150&&Math.abs(t.y-y)<64))return[x,y];}return[200,26];}
+function add(id,x,y){
+  if(nodes[id])return;
+  const P=PARTS[id],el=document.createElement('div');el.className='nd'+(P.given?' given':'');el.dataset.id=id;el.tabIndex=0;
+  el.innerHTML=`${name(id)}<small>${P.given?(P.s==='goal'?'goal':'already there'):P.s}</small>`;
+  const btn=(cls,label,text)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label',label);b.textContent=text||'';el.appendChild(b);return b;};
+  if(P.in.length)btn('port in','Connect into '+name(id)).onclick=ev=>{ev.stopPropagation();target(id);};
+  if(P.out)btn('port out','Output of '+name(id)).onclick=ev=>{ev.stopPropagation();select(id);say(`Now click the box that <b>${name(id)}</b> should feed.`);};
+  if(!P.given)btn('del','Remove '+name(id),'×').onclick=ev=>{ev.stopPropagation();remove(id);};
+  if(x==null)[x,y]=freeSlot();
+  const N=nodes[id]={x,y,el};el.style.left=x+'px';el.style.top=y+'px';
+  let drag=null,moved=false;
+  el.onpointerdown=ev=>{if(ev.target.tagName==='BUTTON')return;drag=[ev.clientX/zoom-N.x,ev.clientY/zoom-N.y];moved=false;el.setPointerCapture(ev.pointerId);};
+  el.onpointermove=ev=>{if(!drag)return;const nx=Math.max(8,Math.min(width-156,ev.clientX/zoom-drag[0])),ny=Math.max(8,Math.min(532,ev.clientY/zoom-drag[1]));if(Math.abs(nx-N.x)+Math.abs(ny-N.y)<3)return;moved=true;N.x=nx;N.y=ny;el.style.left=nx+'px';el.style.top=ny+'px';draw();};
+  el.onpointerup=()=>{drag=null;if(!moved)target(id);};
+  el.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target===el){sel?target(id):P.out&&select(id);}};
+  board.appendChild(el);
+  const b=document.querySelector(`#pal [data-id="${id}"]`);if(b)b.disabled=true;
+  clearRun();draw();
+}
+function target(id){if(!sel||sel===id)return;const a=sel;select(null);clearRun();connect(a,id);draw();}
+function remove(id){nodes[id].el.remove();delete nodes[id];for(let i=edges.length-1;i>=0;i--)if(edges[i].includes(id))edges.splice(i,1);
+  if(sel===id)sel=null;const b=document.querySelector(`#pal [data-id="${id}"]`);if(b)b.disabled=false;clearRun();draw();}
+const study=r=>`<p class="hint">Study this: <a href="ashmind.html#concept-${r.c}" target="_blank" rel="noopener">Concept ${r.c} · ${CN[r.c]}</a></p>`;
+const stat=()=>$('#stat').textContent=`Checks: ${tries} · Hints used: ${hintsUsed}`;
+
+function run(){
+  tries++;clearRun();const r=evaluate();stat();
+  /* animate every line that feeds the answer path; stop marker on the first broken component */
+  const seen=new Set(),walk=id=>{if(seen.has(id))return;seen.add(id);edges.filter(e=>e[1]===id).forEach(e=>{e.flow=1;walk(e[0]);});};
+  walk('goal');if(r.at)walk(r.at);
+  draw();
+  if(r.ok){
+    const tip=nodes.retr&&!nodes.rank&&S.pal.includes('rank')?' Optional improvement: a re-ranker would put the best passages first.':'';
+    const next=SCEN[SCEN.indexOf(S)+1];
+    try{localStorage.setItem('pg-'+S.id,'solved')}catch(e){}
+    list();
+    say(`<b>Solved.</b> ${S.done}${tip}<br>Checks: ${tries}, hints used: ${hintsUsed}.${next?`<br><button type="button" id="next">Next scenario: ${next.title} →</button>`:'<br>That was the last scenario.'}`,'ok');
+    if(next)$('#next').onclick=()=>load(next.id);
+  }else{
+    if(nodes[r.at])nodes[r.at].el.classList.add('stop');
+    say(`<b>Not yet.</b> ${r.msg}${tries>=2||hintLevel>=3?study(r):''}`,'bad');
+  }
+}
+function hint(){
+  const r=evaluate(),box=$('#hints');
+  if(r.ok){box.innerHTML='<div class="hint">No hint needed: press <b>Check my design</b>.</div>';return;}
+  if(r.key!==hintKey){hintKey=r.key;hintLevel=0;box.innerHTML='';}
+  if(hintLevel<3){box.insertAdjacentHTML('beforeend',`<div class="hint"><b>Hint ${hintLevel+1} of 3.</b> ${r.h[hintLevel]}</div>`);hintLevel++;hintsUsed++;}
+  if(hintLevel===3&&!box.querySelector('a'))box.insertAdjacentHTML('beforeend',study(r));
+  stat();
+}
+const solved=id=>{try{return localStorage.getItem('pg-'+id)==='solved'}catch(e){return false}};
+function list(){$('#pick').innerHTML=SCEN.map((s,i)=>`<option value="${s.id}">${i+1}. ${s.title} (${s.level})${solved(s.id)?' ✓':''}</option>`).join('');$('#pick').value=S.id;$('#done').textContent=`Solved ${SCEN.filter(s=>solved(s.id)).length} of ${SCEN.length}`;}
+function reset(){Object.keys(nodes).forEach(id=>{nodes[id].el.remove();delete nodes[id];});edges.length=0;sel=null;width=1080;fit();tries=0;hintsUsed=0;hintLevel=0;hintKey='';
+  $('#hints').innerHTML='';
+  const pos={docs:[24,90],ques:[24,430],goal:[908,430]};
+  (S.given||[]).forEach(id=>pos[id]=[24,260]);
+  Object.entries(pos).forEach(([id,[x,y]])=>add(id,x,y));stat();draw();
+  say('Add components, then join them: click the filled dot (output) of one box, then the box it should feed.');}
+function load(id){S=SCEN.find(s=>s.id===id)||SCEN[0];
+  $('#meta').textContent=`Scenario ${SCEN.indexOf(S)+1} of ${SCEN.length} · RAG · ${S.level} (fictional)`;$('#title').textContent=S.title;$('#story').textContent=S.story;
+  $('#reqs').innerHTML=S.reqs.map(r=>`<li>${r}</li>`).join('');
+  const pal=$('#pal');pal.innerHTML='';
+  S.pal.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent='+ '+PARTS[p].n;b.dataset.id=p;b.onclick=()=>add(p);pal.appendChild(b);});
+  list();reset();}
+
+$('#pick').onchange=e=>load(e.target.value);
+function fit(){zoom=Math.max(.6,Math.min(1,board.parentElement.clientWidth/width));board.style.width=width+'px';board.style.zoom=zoom;}
+/* lay the connected boxes out left to right, using only the lines the student has drawn */
+function tidy(){
+  const depth={},walk=(id,d,seen)=>{if(seen.has(id))return;depth[id]=Math.max(depth[id]||0,d);seen.add(id);edges.filter(e=>e[1]===id).forEach(e=>walk(e[0],d+1,seen));seen.delete(id);};
+  const used=new Set(edges.flat());if(!used.size){say('Join some boxes first, then tidy up.');return;}
+  [...used].filter(id=>!edges.some(e=>e[0]===id)).forEach(id=>walk(id,0,new Set()));
+  const max=Math.max(...Object.values(depth));width=Math.max(1080,max*170+196);fit();
+  const step=max?(width-196)/max:0,cols=[];
+  Object.entries(depth).forEach(([id,d])=>(cols[d]=cols[d]||[]).push(id));
+  cols.forEach((ids,d)=>{const want=id=>{const t=edges.filter(e=>e[0]===id&&depth[e[1]]<d).map(e=>nodes[e[1]].y);return t.length?t.reduce((a,b)=>a+b,0)/t.length:nodes[id].y;};
+    ids.sort((a,b)=>want(a)-want(b));
+    ids.forEach((id,i)=>place(id,width-172-d*step,(i+.5)*540/ids.length));});
+  /* boxes without a line wait along the bottom */
+  Object.keys(nodes).filter(id=>!used.has(id)).forEach((id,i)=>place(id,24+i*166,530));
+  draw();
+}
+function place(id,x,y){const N=nodes[id];N.x=x;N.y=y;N.el.style.left=x+'px';N.el.style.top=y+'px';}
+addEventListener('resize',fit);fit();
+$('#run').onclick=run;$('#tidy').onclick=tidy;$('#hint').onclick=hint;$('#reset').onclick=reset;
+load(SCEN[0].id);
+
+</script>
+</body>
+</html>
