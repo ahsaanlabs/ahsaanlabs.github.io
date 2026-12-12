@@ -205,7 +205,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
   html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
   html body{background:transparent!important}#pdfpage{background:transparent!important}
   html #pdfroot .pdots{display:block;position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ccircle cx='17' cy='17' r='.95' fill='%23087F75' opacity='.22'/%3E%3C/svg%3E") 0 0/9mm 9mm repeat}
-  #pdfroot .pwm{z-index:-1;width:125mm;height:125mm;margin:-62.5mm 0 0 -62.5mm;opacity:.05}
+  #pdfroot .pwm{z-index:-1;width:125mm;height:148mm;margin:-74mm 0 0 -62.5mm;opacity:.05}
   body>*:not(#pdfroot){display:none!important}
   #pdfroot{position:static!important;display:block!important;background:transparent!important}
   #pdfbar{display:none!important}

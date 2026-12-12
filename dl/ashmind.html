@@ -215,7 +215,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
   html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
   html body{background:transparent!important}#pdfpage{background:transparent!important}
   html #pdfroot .pdots{display:block;position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ccircle cx='17' cy='17' r='.95' fill='%23087F75' opacity='.22'/%3E%3C/svg%3E") 0 0/9mm 9mm repeat}
-  #pdfroot .pwm{z-index:-1;width:125mm;height:125mm;margin:-62.5mm 0 0 -62.5mm;opacity:.05}
+  #pdfroot .pwm{z-index:-1;width:125mm;height:148mm;margin:-74mm 0 0 -62.5mm;opacity:.05}
   body>*:not(#pdfroot){display:none!important}
   #pdfroot{position:static!important;display:block!important;background:transparent!important}
   #pdfbar{display:none!important}
@@ -2011,14 +2011,14 @@ const Brand=(()=>{
 
   /* ---------- HTML document and print (shared by standalone HTML, printed PDF and question sheets) ---------- */
   const dotTile=uri(`<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34"><circle cx="17" cy="17" r=".95" fill="${T.teal}" opacity=".22"/></svg>`);
-  const wmUri=uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}" opacity=".05">${LOGO_INNER}</svg>`);
+  const wmUri=uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 44 52" opacity=".05">${LOGO_INNER}<text x="16" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="3.6" font-weight="700" letter-spacing="1.1" fill="${T.teal}">AHSAAN LABS</text></svg>`);
   const css=c=>`
 .ab-page{font:14px/1.6 "IBM Plex Sans",Arial,sans-serif;color:${T.ink}}
 .ab-page *{box-sizing:border-box}
 .ab-sheet{width:100%;border-collapse:collapse}.ab-sheet td{padding:0;vertical-align:top}.ab-sheet thead{display:table-header-group}
 .ab-bg,.ab-wm{position:fixed;z-index:-1;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ab-bg{inset:0;background:url("${dotTile}") 0 0/9mm 9mm repeat}
-.ab-wm{left:50%;top:50%;width:min(60vw,125mm);aspect-ratio:1;transform:translate(-50%,-50%);background:url("${wmUri}") center/contain no-repeat}
+.ab-wm{left:50%;top:50%;width:min(60vw,125mm);aspect-ratio:44/52;transform:translate(-50%,-50%);background:url("${wmUri}") center/contain no-repeat}
 .ab-strips,.ab-strip-p{height:3mm;background:linear-gradient(90deg,${T.deep},${T.teal});-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ab-strips{position:fixed;left:0;right:0;top:0;z-index:5}.ab-strip-p{display:none}
 .ab-run{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.2px solid ${T.teal};padding:2px 0 8px;margin:0 0 14px}
