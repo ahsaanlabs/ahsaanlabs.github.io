@@ -396,7 +396,8 @@ button.pri{background:#14265A!important;color:#fff!important;border-color:#14265
 .at-e path{opacity:.55}.at-e.on path{opacity:1}
 .ax-prog{height:3px;background:#E5EAF1;border-radius:2px;margin:6px 2px 0}.ax-prog i{display:block;height:100%;width:0;background:var(--acc);border-radius:2px}
 .ax-cap{font-size:13px;color:#334155;line-height:1.5;margin:6px 2px;min-height:40px}
-.ax-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ax-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.ax-row .ax-open2{display:none}
+@media(max-width:700px){.ax-intro .ax-open{display:none}.ax-row{gap:8px 6px}.ax-row .ax-ctl{gap:6px}.ax-row .ax-sims:empty{display:none}.ax-row .ax-open2{display:inline-block;margin-left:auto}}
 .ax-ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .ax-sims{display:flex;flex-wrap:wrap;gap:6px 14px}
 dialog{border:0;border-radius:16px;padding:0;width:min(1320px,98vw);max-height:96vh;color:var(--ink)}
@@ -2681,7 +2682,7 @@ function bindControls(root,inst){
 
 /* ---------- Mode A ---------- */
 function cardHTML(d,acc){return`<article class="ax-card" id="c-${d.num}" style="--acc:${acc}"><div class="ax-intro"><div class="ax-tile"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${ICON[d.tile].replace(/CC/g,'#fff').replace(/<(\w+) /g,'<$1 stroke="#fff" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" ')}</svg></div><div class="ax-itx"><div class="ax-idx">${pad2(d.num)}</div><h3>${E(d.title)}</h3><p>${E(d.short)}</p></div><button class="ax-open" data-open="${d.num}">Open concept ↗</button></div>
-  <div class="ax-stage"><div class="ax-dg"></div><div class="ax-prog"><i></i></div><div class="ax-cap" aria-live="polite"></div><div class="ax-row">${controlsHTML(false)}<div class="ax-sims">${simsHTML(d)}</div></div></div></article>`;}
+  <div class="ax-stage"><div class="ax-dg"></div><div class="ax-prog"><i></i></div><div class="ax-cap" aria-live="polite"></div><div class="ax-row">${controlsHTML(false)}<div class="ax-sims">${simsHTML(d)}</div><button class="ax-open ax-open2" data-open="${d.num}" aria-label="Open concept">Open ↗</button></div></div></article>`;}
 function buildCards(){
   $('#content').innerHTML=SECTIONS.map(sec=>`<section class="ax-sec" style="--acc:${sec.acc}"><h2 class="ax-pill">${E(sec.name)}</h2>${sec.ids.map(id=>cardHTML(DIAGRAMS[id],sec.acc)).join('')}</section>`).join('');
   for(const sec of SECTIONS)for(const id of sec.ids){const d=DIAGRAMS[id],root=$('#c-'+id);
