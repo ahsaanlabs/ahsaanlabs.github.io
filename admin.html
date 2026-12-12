@@ -102,8 +102,8 @@ body.anon #refresh,body.anon aside,body.anon .filters,body.anon .heading .row{di
 (function(){
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],A=window.LabsAuth;
-const LABS=['neural-network','cnn','rnn','lstm','ngram','transformer'];
-const NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU',ngram:'N-Gram',transformer:'Transformer'};
+const LABS=['neural-network','cnn','rnn','lstm','ngram','transformer','ashmind','playground'];
+const NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU',ngram:'N-Gram',transformer:'Transformer',ashmind:'AshMind',playground:'Playground'};
 const TZ='Asia/Karachi',LIMITS={users:2000,events:5000,usage:10000,subs:5000,voices:500},PAGE=15,SUBPAGE=25;
 const PAGES=[
  ['overview','Overview','Activity and engagement across your learning platform','M3 12h7V3H3z M14 21h7V11h-7z M3 21h7v-5H3z M14 3h7v4h-7z'],
@@ -164,11 +164,11 @@ function sample(){
   users.forEach((u,i)=>{u.loginCount=1+(i%6);u.firstLogin=new Date(now-864e5*(20+i%9));u.lastLogin=new Date(now-36e5*(i*5+1))});
   users.push({id:'adm',name:'Site admin',email:'admin@example.test',role:'admin',loginCount:9,firstLogin:new Date(now-864e6),lastLogin:new Date(now)});
   const events=[],usage=[];
-  users.forEach((u,i)=>{if(u.role==='admin'||i%7===3)return;for(let d=0;d<40;d+=1+(i%4)){if(R()<.25)continue;const t=new Date(now-d*864e5-i*36e5),lab=LABS[(i+d)%6];
+  users.forEach((u,i)=>{if(u.role==='admin'||i%7===3)return;for(let d=0;d<40;d+=1+(i%4)){if(R()<.25)continue;const t=new Date(now-d*864e5-i*36e5),lab=LABS[(i+d)%LABS.length];
     events.push({type:'visit',lab,uid:u.id,role:u.role,detail:'',ts:t});events.push({type:'run',lab,uid:u.id,role:u.role,detail:'',ts:new Date(+t+6e4)});
     if(u.role==='teacher'&&d%5===0)events.push({type:'download',lab,uid:u.id,role:u.role,detail:'pdf:'+lab,ts:new Date(+t+12e4)});
     usage.push({uid:u.id,lab,day:dayKey(t),secs:240+Math.floor(R()*1500)})}});
-  for(let g=0;g<12;g++)events.push({type:g%3?'visit':'run',lab:LABS[g%6],uid:null,role:'guest',detail:'guest',ts:new Date(now-g*5e6)});
+  for(let g=0;g<12;g++)events.push({type:g%3?'visit':'run',lab:LABS[g%LABS.length],uid:null,role:'guest',detail:'guest',ts:new Date(now-g*5e6)});
   events.sort((a,b)=>b.ts-a.ts);
   let voices;try{const tm=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');voices=Object.keys(tm).map(k=>Object.assign({id:k},tm[k]))}catch(e){voices=[]}
   const sec={};users.filter(u=>roll(u.email)).forEach((u,i)=>{if(i%5)sec[roll(u.email)]='ABC'[i%3]});for(let k=0;k<16;k++)sec[String(70199000+k)]='ABC'[k%3];

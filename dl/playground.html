@@ -65,6 +65,8 @@ button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
 .del{width:18px;height:18px;top:-9px;right:-7px;font-size:12px;color:var(--muted)}
 .pg-note{color:var(--muted);font-size:12px;text-align:center;padding:6px 14px}
 .al-shell{max-width:1472px;margin:10px auto 0;width:calc(100% - 28px)}.al-foot{max-width:1472px;margin-left:auto;margin-right:auto;padding-left:14px;padding-right:14px}
+@media (min-width:1101px){main>section:first-child{display:flex;flex-direction:column}main>section:first-child>.card{flex:1;margin:0}main>section:last-child>#palcard{margin-bottom:0}}
+body.nopanel main{grid-template-columns:1fr}body.nopanel main>section:first-child,body.nopanel main>section:first-child>.card{display:none}
 @media (max-width:1100px){main{grid-template-columns:1fr}}
 /* portrait board: inputs on top of a box, output underneath, bigger touch targets */
 #board.v .nd{touch-action:none;user-select:none}
@@ -73,7 +75,7 @@ button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
 #board.v #wires path.hit{stroke-width:22}
 @media (max-width:700px){
   main{display:flex;flex-direction:column;gap:10px;padding:10px}main>section{display:contents}
-  .card{margin:0}#palcard{order:2;margin:0}.bar{order:3;margin:0}.scroll{order:4}#msg{order:5;position:sticky;bottom:60px;z-index:3;max-height:30vh;overflow:auto;box-shadow:0 6px 18px -8px rgba(16,43,49,.4)}#hints{order:6}
+  .card{margin:0}#palcard{order:2;margin:0}.bar{order:3;margin:0}.scroll{order:4}#msg{order:5;position:sticky;bottom:60px;z-index:3;max-height:30vh;overflow:auto;box-shadow:0 6px 18px -8px rgba(16,43,49,.4)}#hints{order:6}#msg.ans{position:static;max-height:none}
   .pal button{min-height:36px}
 }
 </style>
@@ -99,7 +101,7 @@ button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
   </div>
 </section>
 <section>
-  <div class="bar"><button class="pri" id="run">▶ Check my design</button><button id="hint">Show hint</button><button id="answer" type="button" hidden>Show answer (admin)</button><button id="tidy">Tidy up</button><button id="reset">Reset</button><span id="stat"></span></div>
+  <div class="bar"><button id="panel" type="button" aria-expanded="true" title="Show or hide the case study">☰ Case study</button><button class="pri" id="run">▶ Check my design</button><button id="hint">Show hint</button><button id="answer" type="button" hidden>Show answer (admin)</button><button id="tidy">Tidy up</button><button id="reset">Reset</button><span id="stat"></span></div>
   <div class="card" id="msg" role="status" aria-live="polite"></div>
   <div id="hints"></div>
   <div class="scroll"><div id="board"><svg id="wires" aria-hidden="true"></svg></div></div>
@@ -279,10 +281,28 @@ function evaluate(){
   return{ok:true};
 }
 
+/* a line that would run through another box takes a free lane beside the boxes instead.
+   Worked out as if the flow ran left to right; on phones x and y are swapped. */
+function route(a,b){
+  const A=nodes[a],B=nodes[b],W=V?60:148,H=V?148:60,pos=n=>V?[n.y,n.x]:[n.x,n.y],xy=(u,v)=>V?`${v} ${u}`:`${u} ${v}`;
+  const [au,av]=pos(A),[bu,bv]=pos(B),u1=au+W,v1=av+H/2,u2=bu,v2=bv+H/2;
+  const boxes=Object.entries(nodes).filter(([id])=>id!==a&&id!==b).map(([,n])=>pos(n));
+  const hit=(u,v)=>boxes.some(([p,q])=>u>p-3&&u<p+W+3&&v>q-3&&v<q+H+3);
+  const k=Math.max(40,Math.abs(u2-u1)/2),bez=(t,p0,p1,p2,p3)=>(1-t)**3*p0+3*(1-t)**2*t*p1+3*(1-t)*t*t*p2+t**3*p3;
+  let d=`M${xy(u1,v1)}C${xy(u1+k,v1)} ${xy(u2-k,v2)} ${xy(u2,v2)}`;
+  let blocked=false;for(let t=.03;t<1;t+=.03)if(hit(bez(t,u1,u1+k,u2-k,u2),bez(t,v1,v1,v2,v2))){blocked=true;break;}
+  if(blocked&&u2-u1>40){
+    const g=14,from=u1+g,to=u2-g,free=v=>{for(let u=from;u<=to;u+=6)if(hit(u,v))return false;return true;};
+    const max=V?boardW():height,lanes=[v1,v2,5,max-5];boxes.forEach(([,q])=>lanes.push(q-10,q+H+10));
+    const lane=lanes.filter(v=>v>2&&v<max-2&&free(v)).sort((p,q)=>Math.abs(p-v1)+Math.abs(p-v2)-Math.abs(q-v1)-Math.abs(q-v2))[0];
+    if(lane!=null)d=`M${xy(u1,v1)}C${xy(u1+g*.7,v1)} ${xy(u1+g*.3,lane)} ${xy(from,lane)}L${xy(to,lane)}C${xy(u2-g*.3,lane)} ${xy(u2-g*.7,v2)} ${xy(u2,v2)}`;
+  }
+  return[d,V?v2:u2,V?u2:v2];
+}
 function draw(){
   wires.innerHTML='';
   const path=(d,cls)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);if(cls)p.setAttribute('class',cls);wires.appendChild(p);return p;};
-  edges.forEach((e,i)=>{const A=nodes[e[0]],B=nodes[e[1]],x1=A.x+(V?74:148),y1=A.y+(V?60:30),x2=B.x+(V?74:0),y2=B.y+(V?0:30),k=Math.max(40,Math.abs(V?y2-y1:x2-x1)/2),d=V?`M${x1} ${y1}C${x1} ${y1+k} ${x2} ${y2-k} ${x2} ${y2}`:`M${x1} ${y1}C${x1+k} ${y1} ${x2-k} ${y2} ${x2} ${y2}`;
+  edges.forEach((e,i)=>{const [d,x2,y2]=route(e[0],e[1]);
     const hit=path(d,'hit');hit.onclick=()=>{edges.splice(i,1);clearRun();draw();say('Line removed.');};
     path(d,e.flow?'flow':'');path(V?`M${x2-5} ${y2-9}L${x2} ${y2-1}L${x2+5} ${y2-9}`:`M${x2-8} ${y2-5}L${x2} ${y2}L${x2-8} ${y2+5}`);});
 }
@@ -361,7 +381,8 @@ function solve(){reset();let r,n=0;
     const busy=edges.findIndex(e=>e[1]===to&&PARTS[e[0]].out===PARTS[a].out&&!PARTS[to].multi);if(busy>=0)edges.splice(busy,1);if(!connect(a,to))break;}
   tidy();return r.ok;}
 function answer(){if(!solve())return;
-  say(`<b>Model answer.</b> ${S.done}<ol>${[...edges].reverse().map(e=>`<li>${name(e[0])} → ${name(e[1])}</li>`).join('')}</ol><p class="muted">Other sound designs may exist. Press Reset to clear the board.</p>`,'ok');}
+  if(!V&&board.parentElement.clientWidth/need<.7)panel(false);
+  say(`<b>Model answer.</b> ${S.done}<ol>${[...edges].reverse().map(e=>`<li>${name(e[0])} → ${name(e[1])}</li>`).join('')}</ol><p class="muted">Other sound designs may exist. Press Reset to clear the board.</p>`,'ok ans');tidy();if(V)$('.bar').scrollIntoView();}
 function grow(h){if(h+80<=height)return;height=h+80;board.style.height=height+'px';if(nodes.goal)place('goal',nodes.goal.x,height-72);}
 function load(id){S=SCEN.find(s=>s.id===id)||SCEN[0];
   $('#meta').textContent=`Scenario ${SCEN.indexOf(S)+1} of ${SCEN.length} · RAG · ${S.level} (fictional)`;$('#title').textContent=S.title;$('#story').textContent=S.story;
@@ -374,11 +395,14 @@ addEventListener('DOMContentLoaded',()=>{const A=window.LabsAuth;if(A&&A.onChang
 $('#pick').onchange=e=>load(e.target.value);
 function fit(){board.classList.toggle('v',V);const box=board.parentElement,cw=box.clientWidth;
   if(V){zoom=1;}else{
-    zoom=Math.max(.6,Math.min(1,cw/need));width=Math.max(need,Math.floor(cw/zoom));
+    const old=width;zoom=Math.max(.45,Math.min(1,cw/need));width=Math.max(need,Math.floor(cw/zoom));
+    if(width!==old)Object.entries(nodes).forEach(([id,n])=>place(id,24+(n.x-24)*(width-196)/(old-196),n.y));
     if(innerWidth>1100){const top=box.getBoundingClientRect().top+scrollY,pal=$('#palcard').offsetHeight;height=Math.round(Math.max(420,Math.min(640,(innerHeight-top-pal-24)/zoom)));}
     else height=600;
   }
   board.style.width=boardW()+'px';board.style.height=height+'px';board.style.zoom=zoom;}
+/* the case study panel closes like a menu, giving the board the whole width */
+function panel(open){document.body.classList.toggle('nopanel',!open);$('#panel').setAttribute('aria-expanded',open);relayout();}
 /* lay the connected boxes out from source to answer, using only the lines the student has drawn */
 function tidy(){
   const depth={},walk=(id,d,seen)=>{if(seen.has(id))return;depth[id]=Math.max(depth[id]||0,d);seen.add(id);edges.filter(e=>e[1]===id).forEach(e=>walk(e[0],d+1,seen));seen.delete(id);};
@@ -411,7 +435,7 @@ function relayout(){if(V===phone.matches){fit();if(!V)Object.entries(nodes).forE
   Object.keys(nodes).filter(id=>!pos[id]).forEach(id=>{Object.assign(nodes[id],{x:-999,y:-999});place(id,...freeSlot());});draw();}
 function place(id,x,y){const N=nodes[id];N.x=x;N.y=y;N.el.style.left=x+'px';N.el.style.top=y+'px';}
 addEventListener('resize',relayout);fit();
-$('#run').onclick=run;$('#answer').onclick=answer;$('#tidy').onclick=tidy;$('#hint').onclick=hint;$('#reset').onclick=reset;
+$('#panel').onclick=()=>panel(document.body.classList.contains('nopanel'));$('#run').onclick=run;$('#answer').onclick=answer;$('#tidy').onclick=tidy;$('#hint').onclick=hint;$('#reset').onclick=reset;
 load(SCEN[0].id);
 
 </script>
