@@ -258,12 +258,11 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pxpv .pvwrap{width:min(960px,94vw);margin:0 auto 22px}
 #pxpv .pvs{position:relative;container-type:inline-size;aspect-ratio:16/9;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.45);overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 540px}
 #pxpv .pvs>*{position:absolute;box-sizing:border-box}
-#pxpv .pvband{left:0;top:0;width:100%;height:1.6%;background:#0D9488}
 #pxpv .pvt{font-family:Arial,Helvetica,sans-serif;line-height:1.15;overflow:hidden;white-space:pre-wrap}
 #pxpv .pvs img{object-fit:contain;object-position:left top}
 #pxpv .pvtb{border-collapse:collapse;font-family:Arial,Helvetica,sans-serif}
 #pxpv .pvtb td{border:1px solid #E5E7EB;padding:.3% .8%;vertical-align:top}
-#pxpv .pvfoot{left:2.6%;top:94.9%;font-size:.94cqw;color:#888;font-family:Arial,Helvetica,sans-serif}
+#pxpv .pvfoot{left:2.6%;top:94.9%;font-size:.85cqw;color:#5C6B80;font-family:Arial,Helvetica,sans-serif}
 #pxpv .pvnum{right:2.4%;top:94.9%;font-size:.94cqw;color:#888;font-family:Arial,Helvetica,sans-serif}
 #pxpv .pvnotes{margin-top:6px;color:#cfd8dc;font-size:13px}#pxpv .pvnotes div{white-space:pre-wrap;margin-top:4px;line-height:1.5}
 #pxpv .pvhint{width:min(960px,94vw);margin:0 auto;color:#9fb0b8;font-size:12.5px}
@@ -281,9 +280,10 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage table.pt tbody tr:nth-child(even) td{background:#F1F7F6}
 #pdfpage table.pt td:first-child{color:#087F75;font-weight:700;width:90px}
 .pxsel{display:flex;gap:8px;margin:10px 0 0}.pxsel .btn{padding:3px 12px;font-size:12.5px}
-#pxpv .pvwm{left:29.2%;top:15.3%;width:41.2%;height:auto;opacity:1;object-fit:contain}
-#pxpv .pvlogo{left:94.1%;top:2.1%;width:3.7%;height:auto}
-#pxpv .pvname{right:7.4%;top:5.4%;transform:translateY(-50%);line-height:1;font-size:.94cqw;font-weight:700;letter-spacing:.3em;color:#102B31;font-family:Arial,Helvetica,sans-serif}
+#pxpv .pvbg{left:0;top:0;width:100%;height:100%;object-fit:fill!important}
+#pxpv .pvlogo{left:94.1%;top:2.1%;width:3.75%;height:auto}
+#pxpv .pvname{right:7.4%;top:3.9%;transform:translateY(-50%);line-height:1;font-size:.94cqw;font-weight:700;letter-spacing:.3em;color:#102B31;font-family:Arial,Helvetica,sans-serif}
+#pxpv .pvid{right:7.4%;top:7.2%;transform:translateY(-50%);line-height:1;font-size:.66cqw;color:#5C6B80;font-family:Arial,Helvetica,sans-serif}
 
 /* PDF cover page and notice */
 #pdfpage .phead[hidden]{display:none}
