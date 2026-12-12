@@ -214,8 +214,11 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .lcard{break-inside:avoid}
 @media print{@page cover{size:A4;margin:0;@top-left{content:none}@top-center{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}@page{size:A4;margin:14mm 12mm 16mm;@top-right{content:"AHSAAN LABS";font-size:8pt;letter-spacing:.22em;font-weight:700;color:#087F75}@bottom-left{content:"© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io";font-size:8pt;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#777}}
   html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
+  html body{background:transparent!important}#pdfpage{background:transparent!important}
+  html #pdfroot .pdots{display:block;position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ccircle cx='17' cy='17' r='.95' fill='%23087F75' opacity='.22'/%3E%3C/svg%3E") 0 0/9mm 9mm repeat}
+  #pdfroot .pwm{z-index:-1;width:125mm;height:125mm;margin:-62.5mm 0 0 -62.5mm;opacity:.05}
   body>*:not(#pdfroot){display:none!important}
-  #pdfroot{position:static!important;display:block!important;background:#fff!important}
+  #pdfroot{position:static!important;display:block!important;background:transparent!important}
   #pdfbar{display:none!important}
   #pdfscroll{overflow:visible!important;padding:0!important}
   #pdfpage{width:auto!important;max-width:none!important;box-shadow:none!important;padding:0!important}
@@ -281,6 +284,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .plogo svg{width:46px;height:46px;display:block}
 #pdfpage .pbrand{font-size:20px;font-weight:800;letter-spacing:.16em;color:#102B31}
 #pdfpage .ptag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6b7280;margin-top:2px}
+#pdfroot .pdots{display:none}
 #pdfroot .pwm{position:fixed;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;opacity:.06;pointer-events:none;z-index:5}
 #pdfroot .pwm svg{width:100%;height:100%}
 #pdfpage table.pt{border:1px solid #D9E2E1;border-radius:6px;overflow:hidden}
@@ -541,7 +545,7 @@ body{padding-top:10px}
 <body>
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
-  <nav class="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></nav>
+  <nav class="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="transformer.html">Transformer</a><a href="agentic.html">Agentic AI</a><a href="ashmind.html">AshMind</a></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
 <script>(function(){var f=location.pathname.split('/').pop();document.querySelectorAll('.al-labs a').forEach(function(a){if(a.getAttribute('href')===f)a.setAttribute('aria-current','page')})})()</script>
@@ -785,7 +789,10 @@ function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
 function openPdf(){const old=document.getElementById('pdfroot');if(old)old.remove();_docId=newDocId();
   if(!document.getElementById('psvgcss')){const st=document.createElement('style');st.id='psvgcss';st.textContent=svgCss().split('}').filter(x=>x.trim()).map(x=>'#pdfpage .psvg '+x.trim()+'}').join('\n');document.head.appendChild(st);}/* diagram labels need these styles outside the live lab */
   const root=document.createElement('div');root.id='pdfroot';
-  root.innerHTML=`<div class="pwm" aria-hidden="true">${logoSvg(600)}</div><div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
+  root.innerHTML=`<div class="pdots" aria-hidden="true"></div><div class="pwm" aria-hidden="true">${logoSvg(600)}</div><div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
+  /* print identity shared with every export: compact logo + wordmark and the document id in the page header (see brand.js) */
+  {let st2=document.getElementById('pdfpagecss');if(!st2){st2=document.createElement('style');st2.id='pdfpagecss';document.head.appendChild(st2);}
+   st2.textContent=`@media print{@page{margin:21mm 12mm 17mm;@top-left{content:"AHSAAN LABS";font:700 8.5pt Arial,sans-serif;letter-spacing:.2em;color:#102B31;background:url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg(40))}") left center/8mm 8mm no-repeat;padding-left:10mm;vertical-align:middle;white-space:nowrap}@top-right{content:"Document ID  ${_docId}";font:7pt Arial,sans-serif;letter-spacing:normal;font-weight:400;color:#5C6B80}}@page cover{size:A4;margin:0;@top-left{content:none;background:none}@top-right{content:none}@top-center{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}}`;}
   document.body.appendChild(root);
   const page=root.querySelector('#pdfpage');let busy=false;
   const render=()=>{if(busy)return;busy=true;page.innerHTML='<div class="pdoc">Preparing the preview…</div>';

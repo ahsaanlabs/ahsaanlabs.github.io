@@ -213,8 +213,11 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .lcard{break-inside:avoid}
 @media print{@page cover{size:A4;margin:0;@top-left{content:none}@top-center{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}@page{size:A4;margin:14mm 12mm 16mm;@top-right{content:"AHSAAN LABS";font-size:8pt;letter-spacing:.22em;font-weight:700;color:#087F75}@bottom-left{content:"© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io";font-size:8pt;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#777}}
   html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
+  html body{background:transparent!important}#pdfpage{background:transparent!important}
+  html #pdfroot .pdots{display:block;position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ccircle cx='17' cy='17' r='.95' fill='%23087F75' opacity='.22'/%3E%3C/svg%3E") 0 0/9mm 9mm repeat}
+  #pdfroot .pwm{z-index:-1;width:125mm;height:125mm;margin:-62.5mm 0 0 -62.5mm;opacity:.05}
   body>*:not(#pdfroot){display:none!important}
-  #pdfroot{position:static!important;display:block!important;background:#fff!important}
+  #pdfroot{position:static!important;display:block!important;background:transparent!important}
   #pdfbar{display:none!important}
   #pdfscroll{overflow:visible!important;padding:0!important}
   #pdfpage{width:auto!important;max-width:none!important;box-shadow:none!important;padding:0!important}
@@ -280,6 +283,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .plogo svg{width:46px;height:46px;display:block}
 #pdfpage .pbrand{font-size:20px;font-weight:800;letter-spacing:.16em;color:#102B31}
 #pdfpage .ptag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6b7280;margin-top:2px}
+#pdfroot .pdots{display:none}
 #pdfroot .pwm{position:fixed;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;opacity:.06;pointer-events:none;z-index:5}
 #pdfroot .pwm svg{width:100%;height:100%}
 #pdfpage table.pt{border:1px solid #D9E2E1;border-radius:6px;overflow:hidden}
@@ -439,7 +443,7 @@ html.ax-dark .at-g rect{fill:rgba(255,255,255,.04)}
 .ax-exp button:hover{border-color:#14265A}
 html.ax-dark .ax-exp button{background:#1E293B;color:#E2E8F0;border-color:#334155}
 #ax-print{display:none}
-@media print{body.ax-printing>*:not(#ax-print){display:none!important}body.ax-printing #ax-print{display:block!important;font:13px/1.5 Arial,sans-serif;color:#000}#ax-print svg{width:100%;height:auto}#ax-print h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin:14px 0 4px}#ax-print .m{color:#555;font-size:11px}#ax-print .bh{display:flex;align-items:center;gap:10px;border-bottom:2px solid #087F75;padding-bottom:6px;margin-bottom:8px}#ax-print .bh b{font-size:15px;letter-spacing:.08em}#ax-print .bh i{display:block;font-style:normal;font-size:11px;color:#087F75}#ax-print .nt{break-before:page;border:1px solid #999;padding:4px 12px;font-size:12px}#ax-print .wm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-22deg);font:800 64px Arial,sans-serif;white-space:nowrap;color:#14265A;opacity:.06}#ax-print .pfoot{position:fixed;left:0;right:0;bottom:0;font-size:9px;color:#555;text-align:center;background:#fff}}
+@media print{body.ax-printing>*:not(#ax-print){display:none!important}body.ax-printing #ax-print{display:block!important}}
 
 .ax-pn{border:1px solid #E1E8F0;border-radius:12px;padding:4px 16px 12px;margin:12px 0;background:#fff}
 .ax-pn h3{margin:12px 0 8px}
@@ -1954,22 +1958,96 @@ SECTIONS.push(
 SECTIONS.push({name:'Module 02 · Agent basics (from the lecture)',acc:M2,ids:[92]},{name:'Module 04 · Multi-agent teams (from the lecture)',acc:M4,ids:[93,94,96,95]});
 
 (function(){const ok=i=>i>=76&&i<=96;for(const k of Object.keys(DIAGRAMS))if(!ok(+k))delete DIAGRAMS[k];for(const s of SECTIONS)s.ids=s.ids.filter(ok);for(let i=SECTIONS.length-1;i>=0;i--)if(!SECTIONS[i].ids.length)SECTIONS.splice(i,1);})();
-const ASH_LOGO=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 44 44" width="{S}" height="{S}"><g fill="none" stroke="#087F75" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#087F75"/><circle cx="6" cy="26" r="3" fill="#102B31"/><circle cx="26" cy="26" r="3" fill="#102B31"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/></svg>`;
-const ashLogo=n=>ASH_LOGO.replace(/\{S\}/g,n);
-const COPY_LINE='© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io · Content CC BY-NC-ND 4.0 · Code PolyForm Noncommercial 1.0.0';
-const ASH_NOTICE=['© 2026 Ahsaan Labs · Asif Ahsaan. Ahsaan Labs is founded and owned by Asif Ahsaan, Lecturer, Machine Learning & Artificial Intelligence.',
- 'This document was generated by the Ahsaan Labs platform (AshMind). Its original explanations, diagrams, questions and design are licensed under CC BY-NC-ND 4.0: you may use and share it unchanged, with credit, for personal learning and non-commercial teaching. Commercial use, changed versions and rebranding are not permitted.',
- 'The platform source code is licensed under the PolyForm Noncommercial License 1.0.0.',
- 'The name Ahsaan Labs, the logo and the document design are reserved. Keep the attribution, watermark and document ID intact.',
- 'Scenarios and case studies are fictional teaching examples. Standard concepts and public algorithms remain subject to their respective rights. Third-party components keep their own licences.',
- 'Original platform: https://ahsaanlabs.github.io/dl/ashmind.html. Licences, permissions, citation and misuse reports: ahsaanlabs.github.io/about.html.'];
-/* a short identifier printed on every download so a copy can be traced back to the platform */
-const ashDocId=tag=>'ASH-'+String(tag).toUpperCase()+'-'+Date.now().toString(36).toUpperCase().slice(-6);
-const ashDate=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-const ASH_DOC_CSS='body{font:15px/1.6 "IBM Plex Sans",Arial,sans-serif;color:#1E293B;max-width:980px;margin:24px auto;padding:0 16px}h1{color:#14265A;margin:0 0 4px}h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#64748B;margin:20px 0 6px}svg{max-width:100%;height:auto}.m{color:#64748B;font-size:13px}dt{font-weight:700;margin-top:6px}dd{margin:0}.bh{display:flex;align-items:center;gap:12px;border-bottom:2px solid #087F75;padding-bottom:8px;margin-bottom:12px}.bh b{font-size:17px;letter-spacing:.08em;color:#102B31}.bh i{display:block;font-style:normal;font-size:12px;color:#087F75}.nt{border:1px solid #BFDDD7;background:#EAF6F3;border-radius:10px;padding:4px 16px;margin-top:26px;break-before:page;font-size:13px}.nt h2{color:#102B31}footer{margin-top:20px;color:#64748B;font-size:11.5px;border-top:1px solid #E2E8F0;padding-top:8px}body::before{content:"AHSAAN LABS · © Asif Ahsaan";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-22deg);font:800 6vw Arial,sans-serif;white-space:nowrap;color:#14265A;opacity:.06;pointer-events:none;z-index:9}@media print{footer.fx{position:fixed;left:0;right:0;bottom:0;background:#fff}}';
-const ashHead=()=>`<div class="bh">${ashLogo(44)}<div><b>AHSAAN LABS</b><i>Understand. Visualize. Learn. · AshMind</i></div></div>`;
-const ashNotice=()=>`<section class="nt"><h2>Copyright &amp; intellectual property notice</h2>${ASH_NOTICE.map(t=>`<p>${E(t)}</p>`).join('')}</section>`;
-const ashFoot=id=>`<footer class="fx">${E(COPY_LINE)}<br>Document ID: ${E(id)} · Generated ${E(ashDate())} · Keep this notice with every copy.</footer>`;
+/* ================= Ahsaan Labs shared export brand layer =================
+   ONE implementation of the approved Executive Report identity, used by every export renderer (see CLAUDE.md section 3).
+   Reference: executive report page 1 (report-pdf.js tokens): navy-to-teal top strip, compact full-colour logo and wordmark at top left,
+   document identity at top right, thin teal rule, white page with a subtle dot grid, ONE centred low-opacity full official logo behind content,
+   compact footer. Format adapters below only change layout, never the identity.
+   Official logo asset: assets/logo-atom.svg (same drawing, copied byte for byte into LOGO_INNER).
+   Legal text is copied verbatim from the existing platform notice; nothing here decides or changes a licence. */
+const Brand=(()=>{
+  const T={deep:'#102B31',teal:'#087F75',mint:'#5EC4B6',ink:'#172437',muted:'#5C6B80',line:'#D5DEE5',soft:'#EAF6F3'};
+  const SITE='ahsaanlabs.github.io',YEAR=2026,AUTHOR='Asif Ahsaan',VERSION='1.0';
+  const LOGO_INNER='<g fill="none" stroke="#087F75" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#087F75"/><circle cx="6" cy="26" r="3" fill="#102B31"/><circle cx="26" cy="26" r="3" fill="#102B31"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/>';
+  const LOGO_VB='-6 -5 44 44';
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const logo=(px,extra)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}" width="${px}" height="${px}" role="img" aria-label="Ahsaan Labs"${extra||''}>${LOGO_INNER}</svg>`;
+  const uri=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  /* verbatim from the platform notice (src/common.js NOTICE); the lab URL is passed in */
+  const notice=url=>['© '+YEAR+' Ahsaan Labs · Asif Ahsaan. Ahsaan Labs is founded and owned by Asif Ahsaan, Lecturer, Machine Learning & Artificial Intelligence.',
+    'This document was generated by the Ahsaan Labs platform. Its original explanations, diagrams and design are licensed under CC BY-NC-ND 4.0: you may use and share it unchanged, with credit, for personal learning and non-commercial teaching. Commercial use, changed versions and rebranding are not permitted.',
+    'The platform source code is licensed under the PolyForm Noncommercial License 1.0.0. Earlier versions published under the MIT License remain available under MIT for copies already obtained.',
+    'The name Ahsaan Labs, the logo and the document design are reserved. Keep the attribution, watermark, document ID and QR code intact.',
+    'Standard mathematical concepts and public algorithms remain subject to their respective rights. Third-party components keep their own licences (KaTeX, PptxGenJS, html2canvas, Firebase, fonts).',
+    'Original interactive lab: '+(url||'https://'+SITE)+'. Licences, permissions, citation and misuse reports: '+SITE+'/about.html. Commercial or institutional permission: asifahsaan1@gmail.com. Cite as: Ahsaan, A. ('+YEAR+'). Ahsaan Labs. '+SITE+'.'];
+  /* one identifier per artifact, same shape as the report ids (AL-YYYYMMDD-XXXXX); created once and passed through every layer */
+  const newId=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0'),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';const b=new Uint8Array(5);(window.crypto||{getRandomValues:a=>a.forEach((_,i)=>a[i]=Math.random()*256)}).getRandomValues(b);b.forEach(v=>r+=A[v%A.length]);return 'AL-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+r;};
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  /* ctx: everything a renderer needs, created once per artifact */
+  function ctx(o){const d=new Date();return Object.assign({id:newId(),kicker:'',title:'',sub:'',label:'',url:'https://'+SITE,date:d,version:VERSION,when:MONTHS[d.getMonth()]+' '+d.getFullYear()},o||{});}
+  const copy=()=>'© '+YEAR+' Ahsaan Labs · '+AUTHOR+' · '+SITE;
+  const copyFull=()=>copy()+' · Content CC BY-NC-ND 4.0';
+  const GF='font-family="IBM Plex Sans,Arial,Helvetica,sans-serif"';
+
+  /* ---------- SVG frame: static SVG, animated SVG, PNG, video frames ----------
+     inner = a ready <svg> element string for the diagram (its own viewBox, untouched geometry), iw/ih = its size.  */
+  function svgFrame(c,inner,iw,ih,o){o=o||{};
+    const M=24,HH=104,FH=34,OW=iw+2*M,OH=HH+ih+FH+10,uid='ahb'+c.id.replace(/[^A-Z0-9]/g,'').slice(-5);
+    const pitch=Math.max(18,Math.round(OW/34)),wm=Math.min(OW*.34,(OH-HH-FH)*.7),wx=(OW-wm)/2,wy=HH+(OH-HH-FH-wm)/2;
+    const lg=(px,x,y)=>`<g transform="translate(${x} ${y}) scale(${px/44}) translate(6 5)">${LOGO_INNER}</g>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${OW} ${OH}" width="${OW*(o.scale||2)}" height="${OH*(o.scale||2)}" role="img" aria-labelledby="${uid}t ${uid}d">`+
+      `<title id="${uid}t">${esc(c.title)}</title><desc id="${uid}d">${esc(c.kicker)} · ${esc(c.label)} · ${esc(c.id)} · ${esc(copyFull())}</desc>`+
+      `<metadata>${esc(copyFull())} · ${esc(c.id)} · Author: ${AUTHOR}</metadata>`+
+      `<defs><linearGradient id="${uid}s" x1="0" x2="1"><stop offset="0" stop-color="${T.deep}"/><stop offset="1" stop-color="${T.teal}"/></linearGradient><pattern id="${uid}p" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"><circle cx="${pitch/2}" cy="${pitch/2}" r="1" fill="${T.teal}" opacity=".22"/></pattern></defs>`+
+      `<rect width="${OW}" height="${OH}" fill="#fff"/><rect width="${OW}" height="${OH}" fill="url(#${uid}p)"/>`+
+      `<g opacity=".06">${lg(wm,wx,wy)}<text x="${OW/2}" y="${wy+wm+wm*.1}" text-anchor="middle" font-size="${Math.max(8,wm*.07)}" font-weight="700" letter-spacing="${wm*.025}" fill="${T.teal}" ${GF}>AHSAAN LABS</text></g>`+
+      `<g transform="translate(${M} ${HH})">${inner}</g>`+
+      `<rect width="${OW}" height="5" fill="url(#${uid}s)"/>`+
+      lg(30,M,14)+`<text x="${M+38}" y="30" font-size="13" font-weight="700" letter-spacing="2.6" fill="${T.deep}" ${GF}>AHSAAN LABS</text><text x="${M+38}" y="41" font-size="6.5" letter-spacing="1.3" fill="${T.muted}" ${GF}>UNDERSTAND. VISUALIZE. LEARN.</text>`+
+      `<text x="${OW-M}" y="22" text-anchor="end" font-size="6.5" letter-spacing="1" fill="${T.muted}" ${GF}>DOCUMENT ID</text><text x="${OW-M}" y="34" text-anchor="end" font-size="10" font-weight="700" fill="${T.deep}" ${GF}>${esc(c.id)}</text><text x="${OW-M}" y="44" text-anchor="end" font-size="6.5" fill="${T.muted}" ${GF}>Version ${c.version} · ${esc(c.when)}</text>`+
+      `<rect x="${M}" y="50" width="${OW-2*M}" height="1.2" fill="${T.teal}"/>`+
+      `<rect x="${M}" y="60" width="3" height="34" fill="${T.teal}"/><text x="${M+10}" y="67" font-size="8" font-weight="700" letter-spacing="1.4" fill="${T.teal}" ${GF}>${esc(c.kicker)}</text><text x="${M+10}" y="90" font-size="19" font-weight="700" fill="${T.deep}" ${GF}>${esc(c.title)}</text>`+
+      `<rect x="${M}" y="${OH-FH}" width="${OW-2*M}" height=".8" fill="${T.line}"/><text x="${M}" y="${OH-FH+16}" font-size="8" fill="${T.muted}" ${GF}>${esc(copyFull())}</text><text x="${OW-M}" y="${OH-FH+16}" text-anchor="end" font-size="8" fill="${T.muted}" ${GF}>${esc(c.label)} · ${esc(c.id)}</text></svg>`;}
+
+  /* ---------- HTML document and print (shared by standalone HTML, printed PDF and question sheets) ---------- */
+  const dotTile=uri(`<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34"><circle cx="17" cy="17" r=".95" fill="${T.teal}" opacity=".22"/></svg>`);
+  const wmUri=uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}" opacity=".05">${LOGO_INNER}</svg>`);
+  const css=c=>`
+.ab-page{font:14px/1.6 "IBM Plex Sans",Arial,sans-serif;color:${T.ink}}
+.ab-page *{box-sizing:border-box}
+.ab-sheet{width:100%;border-collapse:collapse}.ab-sheet td{padding:0;vertical-align:top}.ab-sheet thead{display:table-header-group}
+.ab-bg,.ab-wm{position:fixed;z-index:-1;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ab-bg{inset:0;background:url("${dotTile}") 0 0/9mm 9mm repeat}
+.ab-wm{left:50%;top:50%;width:min(60vw,125mm);aspect-ratio:1;transform:translate(-50%,-50%);background:url("${wmUri}") center/contain no-repeat}
+.ab-strips,.ab-strip-p{height:3mm;background:linear-gradient(90deg,${T.deep},${T.teal});-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ab-strips{position:fixed;left:0;right:0;top:0;z-index:5}.ab-strip-p{display:none}
+.ab-run{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.2px solid ${T.teal};padding:2px 0 8px;margin:0 0 14px}
+.ab-run .ab-lg{display:flex;align-items:center;gap:10px}.ab-run svg{width:30px;height:30px;flex:none}
+.ab-run b{display:block;font-size:13px;letter-spacing:.2em;color:${T.deep}}.ab-run i{display:block;font-style:normal;font-size:6.5pt;letter-spacing:.14em;color:${T.muted}}
+.ab-run .ab-id{text-align:right;font-size:7pt;color:${T.muted};line-height:1.35}.ab-run .ab-id strong{display:block;font-size:10pt;color:${T.deep}}
+.ab-ttl{border-left:3px solid ${T.teal};padding-left:10px;margin:0 0 12px}.ab-ttl small{display:block;font-size:8pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:${T.teal}}.ab-ttl h1{margin:2px 0 0;font-size:22px;color:${T.deep}}
+.ab-page h2{font-size:9pt;letter-spacing:.12em;text-transform:uppercase;color:${T.teal};margin:18px 0 6px;border-left:3px solid ${T.teal};padding-left:8px}
+.ab-fig svg{display:block;width:100%;height:auto}
+.ab-rights{border:1px solid #BFDDD7;background:${T.soft};border-radius:8px;padding:2px 14px;margin-top:22px;font-size:9.5pt;break-before:page}
+.ab-foot{margin-top:18px;border-top:1px solid ${T.line};padding-top:6px;font-size:8pt;color:${T.muted};display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@page{size:A4;margin:0 14mm 17mm;@top-left{content:none}@top-right{content:none}@top-center{content:none}@bottom-left{content:"${copyFull()}";font:7pt Arial,sans-serif;color:${T.muted}}@bottom-right{content:"${c.id}  ·  Page " counter(page) " of " counter(pages);font:7pt Arial,sans-serif;color:${T.muted}}}
+@media print{.ab-foot{display:none}.ab-run{margin-bottom:6px}.ab-strips{display:none}.ab-strip-p{display:block;margin:5mm 0 3mm}}
+`;
+  const runHead=c=>`<div class="ab-run"><div class="ab-lg">${logo(30)}<div><b>AHSAAN LABS</b><i>UNDERSTAND. VISUALIZE. LEARN.</i></div></div><div class="ab-id">DOCUMENT ID<strong>${esc(c.id)}</strong>Version ${c.version} · ${esc(c.when)}</div></div>`;
+  const rights=c=>`<section class="ab-rights"><h2>Copyright &amp; intellectual property notice</h2>${notice(c.url).map(t=>`<p>${esc(t)}</p>`).join('')}</section>`;
+  const foot=c=>`<div class="ab-foot"><span>${esc(copyFull())}</span><span>${esc(c.label)} · ${esc(c.id)}</span></div>`;
+  /* the document body: one header, one title, content, one rights section, one footer, plus background layers */
+  const docBody=(c,content)=>`<div class="ab-bg"></div><div class="ab-wm"></div><div class="ab-strips"></div><div class="ab-page"><table class="ab-sheet"><thead><tr><td><div class="ab-strip-p"></div>${runHead(c)}</td></tr></thead><tbody><tr><td><div class="ab-ttl"><small>${esc(c.kicker)}</small><h1>${esc(c.title)}</h1></div>${content}${rights(c)}${foot(c)}</td></tr></tbody></table></div>`;
+  const htmlDoc=(c,content,extraCss)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="${AUTHOR}"><meta name="copyright" content="${esc(copyFull())}"><meta name="generator" content="Ahsaan Labs export ${c.id}"><link rel="canonical" href="${esc(c.url)}"><title>${esc(c.title)} · Ahsaan Labs</title><style>body{margin:0;padding:24px 16px;max-width:980px;margin-inline:auto}${css(c)}${extraCss||''}</style></head><body>${docBody(c,content)}</body></html>`;
+
+  /* ---------- raster assets for PowerPoint (slide master) ---------- */
+  function img(svg,w,h,clear){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');if(!clear){g.fillStyle='#fff';g.fillRect(0,0,w,h);}g.drawImage(i,0,0,w,h);res(cv);};i.onerror=()=>rej(new Error('Could not draw brand asset'));i.src=uri(svg);});}
+  async function pptxBackground(){const W=1920,H=1080,p=Math.round(W/36);
+    const cv=await img(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="${T.deep}"/><stop offset="1" stop-color="${T.teal}"/></linearGradient><pattern id="p" width="${p}" height="${p}" patternUnits="userSpaceOnUse"><circle cx="${p/2}" cy="${p/2}" r="1.8" fill="${T.teal}" opacity=".22"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#p)"/><g opacity=".05" transform="translate(${(W-640)/2} ${(H-640)/2-10}) scale(${640/44}) translate(6 5)">${LOGO_INNER}</g><rect width="${W}" height="14" fill="url(#s)"/></svg>`,W,H);
+    return cv.toDataURL('image/png');}
+  async function logoPng(px){return (await img(logo(px*2),px*2,px*2,true)).toDataURL('image/png');}
+  return{T,SITE,YEAR,AUTHOR,esc,logo,logoUri:uri,notice,newId,ctx,copy,copyFull,svgFrame,css,runHead,rights,foot,docBody,htmlDoc,pptxBackground,logoPng,conceptLabel:d=>'Concept '+d.num+' | Module '+String(d.mod||1).padStart(2,'0')};
+})();
 
 /* ===== Scenario Lab data (RAG module): concepts 77-80 =====
    All scenarios are FICTIONAL and written for teaching; they are not documented deployments.
@@ -2523,8 +2601,9 @@ function sheetHTML(items,kind){const inst=kind!=='student',R=rubric(),tot=Object
       h+='</div>';}
     return h+'</section>';}).join('');
   const rub=`<h2>Assessment rubric (${tot} marks, default for a scenario question)</h2><table><tr><th>Criterion</th><th>Marks</th></tr>${Object.keys(RUBN).map(k=>`<tr><td>${RUBN[k]}</td><td>${R[k]}</td></tr>`).join('')}</table><p>Reward technically sound reasoning; other defensible architectures can earn credit when justified. Written answers are not matched by keywords.</p>`;
-  const id=ashDocId(kind==='rubric'?'RUB':inst?'INS':'STU'),ttlx=kind==='rubric'?'Assessment rubric':inst?'Instructor sheet with model answers':'Question sheet';
-  return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Asif Ahsaan"><meta name="copyright" content="${E(COPY_LINE)}"><title>AshMind · ${ttlx} · Ahsaan Labs</title><style>${ASH_DOC_CSS}.q{border-top:1px solid #cbd5e1;padding-top:8px;break-inside:avoid}h3 small{font-weight:400;color:#64748b}.ans{background:#eef6f5;border-left:4px solid #178F8B;padding:6px 10px;margin:8px 0}.ln{border-bottom:1px solid #94a3b8;height:26px}table{border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:4px 10px;text-align:left}.mk{text-align:right}</style></head><body>${ashHead()}<h1>AshMind · ${ttlx}</h1><p class="m">${E(BRAND)} · Document ID: ${E(id)} · ${E(ashDate())}</p><p><i>${CASE_NOTE} Scenarios are for learning.</i></p>${kind==='rubric'?rub:body+(inst?rub:'')}${ashNotice()}${ashFoot(id)}</body></html>`;}
+  const ttlx=kind==='rubric'?'Assessment rubric':inst?'Instructor sheet with model answers':'Question sheet',c=Brand.ctx({kicker:'ASHMIND · EXAM PREPARATION',title:ttlx,label:kind==='rubric'?'Rubric':inst?'Instructor sheet':'Question sheet',url:'https://ahsaanlabs.github.io/dl/ashmind.html'});
+  const css='.ab-page .q{border-top:1px solid #D5DEE5;padding-top:8px;break-inside:avoid}.ab-page h3{font-size:14px;color:#102B31;margin:10px 0 4px}.ab-page h3 small{font-weight:400;color:#5C6B80}.ab-page .ans{background:#EAF6F3;border-left:4px solid #087F75;padding:6px 10px;margin:8px 0}.ab-page .ln{border-bottom:1px solid #94a3b8;height:26px}.ab-page table{border-collapse:collapse}.ab-page td,.ab-page th{border:1px solid #D5DEE5;padding:4px 10px;text-align:left}.ab-page .mk{text-align:right}';
+  return Brand.htmlDoc(c,`<p class="m" style="color:#5C6B80">${E(CASE_NOTE)} Scenarios are for learning.</p>`+(kind==='rubric'?rub:body+(inst?rub:'')),css);}
 function dl(name,html){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 
 function openExam(){let d=$('#exdlg');if(!d){d=document.createElement('dialog');d.id='exdlg';d.className='lab-dlg';document.body.appendChild(d);outClose(d);d.addEventListener('close',()=>{clearInterval(d._tm);});}
@@ -2606,7 +2685,7 @@ function infoHTML(d){const i=d.info,li=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).jo
   <div class="ax-grid2">${P('Advantages',li(i.pros))}${P('Limitations',li(i.cons))}</div>
   <div class="ax-grid2">${P('Common misconception',li(i.misc))}${P('Related concepts',`<p>${i.related.map(E).join(' · ')}</p>`)}</div>`;
   const rf=P('References',(i.refs.length?`<ul>${i.refs.map(r=>`<li>${r.u?`<a href="${E(r.u)}" target="_blank" rel="noopener noreferrer">${E(r.t)}</a>`:E(r.t)}</li>`).join('')}</ul>`:'<p>None listed.</p>')+(i.status?`<p class="ax-note">${E(i.status)}</p>`:''))+`<p class="ax-note">This is an educational simulation, not a live AI system. Animation timing is illustrative.</p>`;
-  const P_={overview:ov,execution:P('Execution sequence','<ol class="ax-seq" id="seq"></ol>'),usecases:lp.usecases||'',casestudies:hasL?lp.casestudies:use,compare:lp.compare||'',examprep:lp.examprep||'',references:rf};
+  const P_={overview:ov,execution:P('Execution sequence','<ol class="ax-seq" id="seq"></ol>'),usecases:lp.usecases||'',casestudies:hasL?use+lp.casestudies:use,compare:lp.compare||'',examprep:lp.examprep||'',references:rf};
   return Object.keys(P_).map(k=>`<div class="ax-tp" data-tp="${k}" role="tabpanel" ${k==='overview'?'':'hidden'}>${P_[k]}</div>`).join('');}
 var openConcept=function(id){const d=DIAGRAMS[id],dlg=$('#dlg');
   const TABS=[['overview','Overview'],['execution','Execution'],['usecases','Use Cases'],['casestudies','Case Studies'],['compare','Compare'],['examprep','Exam Prep'],['references','References']];
@@ -2681,7 +2760,6 @@ initNav();
 /* ================= Atlas exports (no new dependency) =================
    SVG, animated SVG (SMIL), PNG, PDF (print dialog), standalone HTML, WebM video: built in the browser.
    PPTX uses PptxGenJS, loaded on demand from the same pinned CDN files, with the same integrity hashes, as the other labs. */
-const BRAND='Ahsaan Labs · AshMind · by Asif Ahsaan · ahsaanlabs.github.io';
 const EXCSS='.at-n .ring{display:none}.at-e path{opacity:1}text{font-family:"IBM Plex Sans",Arial,sans-serif}';
 const EXCSS_LIVE='.at-n .ring{opacity:0}.at-n.on .ring{opacity:.95}.at-e path{opacity:.55}.at-e.on path{opacity:1}text{font-family:"IBM Plex Sans",Arial,sans-serif}';
 const PPTX_URL2=['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'],SRI_PPTX2='sha256-zQeMqekcb54GHuCjwxDW/xV8OnGx3qf0D9U4GAFyZv8=';
@@ -2690,77 +2768,85 @@ async function loadPptx(){if(window.PptxGenJS)return;for(const u of PPTX_URL2){c
 function exSave(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 const exName=(d,ext)=>`atlas-${pad2(d.num)}-${d.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.${ext}`;
 
-/* a self-contained copy of the live diagram with title and footer; opts: animated | live (keep current highlight and dots) */
-function exSvg(inst,o={}){
-  const docId=o.id||ashDocId(inst.def.num);
-  const d=inst.def,W=inst.dd.w,H=inst.dd.h,c=inst.svg.cloneNode(true);
+/* Branding is composed ONCE by the shared layer (brand.js). These functions only produce the educational content. */
+const exCtx=d=>Brand.ctx({kicker:'ASHMIND · MODULE '+pad2(d.mod||1),title:d.title,label:Brand.conceptLabel(d),url:'https://ahsaanlabs.github.io/dl/ashmind.html'});
+/* the diagram on its own (original geometry, no frame): o.animated adds the SMIL packets, o.live keeps the current highlight and dots */
+function exDiagram(inst,o={}){
+  const W=inst.dd.w,H=inst.dd.h,c=inst.svg.cloneNode(true),acc=inst.def.accent,pk=c.querySelector('.pk');
   c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.removeAttribute('class');c.removeAttribute('style');
-  c.setAttribute('viewBox',`0 -44 ${W} ${H+86}`);c.setAttribute('width',W*2);c.setAttribute('height',(H+86)*2);
-  const acc=d.accent,pk=c.querySelector('.pk');
+  c.setAttribute('viewBox',`0 0 ${W} ${H}`);c.setAttribute('width',W);c.setAttribute('height',H);
   if(!o.live){c.querySelectorAll('.at-n.on,.at-e.on').forEach(x=>x.classList.remove('on'));pk.querySelectorAll('circle').forEach(x=>x.remove());}
-  let extra=`<style>${o.live?EXCSS_LIVE:EXCSS}</style><metadata>${E(COPY_LINE)} · ${docId}</metadata><rect x="0" y="-44" width="${W}" height="${H+86}" fill="#fff"/>`+
-   `<text x="12" y="-18" font-size="17" font-weight="700" fill="#14265A">${E(pad2(d.num)+' · '+d.title)}</text>`+
-   `<text x="${W-12}" y="-18" text-anchor="end" font-size="10" fill="${acc}" font-weight="700" letter-spacing=".08em">MODULE ${pad2(d.mod||1)}</text>`;
-  const foot=`<text x="12" y="${H+18}" font-size="9.5" fill="#64748B">${E(BRAND)}</text><text x="${W-12}" y="${H+18}" text-anchor="end" font-size="9.5" fill="#64748B">Concept ${d.num} of ${TOTAL} · educational simulation</text>`;
-  const fs=Math.round(W/12),wm=`<g fill="#14265A" opacity=".07" font-weight="800" text-anchor="middle" transform="rotate(-18 ${W/2} ${H/2})"><text x="${W/2}" y="${H/2}" font-size="${fs}">AHSAAN LABS</text><text x="${W/2}" y="${H/2+fs*.6}" font-size="${Math.round(fs*.38)}">© Asif Ahsaan · ahsaanlabs.github.io</text></g>`,foot2=`<text x="12" y="${H+34}" font-size="8.5" fill="#64748B">${E(COPY_LINE)}</text><text x="${W-12}" y="${H+34}" text-anchor="end" font-size="8.5" fill="#64748B">${E(docId)}</text>`;
-  c.insertAdjacentHTML('afterbegin',extra);c.insertAdjacentHTML('beforeend',foot+foot2+wm);
+  c.insertAdjacentHTML('afterbegin',`<style>${o.live?EXCSS_LIVE:EXCSS}</style>`);
   if(o.animated){const T=inst.total;let s='';
     for(const st of inst.steps)for(const e of st.edges){const len=inst.len[e],r=AT.R,a=Math.max(.0001,(st.t0+r/AT.PX)/T),b=Math.min(.9999,(st.t0+(len-r)/AT.PX)/T);if(b<=a)continue;
       const col=(inst.dd.edges.find(x=>x.id===e)||{}).tone==='bad'?'#C2413A':acc,path=inst.pth[e].getAttribute('d');
       s+=`<circle r="${r}" fill="${col}" opacity="0"><animateMotion path="${path}" dur="${T.toFixed(2)}s" repeatCount="indefinite" calcMode="linear" keyTimes="0;${a.toFixed(4)};${b.toFixed(4)};1" keyPoints="0;0;1;1"/><animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;${a.toFixed(4)};${b.toFixed(4)}" dur="${T.toFixed(2)}s" repeatCount="indefinite"/></circle>`;}
     pk.insertAdjacentHTML('beforeend',s);}
-  return new XMLSerializer().serializeToString(c);}
-function exImage(svgText,scale){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*scale/2);cv.height=Math.round(img.naturalHeight*scale/2);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);res(cv);};img.onerror=()=>rej(new Error('Could not draw the diagram'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgText);});}
+  return{svg:new XMLSerializer().serializeToString(c),W,H};}
+/* a branded, self-contained SVG (static, animated or live frame). o.ctx keeps one document id for the whole export. */
+function exSvg(inst,o={}){const g=exDiagram(inst,o);return Brand.svgFrame(o.ctx||exCtx(inst.def),g.svg,g.W,g.H,{scale:2});}
+function exImage(svgText,scale,clear){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*scale/2);cv.height=Math.round(img.naturalHeight*scale/2);const g=cv.getContext('2d');if(!clear){g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);}g.drawImage(img,0,0,cv.width,cv.height);res(cv);};img.onerror=()=>rej(new Error('Could not draw the diagram'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgText);});}
 const exBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
 
 function exInfoHTML(d){const i=d.info,li=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`;
   return`<p class="m">Difficulty: ${E(i.level)} · Prerequisites: ${E(i.prereq.join(', '))}</p><h2>Definition</h2><p>${E(i.def)}</p><h2>Components</h2><dl>${i.parts.map(p=>`<dt>${E(p[0])}</dt><dd>${E(p[1])}</dd>`).join('')}</dl><h2>Practical example</h2><p>${E(i.example)}</p><h2>Advantages</h2>${li(i.pros)}<h2>Limitations</h2>${li(i.cons)}<h2>Common misconception</h2>${li(i.misc)}<h2>Related concepts</h2><p>${i.related.map(E).join(' · ')}</p>`+
   (i.refs.length?`<h2>References</h2><ul>${i.refs.map(r=>`<li>${r.u?`<a href="${E(r.u)}">${E(r.t)}</a>`:E(r.t)}</li>`).join('')}</ul>`:'')+(i.status?`<p class="m">${E(i.status)}</p>`:'');}
 const exSteps=inst=>`<ol>${inst.steps.map(s=>`<li><b>${E(s.t)}.</b> ${E(s.d||'')}</li>`).join('')}</ol>`;
-const EX_PAGE_CSS='body{font:15px/1.6 "IBM Plex Sans",Arial,sans-serif;color:#1E293B;max-width:980px;margin:24px auto;padding:0 16px}h1{color:#14265A;margin:0 0 4px}h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#64748B;margin:20px 0 6px}svg{width:100%;height:auto;border:1px solid #E2E8F0;border-radius:12px}.m{color:#64748B;font-size:13px}dt{font-weight:700;margin-top:6px}dd{margin:0}footer{margin-top:28px;color:#64748B;font-size:12px;border-top:1px solid #E2E8F0;padding-top:10px}';
-function exHtml(inst){const d=inst.def,id=ashDocId(d.num);return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Asif Ahsaan"><meta name="copyright" content="${E(COPY_LINE)}"><title>${E(d.title)} · AshMind · Ahsaan Labs</title><style>${ASH_DOC_CSS}svg{width:100%;border:1px solid #E2E8F0;border-radius:12px}</style></head><body>${ashHead()}<p class="m">${E(BRAND)}</p><h1>${E(pad2(d.num)+' · '+d.title)}</h1><p>${E(d.short)}</p>${exSvg(inst,{animated:true,id})}<h2>Execution sequence</h2>${exSteps(inst)}${exInfoHTML(d)}${ashNotice()}${ashFoot(id)}</body></html>`;}
+/* content-only styles, scoped to the shared document class so they cannot touch the logo or other SVGs */
+const EX_CSS='.ab-page .m{color:#5C6B80;font-size:13px}.ab-page dt{font-weight:700;margin-top:6px}.ab-page dd{margin:0}.ab-page .ab-fig svg{border:1px solid #D5DEE5;border-radius:10px;background:#fff}.ab-page svg text{font-family:"IBM Plex Sans",Arial,sans-serif}';
+const exBody=(inst,svg)=>`<p>${E(inst.def.short)}</p><div class="ab-fig">${svg}</div><h2>Execution sequence</h2>${exSteps(inst)}${exInfoHTML(inst.def)}`;
+function exHtml(inst){const c=exCtx(inst.def);return Brand.htmlDoc(c,exBody(inst,exDiagram(inst,{animated:true}).svg),EX_CSS);}
 
-function exPrint(inst){const d=inst.def,box=document.createElement('div');box.id='ax-print';
-  const id=ashDocId(d.num);box.innerHTML=`<div class="wm">AHSAAN LABS · © Asif Ahsaan</div>${ashHead()}<p class="m">${E(BRAND)}</p><h1>${E(pad2(d.num)+' · '+d.title)}</h1>${exSvg(inst,{id})}<h2>Execution sequence</h2>${exSteps(inst)}${exInfoHTML(d)}<section class="nt"><h2>Copyright &amp; intellectual property notice</h2>${ASH_NOTICE.map(t=>`<p>${E(t)}</p>`).join('')}</section><div class="pfoot">${E(COPY_LINE)} · Document ID: ${E(id)} · ${E(ashDate())}</div>`;
-  document.body.appendChild(box);document.body.classList.add('ax-printing');
-  const done=()=>{document.body.classList.remove('ax-printing');box.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();}
+function exPrintMount(inst){const c=exCtx(inst.def),box=document.createElement('div'),st=document.createElement('style');box.id='ax-print';st.textContent=Brand.css(c)+EX_CSS+'@media print{body{background:transparent!important}}';
+  box.innerHTML=Brand.docBody(c,exBody(inst,`<img alt="${E(inst.def.title)} diagram" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(exDiagram(inst).svg)}" style="width:100%;height:auto;display:block">`));document.head.appendChild(st);document.body.appendChild(box);document.body.classList.add('ax-printing');
+  return()=>{document.body.classList.remove('ax-printing');box.remove();st.remove();};}
+function exPrint(inst){const undo=exPrintMount(inst),done=()=>{undo();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();}
 
-async function exPptx(inst){await loadPptx();const d=inst.def,i=d.info,cv=await exImage(exSvg(inst),2),png=cv.toDataURL('image/png');
-  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.author='Asif Ahsaan';p.title=d.title+' · AshMind';
-  const col=d.accent.slice(1),id=ashDocId(d.num),foot=s=>{s.addText(COPY_LINE+' · '+id,{x:.4,y:7.15,w:12.5,h:.28,fontSize:8,color:'64748B',fontFace:'Arial'});s.addText('AHSAAN LABS · © Asif Ahsaan',{x:2.2,y:3.1,w:9,h:1.2,fontSize:44,bold:true,color:'14265A',transparency:92,rotate:340,align:'center',fontFace:'Arial'});};
-  let s=p.addSlide();s.addText(`${pad2(d.num)} · ${d.title}`,{x:.4,y:.25,w:12.5,h:.6,fontSize:26,bold:true,color:'14265A',fontFace:'Arial'});
-  const iw=12.5,ih=iw*cv.height/cv.width,sc=Math.min(1,5.6/ih);s.addImage({data:png,x:.4+(iw-iw*sc)/2,y:1.0,w:iw*sc,h:ih*sc});
-  s.addText(d.short,{x:.4,y:6.7,w:12.5,h:.35,fontSize:13,color:'334155',fontFace:'Arial'});foot(s);
-  s=p.addSlide();s.addText('Execution sequence',{x:.4,y:.3,w:12.5,h:.6,fontSize:24,bold:true,color:col,fontFace:'Arial'});
-  s.addText(inst.steps.map((t,k)=>({text:`${k+1}. ${t.t}. ${t.d||''}`,options:{breakLine:true}})),{x:.5,y:1.1,w:12.3,h:5.7,fontSize:15,color:'1E293B',fontFace:'Arial',valign:'top',paraSpaceAfter:6});foot(s);
-  s=p.addSlide();s.addText('Definition and components',{x:.4,y:.3,w:12.5,h:.6,fontSize:24,bold:true,color:col,fontFace:'Arial'});
-  s.addText([{text:i.def,options:{breakLine:true,fontSize:15,paraSpaceAfter:10}},...i.parts.map(q=>({text:`${q[0]}: ${q[1]}`,options:{bullet:true,breakLine:true,fontSize:14}})),{text:'Example: '+i.example,options:{fontSize:14,italic:true}}],{x:.5,y:1.1,w:12.3,h:5.7,color:'1E293B',fontFace:'Arial',valign:'top'});foot(s);
-  s=p.addSlide();s.addText('Advantages, limitations and a common misconception',{x:.4,y:.3,w:12.5,h:.6,fontSize:22,bold:true,color:col,fontFace:'Arial'});
-  s.addText([{text:'Advantages',options:{bold:true,breakLine:true}},...i.pros.map(x=>({text:x,options:{bullet:true,breakLine:true}})),{text:'Limitations',options:{bold:true,breakLine:true}},...i.cons.map(x=>({text:x,options:{bullet:true,breakLine:true}})),{text:'Common misconception',options:{bold:true,breakLine:true}},...i.misc.map(x=>({text:x,options:{bullet:true,breakLine:true}}))],{x:.5,y:1.1,w:12.3,h:5.7,fontSize:14,color:'1E293B',fontFace:'Arial',valign:'top'});foot(s);
-  s=p.addSlide();s.addText('Copyright & intellectual property notice',{x:.4,y:.3,w:12.5,h:.6,fontSize:22,bold:true,color:col,fontFace:'Arial'});
-  s.addText(ASH_NOTICE.map(t=>({text:t,options:{breakLine:true,paraSpaceAfter:8}})),{x:.5,y:1.1,w:12.3,h:5.7,fontSize:13,color:'1E293B',fontFace:'Arial',valign:'top'});foot(s);
-  await p.writeFile({fileName:exName(d,'pptx')});}
+async function exPptxBuild(inst){await loadPptx();const d=inst.def,i=d.info,c=exCtx(d),g=exDiagram(inst),dg=await exImage(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${g.W} ${g.H}" width="${g.W*2}" height="${g.H*2}">${g.svg}</svg>`,2,true),png=dg.toDataURL('image/png'),bg=await Brand.pptxBackground(),lg=await Brand.logoPng(48);
+  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.author='Asif Ahsaan';p.title=d.title+' · AshMind · '+c.id;
+  p.defineSlideMaster({title:'AL',background:{data:bg},slideNumber:{x:12.3,y:7.12,w:.6,h:.25,fontSize:8,color:'5C6B80',fontFace:'Arial',align:'right'},objects:[
+    {image:{x:.4,y:.2,w:.5,h:.5,data:lg}},
+    {text:{text:'AHSAAN LABS',options:{x:1.0,y:.2,w:4,h:.28,fontSize:12,bold:true,charSpacing:3,color:'102B31',fontFace:'Arial'}}},
+    {text:{text:'UNDERSTAND. VISUALIZE. LEARN.',options:{x:1.0,y:.46,w:4,h:.2,fontSize:6.5,charSpacing:1.5,color:'5C6B80',fontFace:'Arial'}}},
+    {text:{text:'DOCUMENT ID  '+c.id,options:{x:8.4,y:.24,w:4.5,h:.4,fontSize:8,align:'right',color:'5C6B80',fontFace:'Arial'}}},
+    {rect:{x:.4,y:.76,w:12.53,h:.012,fill:{color:'087F75'}}},
+    {text:{text:Brand.copyFull()+'  ·  '+c.label+'  ·  '+c.id,options:{x:.4,y:7.12,w:11.6,h:.25,fontSize:8,color:'5C6B80',fontFace:'Arial'}}}]});
+  const col=d.accent.slice(1),T=(s,t,sz)=>s.addText(t,{x:.4,y:.9,w:12.5,h:.55,fontSize:sz||24,bold:true,color:col,fontFace:'Arial'});
+  let s=p.addSlide({masterName:'AL'});s.addText(`${d.title}`,{x:.4,y:.88,w:12.5,h:.55,fontSize:26,bold:true,color:'14265A',fontFace:'Arial'});
+  const iw=12.5,ih=iw*dg.height/dg.width,sc=Math.min(1,4.9/ih);s.addImage({data:png,x:.4+(iw-iw*sc)/2,y:1.55,w:iw*sc,h:ih*sc});
+  s.addText(d.short,{x:.4,y:6.55,w:12.5,h:.4,fontSize:13,color:'334155',fontFace:'Arial'});
+  s=p.addSlide({masterName:'AL'});T(s,'Execution sequence');
+  s.addText(inst.steps.map((t,k)=>({text:`${k+1}. ${t.t}. ${t.d||''}`,options:{breakLine:true}})),{x:.5,y:1.55,w:12.3,h:5.4,fontSize:15,color:'1E293B',fontFace:'Arial',valign:'top',paraSpaceAfter:6});
+  s=p.addSlide({masterName:'AL'});T(s,'Definition and components');
+  s.addText([{text:i.def,options:{breakLine:true,fontSize:15,paraSpaceAfter:10}},...i.parts.map(q=>({text:`${q[0]}: ${q[1]}`,options:{bullet:true,breakLine:true,fontSize:14}})),{text:'Example: '+i.example,options:{fontSize:14,italic:true}}],{x:.5,y:1.55,w:12.3,h:5.4,color:'1E293B',fontFace:'Arial',valign:'top'});
+  s=p.addSlide({masterName:'AL'});T(s,'Advantages, limitations and a common misconception',22);
+  s.addText([{text:'Advantages',options:{bold:true,breakLine:true}},...i.pros.map(x=>({text:x,options:{bullet:true,breakLine:true}})),{text:'Limitations',options:{bold:true,breakLine:true}},...i.cons.map(x=>({text:x,options:{bullet:true,breakLine:true}})),{text:'Common misconception',options:{bold:true,breakLine:true}},...i.misc.map(x=>({text:x,options:{bullet:true,breakLine:true}}))],{x:.5,y:1.55,w:12.3,h:5.4,fontSize:14,color:'1E293B',fontFace:'Arial',valign:'top'});
+  s=p.addSlide({masterName:'AL'});T(s,'Copyright & intellectual property notice',22);
+  s.addText(Brand.notice(c.url).map(t=>({text:t,options:{breakLine:true,paraSpaceAfter:8}})),{x:.5,y:1.55,w:12.3,h:5.4,fontSize:12,color:'1E293B',fontFace:'Arial',valign:'top'});
+  return p;}
+async function exPptx(inst){const p=await exPptxBuild(inst);await p.writeFile({fileName:exName(inst.def,'pptx')});}
 
-async function exVideo(inst,setSt){
+async function exVideoBlob(inst,setSt,c){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('This browser cannot record video.');
   const mt=['video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mt)throw new Error('WebM recording is not supported here.');
-  const was=inst.playing;inst.pause();const T=Math.min(inst.total,60),first=await exImage(exSvg(inst,{live:true}),1.5),cv=document.createElement('canvas');cv.width=first.width;cv.height=first.height;
+  const was=inst.playing;inst.pause();const T=Math.min(inst.total,60),first=await exImage(exSvg(inst,{live:true,ctx:c}),1.5),cv=document.createElement('canvas');cv.width=first.width;cv.height=first.height;
   const g=cv.getContext('2d'),rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:2500000}),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   const stopped=new Promise(r=>rec.onstop=r);rec.start();const t0=performance.now();let busy=false;
   await new Promise(done=>{const tick=()=>{const t=(performance.now()-t0)/1000;if(t>=T){done();return;}setSt(`Recording ${Math.round(100*t/T)}%`);
-    if(!busy){busy=true;inst.t=t;inst.draw();exImage(exSvg(inst,{live:true}),1.5).then(im=>{g.drawImage(im,0,0);busy=false;});}requestAnimationFrame(tick);};tick();});
+    if(!busy){busy=true;inst.t=t;inst.draw();exImage(exSvg(inst,{live:true,ctx:c}),1.5).then(im=>{g.drawImage(im,0,0);busy=false;});}requestAnimationFrame(tick);};tick();});
   await new Promise(r=>setTimeout(r,250));rec.stop();await stopped;inst.t=0;inst.cur=-2;inst.draw();if(was)inst.play();
-  exSave(new Blob(chunks,{type:'video/webm'}),exName(inst.def,'webm'));}
+  return new Blob(chunks,{type:'video/webm'});}
+async function exVideo(inst,setSt,c){exSave(await exVideoBlob(inst,setSt,c),exName(inst.def,'webm'));}
 
 const EXPORTS=[['svg','SVG'],['asvg','Animated SVG'],['png','PNG'],['pdf','PDF'],['pptx','PowerPoint'],['html','HTML page'],['webm','Video (WebM)']];
-async function runExport(kind,inst,setSt){const d=inst.def;setSt('Preparing…');
-  try{if(kind==='svg')exSave(new Blob([exSvg(inst)],{type:'image/svg+xml'}),exName(d,'svg'));
-    else if(kind==='asvg')exSave(new Blob([exSvg(inst,{animated:true})],{type:'image/svg+xml'}),exName(d,'animated.svg'));
-    else if(kind==='png')exSave(await exBlob(await exImage(exSvg(inst),3)),exName(d,'png'));
+async function runExport(kind,inst,setSt){const d=inst.def,c=exCtx(d);setSt('Preparing…');
+  try{if(kind==='svg')exSave(new Blob([exSvg(inst,{ctx:c})],{type:'image/svg+xml'}),exName(d,'svg'));
+    else if(kind==='asvg')exSave(new Blob([exSvg(inst,{animated:true,ctx:c})],{type:'image/svg+xml'}),exName(d,'animated.svg'));
+    else if(kind==='png')exSave(await exBlob(await exImage(exSvg(inst,{ctx:c}),3)),exName(d,'png'));
     else if(kind==='pdf')exPrint(inst);
     else if(kind==='pptx')await exPptx(inst);
     else if(kind==='html')exSave(new Blob([exHtml(inst)],{type:'text/html'}),exName(d,'html'));
-    else if(kind==='webm')await exVideo(inst,setSt);
+    else if(kind==='webm')await exVideo(inst,setSt,c);
     setSt('Done.');}catch(e){setSt('Export failed: '+e.message);}}
 function addExportBar(){const st=$('#dlg .ax-bstage');if(!st||$('#dlg .ax-exp'))return;
   st.insertAdjacentHTML('afterend',`<div class="ax-exp" role="group" aria-label="Export"><b>Export</b>${EXPORTS.map(e=>`<button data-x="${e[0]}">${e[1]}</button>`).join('')}<span id="ex-st" class="ax-note" role="status"></span></div>`);

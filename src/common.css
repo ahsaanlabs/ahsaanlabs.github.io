@@ -203,8 +203,11 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .lcard{break-inside:avoid}
 @media print{@page cover{size:A4;margin:0;@top-left{content:none}@top-center{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}@page{size:A4;margin:14mm 12mm 16mm;@top-right{content:"AHSAAN LABS";font-size:8pt;letter-spacing:.22em;font-weight:700;color:#087F75}@bottom-left{content:"© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io";font-size:8pt;color:#777}@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:8pt;color:#777}}
   html,body{background:#fff!important;padding:0!important;margin:0!important;max-width:none!important}
+  html body{background:transparent!important}#pdfpage{background:transparent!important}
+  html #pdfroot .pdots{display:block;position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Ccircle cx='17' cy='17' r='.95' fill='%23087F75' opacity='.22'/%3E%3C/svg%3E") 0 0/9mm 9mm repeat}
+  #pdfroot .pwm{z-index:-1;width:125mm;height:125mm;margin:-62.5mm 0 0 -62.5mm;opacity:.05}
   body>*:not(#pdfroot){display:none!important}
-  #pdfroot{position:static!important;display:block!important;background:#fff!important}
+  #pdfroot{position:static!important;display:block!important;background:transparent!important}
   #pdfbar{display:none!important}
   #pdfscroll{overflow:visible!important;padding:0!important}
   #pdfpage{width:auto!important;max-width:none!important;box-shadow:none!important;padding:0!important}
@@ -270,6 +273,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .plogo svg{width:46px;height:46px;display:block}
 #pdfpage .pbrand{font-size:20px;font-weight:800;letter-spacing:.16em;color:#102B31}
 #pdfpage .ptag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6b7280;margin-top:2px}
+#pdfroot .pdots{display:none}
 #pdfroot .pwm{position:fixed;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;opacity:.06;pointer-events:none;z-index:5}
 #pdfroot .pwm svg{width:100%;height:100%}
 #pdfpage table.pt{border:1px solid #D9E2E1;border-radius:6px;overflow:hidden}
