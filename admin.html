@@ -104,20 +104,21 @@ body.anon #refresh,body.anon aside,body.anon .filters,body.anon .heading .row{di
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],A=window.LabsAuth;
 const LABS=['neural-network','cnn','rnn','lstm','ngram','transformer','ashmind','playground'];
 const NAMES={'neural-network':'Neural Network',cnn:'CNN',rnn:'RNN',lstm:'LSTM / GRU',ngram:'N-Gram',transformer:'Transformer',ashmind:'AshMind',playground:'Playground'};
-const TZ='Asia/Karachi',LIMITS={users:2000,events:5000,usage:10000,subs:5000,voices:500},PAGE=15,SUBPAGE=25;
+const TZ='Asia/Karachi',LIMITS={users:2000,events:5000,usage:10000,subs:5000,voices:500,results:5000},PAGE=15,SUBPAGE=25;
 const PAGES=[
  ['overview','Overview','Activity and engagement across your learning platform','M3 12h7V3H3z M14 21h7V11h-7z M3 21h7v-5H3z M14 3h7v4h-7z'],
  ['users','Users','Explore individual learning activity and engagement','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-4'],
  ['labs','Lab analytics','Understand which learning experiences drive engagement','M3 3v18h18 M7 16l5-6 4 3 5-7'],
+ ['results','Results','Exam mode and Playground results of signed-in users','M9 11l3 3 9-9 M20 13v7H4V4h11'],
  ['sections','Class sections','Monitor roster adoption and find participation gaps','M3 7l9-4 9 4-9 4z M6 10v7l6 3 6-3v-7'],
  ['plans','Teacher plans','Manage how many PDF and PowerPoint downloads each teacher gets','M4 3h16v18H4z M8 8h8 M8 12h8'],
  ['voices','Testimonials','Review community feedback before it is published','M3 4h18v13H8l-5 4z'],
  ['subs','Subscribers','People who asked for lab updates','M3 5h18v14H3z M3 5l9 8 9-8'],
  ['data','Data & settings','Data coverage, definitions and local settings','M12 3v18 M3 12h18 M5 5l14 14 M19 5L5 19']];
-const FILTERED=new Set(['overview','users','labs','sections']);
+const FILTERED=new Set(['overview','users','labs','results','sections']);
 const DEFAULT_F={days:30,role:'all',org:'all',sec:'all',lab:'all',q:'',sort:'time'};
 const COLS=[['role','Role',1],['org','Institution',1],['sec','Section',1],['time','Time',1],['runs','Runs',1],['visits','Visits',0],['days','Active days',1],['labs','Labs',0],['downloads','Downloads',0],['logins','Sign-ins',0],['last','Last seen',1]];
-const S={page:'overview',F:Object.assign({},DEFAULT_F),cols:{},pg:{users:0,subs:0},D:null,SEC:{},state:'idle',err:'',loadedAt:null,memo:{},scope:'auto'};
+const S={page:'overview',F:Object.assign({},DEFAULT_F),cols:{},pg:{users:0,subs:0,results:0},D:null,SEC:{},state:'idle',err:'',loadedAt:null,memo:{},scope:'auto'};
 /* ---------- small helpers ---------- */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toDate=d=>d?(d.toDate?d.toDate():new Date(d)):null;
@@ -170,27 +171,35 @@ function sample(){
     usage.push({uid:u.id,lab,day:dayKey(t),secs:240+Math.floor(R()*1500)})}});
   for(let g=0;g<12;g++)events.push({type:g%3?'visit':'run',lab:LABS[g%LABS.length],uid:null,role:'guest',detail:'guest',ts:new Date(now-g*5e6)});
   events.sort((a,b)=>b.ts-a.ts);
+  const results=[];
+  users.forEach((u,i)=>{if(u.role==='admin'||i%4===3)return;for(let k=0;k<1+i%5;k++){const ts=new Date(now-((i+k*3)%25)*864e5-(k+1)*36e5),id=76+((i+k*5)%16);
+    const max=8+(k%3),score=Math.min(max,Math.round(max*(.35+R()*.6)));
+    results.push({uid:u.id,role:u.role,lab:'ashmind',kind:'exam',item:'concept-'+id,score,max,count:max+2,hints:0,secs:200+Math.floor(R()*600),ts});
+    if(k%2===0)results.push({uid:u.id,role:u.role,lab:'ashmind',kind:'self',item:'concept-'+id,score:Math.floor(R()*16),max:15,count:1,hints:0,secs:0,ts:new Date(+ts-6e4)});
+    results.push({uid:u.id,role:u.role,lab:'playground',kind:'playground',item:Object.keys(SCENARIOS)[(i+k)%9],score:R()<.65?1:0,max:1,count:1+Math.floor(R()*4),hints:Math.floor(R()*4),secs:120+Math.floor(R()*900),ts:new Date(+ts-36e5)});}});
+  results.sort((a,b)=>b.ts-a.ts);
   let voices;try{const tm=JSON.parse(localStorage.getItem('labs_test_voices')||'{}');voices=Object.keys(tm).map(k=>Object.assign({id:k},tm[k]))}catch(e){voices=[]}
   const sec={};users.filter(u=>roll(u.email)).forEach((u,i)=>{if(i%5)sec[roll(u.email)]='ABC'[i%3]});for(let k=0;k<16;k++)sec[String(70199000+k)]='ABC'[k%3];
   const st=(n,c)=>({ok:true,n,capped:false});
-  return{demo:true,sec,voices,vis:128,users,events,usage,plans:{t2:{downloads:3,hours:6}},subs:Array.from({length:30},(_,i)=>({id:'x'+i,email:'reader'+(i+1)+'@example.test',source:'home',status:i%3?'pending':'confirmed',ts:new Date(now-864e5*i)})),
-    meta:{reads:0,status:{users:st(users.length),events:st(events.length),usage:st(usage.length),plans:st(1),subs:st(30),voices:st(voices.length),visitors:{ok:true,n:128}},eventsFrom:null,bad:{}}};
+  return{demo:true,sec,voices,vis:128,users,events,usage,results,plans:{t2:{downloads:3,hours:6}},subs:Array.from({length:30},(_,i)=>({id:'x'+i,email:'reader'+(i+1)+'@example.test',source:'home',status:i%3?'pending':'confirmed',ts:new Date(now-864e5*i)})),
+    meta:{reads:0,status:{users:st(users.length),events:st(events.length),usage:st(usage.length),results:st(results.length),plans:st(1),subs:st(30),voices:st(voices.length),visitors:{ok:true,n:128}},eventsFrom:null,bad:{}}};
 }
 async function loadReal(){
   setProg(0,'Connecting to Firebase');const f=await A.firebase(),db=f.db,fs=f.fs,C=n=>fs.collection(db,n),meta={reads:0,status:{},bad:{}};let done=1;const tick=l=>setProg(++done,l);setProg(1,'Reading data');
   const get=async(name,q,limit)=>{try{const s=await fs.getDocs(q),rows=s.docs.map(d=>{const x=d.data();x.id=d.id;return x});meta.reads+=Math.max(1,rows.length);meta.status[name]={ok:true,n:rows.length,capped:!!limit&&rows.length>=limit};tick(name);return rows}catch(e){meta.status[name]={ok:false,err:String(e&&e.code||e&&e.message||'error')};tick(name);return null}};
-  const [users,events,usage,plansL,subs,voices,vis]=await Promise.all([
+  const [users,events,usage,plansL,subs,voices,vis,results]=await Promise.all([
     get('users',fs.query(C('users'),fs.limit(LIMITS.users)),LIMITS.users),
     get('events',fs.query(C('events'),fs.orderBy('ts','desc'),fs.limit(LIMITS.events)),LIMITS.events),
     get('usage',fs.query(C('usage'),fs.limit(LIMITS.usage)),LIMITS.usage),
     get('plans',C('plans'),0),
     get('subs',fs.query(C('subscribers'),fs.orderBy('ts','desc'),fs.limit(LIMITS.subs)),LIMITS.subs),
     get('voices',fs.query(C('testimonials'),fs.limit(LIMITS.voices)),LIMITS.voices),
-    fs.getCountFromServer(C('visitors')).then(r=>{meta.reads+=1;meta.status.visitors={ok:true,n:r.data().count};tick('visitors');return r.data().count}).catch(e=>{meta.status.visitors={ok:false,err:String(e&&e.code||'error')};tick('visitors');return null})]);
+    fs.getCountFromServer(C('visitors')).then(r=>{meta.reads+=1;meta.status.visitors={ok:true,n:r.data().count};tick('visitors');return r.data().count}).catch(e=>{meta.status.visitors={ok:false,err:String(e&&e.code||'error')};tick('visitors');return null}),
+    get('results',fs.query(C('results'),fs.orderBy('ts','desc'),fs.limit(LIMITS.results)),LIMITS.results)]);
   if(users===null||events===null)throw new Error('The admin data could not be read ('+[users===null&&'users',events===null&&'events'].filter(Boolean).join(', ')+'). Check that you are signed in as the admin and that the Firestore rules allow it.');
   const plans={};(plansL||[]).forEach(p=>plans[p.id]=p);
   let eventsFrom=null;if(meta.status.events.capped&&events.length){const t=events.map(e=>toDate(e.ts)).filter(okDate);if(t.length)eventsFrom=dayKey(new Date(Math.min.apply(null,t)))}
-  return{demo:false,sec:null,voices,vis,users,events,usage,plans,subs,meta:Object.assign(meta,{eventsFrom})};
+  return{demo:false,sec:null,voices,vis,users,events,usage,plans,subs,results,meta:Object.assign(meta,{eventsFrom})};
 }
 function loadSec(){try{const m=JSON.parse(localStorage.getItem('al_sections')||'{}');return m&&typeof m==='object'?m:{}}catch(e){return{}}}
 async function load(){
@@ -341,7 +350,7 @@ function pager(id,n,page,size){
 function banners(){
   const m=S.D.meta,b=[];
   if(S.D.demo)b.push('<div class="banner info"><b>Demo data.</b> This is local test mode with invented records. It is never shown on the live site.</div>');
-  const names={users:'Users',events:'Events',usage:'Time usage',subs:'Subscribers',voices:'Testimonials',plans:'Teacher plans',visitors:'Visitor count'};
+  const names={users:'Users',events:'Events',usage:'Time usage',subs:'Subscribers',voices:'Testimonials',plans:'Teacher plans',visitors:'Visitor count',results:'Results'};
   Object.keys(m.status).forEach(k=>{const s=m.status[k];
     if(!s.ok)b.push(`<div class="banner err"><b>${names[k]||k} could not be read</b> (${esc(s.err)}). Numbers that depend on it show “n/a” instead of 0. Check that the latest <code>firestore.rules</code> are published, then press Refresh.</div>`);
     else if(s.capped)b.push(`<div class="banner"><b>${names[k]||k} are limited to ${num(LIMITS[k]||s.n)} records.</b> Figures may be incomplete${k==='events'&&m.eventsFrom?`; events before ${shortDay(m.eventsFrom)} are not loaded`:''}.</div>`)});
@@ -396,8 +405,47 @@ function pageSubs(){
   const pages=Math.max(1,Math.ceil(s.length/SUBPAGE));if(S.pg.subs>=pages)S.pg.subs=pages-1;const st=S.pg.subs*SUBPAGE;
   return`<div class="card"><h2>Update subscribers</h2><p>${num(s.length)} addresses · all time · not affected by the filters</p>${s.length?`<div class="tablewrap"><table><thead><tr><th scope="col">Email</th><th scope="col">Since</th><th scope="col">Source</th><th scope="col">Status</th></tr></thead><tbody>${s.slice(st,st+SUBPAGE).map(x=>`<tr><td>${esc(x.email)}</td><td>${fmtDT(x.ts)}</td><td>${esc(x.source)}</td><td><span class="pill ${x.status==='confirmed'?'':'warn'}">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table></div>${pager('subs',s.length,S.pg.subs,SUBPAGE)}`:'<div class="empty"><b>No subscribers yet</b></div>'}</div>`;
 }
+/* ---------- Results: AshMind Exam mode and Playground ---------- */
+const CONCEPTS={76:'Basic RAG Workflow',77:'Naive RAG',78:'Advanced RAG',79:'Hybrid RAG',80:'Graph RAG',81:'Agentic RAG',82:'Corrective RAG',83:'Multimodal RAG',84:'Conversational RAG',85:'Combining RAG Types (Hospital)',86:'RAG as an Open-Book Exam',87:'Where Basic RAG Goes Wrong',88:'Keyword vs Semantic Search',89:'Choosing a RAG Type',90:'RAG, Fine-Tuning or Long Context?',91:'Evaluating a RAG System'};
+const SCENARIOS={handbook:'University handbook helper',hospital:'Hospital policy assistant',codes:'Appliance error-code desk',bank:'Bank staff assistant',chat:'Admissions chatbot with follow-ups',corrective:'Product support with a safety net',manuals:'Machine repair with wiring diagrams',supply:'Who is affected if a supplier stops?',agentic:'Sales question desk'};
+const topic=r=>{const i=String(r.item||'');if(r.kind==='playground')return SCENARIOS[i]||i;const m=/^(concept|module)-(\d+)$/.exec(i);if(m)return m[1]==='module'?'Module '+m[2]:CONCEPTS[m[2]]||'Concept '+m[2];return{mixed:'Mixed questions',bm:'Bookmarked questions',wrong:'Questions answered wrong before'}[i]||i};
+const rate=(a,b)=>b>0?Math.round(a/b*100):null,shown=v=>v==null?'—':v+'%';
+function resultRows(){
+  if(!S.D.results)return[];const by=new Map(cohortUsers().map(u=>[u.id,u])),r=period();
+  return S.D.results.map(x=>({x,u:by.get(x.uid),t:toDate(x.ts)})).filter(o=>{if(!o.u||!okDate(o.t)||(S.F.lab!=='all'&&o.x.lab!==S.F.lab))return false;const k=dayKey(o.t);return(!r.start||k>=r.start)&&(!r.end||k<=r.end)});
+}
+/* one summary per group of results: exam marks, self-marks, Playground attempts */
+function tally(list){
+  const t={exams:0,score:0,max:0,best:null,self:0,selfMax:0,tries:0,solved:new Set(),wins:0,hints:0,last:null};
+  list.forEach(({x,t:d})=>{const sc=Number(x.score)||0,mx=Number(x.max)||0;
+    if(x.kind==='exam'){t.exams++;t.score+=sc;t.max+=mx;const p=rate(sc,mx);if(p!=null&&(t.best==null||p>t.best))t.best=p}
+    else if(x.kind==='self'){t.self+=sc;t.selfMax+=mx}
+    else if(x.kind==='playground'){t.tries++;t.hints+=Number(x.hints)||0;if(sc){t.wins++;t.solved.add(x.uid+'|'+x.item)}}
+    if(!t.last||d>t.last)t.last=d});
+  return t;
+}
+const groupBy=(rows,key)=>{const m=new Map();rows.forEach(o=>{const k=key(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return m};
+const table=(head,body)=>`<div class="tablewrap"><table><thead><tr>${head.map(h=>`<th scope="col"${h[1]?' class="num"':''}>${h[0]}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+function pageResults(){
+  if(!S.D.results)return`<div class="card"><div class="empty"><b>Results cannot be read</b>Publish the latest firestore.rules in the Firebase console, then press Refresh.</div></div>`;
+  const rows=resultRows(),all=tally(rows),people=[...groupBy(rows,o=>o.x.uid).values()].map(l=>({u:l[0].u,t:tally(l)}));
+  const card=(t,v,h)=>`<div class="card kpi"><div class="label"><span>${t}</span><span class="scope">cohort</span></div><div class="value">${v}</div><div class="hint">${h}</div></div>`;
+  const note=`<p class="note">Scores are worked out in the student's browser and can be changed there. Use them to see practice and weak topics, not to award marks.</p>`;
+  if(!rows.length)return`<div class="card"><div class="empty"><b>No results in this view</b>Results appear after a signed-in user submits an exam in Exam mode or tries a Playground scenario.</div>${note}</div>`;
+  people.sort((a,b)=>b.t.last-a.t.last||String(a.u.name).localeCompare(String(b.u.name)));
+  const pages=Math.max(1,Math.ceil(people.length/PAGE));if(S.pg.results>=pages)S.pg.results=pages-1;const start=S.pg.results*PAGE;
+  const students=people.slice(start,start+PAGE).map((p,i)=>`<tr class="u" tabindex="0" data-user="${esc(p.u.id)}"><td class="num">${start+i+1}</td><td><b>${esc(p.u.name)}</b><br><span class="note">${esc(p.u.email)}</span></td><td>${secCell(p.u)}</td><td class="num">${p.t.exams}</td><td class="num">${shown(rate(p.t.score,p.t.max))}</td><td class="num">${shown(p.t.best)}</td><td class="num">${shown(rate(p.t.self,p.t.selfMax))}</td><td class="num">${p.t.solved.size} / ${Object.keys(SCENARIOS).length}</td><td class="num">${p.t.tries}</td><td class="num">${p.t.hints}</td><td>${fmtDT(p.t.last)}</td></tr>`).join('');
+  const secs=[...groupBy(rows,o=>secLabel(o.u))].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,l])=>{const t=tally(l);return`<tr><td>${esc(name)}</td><td class="num">${new Set(l.map(o=>o.x.uid)).size}</td><td class="num">${t.exams}</td><td class="num">${shown(rate(t.score,t.max))}</td><td class="num">${t.tries}</td><td class="num">${shown(rate(t.wins,t.tries))}</td></tr>`}).join('');
+  /* weakest first */
+  const topics=(kind)=>[...groupBy(rows.filter(o=>o.x.kind===kind),o=>o.x.item)].map(([,l])=>{const t=tally(l);return{name:topic(l[0].x),n:l.length,people:new Set(l.map(o=>o.x.uid)).size,p:kind==='exam'?rate(t.score,t.max):rate(t.wins,t.tries),hints:t.hints}}).filter(x=>x.p!=null).sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,10);
+  const topicTable=(kind,label)=>{const l=topics(kind);return l.length?table([['Topic'],['People',1],['Attempts',1],[label,1]],l.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${x.people}</td><td class="num">${x.n}</td><td class="num"><b>${x.p}%</b></td></tr>`).join('')):'<div class="empty"><b>Nothing yet</b></div>'};
+  return`<div class="grid kpis">${card('People with results',num(people.length),`of ${num(cohortUsers().length)} registered accounts`)}${card('Exams submitted',num(all.exams),'Exam mode only')}${card('Average exam score',shown(rate(all.score,all.max)),'objective questions, marked automatically')}${card('Playground solved',shown(rate(all.wins,all.tries)),`${num(all.wins)} of ${num(all.tries)} attempts`)}</div>
+  <div class="card"><h2>By student</h2><p>Latest first · click a person for their report</p>${table([['#',1],['User'],['Section'],['Exams',1],['Average',1],['Best',1],['Self-marked',1],['Solved',1],['Attempts',1],['Hints',1],['Last result']],students)}${pager('results',people.length,S.pg.results,PAGE)}${note}</div>
+  <div class="card"><h2>By section</h2>${table([['Section'],['People',1],['Exams',1],['Average',1],['Playground attempts',1],['Solved',1]],secs)}</div>
+  <div class="grid equal"><div class="card"><h2>Weakest exam topics</h2><p>Lowest average first</p>${topicTable('exam','Average')}</div><div class="card"><h2>Hardest Playground scenarios</h2><p>Lowest solve rate first</p>${topicTable('playground','Solved')}</div></div>`;
+}
 function pageData(){
-  const m=S.D.meta,names={users:'Users',events:'Events',usage:'Time usage',plans:'Teacher plans',subs:'Subscribers',voices:'Testimonials',visitors:'Visitor count'};
+  const m=S.D.meta,names={users:'Users',events:'Events',usage:'Time usage',plans:'Teacher plans',subs:'Subscribers',voices:'Testimonials',visitors:'Visitor count',results:'Results'};
   const rows=Object.keys(names).map(k=>{const s=m.status[k];const lim=LIMITS[k];return`<tr><td>${names[k]}</td><td>${!s?'—':s.ok?(s.capped?'<span class="pill warn">limited</span>':'<span class="pill">complete</span>'):'<span class="pill err">not readable</span>'}</td><td class="num">${s&&s.ok?num(s.n):'—'}</td><td class="num">${lim?num(lim):'—'}</td></tr>`}).join('');
   const L=secLetters();
   return`<div class="card"><h2>Data coverage</h2><p>What this page was able to read in the last refresh${S.loadedAt?' ('+fmtDT(S.loadedAt)+')':''}. Reads this refresh: ${m.reads?num(m.reads):'not measured in demo mode'}. The Spark plan allows 50,000 reads per day.</p><div class="tablewrap"><table><thead><tr><th scope="col">Collection</th><th scope="col">Status</th><th scope="col" class="num">Records</th><th scope="col" class="num">Limit</th></tr></thead><tbody>${rows}</tbody></table></div></div>
@@ -405,10 +453,10 @@ function pageData(){
   <div class="card"><h2>Local settings</h2><p>Sections list: ${L.length?num(Object.keys(S.SEC).length)+' students in '+L.length+' sections':'none'} (stored only in this browser).</p><p class="row"><button id="clearsec" ${L.length?'':'disabled'}>Clear sections list</button><button id="clearprefs">Reset saved filters</button></p><p class="note">Filters and column choices are saved on this device. Names and emails are never put in the address bar. Signing out clears everything shown on screen.</p></div></div>
   <div class="card"><h2>Planned (not available yet)</h2><p>These need new, privacy-reviewed telemetry before they can be shown honestly: lab completion, step drop-off, guest-gate conversion, day 7 and day 30 retention, quiz results, error rates, and teacher export success. Cloud-saved sections and an audit log of moderation and plan changes are also planned.</p></div>`;
 }
-const VIEWS={overview:pageOverview,users:pageUsers,labs:pageLabs,sections:pageSections,plans:pagePlans,voices:pageVoices,subs:pageSubs,data:pageData};
+const VIEWS={overview:pageOverview,users:pageUsers,labs:pageLabs,results:pageResults,sections:pageSections,plans:pagePlans,voices:pageVoices,subs:pageSubs,data:pageData};
 /* ---------- shell rendering ---------- */
 function renderNav(){
-  $('#nav').innerHTML=PAGES.map((p,i)=>(i===0?'<div class="navlabel">ANALYTICS</div>':i===4?'<div class="navlabel">MANAGEMENT</div>':'')+`<button data-page="${p[0]}"${p[0]===S.page?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p[3]}"/></svg>${p[1]}</button>`).join('');
+  $('#nav').innerHTML=PAGES.map((p,i)=>(i===0?'<div class="navlabel">ANALYTICS</div>':p[0]==='plans'?'<div class="navlabel">MANAGEMENT</div>':'')+`<button data-page="${p[0]}"${p[0]===S.page?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p[3]}"/></svg>${p[1]}</button>`).join('');
 }
 function renderFilters(){
   const o=(v,l,c)=>`<option value="${esc(v)}"${String(c)===String(v)?' selected':''}>${esc(l)}</option>`,F=S.F,pg=S.page;
@@ -425,14 +473,14 @@ function renderFilters(){
 function renderChrome(){
   const p=PAGES.find(x=>x[0]===S.page);
   $('#title').textContent=S.page==='overview'?'Platform overview':p[1];$('#crumb').textContent=p[1];$('#subtitle').textContent=p[2];document.title=p[1]+' · Admin Studio · Ahsaan Labs';
-  const exp=['overview','users','labs','sections','plans','subs'].includes(S.page)&&S.state==='ready';
+  const exp=['overview','users','labs','results','sections','plans','subs'].includes(S.page)&&S.state==='ready';
   $('#export').hidden=!exp;$('#reset').hidden=!(S.state==='ready'&&$('#filters').hidden===false);
   $('#fresh').textContent=S.loadedAt?'Updated '+S.loadedAt.toLocaleTimeString('en-GB',{timeStyle:'short',timeZone:TZ})+' PKT':'';
   renderNav();
 }
 const ORB=[0,60,120].map(r=>`<ellipse cx="16" cy="17" rx="20" ry="7"${r?` transform="rotate(${r} 16 17)"`:''}`);
 const ATOM=`<path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="currentColor" stroke-opacity=".55" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="var(--accent)"/><circle cx="6" cy="26" r="3" fill="currentColor"/><circle cx="26" cy="26" r="3" fill="currentColor"/><circle cx="10.5" cy="17" r="2.4" fill="var(--accent)" opacity=".6"/><circle cx="21.5" cy="17" r="2.4" fill="var(--accent)" opacity=".6"/><g><circle r="1.6" fill="var(--accent)"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(60 16 17)"><circle r="1.6" fill="var(--accent)"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.6" fill="var(--accent)"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g>`;
-const PROG={done:0,total:8,label:'Starting'};
+const PROG={done:0,total:9,label:'Starting'};
 function setProg(done,label){PROG.done=Math.min(PROG.total,done);if(label)PROG.label=label;const p=PROG.done/PROG.total*100;$$('#lwrap .fillorb').forEach(e=>e.setAttribute('stroke-dasharray',p+' 100'));const w=$('#lwrap');if(w){w.setAttribute('aria-valuenow',Math.round(p));w.setAttribute('aria-valuetext',PROG.label)}}
 function skeleton(){return`<div class="loader" id="lwrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Loading admin data"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-opacity=".18" stroke-width=".9">${ORB.map(o=>o+'/>').join('')}</g><g fill="none" stroke="var(--accent)" stroke-width="1.3" stroke-linecap="round">${ORB.map(o=>o+' class="fillorb" pathLength="100" stroke-dasharray="0 100"/>').join('')}</g>${ATOM}</svg><div class="lname">Ahsaan Labs<small>ADMIN STUDIO</small></div>${[[6,8,0],[28,2,1.3],[52,14,2.2],[16,40,.7],[64,34,2.9],[40,58,1.8]].map(a=>`<i class="star" style="left:${a[0]}%;top:${a[1]}%;animation-delay:${a[2]}s"></i>`).join('')}</div>`}
 function skeletonOld(){return`<div class="grid kpis">${'<div class="skel" style="height:104px"></div>'.repeat(8)}</div><div class="grid two"><div class="skel" style="height:290px"></div><div class="skel" style="height:290px"></div></div>`}
@@ -454,7 +502,7 @@ function bindContent(){
   const f=$('#secfile');if(f){f.onchange=()=>{const fl=[...f.files];f.value='';if(fl.length)importSections(fl)};$('#impbtn').onclick=()=>f.click()}
 }
 /* ---------- events ---------- */
-function setFilter(k,v){S.F[k]=k==='q'?String(v).slice(0,80):SAFE[k](v);S.pg.users=0;S.pg.subs=0;savePrefs();renderContent();renderChrome()}
+function setFilter(k,v){S.F[k]=k==='q'?String(v).slice(0,80):SAFE[k](v);S.pg.users=0;S.pg.subs=0;S.pg.results=0;savePrefs();renderContent();renderChrome()}
 document.addEventListener('change',e=>{const t=e.target,m=/^f-(days|org|role|sec|lab)$/.exec(t.id||'');if(m)setFilter(m[1],t.value)});
 let qt;document.addEventListener('input',e=>{if(e.target.id==='f-q'){clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>setFilter('q',v),200)}});
 function goPage(p){if(!PAGES.some(x=>x[0]===p))return;S.page=p;savePrefs();$('#sidebar').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');renderAll();window.scrollTo(0,0);$('#content').focus({preventScroll:true})}
@@ -488,6 +536,7 @@ function exportCSV(){
   if(S.page==='labs')return download('ahsaanlabs-labs-'+stamp+'.csv',[['lab','users','runs','visits','minutes','downloads','guest_runs']].concat(labRows().map(x=>[NAMES[x.lab],x.users,x.runs,x.visits,Math.round(x.secs/60),x.dl,x.guest])));
   if(S.page==='sections'){const st=rosterStats();return st?download('ahsaanlabs-sections-'+stamp+'.csv',[['section','on_list','joined','active','joined_percent']].concat(st.list.map(x=>[x.sec,x.roster,x.joined,x.active,Math.round(x.joined/Math.max(1,x.roster)*100)]))):toast('Import a sections list first')}
   if(S.page==='plans'){const a=cur();return download('ahsaanlabs-teachers-'+stamp+'.csv',[['name','email','institution','downloads_allowed','window_hours','downloads_in_period']].concat(D.users.filter(u=>u.role==='teacher').map(u=>{const p=D.plans[u.id],o=a.per.get(u.id);return[u.name,u.email,org(u.email),p?p.downloads:2,p?p.hours:5,o?o.downloads:0]})))}
+  if(S.page==='results'){const l=resultRows();return l.length?download('ahsaanlabs-results-'+stamp+'.csv',[['name','email','role','section','roll','activity','topic','score','out_of','percent','questions_or_checks','hints','minutes','date']].concat(l.map(o=>[o.u.name,o.u.email,o.u.role,secLabel(o.u),roll(o.u.email),o.x.kind==='self'?'exam self-marked':o.x.kind,topic(o.x),o.x.score,o.x.max,rate(o.x.score,o.x.max),o.x.count,o.x.hints,Math.round((o.x.secs||0)/6)/10,fmtDT(o.t)]))):toast('No results to export')}
   const ur=usageReadable();
   download('ahsaanlabs-users-'+stamp+'.csv',[['rank','name','email','role','institution','roll','section','minutes','runs','visits','active_days','downloads','sign_ins','labs','last_seen']].concat(userRows().map((r,i)=>[i+1,r.u.name,r.u.email,r.u.role,org(r.u.email),roll(r.u.email),secLabel(r.u),ur?Math.round(r.o.secs/60):'',r.o.runs,r.o.visits,r.days,r.o.downloads,Number(r.u.loginCount)||0,labList(r.o),fmtDT(r.last)])));
 }

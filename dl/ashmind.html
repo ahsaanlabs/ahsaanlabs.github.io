@@ -525,8 +525,8 @@ html.ax-dark .lab-body,html.ax-dark .lab-dlg{background:#161E2C;color:#E2E8F0}
 html.ax-dark .ep-set,html.ax-dark .ep-pane{background:#1B2638;border-color:#2A3647}html.ax-dark .ep-pane>summary,html.ax-dark .ep-pane h4,html.ax-dark .ep-set label{color:#E2E8F0}
 
 html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
-/* one concept per row across the full width; every diagram fits the same height box, so tall and wide ones stay balanced */
-.ax-card .ax-dg svg{display:block;width:100%;height:clamp(260px,36vw,450px);margin:0 auto}
+/* one concept per row across the full width; each diagram is as tall as its drawing needs, tall ones are capped */
+.ax-card .ax-dg svg{display:block;width:100%;height:auto;max-height:520px;margin:0 auto}
 @media(max-width:700px){.ax-card .ax-dg svg{height:auto;max-height:380px}}
 .ax-stat2{display:flex;align-items:center;gap:8px;margin-left:auto!important;margin-right:auto!important}
 @media(min-width:1000px){.ax-tb{flex-wrap:nowrap;gap:10px}.ax-tb #f-q{flex:1 1 140px}.ax-tb #f-mod{flex:0 1 250px;min-width:0}.ax-tb>button{white-space:nowrap}}
@@ -642,7 +642,7 @@ class Diagram{
     for(const s of def.sim||[])this.state[s.key]=s.def;
     this.t=0;this.cur=-1;this.playing=!REDUCE&&o.autoplay!==false;this.vis=true;this.once=false;this.stopAt=null;this.speed=null;
     this.render();AT.all.push(this);
-    if('IntersectionObserver' in window){new IntersectionObserver(es=>{this.vis=es[0].isIntersecting;if(this.vis)this.draw();},{threshold:.05}).observe(host);}}
+    if('IntersectionObserver' in window){new IntersectionObserver(es=>{this.vis=es[0].isIntersecting;if(this.vis){this.trim();this.draw();}},{threshold:.05}).observe(host);}}
   render(){const st=this.state,d=this.dd=this.def.dyn?{...this.def,...this.def.dyn(st)}:this.def,a=d.accent,id=this.id;
     let s=`<svg class="at-svg" viewBox="0 0 ${d.w} ${d.h}" role="img" aria-label="${E(d.alt||d.title)}" style="--acc:${a};--tint:${mixw(a,.9)}"><title>${E(d.title)}</title><defs>`;
     s+=`<marker id="ar-${id}" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 1L9.5 5L0 9z" fill="${a}"/></marker><marker id="ab-${id}" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 1L9.5 5L0 9z" fill="#C2413A"/></marker>`;
@@ -655,7 +655,11 @@ class Diagram{
     this.host.innerHTML=s;this.svg=this.host.querySelector('svg');this.len={};this.pk={};this.pth={};this.nEl={};this.eEl={};
     for(const e of d.edges){const g=this.svg.querySelector(`[data-e="${e.id}"]`);this.eEl[e.id]=g;this.pth[e.id]=g.querySelector('path');this.len[e.id]=this.pth[e.id].getTotalLength();this.pk[e.id]=this.svg.querySelector(`[data-p="${e.id}"]`);}
     for(const n of d.nodes)this.nEl[n.id]=this.svg.querySelector(`[data-n="${n.id}"]`);
-    this.build();this.applyToggles();this.cur=-2;this.draw();}
+    this.build();this.applyToggles();this.cur=-2;this.draw();this.trim();}
+  /* cards show no empty band above or below: the view box is cut to what is actually drawn (exports set their own) */
+  trim(){if(!this.o.trim||!this.svg)return;let top=Infinity,bottom=-Infinity;
+    for(const el of this.svg.querySelectorAll('.at-g,.at-e,.at-a,[data-n]')){const b=el.getBBox();if(!b.width&&!b.height)continue;top=Math.min(top,b.y);bottom=Math.max(bottom,b.y+b.height);}
+    if(bottom>top)this.svg.setAttribute('viewBox',`0 ${top-8} ${this.dd.w} ${bottom-top+16}`);}
   build(){const raw=typeof this.def.steps==='function'?this.def.steps(this.state):this.def.steps;let a=0;
     this.steps=raw.map(s=>{const len=Math.max(1,...s.edges.map(e=>this.len[e]||0));const o={...s,len,t0:a,dur:len/AT.PX+AT.HOLD};a+=o.dur;return o;});this.total=a;}
   applyToggles(){const g=AT.g;this.svg.querySelectorAll('.elabel').forEach(x=>x.style.display=g.labels?'':'none');this.svg.querySelectorAll('.at-a').forEach(x=>x.style.display=g.anno?'':'none');}
@@ -2728,7 +2732,7 @@ function cardHTML(d,acc){return`<article class="ax-card" id="c-${d.num}" style="
 function buildCards(){
   $('#content').innerHTML=SECTIONS.map(sec=>`<section class="ax-sec" style="--acc:${sec.acc}"><h2 class="ax-pill">${E(sec.name)}</h2>${sec.ids.map(id=>cardHTML(DIAGRAMS[id],sec.acc)).join('')}</section>`).join('');
   for(const sec of SECTIONS)for(const id of sec.ids){const d=DIAGRAMS[id],root=$('#c-'+id);
-    const inst=new Diagram(d,root.querySelector('.ax-dg'),{cap:root.querySelector('.ax-cap'),prog:root.querySelector('.ax-prog i')});live[id]=inst;
+    const inst=new Diagram(d,root.querySelector('.ax-dg'),{cap:root.querySelector('.ax-cap'),prog:root.querySelector('.ax-prog i'),trim:true});live[id]=inst;
     bindControls(root,inst);bindSims(root,inst);}
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openConcept(+b.dataset.open));}
 
