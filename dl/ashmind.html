@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Agentic AI Atlas · Ahsaan Labs</title>
+<title>AshMind · Ahsaan Labs</title>
 <meta name="description" content="Animated architecture diagrams that explain how AI agents work. Educational simulations, not live AI systems.">
 <link rel="icon" href="../favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -444,13 +444,13 @@ html.ax-dark .ax-exp button{background:#1E293B;color:#E2E8F0;border-color:#33415
 <body>
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
-  <nav class="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="transformer.html">Transformer</a><a href="atlas.html">AI Atlas</a></nav>
+  <nav class="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
 <script>(function(){var f=location.pathname.split('/').pop();document.querySelectorAll('.al-labs a').forEach(function(a){if(a.getAttribute('href')===f)a.setAttribute('aria-current','page')})})()</script>
 
 <main>
-<div class="ax-hero"><div class="ax-eb">VISUAL LEARNING SERIES · PART 1</div><h1>Agentic AI Atlas</h1><p class="ax-sub">From foundational intelligence to autonomous agentic systems, explained with animated architecture diagrams.</p><span class="ax-stat">21 concepts: RAG and multi-agent teams</span></div>
+<div class="ax-hero"><div class="ax-eb">VISUAL LEARNING SERIES · PART 1</div><h1>AshMind</h1><p class="ax-sub">From foundational intelligence to autonomous agentic systems, explained with animated architecture diagrams.</p><span class="ax-stat">21 concepts: RAG and multi-agent teams</span></div>
 <div class="ax-tb" role="toolbar" aria-label="Animation controls">
   <button id="gplay" class="pri">⏸ Pause all</button><button id="grest">↺ Restart all</button>
   <label>Speed <select id="gspeed"></select></label>
@@ -471,7 +471,7 @@ html.ax-dark .ax-exp button{background:#1E293B;color:#E2E8F0;border-color:#33415
 </main>
 <dialog id="dlg" aria-label="Concept view"><div class="ax-body"></div></dialog>
 <script>
-/* ================= Agentic AI Atlas: reusable SVG diagram + animation engine =================
+/* ================= AshMind: reusable SVG diagram + animation engine =================
    A diagram is plain data (nodes, groups, edges, steps). Shapes and text never move.
    Packets (small dots) travel only along edge paths, at one constant speed, in the order given by the steps.
    A mask cuts every node shape out of the packet layer, so a dot can never be seen over a node, its text or its icon. */
@@ -1792,7 +1792,7 @@ initNav();
 /* ================= Atlas exports (no new dependency) =================
    SVG, animated SVG (SMIL), PNG, PDF (print dialog), standalone HTML, WebM video: built in the browser.
    PPTX uses PptxGenJS, loaded on demand from the same pinned CDN files, with the same integrity hashes, as the other labs. */
-const BRAND='Ahsaan Labs · Agentic AI Atlas · by Asif Ahsaan · ahsaanlabs.github.io';
+const BRAND='Ahsaan Labs · AshMind · by Asif Ahsaan · ahsaanlabs.github.io';
 const EXCSS='.at-n .ring{display:none}.at-e path{opacity:1}text{font-family:"IBM Plex Sans",Arial,sans-serif}';
 const EXCSS_LIVE='.at-n .ring{opacity:0}.at-n.on .ring{opacity:.95}.at-e path{opacity:.55}.at-e.on path{opacity:1}text{font-family:"IBM Plex Sans",Arial,sans-serif}';
 const PPTX_URL2=['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'],SRI_PPTX2='sha256-zQeMqekcb54GHuCjwxDW/xV8OnGx3qf0D9U4GAFyZv8=';
@@ -1827,7 +1827,7 @@ function exInfoHTML(d){const i=d.info,li=a=>`<ul>${a.map(x=>`<li>${E(x)}</li>`).
   (i.refs.length?`<h2>References</h2><ul>${i.refs.map(r=>`<li>${r.u?`<a href="${E(r.u)}">${E(r.t)}</a>`:E(r.t)}</li>`).join('')}</ul>`:'')+(i.status?`<p class="m">${E(i.status)}</p>`:'');}
 const exSteps=inst=>`<ol>${inst.steps.map(s=>`<li><b>${E(s.t)}.</b> ${E(s.d||'')}</li>`).join('')}</ol>`;
 const EX_PAGE_CSS='body{font:15px/1.6 "IBM Plex Sans",Arial,sans-serif;color:#1E293B;max-width:980px;margin:24px auto;padding:0 16px}h1{color:#14265A;margin:0 0 4px}h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#64748B;margin:20px 0 6px}svg{width:100%;height:auto;border:1px solid #E2E8F0;border-radius:12px}.m{color:#64748B;font-size:13px}dt{font-weight:700;margin-top:6px}dd{margin:0}footer{margin-top:28px;color:#64748B;font-size:12px;border-top:1px solid #E2E8F0;padding-top:10px}';
-function exHtml(inst){const d=inst.def;return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(d.title)} · Agentic AI Atlas</title><style>${EX_PAGE_CSS}</style></head><body><p class="m">${E(BRAND)}</p><h1>${E(pad2(d.num)+' · '+d.title)}</h1><p>${E(d.short)}</p>${exSvg(inst,{animated:true})}<h2>Execution sequence</h2>${exSteps(inst)}${exInfoHTML(d)}<footer>Original Ahsaan Labs illustration. An educational simulation, not a live AI system. Free for non-commercial use; see ahsaanlabs.github.io for licensing.</footer></body></html>`;}
+function exHtml(inst){const d=inst.def;return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(d.title)} · AshMind</title><style>${EX_PAGE_CSS}</style></head><body><p class="m">${E(BRAND)}</p><h1>${E(pad2(d.num)+' · '+d.title)}</h1><p>${E(d.short)}</p>${exSvg(inst,{animated:true})}<h2>Execution sequence</h2>${exSteps(inst)}${exInfoHTML(d)}<footer>Original Ahsaan Labs illustration. An educational simulation, not a live AI system. Free for non-commercial use; see ahsaanlabs.github.io for licensing.</footer></body></html>`;}
 
 function exPrint(inst){const d=inst.def,box=document.createElement('div');box.id='ax-print';
   box.innerHTML=`<p class="m">${E(BRAND)}</p><h1>${E(pad2(d.num)+' · '+d.title)}</h1>${exSvg(inst)}<h2>Execution sequence</h2>${exSteps(inst)}${exInfoHTML(d)}`;
@@ -1835,7 +1835,7 @@ function exPrint(inst){const d=inst.def,box=document.createElement('div');box.id
   const done=()=>{document.body.classList.remove('ax-printing');box.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();}
 
 async function exPptx(inst){await loadPptx();const d=inst.def,i=d.info,cv=await exImage(exSvg(inst),2),png=cv.toDataURL('image/png');
-  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.author='Asif Ahsaan';p.title=d.title+' · Agentic AI Atlas';
+  const p=new PptxGenJS();p.layout='LAYOUT_WIDE';p.author='Asif Ahsaan';p.title=d.title+' · AshMind';
   const col=d.accent.slice(1),foot=s=>s.addText(BRAND,{x:.4,y:7.05,w:12.5,h:.3,fontSize:9,color:'64748B',fontFace:'Arial'});
   let s=p.addSlide();s.addText(`${pad2(d.num)} · ${d.title}`,{x:.4,y:.25,w:12.5,h:.6,fontSize:26,bold:true,color:'14265A',fontFace:'Arial'});
   const iw=12.5,ih=iw*cv.height/cv.width,sc=Math.min(1,5.6/ih);s.addImage({data:png,x:.4+(iw-iw*sc)/2,y:1.0,w:iw*sc,h:ih*sc});
