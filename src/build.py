@@ -13,6 +13,7 @@ def build(name):
     t = re.sub(r'/\*INCLUDE:([\w.]+)\*/', lambda mo: rd(mo.group(1)), t)
     if '/*DEFAULTS_JS*/' in t: t = t.replace('/*DEFAULTS_JS*/', rd(f'{name}_defaults.js'))
     import os
+    if os.environ.get('ATLAS_ONLY') or os.environ.get('PUBLIC'): t = t.replace('<a href="agentic.html">Agentic AI</a>', '')
     only = os.environ.get('ATLAS_ONLY')  # e.g. "76-96": publish only these concept ids
     if name == 'atlas' and only:
         a, b = map(int, only.split('-'))

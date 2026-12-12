@@ -165,7 +165,7 @@
 
   /* ---------- UI (labs and hub only; the admin page draws its own) ---------- */
   var css = '#authroot *{box-sizing:border-box;font-family:inherit}' +
-    '#authchip{position:fixed;left:12px;bottom:12px;z-index:2147483000;background:#fff;color:#1b2430;border:1px solid #cfd8e3;border-radius:999px;padding:6px 8px 6px 12px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(15,23,42,.18);display:flex;gap:8px;align-items:center}' +
+    '@media(max-width:700px){#authroot.hasbar #authchip{display:none}#authchip:has(#authin)>span{display:none}}#authchip{position:fixed;left:12px;bottom:12px;z-index:2147483000;background:#fff;color:#1b2430;border:1px solid #cfd8e3;border-radius:999px;padding:6px 8px 6px 12px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(15,23,42,.18);display:flex;gap:8px;align-items:center}' +
     '#authchip button{font:600 12px system-ui,sans-serif;border:1px solid #cfd8e3;background:#f5f8fb;border-radius:999px;padding:5px 11px;cursor:pointer;color:#1b2430}#authchip button.p{background:#2B7A9B;color:#fff;border-color:#2B7A9B}' +
     '#authbar{position:sticky;top:0;z-index:2147482000;background:linear-gradient(90deg,#EEF6FB,#F4F0FD);border-bottom:1px solid #DCE6F0;color:#1b2430;font:500 14px system-ui,sans-serif;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}' +
     '#authbar button{font:600 13px system-ui,sans-serif;border:0;background:#2B7A9B;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}' +
@@ -186,7 +186,7 @@
   function openModal(why) {
     var m = root.querySelector('#authmodal'); if (state.ok || state.failOpen) return;
     if (typeof why !== 'string') why = '';
-    root.querySelector('#authbody').innerHTML = '<h3>Sign in to continue</h3><p style="margin:4px 0">' + (why ? esc2(why) : 'The start of the forward pass is free. To continue, sign in with your Google account.') + '</p>' +
+    root.querySelector('#authbody').innerHTML = '<h3>Sign in to continue</h3><p style="margin:4px 0">' + (why ? esc2(why) : (limited() ? 'The first part of this lab is free. To continue, sign in with your Google account.' : 'Sign in with your Google account.')) + '</p>' +
       (state.msg ? '<div class="err">' + esc2(state.msg) + '</div>' : '') +
       '<button class="g" id="authgo"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>' +
       '<div class="s">Any Google account works. UOL teachers: use <b>@' + CFG.domains.teacher + '</b> to get downloads.</div>';
@@ -200,6 +200,9 @@
     showMsg('<h3>Download limit reached</h3><p style="margin:4px 0">You have used your ' + q.limit + ' downloads for now. You can download again in <b>' + untilTxt(q.resetsAt).replace('resets in ', '') + '</b> (at ' + q.resetsAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ').</p><div class="s">Free teacher plan: ' + q.limit + ' downloads every ' + q.hours + ' hours (PDF and PowerPoint count the same). Paid plans with more downloads are coming soon.</div>');
   }
   var bar = null;
+  /* what is really free differs per page: say so only where the page has a limit (see installLimits) */
+  function limited() { return !!window.__labsLimits; }
+  function freeText() { if (!limited()) return 'Free sign-in'; var f = false; try { f = steps.some(function (s) { return s.ph === 'F'; }); } catch (e) { } return f ? 'First part free' : 'Step by step free'; }
   function render() {
     if (!root.isConnected) return;
     var chip = root.querySelector('#authchip');
@@ -207,12 +210,13 @@
     if (state.ok && state.user.role === 'teacher' && state.quota) qtxt = ' · downloads ' + state.quota.left + '/' + state.quota.limit + (state.quota.left === 0 && state.quota.resetsAt ? ' (' + untilTxt(state.quota.resetsAt) + ')' : '');
     if (state.ok) chip.innerHTML = '<span>' + esc2(state.user.name) + ' · ' + state.user.role + qtxt + '</span><button id="authout">Sign out</button>';
     else if (state.failOpen) chip.innerHTML = '';
-    else chip.innerHTML = '<span>' + (IS_LAB ? 'Forward pass is free' : 'Free sign-in') + '</span><button class="p" id="authin">Sign in</button>';
+    else chip.innerHTML = '<span>' + freeText() + '</span><button class="p" id="authin">Sign in</button>';
     var o = chip.querySelector('#authout'); if (o) o.onclick = signOut; var i = chip.querySelector('#authin'); if (i) i.onclick = function () { openModal(); };
+    root.classList.toggle('hasbar', !!bar && !state.ok);
     if (state.ok) closeModal();
     else if (state.msg && state.ready) openModal();
     if (IS_LAB) {
-      if (!state.ok && state.ready && !state.failOpen && !bar) { bar = document.createElement('div'); bar.id = 'authbar'; bar.innerHTML = '<span><b>The start of every lab is free.</b> Sign in with your Google account to continue and to use everything else.</span><button>Sign in</button>'; bar.querySelector('button').onclick = function () { openModal(); }; document.body.insertBefore(bar, document.body.firstChild); }
+      if (limited() && !state.ok && state.ready && !state.failOpen && !bar) { bar = document.createElement('div'); bar.id = 'authbar'; bar.innerHTML = '<span><b>The first part of this lab is free.</b> Sign in with your Google account to continue and to use everything else.</span><button>Sign in</button>'; bar.querySelector('button').onclick = function () { openModal(); }; document.body.insertBefore(bar, document.body.firstChild); }
       if ((state.ok || state.failOpen) && bar) { bar.remove(); bar = null; }
     }
   }

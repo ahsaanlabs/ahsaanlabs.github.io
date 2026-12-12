@@ -363,7 +363,9 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .al-foot b{color:#0F1722}.al-foot span{color:#0D9488;font-weight:600}
 .al-foot nav{display:flex;gap:16px;flex-wrap:wrap}.al-foot a{color:#4A5666;text-decoration:none}.al-foot a:hover{color:#0D9488}
 .al-foot .al-c{font-size:12px;color:#6B7685}
-@media(max-width:760px){.al-labs{order:3;width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap}.al-pf{margin-left:auto}}
+.al-labs a{white-space:nowrap}.al-menu{display:none}
+@media(max-width:860px){.al-shell{gap:8px}.al-menu{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid #E3E7EC;border-radius:10px;background:#fff;color:#0F1722;font-size:18px;cursor:pointer}.al-pf{margin-left:auto;padding:0 8px 0 4px}.al-labs{display:none;order:9;width:100%;margin-left:0;grid-template-columns:1fr 1fr;gap:4px}.al-labs.open{display:grid}.al-labs a{border-radius:10px;padding:11px 12px;background:#F6F8FA}}
+@media(max-width:420px){.al-pf{font-size:0;gap:0;padding:0 4px}.al-pf b{display:none}.al-pf span{font-size:10.5px}}
 
 .ax-hero{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 26px;text-align:center;margin-bottom:12px}
 .ax-hero .ax-eb{font-size:11px;letter-spacing:.18em;color:var(--mut);font-weight:700}
@@ -438,10 +440,21 @@ html.ax-dark .at-n .sh[fill="#EFF8E8"]{fill:#1D3324}html.ax-dark .at-n .sh[fill=
 html.ax-dark .at-svg text[fill="#1E293B"]{fill:#E8EEF7}html.ax-dark .at-svg text[fill="#64748B"]{fill:#94A3B8}
 html.ax-dark .at-g rect{fill:rgba(255,255,255,.04)}
 
-.ax-exp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;font-size:13px}
-.ax-exp button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font:600 12.5px inherit;font-family:inherit;cursor:pointer;color:var(--ink)}
-.ax-exp button:hover{border-color:#14265A}
-html.ax-dark .ax-exp button{background:#1E293B;color:#E2E8F0;border-color:#334155}
+.ax-exp{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:13px}
+.ax-menu>summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 14px;font-weight:600;font-size:13px;color:var(--ink);user-select:none}
+.ax-menu>summary::-webkit-details-marker{display:none}.ax-menu>summary::after{content:' ▾'}.ax-menu[open]>summary{border-color:#14265A}
+.ax-menu .ax-pop{display:grid;gap:6px;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:200px;box-shadow:0 14px 30px -18px rgba(15,23,34,.45)}
+.ax-pop button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;font:600 13px inherit;font-family:inherit;cursor:pointer;color:var(--ink);text-align:left}
+.ax-pop button:hover{border-color:#14265A}
+.ax-tb .ax-menu{position:relative}.ax-tb .ax-pop{position:absolute;right:0;top:100%;z-index:30}
+.ax-tb #f-q{flex:1 1 220px;min-width:0}
+.ax-stat2{font-size:12.5px;color:var(--mut);margin:-6px 2px 4px}
+.ax-morewrap{text-align:center;margin:10px 0 26px}#more{border:1px solid #14265A;background:#14265A;color:#fff;border-radius:999px;padding:11px 26px;font:600 14px inherit;font-family:inherit;cursor:pointer}#more[hidden]{display:none}
+html.ax-dark .ax-menu>summary,html.ax-dark .ax-pop,html.ax-dark .ax-pop button{background:#1E293B;color:#E2E8F0;border-color:#334155}
+@media(max-width:700px){.ax-hero{padding:16px 14px}.ax-hero .ax-eb,.ax-hero .ax-stat{display:none}.ax-hero .ax-sub{font-size:14px}
+.ax-tb{padding:10px;gap:8px}.ax-tb #f-q{flex-basis:100%}.ax-tb>select{flex:1 1 40%;min-width:0}.ax-tb .ax-menu{position:static}.ax-tb .ax-pop{left:10px;right:10px}.ax-tb{position:relative}.ax-tb>button{flex:1 1 40%}
+.ax-sec{padding:4px 8px 8px;margin:20px 0}.ax-card{padding:12px}
+.ax-dg{overflow-x:auto;-webkit-overflow-scrolling:touch}.ax-dg svg{min-width:600px}}
 #ax-print{display:none}
 @media print{body.ax-printing>*:not(#ax-print){display:none!important}body.ax-printing #ax-print{display:block!important}}
 
@@ -500,35 +513,38 @@ html.ax-dark .lq-fb{background:#1B2638}html.ax-dark .lq-ord li,html.ax-dark tabl
 html.ax-dark .lab-body,html.ax-dark .lab-dlg{background:#161E2C;color:#E2E8F0}
 
 html{scrollbar-gutter:stable}html:has(dialog[open]){overflow:hidden}
+/* two cards per row on wide screens, so the page stays scannable */
+@media(min-width:1000px){.ax-sec:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}.ax-sec>h2{grid-column:1/-1;justify-self:start}}
 
 </style>
 </head>
 <body>
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
-  <nav class="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></nav>
+  <button type="button" class="al-menu" aria-expanded="false" aria-controls="al-labs" aria-label="Menu">☰</button>
+  <nav class="al-labs" id="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
-<script>(function(){var f=location.pathname.split('/').pop();document.querySelectorAll('.al-labs a').forEach(function(a){if(a.getAttribute('href')===f)a.setAttribute('aria-current','page')})})()</script>
+<script>(function(){var f=location.pathname.split('/').pop();document.querySelectorAll('.al-labs a').forEach(function(a){if(a.getAttribute('href')===f)a.setAttribute('aria-current','page')});var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if(m)m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'✕':'☰'}})()</script>
 
 <main>
 <div class="ax-hero"><div class="ax-eb">VISUAL LEARNING SERIES · PART 1</div><h1>AshMind</h1><p class="ax-sub">From foundational intelligence to autonomous agentic systems, explained with animated architecture diagrams.</p><span class="ax-stat">21 concepts: RAG and multi-agent teams</span></div>
-<div class="ax-tb" role="toolbar" aria-label="Animation controls">
-  <button id="gplay" class="pri">⏸ Pause all</button><button id="grest">↺ Restart all</button>
-  <label>Speed <select id="gspeed"></select></label>
-  <label><input type="checkbox" id="g-packets" checked> Packets</label><label><input type="checkbox" id="g-labels" checked> Labels</label><label><input type="checkbox" id="g-anno" checked> Notes</label>
-  <span id="reduce" hidden class="ax-note">Reduced motion is on: dots are off. Use the step buttons.</span>
-</div>
 <div class="ax-tb ax-find" role="search" aria-label="Find concepts">
-  <input id="f-q" type="search" placeholder="Search concepts, e.g. memory, loop, vote" aria-label="Search concepts">
+  <input id="f-q" type="search" placeholder="Search concepts" aria-label="Search concepts">
   <select id="f-mod" aria-label="Module"></select>
   <select id="f-lv" aria-label="Difficulty"><option value="all">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
-  <label><input type="checkbox" id="f-bm"> Bookmarked (<span id="bm-n">0</span>)</label>
-  <button id="f-clear">Clear</button><button id="theme" aria-pressed="false">☾ Dark</button>
-  <span class="ax-stat2"><span id="count"></span> · <span id="prog-t"></span><span class="ax-pbar"><i id="prog-b"></i></span></span>
+  <details class="ax-menu" id="opts"><summary>Options</summary><div class="ax-pop">
+    <button id="gplay" class="pri">⏸ Pause all</button><button id="grest">↺ Restart all</button>
+    <label>Speed <select id="gspeed"></select></label>
+    <label><input type="checkbox" id="f-bm"> Bookmarked only (<span id="bm-n">0</span>)</label>
+    <button id="f-clear">Clear filters</button><button id="theme" aria-pressed="false">☾ Dark</button>
+  </div></details>
 </div>
+<p class="ax-stat2"><span id="count"></span> · <span id="prog-t"></span><span class="ax-pbar"><i id="prog-b"></i></span></p>
+<span id="reduce" hidden class="ax-note">Reduced motion is on: dots are off. Use the step buttons.</span>
 <p id="empty" class="ax-note" hidden>No concept matches. Try fewer words or press Clear.</p>
 <div id="content"></div>
+<div class="ax-morewrap"><button id="more" type="button" hidden>View more</button></div>
 <p class="ax-refnote">Original Ahsaan Labs illustrations. The overall idea of a one-page agent overview was inspired by an infographic by @rakeshgohel01; no artwork is copied. Everything here is an educational simulation, not a live AI system.</p>
 </main>
 <dialog id="dlg" aria-label="Concept view"><div class="ax-body"></div></dialog>
@@ -2656,12 +2672,11 @@ function simsHTML(d){return (d.sim||[]).map(s=>s.type==='check'
   :`<label class="ax-sim">${E(s.label)}: <select data-k="${s.key}">${s.options.map(o=>`<option value="${o[0]}">${E(o[1])}</option>`).join('')}</select></label>`).join('');}
 function bindSims(root,inst){root.querySelectorAll('[data-k]').forEach(el=>{el.onchange=()=>inst.setState(el.dataset.k,el.type==='checkbox'?el.checked:el.value);});}
 
-function controlsHTML(full){return`<div class="ax-ctl"><button data-a="play" class="pri" aria-label="Play or pause">⏸ Pause</button>${full?'<button data-a="restart">↺ Restart</button><button data-a="stop">■ Stop</button>':''}<button data-a="prev" aria-label="Previous step">◀</button><button data-a="next" aria-label="Next step">▶</button>${full?`<label>Speed <select data-a="speed">${SPEEDS.map(v=>`<option value="${v}" ${v===0.25?'selected':''}>${v}×</option>`).join('')}</select></label><label><input type="checkbox" data-t="packets" checked> Packets</label><label><input type="checkbox" data-t="labels" checked> Labels</label><label><input type="checkbox" data-t="anno" checked> Notes</label>`:''}</div>`;}
+function controlsHTML(full){return`<div class="ax-ctl"><button data-a="play" class="pri" aria-label="Play or pause">⏸ Pause</button>${full?'<button data-a="restart">↺ Restart</button><button data-a="stop">■ Stop</button>':''}<button data-a="prev" aria-label="Previous step">◀</button><button data-a="next" aria-label="Next step">▶</button>${full?`<label>Speed <select data-a="speed">${SPEEDS.map(v=>`<option value="${v}" ${v===0.25?'selected':''}>${v}×</option>`).join('')}</select></label>`:''}</div>`;}
 function bindControls(root,inst){
   const pb=root.querySelector('[data-a=play]');inst.o.onPlay=p=>{if(pb)pb.textContent=p?'⏸ Pause':'▶ Play';};
   root.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;if(a==='speed')b.onchange=()=>inst.setSpeed(+b.value);else b.onclick=()=>{
     if(a==='play')inst.playing?inst.pause():inst.play();else if(a==='restart')inst.restart();else if(a==='stop')inst.stop();else if(a==='prev')inst.step(-1);else if(a==='next')inst.step(1);};});
-  root.querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{AT.g[c.dataset.t]=c.checked;AT.all.forEach(d=>{d.applyToggles();d.draw();});});
   inst.sync();}
 
 /* ---------- Mode A ---------- */
@@ -2711,7 +2726,6 @@ function initToolbar(){
   $('#grest').onclick=()=>{Object.values(live).forEach(d=>d.restart());$('#gplay').textContent='⏸ Pause all';};
   $('#gspeed').innerHTML=SPEEDS.map(v=>`<option value="${v}" ${v===0.25?'selected':''}>${v}×</option>`).join('');
   $('#gspeed').onchange=()=>{AT.g.speed=+$('#gspeed').value;};
-  for(const k of ['packets','labels','anno'])$('#g-'+k).onchange=e=>{AT.g[k]=e.target.checked;AT.all.forEach(d=>{d.applyToggles();d.draw();});};
   if(REDUCE){$('#reduce').hidden=false;}}
 buildCards();initToolbar();
 {const m=/^#concept-(\d+)$/.exec(location.hash);if(m&&DIAGRAMS[m[1]])openConcept(+m[1]);}
@@ -2720,16 +2734,19 @@ buildCards();initToolbar();
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('atlas.'+k));return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem('atlas.'+k,JSON.stringify(v));}catch(e){}}};
 const TOTAL=Object.keys(DIAGRAMS).length;
 let bm=new Set(store.get('bm',[])),seen=new Set(store.get('seen',[]));
-const flt={q:'',mod:'all',lv:'all',bm:false};
+const flt={q:'',mod:'all',lv:'all',bm:false},PAGE=6;let cap=PAGE;/* cards shown before "View more" when nothing is filtered */
 const hay={};for(const id in DIAGRAMS){const d=DIAGRAMS[id],i=d.info;hay[id]=[d.title,d.short,i.def,i.level,i.parts.map(p=>p.join(' ')).join(' '),i.related.join(' '),i.example].join(' ').toLowerCase();}
 function modOf(id){return DIAGRAMS[id].mod||1;}
 function applyFilter(){
   let shown=0;const q=flt.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  for(const id in DIAGRAMS){const d=DIAGRAMS[id],el=$('#c-'+id);
+  const browsing=flt.mod==='all'&&!q.length&&flt.lv==='all'&&!flt.bm;let hidden=0;
+  for(const sec of SECTIONS)for(const id of sec.ids){const d=DIAGRAMS[id],el=$('#c-'+id);
     const ok=q.every(w=>hay[id].includes(w))&&(flt.mod==='all'||(''+modOf(id))===flt.mod)&&(flt.lv==='all'||d.info.level===flt.lv)&&(!flt.bm||bm.has(+id));
-    el.hidden=!ok;if(ok)shown++;}
+    const more=ok&&browsing&&shown>=cap;if(more)hidden++;el.hidden=!ok||more;if(ok&&!more)shown++;}
+  $('#more').hidden=!hidden;$('#more').textContent=`View more (${hidden} more)`;
   document.querySelectorAll('.ax-sec').forEach(s=>{s.hidden=!s.querySelector('.ax-card:not([hidden])');});
   $('#count').textContent=`Showing ${shown} of ${TOTAL}`;$('#empty').hidden=shown>0;}
+$('#more').onclick=()=>{cap+=PAGE;applyFilter();};
 function paintProgress(){
   $('#prog-t').textContent=`Viewed ${seen.size} of ${TOTAL}`;$('#prog-b').style.width=(100*seen.size/TOTAL)+'%';$('#bm-n').textContent=bm.size;
   for(const id in DIAGRAMS){const el=$('#c-'+id),b=el.querySelector('.ax-bm'),on=bm.has(+id);
@@ -2748,14 +2765,19 @@ function initNav(){
   $('#f-lv').onchange=e=>{flt.lv=e.target.value;applyFilter();};
   $('#f-bm').onchange=e=>{flt.bm=e.target.checked;applyFilter();};
   $('#f-clear').onclick=()=>{flt.q='';flt.mod='all';flt.lv='all';flt.bm=false;$('#f-q').value='';$('#f-mod').value='all';$('#f-lv').value='all';$('#f-bm').checked=false;applyFilter();};
-  const setTheme=t=>{document.documentElement.classList.toggle('ax-dark',t==='dark');$('#theme').textContent=t==='dark'?'☀ Light':'☾ Dark';$('#theme').setAttribute('aria-pressed',t==='dark');store.set('theme',t);};
-  $('#theme').onclick=()=>setTheme(document.documentElement.classList.contains('ax-dark')?'light':'dark');
-  setTheme(store.get('theme',window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  const setTheme=t=>{document.documentElement.classList.toggle('ax-dark',t==='dark');$('#theme').textContent=t==='dark'?'☀ Light':'☾ Dark';$('#theme').setAttribute('aria-pressed',t==='dark');};
+  /* light like the other labs; dark only if the visitor chose it with this button */
+  $('#theme').onclick=()=>{const t=document.documentElement.classList.contains('ax-dark')?'light':'dark';setTheme(t);store.set('theme2',t);};
+  setTheme(store.get('theme2','light'));
   const oc=openConcept;openConcept=function(id){markSeen(id);return oc(id);};
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openConcept(+b.dataset.open));
   paintProgress();applyFilter();
   const m=/^#concept-(\d+)$/.exec(location.hash);if(m&&DIAGRAMS[m[1]])markSeen(+m[1]);}
 initNav();
+
+/* menus close on outside click or Escape */
+document.addEventListener('click',e=>{document.querySelectorAll('details.ax-menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.ax-menu[open]').forEach(d=>d.open=false);});
 
 /* ================= Atlas exports (no new dependency) =================
    SVG, animated SVG (SMIL), PNG, PDF (print dialog), standalone HTML, WebM video: built in the browser.
@@ -2849,8 +2871,8 @@ async function runExport(kind,inst,setSt){const d=inst.def,c=exCtx(d);setSt('Pre
     else if(kind==='webm')await exVideo(inst,setSt,c);
     setSt('Done.');}catch(e){setSt('Export failed: '+e.message);}}
 function addExportBar(){const st=$('#dlg .ax-bstage');if(!st||$('#dlg .ax-exp'))return;
-  st.insertAdjacentHTML('afterend',`<div class="ax-exp" role="group" aria-label="Export"><b>Export</b>${EXPORTS.map(e=>`<button data-x="${e[0]}">${e[1]}</button>`).join('')}<span id="ex-st" class="ax-note" role="status"></span></div>`);
-  $('#dlg').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>runExport(b.dataset.x,big,t=>$('#ex-st').textContent=t));}
+  st.insertAdjacentHTML('afterend',`<div class="ax-exp" role="group" aria-label="Export"><details class="ax-menu"><summary>⬇ Export</summary><div class="ax-pop">${EXPORTS.map(e=>`<button data-x="${e[0]}">${e[1]}</button>`).join('')}</div></details><span id="ex-st" class="ax-note" role="status"></span></div>`);
+  $('#dlg').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{b.closest('details').open=false;runExport(b.dataset.x,big,t=>$('#ex-st').textContent=t);});}
 {const prev=openConcept;openConcept=function(id){prev(id);addExportBar();};}
 if($('#dlg').open)addExportBar();
 
