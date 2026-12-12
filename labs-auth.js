@@ -98,6 +98,12 @@
           f.fs.setDoc(ref, { uid: u.uid, lab: LAB, day: day, secs: f.fs.increment(secs), updated: f.fs.serverTimestamp() }, { merge: true }).catch(function () { });
         });
       },
+      result: function (r) {
+        var u = state.user;
+        fbP.then(function (f) {
+          f.fs.addDoc(f.fs.collection(f.db, 'results'), Object.assign({ uid: u.uid, role: u.role, lab: LAB, ts: f.fs.serverTimestamp() }, r)).catch(function () { });
+        });
+      },
       log: function (type, detail) {
         fbP.then(function (f) {
           var u = state.user, ts = f.fs.serverTimestamp(), ev = { type: type, lab: LAB, detail: detail || '', uid: u ? u.uid : null, anon: anonId(), role: u ? u.role : 'guest', ts: ts };
@@ -143,6 +149,7 @@
         }
       },
       time: function (secs) { try { var m = JSON.parse(localStorage.getItem('labs_test_usage') || '{}'), k = state.user.uid + '_' + LAB + '_' + today(); m[k] = (m[k] || 0) + secs; localStorage.setItem('labs_test_usage', JSON.stringify(m)); } catch (e) { } },
+      result: function (r) { try { var a = JSON.parse(localStorage.getItem('labs_test_results') || '[]'); a.push(Object.assign({ uid: state.user.uid, role: state.user.role, lab: LAB }, r)); localStorage.setItem('labs_test_results', JSON.stringify(a.slice(-100))); } catch (e) { } },
       log: function (type, detail) { evs.push({ type: type, lab: LAB, detail: detail || '', role: state.user ? state.user.role : 'guest', t: Date.now() }); try { localStorage.setItem('labs_test_events', JSON.stringify(evs.slice(-100))); } catch (e) { } }
     };
   }
@@ -162,6 +169,8 @@
   function signIn() { state.msg = ''; return backend.signIn().catch(function (e) { state.msg = 'Sign-in failed: ' + ((e && e.message) || e); emit(); }); }
   function signOut() { return backend.signOut(); }
   api.log = function (t, d) { backend.log(t, d); };
+  /* one exam or Playground result; guests are never recorded */
+  api.result = function (r) { if (state.ok) backend.result(r); };
 
   /* ---------- UI (labs and hub only; the admin page draws its own) ---------- */
   var css = '#authroot *{box-sizing:border-box;font-family:inherit}' +

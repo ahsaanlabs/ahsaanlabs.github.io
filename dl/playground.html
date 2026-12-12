@@ -108,7 +108,7 @@ body.nopanel main{grid-template-columns:1fr}body.nopanel main>section:first-chil
   <div class="card" id="palcard"><h2>Components (click to add)</h2><div class="pal" id="pal"></div></div>
 </section>
 </main>
-<p class="pg-note">Practice tool: the checking happens in your browser, so it is not for graded assessment.</p>
+<p class="pg-note">Practice tool: the checking happens in your browser, so it is not for graded assessment. If you are signed in, your result (scenario, solved or not, checks, hints, time) is saved for the site admin.</p>
 <footer class="al-foot">
   <div><b>Ahsaan Labs</b> · Built in Pakistan. <span>Open to the World.</span></div>
   <nav aria-label="Footer"><a href="../">Home</a><a href="../#labs">All labs</a><a href="../#voices">Leave a comment</a><a href="https://github.com/ahsaanlabs/ahsaanlabs.github.io">GitHub</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></nav>
@@ -343,7 +343,7 @@ function run(){
   const seen=new Set(),walk=id=>{if(seen.has(id))return;seen.add(id);edges.filter(e=>e[1]===id).forEach(e=>{e.flow=1;walk(e[0]);});};
   walk('goal');if(r.at)walk(r.at);
   draw();
-  if(r.ok){
+  if(r.ok){record(true);
     const tip=nodes.retr&&!nodes.rank&&S.pal.includes('rank')?' Optional improvement: a re-ranker would put the best passages first.':'';
     const next=SCEN[SCEN.indexOf(S)+1];
     try{localStorage.setItem('pg-'+S.id,'solved')}catch(e){}
@@ -369,7 +369,11 @@ function list(){$('#pick').innerHTML=SCEN.map((s,i)=>`<option value="${s.id}">${
 function home(){const w=boardW(),mid=(w-148)/2;
   const pos=V?{docs:[8,12],ques:[w-156,12],goal:[mid,height-72]}:{docs:[24,Math.round(height*.13)],ques:[24,height-150],goal:[w-172,height-150]};
   (S.given||[]).forEach(id=>pos[id]=V?[mid,100]:[24,Math.round(height*.44)]);return pos;}
-function reset(){Object.keys(nodes).forEach(id=>{nodes[id].el.remove();delete nodes[id];});edges.length=0;sel=null;need=1080;
+/* one result per attempt, for signed-in users: when solved, or when the student leaves an unsolved attempt */
+let attempt={id:S.id,at:Date.now(),done:false},shown=false;
+function record(solved){if(attempt.done||shown||!tries)return;attempt.done=true;const A=window.LabsAuth;
+  if(A&&A.result)A.result({kind:'playground',item:attempt.id,score:solved?1:0,max:1,count:Math.min(1000,tries),hints:Math.min(1000,hintsUsed),secs:Math.min(86400,Math.round((Date.now()-attempt.at)/1000))});}
+function reset(){record(false);attempt={id:S.id,at:Date.now(),done:false};Object.keys(nodes).forEach(id=>{nodes[id].el.remove();delete nodes[id];});edges.length=0;sel=null;need=1080;
   document.querySelectorAll('#pal button').forEach(b=>b.disabled=false);
   const n=new Set(S.links.flatMap(l=>[].concat(l[0],l[1]))).size;height=V?Math.max(520,Math.ceil(n/2)*92+220):600;fit();tries=0;hintsUsed=0;hintLevel=0;hintKey='';
   $('#hints').innerHTML='';
@@ -380,11 +384,11 @@ function solve(){reset();let r,n=0;
   while(!(r=evaluate()).ok&&n++<60){if(r.bad){remove(r.bad);continue;}const [a,to]=r.fix;r.fix.forEach(i=>add(i));
     const busy=edges.findIndex(e=>e[1]===to&&PARTS[e[0]].out===PARTS[a].out&&!PARTS[to].multi);if(busy>=0)edges.splice(busy,1);if(!connect(a,to))break;}
   tidy();return r.ok;}
-function answer(){if(!solve())return;
+function answer(){record(false);shown=true;if(!solve())return;
   if(!V&&board.parentElement.clientWidth/need<.7)panel(false);
   say(`<b>Model answer.</b> ${S.done}<ol>${[...edges].reverse().map(e=>`<li>${name(e[0])} → ${name(e[1])}</li>`).join('')}</ol><p class="muted">Other sound designs may exist. Press Reset to clear the board.</p>`,'ok ans');tidy();if(V)$('.bar').scrollIntoView();}
 function grow(h){if(h+80<=height)return;height=h+80;board.style.height=height+'px';if(nodes.goal)place('goal',nodes.goal.x,height-72);}
-function load(id){S=SCEN.find(s=>s.id===id)||SCEN[0];
+function load(id){record(false);attempt.done=true;shown=false;S=SCEN.find(s=>s.id===id)||SCEN[0];
   $('#meta').textContent=`Scenario ${SCEN.indexOf(S)+1} of ${SCEN.length} · RAG · ${S.level} (fictional)`;$('#title').textContent=S.title;$('#story').textContent=S.story;
   $('#reqs').innerHTML=S.reqs.map(r=>`<li>${r}</li>`).join('');
   const pal=$('#pal');pal.innerHTML='';
@@ -435,7 +439,7 @@ function relayout(){if(V===phone.matches){fit();if(!V)Object.entries(nodes).forE
   Object.keys(nodes).filter(id=>!pos[id]).forEach(id=>{Object.assign(nodes[id],{x:-999,y:-999});place(id,...freeSlot());});draw();}
 function place(id,x,y){const N=nodes[id];N.x=x;N.y=y;N.el.style.left=x+'px';N.el.style.top=y+'px';}
 addEventListener('resize',relayout);fit();
-$('#panel').onclick=()=>panel(document.body.classList.contains('nopanel'));$('#run').onclick=run;$('#answer').onclick=answer;$('#tidy').onclick=tidy;$('#hint').onclick=hint;$('#reset').onclick=reset;
+$('#panel').onclick=()=>panel(document.body.classList.contains('nopanel'));addEventListener('pagehide',()=>record(false));$('#run').onclick=run;$('#answer').onclick=answer;$('#tidy').onclick=tidy;$('#hint').onclick=hint;$('#reset').onclick=reset;
 load(SCEN[0].id);
 
 </script>

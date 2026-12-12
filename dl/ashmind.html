@@ -2655,7 +2655,7 @@ function sheetHTML(items,kind){const inst=kind!=='student',R=rubric(),tot=Object
   return Brand.htmlDoc(c,`<p class="m" style="color:#5C6B80">${E(CASE_NOTE)} Scenarios are for learning.</p>`+(kind==='rubric'?rub:body+(inst?rub:'')),css);}
 function dl(name,html){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
 
-function openExam(){let d=$('#exdlg');if(!d){d=document.createElement('dialog');d.id='exdlg';d.className='lab-dlg';document.body.appendChild(d);outClose(d);d.addEventListener('close',()=>{clearInterval(d._tm);});}
+function openExam(){let d=$('#exdlg');if(!d){d=document.createElement('dialog');d.id='exdlg';d.className='lab-dlg';document.body.appendChild(d);outClose(d);d.addEventListener('close',()=>{clearInterval(d._tm);if(d._flush)d._flush();});}
   const mods=MODS(),ids=Object.keys(LAB).map(Number).sort((a,b)=>a-b),R=rubric(),IN=isInstr();
   d.innerHTML=`<div class="lab-body"><div class="ax-bhead"><div><div class="ax-idx">EXAM PREP</div><h2>Practice and mock examinations</h2><p class="ep-lead">Choose what to practise, then press Start.</p></div><button id="exx">Close ✕</button></div>
   <div class="ep-set"><label>Mode <select id="ep-mode"><option value="study">Study mode (hints and explanations)</option><option value="exam">Exam mode (answers hidden until submit)</option></select></label>
@@ -2667,23 +2667,34 @@ function openExam(){let d=$('#exdlg');if(!d){d=document.createElement('dialog');
   <label>Questions <select id="ep-n"><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="0">All</option></select></label>
   <label>Timer (min) <select id="ep-t"><option value="0">None</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></label>
   <button id="ep-go" class="pri">Start practice</button></div>
+  <p class="lq-hint" id="ep-note" hidden></p>
   ${IN?'':'<p class="lq-hint">Printable sheets, model-answer papers and rubric settings are available to teachers who sign in with their teacher account.</p>'}
   ${IN?`<details class="ep-pane"><summary>Teacher tools<small>Printable sheets and marking rubric</small></summary><div class="ep-ex"><h4>Export the current selection</h4><div class="ep-btns"><button data-ex="student">Question sheet</button><button data-ex="instructor">Answer key</button><button data-ex="rubric">Rubric</button></div><p class="lq-hint">Every file carries the Ahsaan Labs copyright notice.</p></div><div class="ep-rub"><h4>Marking rubric (case-study question)</h4><div class="ep-rg">${Object.keys(RUBN).map(k=>`<label><span>${RUBN[k]}</span><input type="number" min="0" max="10" data-r="${k}" value="${R[k]}"></label>`).join('')}</div><p class="lq-hint">Marks apply to the case-study self-assessment and to exports.</p></div></details>`:''}
   <div id="ep-prog" class="ep-prog"></div><div id="ep-run"></div></div>`;
   const $$=s=>d.querySelector(s),sc=()=>({scope:$$('#ep-scope').value,concept:$$('#ep-concept').value,module:$$('#ep-module').value,lv:$$('#ep-lv').value,ty:$$('#ep-ty').value,n:+$$('#ep-n').value,mix:$$('#ep-scope').value==='mixed'});
   const sync=()=>{const v=$$('#ep-scope').value;$$('#ep-cw').hidden=v!=='concept';$$('#ep-mw').hidden=v!=='module';};$$('#ep-scope').onchange=sync;sync();
+  /* students are told before they start that an exam score is kept */
+  const signed=()=>!!(window.LabsAuth&&window.LabsAuth.state.ok),note=()=>{const n=$$('#ep-note');n.hidden=$$('#ep-mode').value!=='exam';n.textContent=signed()?'Exam mode: your score, topic and time are saved and can be seen by the site admin.':'Exam mode: sign in if you want your score to be saved. Without sign-in nothing is recorded.';};
+  $$('#ep-mode').onchange=note;note();
+  const save=r=>{if(window.LabsAuth&&window.LabsAuth.result)window.LabsAuth.result(r);};
+  /* written and case answers are marked by the student after submitting: saved when they leave that exam */
+  const saveSelf=()=>{const x=d._self;d._self=null;if(!x)return;const marked=[...x.run.querySelectorAll('.lq')].filter(b=>b._self!=null);
+    if(marked.length)save({kind:'self',item:x.item,score:Math.min(x.max,marked.reduce((n,b)=>n+b._self,0)),max:x.max,count:marked.length,hints:0,secs:0});};
+  d._flush=saveSelf;
   const progUI=()=>{const p=prog(),rows=ids.map(i=>{const its=LQ.filter(x=>x.id===i),a=its.filter(x=>p.r[x.key]);const okc=a.filter(x=>p.r[x.key].ok===1||(p.r[x.key].max&&p.r[x.key].self>=p.r[x.key].max*0.6)).length;return`<tr><td>${E(ttl(i))}</td><td>${a.length} / ${its.length}</td><td>${okc}</td></tr>`;}).join('');$$('#ep-prog').innerHTML=`<details class="ep-pane"><summary>Learning progress<small>${Object.keys(p.r).length} answered on this device</small></summary><table class="cm"><thead><tr><th>Concept</th><th>Attempted</th><th>Correct or ≥60% self-score</th></tr></thead><tbody>${rows}</tbody></table><button id="ep-reset" class="lq-small">Reset my progress</button></details>`;const rs=$$('#ep-reset');if(rs)rs.onclick=()=>{if(confirm('Reset your saved answers and bookmarks on this device?')){saveProg({r:{},bm:{}});progUI();}};};progUI();
   d.querySelectorAll('[data-r]').forEach(i=>i.onchange=()=>{const r=rubric();r[i.dataset.r]=Math.max(0,Math.min(10,+i.value||0));LS.set('atlas.rubric',r);});
   d.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const items=pick(Object.assign(sc(),{n:+$$('#ep-n').value}));if(!items.length&&b.dataset.ex!=='rubric'){alert('No questions match the current selection.');return;}dl('ashmind-'+b.dataset.ex+'.html',sheetHTML(items,b.dataset.ex));});
   $$('#exx').onclick=()=>d.close();
-  $$('#ep-go').onclick=()=>{clearInterval(d._tm);const exam=$$('#ep-mode').value==='exam',items=pick(Object.assign(sc(),{seed:Date.now()%1000})),run=$$('#ep-run');
+  $$('#ep-go').onclick=()=>{clearInterval(d._tm);saveSelf();const exam=$$('#ep-mode').value==='exam',items=pick(Object.assign(sc(),{seed:Date.now()%1000})),run=$$('#ep-run');
     if(!items.length){run.innerHTML='<p class="lq-hint">No questions match this selection yet.</p>';return;}
     run.innerHTML=`<div class="ep-hd"><b>${items.length} questions</b> · ${exam?'Exam mode':'Study mode'}<span id="ep-clock"></span></div>${items.map(x=>qHTML(x,{exam,showTitle:!exam})).join('')}<div class="ep-sub"><button id="ep-submit" class="pri">${exam?'Submit and show answers':'Finish and show summary'}</button></div><div id="ep-sum"></div>`;
     bindQ(run,items,{closeOnGo:true});
+    const c=sc(),item=c.scope==='concept'?'concept-'+c.concept:c.scope==='module'?'module-'+c.module:c.scope,began=Date.now();let saved=false;
     const submit=()=>{clearInterval(d._tm);let ob=0,okc=0,self=0,smax=0;items.forEach(it=>{const box=run.querySelector(`[data-k="${it.key}"]`);const r=box._res||gradeBox(box,it);box.querySelector('.lq-fb').hidden=false;if(['mcq','multi','order'].includes(it.q.t)){ob++;okc+=r.ok?1:0;}else smax+=r.max;});
       const wrong=items.filter(it=>{const b=run.querySelector(`[data-k="${it.key}"]`);return b._res&&b._res.ok===false;});
       $$('#ep-sum').innerHTML=`<div class="ep-box"><h3>Summary</h3><p>Objective questions: <b>${okc} / ${ob}</b> correct (automatic).</p>${smax?`<p>Written and case-study questions (${smax} marks available) are self-assessed: tick the key points or choose your marks under each model answer.</p>`:''}${wrong.length?`<p>Review these questions: ${wrong.map(it=>`<a href="#" data-j="${it.key}">${E(ttl(it.id))} Q${it.i+1}</a>`).join(', ')}</p>`:'<p>No objective question was answered incorrectly.</p>'}<p class="lq-hint">Incorrect objective answers are saved: choose “Questions I got wrong” to practise them again.</p></div>`;
-      $$('#ep-sum').querySelectorAll('[data-j]').forEach(a=>a.onclick=e=>{e.preventDefault();const b=run.querySelector(`[data-k="${a.dataset.j}"]`);if(b)b.scrollIntoView({block:'center'});});progUI();$$('#ep-sum').scrollIntoView({block:'nearest'});};
+      $$('#ep-sum').querySelectorAll('[data-j]').forEach(a=>a.onclick=e=>{e.preventDefault();const b=run.querySelector(`[data-k="${a.dataset.j}"]`);if(b)b.scrollIntoView({block:'center'});});progUI();$$('#ep-sum').scrollIntoView({block:'nearest'});
+      if(exam&&!saved){saved=true;save({kind:'exam',item,score:okc,max:ob,count:items.length,hints:0,secs:Math.min(86400,Math.round((Date.now()-began)/1000))});if(smax)d._self={run,item,max:smax};}};
     $$('#ep-submit').onclick=submit;
     const mins=+$$('#ep-t').value;if(mins){let left=mins*60;const ck=$$('#ep-clock'),tick=()=>{const m=Math.floor(left/60),s=left%60;ck.textContent=`  ·  Time left ${m}:${String(s).padStart(2,'0')}`;if(left--<=0){clearInterval(d._tm);ck.textContent='  ·  Time is up';submit();}};tick();d._tm=setInterval(tick,1000);}};
   if(!d.open)d.showModal();}

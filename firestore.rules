@@ -104,6 +104,25 @@ service cloud.firestore {
         && request.time > resource.data.updated + duration.value(10, 's');
     }
 
+    // exam and Playground results of signed-in users: written once by their owner, read only by the admin.
+    // The score is worked out in the browser, so it shows practice and progress; it is not proof for grading.
+    match /results/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','role','lab','kind','item','score','max','count','hints','secs','ts'])
+        && request.resource.data.keys().hasAll(['uid','role','lab','kind','item','score','max','count','hints','secs','ts'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.role == myRole()
+        && ((request.resource.data.lab == 'ashmind' && request.resource.data.kind in ['exam','self'])
+            || (request.resource.data.lab == 'playground' && request.resource.data.kind == 'playground'))
+        && request.resource.data.item is string && request.resource.data.item.size() > 0 && request.resource.data.item.size() <= 40
+        && request.resource.data.score is int && request.resource.data.max is int
+        && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.max && request.resource.data.max <= 2000
+        && request.resource.data.count is int && request.resource.data.count >= 0 && request.resource.data.count <= 1000
+        && request.resource.data.hints is int && request.resource.data.hints >= 0 && request.resource.data.hints <= 1000
+        && request.resource.data.secs is int && request.resource.data.secs >= 0 && request.resource.data.secs <= 86400
+        && request.resource.data.ts == request.time;
+    }
+
     // testimonials: one per user ({uid}); public only after the admin approves
     match /testimonials/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid) || resource.data.status == 'approved';
