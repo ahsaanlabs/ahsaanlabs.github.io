@@ -1,28 +1,31 @@
 /* ================= Playground: the learner's own text. It stays in the browser and is never sent anywhere. ================= */
-const PG={text:NG.CORPUS.join('\n'),n:2,smooth:false,hist:'on the',sent:'the dog sat on the mat',mode:'greedy',seed:1,run:0};
+const PG={text:NG.CORPUS.join('\n'),n:2,smooth:true,hist:'I am',sent:NG.TEST,mode:'greedy',seed:1,run:0,ic:false,lam:[...NG.LAMBDA]};
 const pgSeg=(id,items,cur)=>`<div class="seg2" id="${id}">${items.map(([v,l])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
 function pgBuild(){
   $('#playroot').innerHTML=`<div class="pg"><div>
-    <div class="pgcard"><h3>1 · Your text</h3><div class="note" style="margin-bottom:6px">One sentence per line. Capitals and punctuation are ignored. Your text stays in your browser.</div>
+    <div class="pgcard"><h3>1 · Your text</h3><div class="note" style="margin-bottom:6px">One sentence per line. Punctuation is ignored. Capital letters make different words unless you tick the box. Your text stays in your browser.</div>
       <textarea id="pg-text" spellcheck="false" maxlength="${NG.MAXCHARS}" aria-label="Your text, one sentence per line"></textarea>
-      <div class="pgrow"><span class="lbl">N</span>${pgSeg('pg-n',[[1,'1 · unigram'],[2,'2 · bigram'],[3,'3 · trigram']],PG.n)}<span class="lbl">Smoothing</span>${pgSeg('pg-s',[[0,'none'],[1,'add-one']],PG.smooth?1:0)}<button class="btn" id="pg-reset">Reset example</button></div>
+      <div class="pgrow"><span class="lbl">N</span>${pgSeg('pg-n',[[1,'1 · unigram'],[2,'2 · bigram'],[3,'3 · trigram']],PG.n)}<span class="lbl">Smoothing</span>${pgSeg('pg-s',[[0,'none'],[1,'add-one']],PG.smooth?1:0)}<button class="btn" id="pg-reset">Reset example</button><label class="chk"><input type="checkbox" id="pg-ic"> Ignore capital letters</label></div>
       <div class="pgstat" id="pg-info"></div></div>
     <div class="pgcard"><h3>2 · Counts</h3><div id="pg-counts"></div></div>
   </div><div>
     <div class="pgcard"><h3>3 · What comes next?</h3><div class="pgrow"><span class="lbl">After the words</span><input type="text" id="pg-hist" maxlength="80" autocomplete="off" aria-label="History words"></div><div id="pg-next"></div></div>
     <div class="pgcard"><h3>4 · Probability and perplexity of a sentence</h3><div class="pgrow"><input type="text" id="pg-sent" maxlength="200" autocomplete="off" aria-label="Sentence to score"></div><div id="pg-sentout"></div></div>
-    <div class="pgcard"><h3>5 · Write new text</h3><div class="pgrow"><span class="lbl">Choose</span>${pgSeg('pg-m',[['greedy','most likely word'],['random','random by probability']],PG.mode)}<span class="lbl" id="pg-sl">Seed</span><input type="number" id="pg-seed" min="1" max="9999" value="${PG.seed}"><button class="btn pri" id="pg-go">Write a sentence</button></div><div id="pg-gen"></div></div>
+    <div class="pgcard"><h3>5 · Interpolation and perplexity (course method)</h3><div class="note" style="margin-bottom:6px">Unigram, bigram and trigram (one start token, Laplace) mixed with your weights. N and V count the end token and not the start token.</div><div class="pgrow"><span class="lbl">Weights λ₁ λ₂ λ₃</span><input type="number" id="pg-l0" min="0" max="1" step="0.1" aria-label="Weight of the unigram"><input type="number" id="pg-l1" min="0" max="1" step="0.1" aria-label="Weight of the bigram"><input type="number" id="pg-l2" min="0" max="1" step="0.1" aria-label="Weight of the trigram"></div><div id="pg-int"></div></div>
+    <div class="pgcard"><h3>6 · Write new text</h3><div class="pgrow"><span class="lbl">Choose</span>${pgSeg('pg-m',[['greedy','most likely word'],['random','random by probability']],PG.mode)}<span class="lbl" id="pg-sl">Seed</span><input type="number" id="pg-seed" min="1" max="9999" value="${PG.seed}"><button class="btn pri" id="pg-go">Write a sentence</button></div><div id="pg-gen"></div></div>
   </div></div>`;
   $('#pg-text').value=PG.text;$('#pg-hist').value=PG.hist;$('#pg-sent').value=PG.sent;
+  [0,1,2].forEach(i=>{$('#pg-l'+i).value=PG.lam[i];$('#pg-l'+i).oninput=e=>{PG.lam[i]=Math.max(0,Math.min(1,+e.target.value||0));pgRefresh();};});
+  $('#pg-ic').onchange=e=>{PG.ic=e.target.checked;pgRefresh();};
   $('#pg-text').oninput=e=>{PG.text=e.target.value;pgRefresh();};
   $('#pg-hist').oninput=e=>{PG.hist=e.target.value;pgRefresh();};$('#pg-sent').oninput=e=>{PG.sent=e.target.value;pgRefresh();};
   const seg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pgRefresh();};
   seg('#pg-n',v=>{PG.n=+v;});seg('#pg-s',v=>{PG.smooth=v==='1';});seg('#pg-m',v=>{PG.mode=v;});
-  $('#pg-reset').onclick=()=>{PG.text=NG.CORPUS.join('\n');PG.hist='on the';PG.sent='the dog sat on the mat';$('#pg-text').value=PG.text;$('#pg-hist').value=PG.hist;$('#pg-sent').value=PG.sent;pgRefresh();};
+  $('#pg-reset').onclick=()=>{PG.text=NG.CORPUS.join('\n');PG.hist='I am';PG.sent=NG.TEST;$('#pg-text').value=PG.text;$('#pg-hist').value=PG.hist;$('#pg-sent').value=PG.sent;pgRefresh();};
   $('#pg-go').onclick=()=>{PG.seed=Math.max(1,Math.min(9999,+$('#pg-seed').value||1));PG.run++;pgGen();};
   pgRefresh();
 }
-const pgM=()=>ngModel(PG.text.split('\n').slice(0,NG.MAXLINES),PG.n);
+const pgM=()=>{NG.lower=PG.ic;return ngModel(PG.text.split('\n').slice(0,NG.MAXLINES),PG.n);};
 /* the last N-1 words the learner typed, padded with start tokens in front */
 function pgHistory(m){const w=ngTok(PG.hist),need=m.n-1;if(!need)return{h:'',shown:'(nothing: a unigram model has no history)'};
   const used=w.slice(-need),h=[...Array(need-used.length).fill(NG.START),...used];return{h:h.join(' '),shown:ngPlain(h.join(' '))};}
@@ -53,5 +56,14 @@ function pgGen(){
 function pgRefresh(){
   const m=pgM(),raw=PG.text.split('\n').length,over=raw>NG.MAXLINES;
   $('#pg-info').innerHTML=m.lines?`${m.lines} sentence${m.lines===1?'':'s'} · ${m.total} tokens · vocabulary V = ${m.V} (including the end token)${over?` · only the first ${NG.MAXLINES} lines are used`:''}`:'No sentences yet.';
-  $('#pg-counts').innerHTML=pgCounts(m);$('#pg-next').innerHTML=pgNext(m);$('#pg-sentout').innerHTML=pgSent(m);
+  $('#pg-int').innerHTML=pgInterp();$('#pg-counts').innerHTML=pgCounts(m);$('#pg-next').innerHTML=pgNext(m);$('#pg-sentout').innerHTML=pgSent(m);
   $('#pg-sl').style.display=$('#pg-seed').style.display=PG.mode==='random'?'':'none';pgGen();}
+
+function pgInterp(){
+  const words=ngTok(PG.sent),lines=PG.text.split('\n').slice(0,NG.MAXLINES);
+  if(!words.length||!ngModel(lines,1).lines)return'<div class="note">Type a sentence in box 4.</div>';
+  const c=ngCourse(lines,words,PG.lam),sum=PG.lam.reduce((a,b)=>a+b,0);
+  return`<div class="scrollx"><table class="fac"><tr><th>model</th><th>probability of the sentence</th><th>weight</th><th>weight × probability</th></tr>
+    ${[['Unigram'+(c.uniSmooth?' (add-one, a word was unseen)':' (plain counts)'),c.r1.prob,PG.lam[0]],['Bigram (add-one)',c.r2.prob,PG.lam[1]],['Trigram (add-one, one &lt;s&gt;)',c.r3.prob,PG.lam[2]]].map(([n,p,l])=>`<tr><td>${n}</td><td>${ngFmt(p)}</td><td>${l}</td><td>${ngFmt(p*l)}</td></tr>`).join('')}</table></div>
+    <div class="pgrow"><span>Mixed probability <span class="big">${ngFmt(c.p)}</span></span><span>Perplexity (n = ${c.n}) <span class="big">${isFinite(c.pp)?trimZ(c.pp.toFixed(4)):'∞'}</span></span></div>
+    <div class="note">N = ${c.N} · V = ${c.V}.${Math.abs(sum-1)>1e-9?' <span class="warn">The weights add up to '+trimZ(sum.toFixed(2))+', they should add up to 1.</span>':''}</div>`;}

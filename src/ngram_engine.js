@@ -2,19 +2,21 @@
    Everything the lab shows is computed here from the text, nothing is typed in by hand.
    A sentence is padded with N-1 start tokens and one end token, then every window of N tokens is counted. */
 const NG={START:'<s>',END:'</s>',
-  CORPUS:['the cat sat on the mat','the cat ate the fish','the dog sat on the rug','the dog ate the bone','the cat sat on the rug'],
+  CORPUS:['I am Ali','Ali I am','I am Ali','I do not like green eggs and Ali'],TEST:'I am like green Ali',LAMBDA:[.2,.3,.5],
+  lower:false,/* true = capital letters are ignored (the playground can switch this on) */
   MAXLINES:60,MAXCHARS:3000,MAXWORDS:30};
 
-function ngTok(line){return String(line).toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean).slice(0,NG.MAXWORDS);}
-const ngPad=(words,n)=>[...Array(n-1).fill(NG.START),...words,NG.END];
+function ngTok(line){const t=String(line);return(NG.lower?t.toLowerCase():t).replace(/[^A-Za-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean).slice(0,NG.MAXWORDS);}
+/* a sentence is padded with `starts` start tokens (normally N-1) and one end token */
+const ngPad=(words,n,starts=n-1)=>[...Array(starts).fill(NG.START),...words,NG.END];
 const hkey=h=>h.join(' ');
 
 /* build the counts for N = 1, 2 or 3 */
-function ngModel(lines,n){
+function ngModel(lines,n,starts=n-1){
   const sents=lines.map(ngTok).filter(s=>s.length),next=new Map(),hist=new Map(),vocab=new Map();
   let total=0;
   for(const s of sents){
-    const p=ngPad(s,n);
+    const p=ngPad(s,n,starts);
     for(let i=n-1;i<p.length;i++){
       const h=hkey(p.slice(i-n+1,i)),w=p[i];
       if(!next.has(h))next.set(h,new Map());const m=next.get(h);m.set(w,(m.get(w)||0)+1);
@@ -23,7 +25,7 @@ function ngModel(lines,n){
   }
   /* the words the model may predict: every word in the text plus the end token (the start token is never predicted) */
   const words=[...vocab.keys()].sort((a,b)=>a===NG.END?1:b===NG.END?-1:a<b?-1:1);
-  return{n,sents,next,hist,vocab,words,V:words.length,total,lines:sents.length};
+  return{n,starts,sents,next,hist,vocab,words,V:words.length,total,lines:sents.length};
 }
 const ngCount=(m,h,w)=>{const x=m.next.get(h);return x&&x.get(w)||0;};
 const ngHist=(m,h)=>m.hist.get(h)||0;
@@ -39,7 +41,7 @@ function ngDist(m,h,smooth){
 }
 /* chain rule over a sentence: one factor per predicted token */
 function ngSentence(m,words,smooth){
-  const p=ngPad(words,m.n),f=[];
+  const p=ngPad(words,m.n,m.starts),f=[];
   for(let i=m.n-1;i<p.length;i++){
     const h=hkey(p.slice(i-m.n+1,i)),w=p[i],c=ngCount(m,h,w),ch=ngHist(m,h);
     f.push({h,w,c,ch,p:ngProb(m,h,w,smooth)});
@@ -69,3 +71,14 @@ const ngPlain=h=>h;
 /* a token inside a formula: words in text style, the start and end tokens as angle brackets */
 const txw=w=>w===NG.START?String.raw`\langle s\rangle`:w===NG.END?String.raw`\langle /s\rangle`:String.raw`\text{${w}}`;
 const txh=h=>h.split(' ').map(txw).join(String.raw`\ `);
+
+/* The course method (see the lesson): unigram, bigram and trigram probabilities of one test sentence, mixed with the weights lam.
+   N and V count the end token and not the start token. The bigram and trigram use add-one (Laplace) smoothing.
+   The unigram is smoothed only when the test sentence has a word that never appeared in the corpus (otherwise no probability is 0).
+   The trigram uses ONE start token, so it has no factor for the first word. Perplexity uses n = words + 1 (the end token). */
+function ngCourse(lines,words,lam=NG.LAMBDA){
+  const m1=ngModel(lines,1),m2=ngModel(lines,2,1),m3=ngModel(lines,3,1),uniSmooth=words.some(w=>!m1.vocab.has(w));
+  const r1=ngSentence(m1,words,uniSmooth),r2=ngSentence(m2,words,true),r3=ngSentence(m3,words,true);
+  const p=lam[0]*r1.prob+lam[1]*r2.prob+lam[2]*r3.prob,n=words.length+1;
+  return{m1,m2,m3,r1,r2,r3,uniSmooth,lam,p,n,pp:p>0?Math.pow(p,-1/n):Infinity,N:m1.total,V:m1.V};
+}

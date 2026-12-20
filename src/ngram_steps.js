@@ -14,19 +14,32 @@ const frac=(a,b)=>String.raw`\dfrac{${a}}{${b}}`;
 const histWords=h=>h?ngPlain(h):'';
 
 function dCorpus(show){
-  let s=T(40,36,show?'The same sentences with start and end tokens':'The corpus: five short sentences',{fs:16,w:700,fill:'#334155'});
-  NG.CORPUS.forEach((line,i)=>{const y=62+i*60;s+=T(40,y+21,String(i+1),{fs:13,fill:'#94A3B8',w:700});let x=66;
+  let s=T(40,36,show?'The same sentences with start and end tokens':'The corpus: four short sentences',{fs:16,w:700,fill:'#334155'});
+  NG.CORPUS.forEach((line,i)=>{const y=62+i*60;s+=T(40,y+21,'S'+(i+1),{fs:13,fill:'#94A3B8',w:700});let x=74;
     for(const t of show?[NG.START,...ngTok(line),NG.END]:ngTok(line)){const w=chipW(t,16);s+=chip(x,y,t,{...tokStyle(t),w,fs:16,h:34,bold:isTag(t)});x+=w+10;}});
-  if(show)s+=chip(66,376,NG.START,{...tokStyle(NG.START),fs:14,bold:1})+T(120,395,'marks the start of a sentence',{fs:13.5,fill:'#475569'})+chip(400,376,NG.END,{...tokStyle(NG.END),fs:14,bold:1})+T(462,395,'marks the end of a sentence',{fs:13.5,fill:'#475569'});
+  if(show)s+=chip(74,330,NG.START,{...tokStyle(NG.START),fs:14,bold:1})+T(128,349,'marks the start of a sentence',{fs:13.5,fill:'#475569'})+chip(408,330,NG.END,{...tokStyle(NG.END),fs:14,bold:1})+T(470,349,'marks the end of a sentence',{fs:13.5,fill:'#475569'});
   return s;}
 
+const box=(x,y,w,h,fill,stroke)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
+/* Step 1 of the method: count N and V. The start token is not counted, the end token is. */
+function dNV(m1){
+  let s=T(40,30,'Count every token except <s>, and keep </s>',{fs:16,w:700,fill:'#334155'});const tot=[];
+  m1.sents.forEach((w,i)=>{const y=52+i*40,toks=[...w,NG.END];tot.push(toks.length);s+=T(40,y+18,'S'+(i+1),{fs:13,fill:'#94A3B8',w:700});let x=74;
+    for(const t of toks){const wd=chipW(t,13);s+=chip(x,y,t,{...tokStyle(t),w:wd,fs:13,h:26,bold:isTag(t)});x+=wd+6;}
+    s+=T(700,y+18,'= '+toks.length+' tokens',{fs:14,w:700,fill:'#334155'});});
+  s+=box(40,226,330,60,'#E6F4F2','#0D9488')+T(56,252,'N  =  '+tot.join(' + ')+'  =  '+m1.total,{fs:17,w:800,fill:'#115E59'})+T(56,274,'N: tokens in the corpus',{fs:12.5,fill:'#475569'});
+  s+=T(400,246,'Vocabulary: the different tokens',{fs:14,w:700,fill:'#334155'});let x=400,y=260;
+  for(const w of m1.words){const wd=chipW(w,14);if(x+wd>930){x=400;y+=34;}s+=chip(x,y,w,{...tokStyle(w),w:wd,fs:14,h:28,bold:isTag(w)});x+=wd+8;}
+  s+=box(40,304,330,60,'#F5F3FF','#7C3AED')+T(56,330,'V  =  '+m1.V,{fs:17,w:800,fill:'#5B21B6'})+T(56,352,'V: different tokens (including </s>)',{fs:12.5,fill:'#475569'});
+  return s+T(400,402,'<s> is only ever a history, so it is in neither N nor V.',{fs:13,fill:'#64748B'});}
+
 function dWindows(){
-  const words=ngTok(NG.CORPUS[0]);let s=T(40,34,'Sentence 1:  '+words.join(' '),{fs:16,w:700,fill:'#334155'});
-  [[1,'N = 1  unigram: no history, each word on its own'],[2,'N = 2  bigram: 1 word of history'],[3,'N = 3  trigram: 2 words of history']].forEach(([n,lab],r)=>{
-    const y=96+r*110;s+=T(40,y-14,lab,{fs:14,w:700,fill:'#0F766E'});const p=ngPad(words,n);let x=40;
-    for(let i=n-1;i<p.length;i++){const[g,w]=gramChip(x,y,p.slice(i-n+1,i).join(' '),p[i],13.5);s+=g;x+=w+9;}
-    s+=T(40,y+50,r===0?'7 grams: the 6 words and the end token':r===1?'7 grams: the window slides one word at a time':'7 grams: the window needs 2 start tokens at the beginning',{fs:12.5,fill:'#64748B'});});
-  return s+T(40,410,'Grey = history (the words before), teal = the word being predicted.',{fs:13,fill:'#475569'});}
+  const words=ngTok(NG.CORPUS[0]);let s=T(40,34,'S1:  '+words.join(' '),{fs:16,w:700,fill:'#334155'});
+  [[1,0,'N = 1  unigram: no history, each token on its own'],[2,1,'N = 2  bigram: 1 token of history'],[3,1,'N = 3  trigram: 2 tokens of history']].forEach(([n,st,lab],r)=>{
+    const y=96+r*110;s+=T(40,y-14,lab,{fs:14,w:700,fill:'#0F766E'});const p=ngPad(words,n,st);let x=40,k=0;
+    for(let i=n-1;i<p.length;i++){const[g,w]=gramChip(x,y,p.slice(i-n+1,i).join(' '),p[i],13.5);s+=g;x+=w+9;k++;}
+    s+=T(40,y+50,r===0?k+' grams: the '+words.length+' words and the end token':r===1?k+' grams: the window slides one token at a time':k+' grams: with only one <s> the first word has no trigram of its own (course convention)',{fs:12.5,fill:'#64748B'});});
+  return s+T(40,410,'Grey = history (the tokens before), teal = the token being predicted.',{fs:13,fill:'#475569'});}
 
 function dUnigram(m){
   const d=m.words.map(w=>({w,c:m.vocab.get(w)})).sort((a,b)=>b.c-a.c||(a.w<b.w?-1:1)),mx=d[0].c;let s=T(40,32,'How often each token appears (N = '+m.total+' tokens)',{fs:16,w:700,fill:'#334155'});
@@ -62,7 +75,7 @@ function dChain(m,words,smooth,title){
     s+=T(450,y+19,smooth?`(${f.c} + 1) / (${f.ch} + ${m.V})`:`${f.c} / ${f.ch||'?'}`,{fs:14,fill:zero?'#B42318':'#334155'})+T(570,y+19,ngFmt(f.p),{fs:14.5,w:700,fill:zero?'#B42318':'#115E59'});
     s+=bar(700,y+4,f.p*200,zero?'#E3A59D':'#0D9488',18);});
   const y=70+r.factors.length*38+4;
-  return s+`<line x1="40" y1="${y-6}" x2="920" y2="${y-6}" stroke="#CBD5E1"/>`+T(40,y+18,'Probability of the whole sentence (the product)',{fs:14.5,w:700})+T(570,y+18,ngFmt(r.prob),{fs:15,w:800,fill:r.prob?'#115E59':'#B42318'})+(r.prob?T(700,y+18,'perplexity '+trimZ(r.ppl.toFixed(2)),{fs:13,fill:'#64748B'}):'');}
+  return s+`<line x1="40" y1="${y-6}" x2="920" y2="${y-6}" stroke="#CBD5E1"/>`+T(40,y+18,'Probability of the whole sentence (the product)',{fs:14.5,w:700})+T(570,y+18,ngFmt(r.prob),{fs:15,w:800,fill:r.prob?'#115E59':'#B42318'});}
 
 function dTrigramTable(m,hl){
   const hs=[...m.next.keys()],half=Math.ceil(hs.length/2);
@@ -85,20 +98,30 @@ function dGenerate(g2,g3){
     s+=T(40,y+80,g.stop?'Result: it loops forever ('+g.words.slice(0,8).join(' ')+' …)':'Result: “'+g.words.join(' ')+'”',{fs:14,w:600,fill:g.stop?'#B42318':'#115E59'});});
   return s+T(40,410,'Numbers under the words: the probability of the chosen word.',{fs:12.5,fill:'#64748B'});}
 
-function dSmooth(m3){
-  const h='on the',d0=ngDist(m3,h,false),d1=Object.fromEntries(ngDist(m3,h,true).map(x=>[x.w,x]));
-  let s=T(40,30,'Next-word probabilities after “on the”',{fs:15.5,w:700,fill:'#334155'})+T(60,64,'before: counts only',{fs:14,w:700,fill:'#B42318'})+T(500,64,'after: add-one smoothing',{fs:14,w:700,fill:'#0F766E'});
-  d0.forEach((x,i)=>{const y=76+i*31,y1=d1[x.w];
-    s+=T(120,y+15,ngPlain(x.w),{a:'end',fs:13.5,w:600})+bar(132,y,x.p*330,x.p?'#7DB8B1':'#E3A59D',18)+T(132+x.p*330+8,y+14,trimZ(x.p.toFixed(3)),{fs:12.5,w:x.p?600:800,fill:x.p?'#334155':'#B42318'});
-    s+=T(560,y+15,ngPlain(x.w),{a:'end',fs:13.5,w:600})+bar(572,y,y1.p*330,'#0D9488',18)+T(572+y1.p*330+8,y+14,trimZ(y1.p.toFixed(3)),{fs:12.5,w:600,fill:'#134E4A'});});
+function dSmooth(m,h){
+  const d0=ngDist(m,h,false),d1=Object.fromEntries(ngDist(m,h,true).map(x=>[x.w,x])),ch=ngHist(m,h);
+  let s=T(40,28,`Next-token probabilities after “${ngPlain(h)}”  (seen ${ch} times, V = ${m.V})`,{fs:15.5,w:700,fill:'#334155'})+T(60,56,'before: C / C(history)',{fs:14,w:700,fill:'#B42318'})+T(500,56,'after: (C + 1) / (C(history) + V)',{fs:14,w:700,fill:'#115E59'});
+  d0.forEach((x,i)=>{const y=68+i*33,y1=d1[x.w];
+    s+=T(120,y+15,ngPlain(x.w),{a:'end',fs:13.5,w:600})+bar(132,y,x.p*330,x.p?'#7DB8B1':'#E3A59D',18)+T(132+x.p*330+8,y+14,x.p?`${x.c}/${ch} = ${trimZ(x.p.toFixed(3))}`:`0/${ch} = 0`,{fs:12.5,w:x.p?600:800,fill:x.p?'#334155':'#B42318'});
+    s+=T(560,y+15,ngPlain(x.w),{a:'end',fs:13.5,w:600})+bar(572,y,y1.p*330,'#0D9488',18)+T(572+y1.p*330+8,y+14,`${x.c+1}/${ch+m.V} = ${trimZ(y1.p.toFixed(3))}`,{fs:12.5,w:600,fill:'#134E4A'});});
   return s;}
 
-function dPerplexity(rows){
-  const fin=rows.filter(r=>isFinite(r.v)),mx=Math.max(...fin.map(r=>r.v));let s=T(40,30,'Perplexity of “the dog sat on the mat” (lower is better)',{fs:15.5,w:700,fill:'#334155'});
-  rows.forEach((r,i)=>{const y=70+i*70;s+=T(40,y+18,r.l,{fs:14.5,w:700})+T(40,y+38,r.sub,{fs:12,fill:'#64748B'});
-    if(isFinite(r.v))s+=bar(300,y,r.v/mx*500,r.c,28)+T(300+r.v/mx*500+12,y+20,trimZ(r.v.toFixed(2)),{fs:15,w:800,fill:'#134E4A'});
-    else s+=`<rect x="300" y="${y}" width="500" height="28" rx="6" fill="#FDECEA" stroke="#E3A59D" stroke-dasharray="5 4"/>`+T(550,y+19,'∞  (probability 0)',{a:'middle',fs:14.5,w:800,fill:'#B42318'});});
-  return s;}
+/* the three sentence probabilities, their weights and the mixture */
+function dInterp(c){
+  const rows=[['Unigram',c.r1.prob,c.lam[0]],['Bigram',c.r2.prob,c.lam[1]],['Trigram',c.r3.prob,c.lam[2]]],mx=Math.max(...rows.map(r=>r[1]));
+  let s=T(40,30,'Mix the three models with weights that add up to 1',{fs:16,w:700,fill:'#334155'});
+  s+=T(40,64,'MODEL',{fs:11.5,w:700,fill:'#94A3B8'})+T(190,64,'P(S)',{fs:11.5,w:700,fill:'#94A3B8'})+T(420,64,'WEIGHT',{fs:11.5,w:700,fill:'#94A3B8'})+T(560,64,'WEIGHT × P(S)',{fs:11.5,w:700,fill:'#94A3B8'});
+  rows.forEach(([n,p,l],i)=>{const y=76+i*62;s+=T(40,y+20,n,{fs:15,w:700})+T(190,y+20,ngFmt(p),{fs:14.5,w:600,fill:'#334155'})+bar(190,y+30,p/mx*190,'#7DB8B1',12)+chip(420,y+2,'λ'+(i+1)+' = '+l,{w:96,fs:13.5,fill:'#F5F3FF',stroke:'#7C3AED',color:'#5B21B6',bold:1})+T(560,y+20,ngFmt(l*p),{fs:14.5,w:700,fill:'#115E59'})+bar(560,y+30,l*p/mx*190,'#0D9488',12);});
+  s+=`<line x1="40" y1="270" x2="920" y2="270" stroke="#CBD5E1"/>`+T(40,300,'Mixed probability',{fs:15,w:700})+T(240,300,'= '+rows.map(r=>ngFmt(r[2]*r[1])).join('  +  '),{fs:14,fill:'#334155'})+T(240,342,'= '+ngFmt(c.p),{fs:22,w:800,fill:'#115E59'});
+  return s+T(40,392,'The weights say how much we trust each model: here the trigram counts for half.',{fs:13,fill:'#64748B'});}
+
+function dPerp(c){
+  const inv=1/c.p;let s=T(40,30,'From probability to perplexity',{fs:16,w:700,fill:'#334155'});
+  [['1 · Probability of the test sentence',ngFmt(c.p)],['2 · Tokens n  (5 words + the end token)',String(c.n)],['3 · Invert it: 1 / P',Math.round(inv).toLocaleString('en-US')],['4 · Take the n-th root:  (1 / P)^(1/'+c.n+')',trimZ(c.pp.toFixed(4))]].forEach(([a,b],i)=>{const y=60+i*66,last=i===3;
+    s+=`<rect x="40" y="${y}" width="560" height="52" rx="10" fill="${last?'#E6F4F2':'#F8FAFC'}" stroke="${last?'#0D9488':'#CBD5E1'}" stroke-width="${last?2:1.3}"/>`+T(58,y+31,a,{fs:14,fill:'#475569'})+T(580,y+32,b,{a:'end',fs:last?22:17,w:800,fill:last?'#115E59':'#1f2937'});});
+  s+=T(640,84,'What it means',{fs:14,w:700,fill:'#334155'})+T(640,108,'On average the model is as unsure as if',{fs:13.2,fill:'#475569'})+T(640,128,'it chose between about '+Math.round(c.pp)+' equally',{fs:13.2,fill:'#475569'})+T(640,196,'likely tokens at each step.',{fs:13.2,fill:'#475569'});
+  for(let i=0;i<Math.round(c.pp);i++)s+=chip(640+i*48,142,'?',{w:40,h:36,fs:16,fill:'#E6F4F2',stroke:'#7DB8B1',color:'#115E59',bold:1});
+  return s+T(640,252,'Lower is better. A perfect model has perplexity 1.',{fs:13,w:600,fill:'#115E59'});}
 
 function dLimits(ms){
   let s=T(40,30,'Why we cannot just use a bigger N',{fs:15.5,w:700,fill:'#334155'})+T(40,64,'Possible N-grams with a vocabulary of 10,000 words',{fs:13.5,w:700,fill:'#0F766E'});
@@ -109,110 +132,105 @@ function dLimits(ms){
     s+=T(40,y+15,['unigrams','bigrams','trigrams'][i],{fs:14,w:600})+T(150,y+15,`${seen} seen of ${poss} possible`,{fs:14,fill:'#334155'})+bar(380,y,seen/poss*300,'#0D9488',18)+T(380+seen/poss*300+10,y+14,Math.round(seen/poss*100)+'%',{fs:13.5,w:700});});
   return s;}
 
-/* ---------- the lesson ---------- */
+/* ---------- the lesson: the solved numerical of the course, step by step ---------- */
 function buildSteps(){
-  const C=NG.CORPUS,M=[null,1,2,3].map((n,i)=>n&&ngModel(C,i)),m1=M[1],m2=M[2],m3=M[3],V=m1.V,ls=makeLearn(),L=ls.L,s1=ngTok(C[0]),test=ngTok('the dog sat on the mat'),zero=ngTok('the cat sat on the fish');
-  const tex=w=>txw(w);const P=(w,h)=>String.raw`P(${txw(w)}${h?String.raw`\mid ${txh(h)}`:''})`;
-  const chainLine=(f)=>`${P(f.w,f.h)}=${frac(f.c,f.ch)}=${ngTex(f.p)}`;
-  const prodLine=(r,lab)=>String.raw`${lab}=${r.factors.map(f=>ngTex(f.p)).join(String.raw`\times `)}=${hl2(r.prob)}`;
-  const hl2=p=>String.raw`\mathbf{${ngTex(p)}}`;
-  const st=[],step=(ph,title,path,what,res,say,svg,lr)=>st.push({ph,title,path,what,res,say,svg,lr:lr||[],ops:{key:[]}});
-  const r1=ngSentence(m1,s1),r2=ngSentence(m2,s1),r3=ngSentence(m3,s1);
-  const shuffled=ngSentence(m1,[...s1].reverse());
-  const g2=ngGenerate(m2,'greedy',null,false,12),g3=ngGenerate(m3,'greedy',null,false,12);
-  const z3=ngSentence(m3,zero),z2=ngSentence(m2,zero),z3s=ngSentence(m3,zero,true);
-  const t1=ngSentence(m1,test),t2=ngSentence(m2,test),t3=ngSentence(m3,test),t3s=ngSentence(m3,test,true);
-  const hel=m2.next.get('the');
+  const C=NG.CORPUS,test=ngTok(NG.TEST),c=ngCourse(C,test),{m1,m2,m3,r1,r2,r3}=c,V=c.V,N=c.N,ls=makeLearn(),L=ls.L,st=[];
+  const step=(ph,title,path,what,res,say,svg,lr)=>st.push({ph,title,path,what,res,say,svg,lr:lr||[],ops:{key:[]}});
+  const P=(w,h)=>String.raw`P(${txw(w)}${h?String.raw`\mid ${txh(h)}`:''})`;
+  const sci=(p,d=4)=>{if(!p)return'0';const[a,b]=p.toExponential(d-1).split('e');return`${a}\\times10^{${+b}}`;};
+  const bold=t=>String.raw`\mathbf{${t}}`;
+  const facs=(r,sm)=>r.factors.map(f=>sm?frac(`${f.c}+1`,`${f.ch}+${V}`):frac(f.c,f.ch)).join(String.raw`\times `);
+  const simp=(r,sm)=>r.factors.map(f=>sm?frac(f.c+1,f.ch+V):frac(f.c,f.ch)).join(String.raw`\times `);
+  const names=r=>r.factors.map(f=>P(f.w,f.h)).join(String.raw`\times `);
+  const u0=ngTok('I am like pizza'),ru0=ngSentence(m1,u0,false),ru1=ngSentence(m1,u0,true);
+  const cnt=(m,h,w)=>`C(${[...(h?h.split(' '):[]),w].map(x=>ngPlain(x).replace('<s>','\\langle s\\rangle')).join(' ')})`;
 
-  step('S','What is a language model?','Corpus → counts → probabilities → text',
-    ['A **language model** gives the probability of the next word, given the words so far.','Our whole world here is 5 short sentences. The model learns only from them.','An **N-gram** model does it with one idea: count how often words follow each other.'],
-    [String.raw`P(\text{next word}\mid\text{words so far})`,String.raw`P(\text{sat}\mid\text{the cat})=\;?`],
-    'Phone keyboards, speech recognition and spell checkers all need this: which word is likely to come next?',dCorpus(false),
-    L('lm','Language model','A model that gives the probability of the next word given the words before it.','It lets a computer rank sentences ("the cat sat" is more likely than "cat the sat"), correct mistakes and generate text.'));
+  step('S','What is a language model?','Corpus → counts → probabilities',
+    ['A **language model** gives the probability of a sentence, or of the next word given the words before it.','Our whole world is **4 short sentences**. The model learns only from them.','An **N-gram** model uses one idea: count how often words follow each other.','Our task: how likely is the test sentence **“'+test.join(' ')+'”**?'],
+    [String.raw`P(\text{next word}\mid\text{words so far})`,String.raw`P(\text{${test.join(' ')}})=\;?`],
+    'Phone keyboards, speech recognition and spell checkers all need this: which word is likely to come next, and is this sentence likely at all?',dCorpus(false),
+    L('lm','Language model','A model that gives the probability of a sentence or of the next word given the words before it.','It lets a computer rank sentences, correct mistakes and generate text.'));
 
   step('F','Start and end tokens','Add <s> and </s> to every sentence',
-    ['Every sentence gets a **start token** <s> in front and an **end token** </s> at the back.','<s> lets us ask “which word starts a sentence?”.','</s> lets the model decide when to stop.','<s> is only ever used as history, it is never predicted.'],
-    [String.raw`\text{the cat sat on the mat}\;\rightarrow\;\langle s\rangle\ \text{the cat sat on the mat}\ \langle /s\rangle`],
-    'Without </s> a generated sentence would never know when to end.',dCorpus(true),
+    ['Every sentence gets a **start token** <s> in front and an **end token** </s> at the back.','<s> lets us ask “which word starts a sentence?”. It is only ever used as history, never predicted.','</s> lets the model decide when a sentence stops.','The test sentence is written the same way: <s> I am like green Ali </s>.'],
+    [String.raw`\text{S1: }\langle s\rangle\ \text{I am Ali}\ \langle /s\rangle`,String.raw`\text{Test: }\langle s\rangle\ \text{I am like green Ali}\ \langle /s\rangle`],
+    'Without </s> the model would never know that a sentence can end.',dCorpus(true),
     L('tok','Start and end tokens','Special markers added at the beginning (<s>) and end (</s>) of every sentence.','They give the first word a history, and they let the model learn where sentences end.'));
 
-  step('F','What is an N-gram?','Slide a window of N words over the sentence',
-    ['An **N-gram** is N words in a row: 1 = unigram, 2 = bigram, 3 = trigram.','For every position we look at the window: the earlier words are the **history**, the last word is the one being **predicted**.','For a trigram the first word has no two words before it, so we put two <s> in front.'],
-    [String.raw`\text{unigram: }P(w_i)\qquad\text{bigram: }P(w_i\mid w_{i-1})\qquad\text{trigram: }P(w_i\mid w_{i-2},w_{i-1})`],
-    'A bigram model only remembers one word, a trigram model remembers two. Nothing else.',dWindows(),
-    L('ngram','N-gram','N words that appear next to each other. The first N−1 are the history, the last is the predicted word.','Counting N-grams in a text is the simplest way to learn which words usually follow which.'));
+  step('F','Step 1: calculate N and V','Counting rule: include </s>, exclude <s>',
+    ['**N** is the number of tokens in the corpus. Count every word and every </s>, but not <s>.',`S1, S2 and S3 have 3 words + </s> = 4 tokens each. S4 has 8 words + </s> = 9. So **N = ${m1.sents.map(s=>s.length+1).join(' + ')} = ${N}**.`,`**V** is the number of different tokens: ${m1.words.map(ngPlain).join(', ')}. So **V = ${V}**.`],
+    [String.raw`N=${m1.sents.map(s=>s.length+1).join('+')}=${bold(N)}`,String.raw`V=${bold(V)}\;\text{(including }\langle /s\rangle\text{)}`],
+    'We need N for the unigram model and V for smoothing. Agree on the counting rule first, otherwise the numbers will not match.',dNV(m1),
+    L('nv','N and V','N = number of tokens in the corpus, V = number of different tokens. Both include </s> and exclude <s>.','N is the denominator of the unigram model and V is used by smoothing.'));
 
-  step('F','Unigram: count every word','No history: just how common is each word?',
-    [`There are **${m1.total}** tokens in the corpus (28 words and 5 end tokens).`,'Divide each word’s count by the total.','“the” appears 10 times, so it is the most common word.'],
-    [String.raw`P(w)=\dfrac{C(w)}{N}`,`${P('the')}=${frac(m1.vocab.get('the'),m1.total)}=${ngTex(m1.vocab.get('the')/m1.total)}`,`${P('mat')}=${frac(1,m1.total)}=${ngTex(1/m1.total)}`],
-    'The probabilities of all tokens add up to 1.',dUnigram(m1),
+  step('F','What is an N-gram?','Slide a window of N tokens over the sentence',
+    ['An **N-gram** is N tokens in a row: 1 = unigram, 2 = bigram, 3 = trigram.','For every position, the earlier tokens are the **history** and the last token is the one being **predicted**.','Bigram: one <s> in front. Trigram: this course uses **one <s>**, so the first word gets no trigram of its own.'],
+    [String.raw`\text{unigram: }P(w_i)\qquad\text{bigram: }P(w_i\mid w_{i-1})\qquad\text{trigram: }P(w_i\mid w_{i-2},w_{i-1})`],
+    'A bigram model remembers one token, a trigram model remembers two. Nothing else.',dWindows(),
+    L('ngram','N-gram','N tokens that appear next to each other. The first N−1 are the history, the last is the predicted token.','Counting N-grams in a text is the simplest way to learn which words usually follow which.'));
+
+  const pu=w=>ngProb(m1,'',w,false);
+  step('F','Unigram model: count and divide','No history: how common is each token?',
+    [`There are **N = ${N}** tokens. Divide each token’s count by N.`,`“I” appears ${m1.vocab.get('I')} times, so P(I) = ${m1.vocab.get('I')}/${N}.`,'The probabilities of all tokens add up to 1.'],
+    [String.raw`P(w)=\dfrac{C(w)}{N}`,`${P('I')}=${frac(m1.vocab.get('I'),N)}=${ngTex(pu('I'))}`,`${P('am')}=${frac(m1.vocab.get('am'),N)}=${ngTex(pu('am'))}`,`${P('like')}=${frac(m1.vocab.get('like'),N)}=${ngTex(pu('like'))}`],
+    'This is the simplest model: it only knows how popular each token is.',dUnigram(m1),
     L('mle','Counting and probability','The probability of an event is how often it happened divided by how often it could have happened.','This is called maximum likelihood estimation: choose the probabilities that make the training text most likely.'));
 
-  step('F','Unigram: probability of a sentence','Multiply the word probabilities (chain rule)',
-    ['The probability of a sentence is the **product** of the probabilities of its tokens.','Each factor is small, so the product is tiny.',`**Problem:** the same words in reverse order get exactly the same probability: ${ngFmt(shuffled.prob)}.`],
-    [prodLine(r1,String.raw`P(\text{the cat sat on the mat}\ \langle /s\rangle)`),String.raw`P(\text{mat on the sat cat the}\ \langle /s\rangle)=${hl2(shuffled.prob)}\quad\text{(the same!)}`],
-    'A unigram model ignores order completely. That is why we need history.',dChain(m1,s1,false,'Unigram model: “the cat sat on the mat”'),
-    L('chain','Chain rule','The probability of a sentence is the product of the probability of each word given the words before it.','It turns one hard question (how likely is the whole sentence?) into many small ones.'));
+  step('F','Unigram model: probability of the test sentence','Multiply the token probabilities (chain rule)',
+    ['The probability of the sentence is the **product** of the probabilities of its tokens, including </s>.','Every test token appears in the corpus, so **no probability is 0 and no smoothing is needed** for the unigram model.','The result is tiny, because six small numbers are multiplied.'],
+    [String.raw`P_{\text{uni}}(S)=${names(r1)}`,String.raw`=${facs(r1,false)}`,String.raw`P_{\text{uni}}(S)=${bold(sci(r1.prob))}`],
+    'A unigram model ignores order completely: “Ali green like am I” would get exactly the same probability.',dChain(m1,test,false,'Unigram model: “'+test.join(' ')+'”'),
+    L('chain','Chain rule','The probability of a sentence is the product of the probability of each token given the tokens before it.','It turns one hard question (how likely is the whole sentence?) into many small ones.'));
 
-  step('F','Bigram: count the pairs','Row = previous word, column = next word',
-    ['Now the window has 2 words. For every pair we add 1 to a table.','Read a row: after “the” the corpus continues with cat (3 times), dog, rug (2 times each), mat, fish, bone (once each).','The last column is the total of the row: how often the previous word occurred.'],
-    [`C(\\text{the cat})=${ngCount(m2,'the','cat')}\\qquad C(\\text{the})=${ngHist(m2,'the')}`,`C(\\text{cat sat})=${ngCount(m2,'cat','sat')}\\qquad C(\\text{cat ate})=${ngCount(m2,'cat','ate')}\\qquad C(\\text{cat})=${ngHist(m2,'cat')}`],
-    'Most cells are empty: most word pairs never happened in our tiny corpus.',dMatrix(m2,{h:'the',w:'cat'}));
+  step('F','When does a unigram model need smoothing?','Only when a token was never seen',
+    ['Try the sentence “I am like pizza”. “pizza” is not in the corpus, so **C(pizza) = 0** and P(pizza) = 0.','One zero makes the whole product 0, a sensible sentence is called impossible.','The cure is **Laplace (add-one) smoothing**: add 1 to every count and V to the denominator.'],
+    [`${P('pizza')}=${frac(0,N)}=0\\quad\\Rightarrow\\quad P_{\\text{uni}}=0`,String.raw`P_{+1}(w)=\dfrac{C(w)+1}{N+V}`,`${P('pizza')}=${frac('0+1',`${N}+${V}`)}=${ngTex(ngProb(m1,'','pizza',true))}\\qquad ${P('I')}=${frac(`${m1.vocab.get('I')}+1`,`${N}+${V}`)}=${ngTex(ngProb(m1,'','I',true))}`],
+    'For the test sentence of this lesson every token was seen, so the unigram uses plain counts. Bigram and trigram need smoothing, as the next steps show.',dChain(m1,u0,false,'Unigram, no smoothing: “'+u0.join(' ')+'”'),
+    L('zero','Zero probability','A token or N-gram that never appeared in the text gets probability 0.','One zero turns the probability of the whole sentence into 0, so unseen but possible sentences are rejected.'));
 
-  step('F','Bigram: from counts to probabilities','Divide each count by its row total',
-    ['The probability of the next word is the count of the pair divided by the count of the previous word.','Every row now adds up to 1.','After “cat” the model thinks “sat” (2/3) is more likely than “ate” (1/3).'],
-    [String.raw`P(w_i\mid w_{i-1})=\dfrac{C(w_{i-1}\,w_i)}{C(w_{i-1})}`,chainLine({w:'cat',h:'the',c:ngCount(m2,'the','cat'),ch:ngHist(m2,'the'),p:ngProb(m2,'the','cat')}),chainLine({w:'sat',h:'cat',c:ngCount(m2,'cat','sat'),ch:ngHist(m2,'cat'),p:ngProb(m2,'cat','sat')})],
-    'This is the whole model. Learning a bigram model means filling in this table.',dRowBars([{m:m2,h:'the'},{m:m2,h:'cat'}],'Bigram probabilities: two rows of the table'),
-    L('cond','Conditional probability','P(next | history): the probability of the next word when we already know the history.','A language model is nothing but a table of conditional probabilities.'));
+  step('F','Bigram model: count the pairs','Row = previous token, column = next token',
+    ['Now the window has 2 tokens. For every pair we add 1 to a table.',`Row <s> has a total of **${ngHist(m2,'<s>')}**: it counts the sentences. After “I” the corpus continues with “am” ${ngCount(m2,'I','am')} times and “do” once.`,'Most cells are empty: most pairs never happened, for example “am like”.'],
+    [`${cnt(m2,'I','am')}=${ngCount(m2,'I','am')}\\qquad C(\\text{I})=${ngHist(m2,'I')}`,`C(\\langle s\\rangle\\ \\text{I})=${ngCount(m2,'<s>','I')}\\qquad C(\\langle s\\rangle)=${ngHist(m2,'<s>')}`,`C(\\text{am like})=${ngCount(m2,'am','like')}\\qquad C(\\text{am})=${ngHist(m2,'am')}`],
+    'The last column is the row total: how often the previous token occurred.',dMatrix(m2,{h:'I',w:'am'}),
+    L('cond','Conditional probability','P(next | history): the probability of the next token when we already know the history.','A language model is nothing but a table of conditional probabilities.'));
 
-  step('F','Bigram: probability of a sentence','Chain rule with one word of history',
-    ['Now every factor looks at the previous word.','The product is larger than the unigram one: the model knows that “cat” likes to follow “the”.','Order matters: “mat on the sat cat the” would be almost impossible.'],
-    [prodLine(r2,String.raw`P(\text{the cat sat on the mat}\ \langle /s\rangle)`),`\\text{unigram: }${ngTex(r1.prob)}\\qquad\\text{bigram: }${ngTex(r2.prob)}`],
-    `The bigram model gives this sentence ${(r2.prob/r1.prob).toFixed(0)} times more probability than the unigram model.`,dChain(m2,s1,false,'Bigram model: “the cat sat on the mat”'));
+  step('F','Bigram model: Laplace smoothing','Add 1 to every count, add V to every row total',
+    ['If we used plain counts, P(like | am) would be 0/3 = 0, because “am like” never happened.','**Laplace smoothing** gives every pair a head start of 1, and adds V to the denominator so each row still adds up to 1.',`After “am” (seen ${ngHist(m2,'am')} times) every one of the ${V} tokens now has a probability above 0.`],
+    [String.raw`P(w_i\mid w_{i-1})=\dfrac{C(w_{i-1}\,w_i)+1}{C(w_{i-1})+V}`,`${P('like','am')}=${frac(`${ngCount(m2,'am','like')}+1`,`${ngHist(m2,'am')}+${V}`)}=${ngTex(ngProb(m2,'am','like',true))}`,`${P('Ali','am')}=${frac(`${ngCount(m2,'am','Ali')}+1`,`${ngHist(m2,'am')}+${V}`)}=${ngTex(ngProb(m2,'am','Ali',true))}`],
+    'The price: tokens that really happened lose some probability (Ali: 2/3 becomes 3/13).',dSmooth(m2,'am'),
+    L('smooth','Laplace (add-one) smoothing','Add 1 to every count and V to the denominator so no probability is 0.','It stops one unseen pair from making a whole sentence impossible.'));
 
-  step('F','Trigram: count the triples','The history is now two words',
-    [`The window has 3 words. The corpus contains only **${m3.next.size}** different two-word histories.`,'The table would be 11 × 11 × 11, so we list only what was seen.','Look at “on the”: it is followed by mat once and rug twice.'],
-    [`C(\\text{on the mat})=${ngCount(m3,'on the','mat')}\\quad C(\\text{on the rug})=${ngCount(m3,'on the','rug')}\\quad C(\\text{on the})=${ngHist(m3,'on the')}`],
-    'The first row starts with <s> <s>: both start tokens are history.',dTrigramTable(m3,{h:'on the'}));
+  step('F','Bigram model: probability of the test sentence','Chain rule with one token of history',
+    ['Every factor now looks at the previous token, and all factors use Laplace smoothing.','The first factor uses <s>: P(I | <s>) = (3+1)/(4+10).','The last factor uses the end token: P(</s> | Ali) = (3+1)/(4+10).'],
+    [String.raw`P_{\text{bi}}(S)=${names(r2)}`,String.raw`=${facs(r2,true)}`,String.raw`=${simp(r2,true)}`,String.raw`P_{\text{bi}}(S)=${bold(sci(r2.prob))}`],
+    `The bigram model gives this sentence about ${Math.round(r2.prob/r1.prob)} times more probability than the unigram model: it knows which words like to follow each other.`,dChain(m2,test,true,'Bigram model + Laplace: “'+test.join(' ')+'”'));
 
-  step('F','Trigram: sharper predictions','More history, better guess',
-    ['With one word of history “the” can be followed by six different words.','With two words of history, “on the” can only be followed by mat or rug.','So the trigram model is more certain.'],
-    [String.raw`P(w_i\mid w_{i-2},w_{i-1})=\dfrac{C(w_{i-2}\,w_{i-1}\,w_i)}{C(w_{i-2}\,w_{i-1})}`,`${P('rug','on the')}=${frac(ngCount(m3,'on the','rug'),ngHist(m3,'on the'))}=${ngTex(ngProb(m3,'on the','rug'))}\\qquad\\text{bigram: }${P('rug','the')}=${ngTex(ngProb(m2,'the','rug'))}`],
-    '“rug” is twice as likely after “on the” as after plain “the”.',dRowBars([{m:m2,h:'the'},{m:m3,h:'on the'}],'The same word “the”, with one or two words of history'));
+  step('F','Trigram model: count the triples','The history is now two tokens',
+    ['Now the window has 3 tokens: the history is 2 tokens, the prediction is the 3rd.','**Course convention:** only one <s> is added, so trigram factors start from the **second word**: P(am | <s>, I), P(like | I, am), ...','Histories that never occurred, such as “am like”, have a total of 0.'],
+    [String.raw`P(w_i\mid w_{i-2},w_{i-1})=\dfrac{C(w_{i-2}\,w_{i-1}\,w_i)+1}{C(w_{i-2}\,w_{i-1})+V}`,`C(\\langle s\\rangle\\ \\text{I am})=${ngCount(m3,'<s> I','am')}\\qquad C(\\langle s\\rangle\\ \\text{I})=${ngHist(m3,'<s> I')}`,`C(\\text{am like})=${ngHist(m3,'am like')}\\quad\\Rightarrow\\quad\\text{denominator }0+${V}`],
+    'A trigram table is mostly empty. Smoothing handles unseen histories too: their denominator is just V.',dTrigramTable(m3,{h:'<s> I'}));
 
-  step('F','Trigram: probability of a sentence','Compare unigram, bigram and trigram',
-    ['The trigram chain has the same number of factors.','Most factors are 1 or close to it: after “cat sat” only “on” ever followed.','The more history, the higher the probability of a sentence the model has seen.'],
-    [prodLine(r3,String.raw`P_{\text{tri}}`),`P_{\\text{uni}}=${ngTex(r1.prob)}\\quad P_{\\text{bi}}=${ngTex(r2.prob)}\\quad P_{\\text{tri}}=${ngTex(r3.prob)}`],
-    'But there is a catch: the more history we ask for, the more often we meet a history that never happened.',dChain(m3,s1,false,'Trigram model: “the cat sat on the mat”'));
+  step('F','Trigram model: probability of the test sentence','Five factors: the first word has no trigram of its own',
+    ['Only five factors: am, like, green, Ali and </s>.',`${r3.factors.filter(f=>!f.ch).length} histories were never seen (${r3.factors.filter(f=>!f.ch).map(f=>'“'+f.h+'”').join(' and ')}), so their denominators are just ${V}.`,'Laplace smoothing is used for every factor.'],
+    [String.raw`P_{\text{tri}}(S)=${names(r3)}`,String.raw`=${facs(r3,true)}`,String.raw`=${simp(r3,true)}`,String.raw`P_{\text{tri}}(S)=${bold(sci(r3.prob))}`],
+    'The trigram value looks smaller than the bigram one only because it has one factor less and many unseen histories: it knows little about this odd sentence.',dChain(m3,test,true,'Trigram model + Laplace: “'+test.join(' ')+'”'));
 
-  step('F','Writing text with an N-gram model','Start at <s> and keep choosing the most likely next word',
-    ['We start with the start token and repeatedly pick the most likely next word.',`The **bigram** model gets stuck: after “the” the most likely word is “cat”, after “cat” “sat”, … and we are back at “the”.`,`The **trigram** model writes a real sentence: “${g3.words.join(' ')}”.`],
-    [`\\text{bigram: }\\text{${g2.words.slice(0,9).join(' ')} ...}`,`\\text{trigram: }\\text{${g3.words.join(' ')}}`],
-    'Instead of the most likely word you can also draw a random word from the probabilities: try it in the Playground tab.',dGenerate(g2,g3));
+  step('F','Linear interpolation','Mix the three models with weights',
+    [`Each model knows something different. **Linear interpolation** mixes them: P = λ₁·P(unigram) + λ₂·P(bigram) + λ₃·P(trigram).`,`The weights add up to 1. Here λ₁ = ${c.lam[0]}, λ₂ = ${c.lam[1]}, λ₃ = ${c.lam[2]}.`,'Multiply each sentence probability by its weight and add.'],
+    [String.raw`P_{\text{interp}}=\lambda_1P_{\text{uni}}+\lambda_2P_{\text{bi}}+\lambda_3P_{\text{tri}}`,String.raw`=(${c.lam[0]})(${sci(r1.prob)})+(${c.lam[1]})(${sci(r2.prob)})+(${c.lam[2]})(${sci(r3.prob)})`,String.raw`=${sci(c.lam[0]*r1.prob)}+${sci(c.lam[1]*r2.prob)}+${sci(c.lam[2]*r3.prob)}`,String.raw`P_{\text{interp}}=${bold(sci(c.p))}`],
+    'Textbooks often mix the models word by word; this course mixes the three sentence probabilities, as in the exercise.',dInterp(c),
+    L('interp','Linear interpolation','A weighted average of the unigram, bigram and trigram probabilities, with weights that add up to 1.','It combines the stability of short histories with the sharpness of long ones.'));
 
-  step('F','The zero-probability problem','A history that was never seen',
-    ['Test the sentence “the cat sat on the fish”. Every word is known, but “on the fish” never happened.',`So **P(fish | on the) = 0**, and one zero makes the whole product **0**.`,`The bigram model still gives ${ngFmt(z2.prob)}, because “the fish” did happen once.`],
-    [chainLine(z3.factors[5]),prodLine(z3,String.raw`P_{\text{tri}}`),`P_{\\text{bi}}=${ngTex(z2.prob)}`],
-    'Saying that a perfectly sensible sentence is impossible is a big problem. The fix is smoothing.',dChain(m3,zero,false,'Trigram model: “the cat sat on the fish”'),
-    L('zero','Zero probability','A word that never followed a history in the text gets probability 0.','One zero turns the probability of the whole sentence into 0, so unseen but possible sentences are rejected.'));
-
-  step('F','Add-one smoothing','Give every possible word a small head start',
-    ['Add 1 to every count, as if we had seen each word once more.','To keep the sum at 1, add the vocabulary size V to the denominator.',`Here V = ${V} (10 words and the end token).`,'The cost: the words that really happened lose some probability.'],
-    [String.raw`P_{+1}(w\mid h)=\dfrac{C(h\,w)+1}{C(h)+V}`,`${P('fish','on the')}=${frac('0+1',`${ngHist(m3,'on the')}+${V}`)}=${ngTex(ngProb(m3,'on the','fish',true))}`,`${P('mat','on the')}=${frac(`${ngCount(m3,'on the','mat')}+1`,`${ngHist(m3,'on the')}+${V}`)}=${ngTex(ngProb(m3,'on the','mat',true))}\\quad\\text{(before: }${ngTex(ngProb(m3,'on the','mat'))}\\text{)}`,`P_{\\text{tri, smoothed}}(\\text{the cat sat on the fish})=${hl2(z3s.prob)}`],
-    'No sentence is impossible any more, but we have taken probability from the words that really happened. Better methods (backoff, interpolation) share it more cleverly.',dSmooth(m3),
-    L('smooth','Smoothing','Moving a little probability from seen N-grams to unseen ones.','It stops one unseen word from making a whole sentence impossible. Add-one is the simplest version.'));
-
-  const ppRows=[{l:'Unigram',sub:'no history',v:t1.ppl,c:'#94A3B8'},{l:'Bigram',sub:'1 word of history',v:t2.ppl,c:'#7DB8B1'},{l:'Trigram',sub:'2 words of history',v:t3.ppl,c:'#0D9488'},{l:'Trigram + add-one',sub:'smoothed',v:t3s.ppl,c:'#115E59'}];
-  step('F','Perplexity: how good is the model?','Measure the model on a sentence it did not see',
-    ['**Perplexity** is the inverse probability of the sentence, normalised by its length T.','Think of it as “how many words is the model choosing between at each step”: lower is better.',`Test sentence: “the dog sat on the mat”, ${t1.T} tokens. It is not in the corpus as such, but all its pieces are.`],
-    [String.raw`\mathrm{PP}=P(w_1\dots w_T)^{-1/T}=\sqrt[T]{\dfrac{1}{P(w_1\dots w_T)}}`,`\\mathrm{PP}_{\\text{uni}}=${trimZ(t1.ppl.toFixed(2))}\\quad\\mathrm{PP}_{\\text{bi}}=${trimZ(t2.ppl.toFixed(2))}\\quad\\mathrm{PP}_{\\text{tri}}=${trimZ(t3.ppl.toFixed(2))}\\quad\\mathrm{PP}_{\\text{tri+1}}=${trimZ(t3s.ppl.toFixed(2))}`],
-    'A perfect model that always knows the next word has perplexity 1. Notice that add-one smoothing makes this sentence look worse: it moved probability to words that never occur here. It pays off on text with unseen combinations.',dPerplexity(ppRows),
-    L('ppl','Perplexity','The probability of a test text, inverted and normalised by its length: PP = P^(−1/T).','It is the standard score of a language model: the lower, the less “surprised” the model is.'));
+  step('F','Perplexity: how good is the model?','Invert the probability and take the n-th root',
+    [`**Perplexity** is the inverse probability of the sentence, normalised by its length: PP = P(S)^(−1/n).`,`The test sentence has five words plus the end tag, so **n = ${c.n}**.`,`PP ≈ **${c.pp.toFixed(4)}**: the model is as unsure as if it chose between about ${Math.round(c.pp)} equally likely tokens at each step.`],
+    [String.raw`\mathrm{PP}=P(S)^{-1/n}=\sqrt[n]{\dfrac{1}{P(S)}}`,String.raw`\mathrm{PP}=(${sci(c.p)})^{-1/${c.n}}=\left(\dfrac{1}{${sci(c.p)}}\right)^{1/${c.n}}`,String.raw`\mathrm{PP}\approx${bold(c.pp.toFixed(4))}`],
+    'A perfect model that always knows the next token has perplexity 1. Lower is better.',dPerp(c),
+    L('ppl','Perplexity','The probability of a test text, inverted and normalised by its length: PP = P^(−1/n).','It is the standard score of a language model: the lower, the less “surprised” the model is.'));
 
   step('F','Limits of N-grams','Why people moved to neural networks',
-    ['The number of possible N-grams is V to the power N: for a 10,000-word vocabulary a trigram table already has 10¹² cells.','Most of them will never be seen, even in a huge text.','A fixed window cannot connect “cats” and “were” in “the cats that I saw yesterday in the park were hungry”.','RNNs, LSTMs and Transformers read longer histories with a fixed-size model.'],
+    ['The number of possible N-grams is V to the power N: for a 10,000-word vocabulary a trigram table already has 10¹² cells.','Most of them will never be seen, even in a huge text.','A fixed window cannot connect words that are far apart.'],
     [String.raw`\text{possible N-grams}=V^{N}\qquad 10{,}000^{3}=10^{12}`],
-    'N-grams are still used as a fast baseline, and they explain what every language model is trying to do.',dLimits(M));
+    'N-grams are still used as a fast baseline, and they explain what every language model is trying to do.',dLimits([null,m1,m2,m3]));
 
   st.gloss=ls.gloss;
   return st;

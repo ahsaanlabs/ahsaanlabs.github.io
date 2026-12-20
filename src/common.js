@@ -95,10 +95,10 @@ function artLSTM(){let b=aB(130,50,310,200,'','t',{r:16});
  b+=aA(150,274,150,252,'t')+aK(150,288,'x(t), h(t−1)','t',{f:12});
  return aSvg(b)}
 function artNGRAM(){let b='';
- b+=aB(40,46,100,48,'the','b',{f:20,r:24})+aB(185,46,100,48,'cat','g',{f:20,r:24})+aB(330,46,100,48,'?','a',{f:22,r:24,fill:'#fff'})+aA(142,70,182,70,'b')+aA(287,70,327,70,'g')+aK(432,76,'next word','a',{f:13,a:'start'});
- const p=[['sat',.5,'g'],['ran',.25,'b'],['ate',.15,'a'],['slept',.1,'p']];
+ b+=aB(40,46,100,48,'I','b',{f:20,r:24})+aB(185,46,100,48,'am','g',{f:20,r:24})+aB(330,46,100,48,'?','a',{f:22,r:24,fill:'#fff'})+aA(142,70,182,70,'b')+aA(287,70,327,70,'g')+aK(432,76,'next token','a',{f:13,a:'start'});
+ const p=[['Ali',.67,'g'],['</s>',.33,'b']];
  p.forEach((q,i)=>{const y=140+i*30;b+=aT(60,y+16,q[0],{f:15,a:'end',c:ART.D,w:600})+`<rect x="74" y="${y}" width="${q[1]*360}" height="22" rx="6" fill="${P[q[2]][0]}"/>`+aK(74+q[1]*360+8,y+16,Math.round(q[1]*100)+'%',q[2],{f:13,a:'start'})});
- b+=aT(280,284,'P(next word | the cat)',{f:13,i:1});return aSvg(b)}
+ b+=aT(280,284,'P(next token | I am)',{f:13,i:1});return aSvg(b)}
 function artTRF(){let b='';
  b+=aK(130,28,'ENCODER','b',{f:12,w:700})+aK(430,28,'DECODER','v',{f:12,w:700});
  b+=aB(40,150,180,44,'Self-attention','p',{f:14})+aB(40,96,180,40,'Feed-forward','g',{f:14})+aA(130,150,130,138,'p')+aA(130,238,130,196,'b')+aK(130,262,'English words','b',{f:13});

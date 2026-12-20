@@ -29,23 +29,27 @@
     <button class="btn" id="play">▶ Play</button>
   </div>
   <div class="ng-stage"><svg id="svg" viewBox="0 0 960 430" role="img" aria-label="Diagram of the current step"></svg></div>
-  <div class="ng-panel">
-    <div class="ng-text">
+  <aside class="panel floating" id="panel">
+    <div class="fhead" id="fhead"><span class="grip">⋮⋮</span><span class="ft">Explainer · drag me anywhere</span>
+      <button id="fmin" title="Collapse to a book icon">–</button></div>
+    <div class="fbody" id="fbody">
       <div class="k" id="kick"></div>
       <h2 id="title"></h2>
       <div class="path" id="path"></div>
       <div id="learn"></div>
+      <div class="res" id="res"></div>
       <div class="what"><h3>What happens</h3><ul id="what"></ul></div>
       <div class="say"><h3>Teaching note</h3><div id="say"></div></div>
     </div>
-    <div class="ng-math"><h3>The numbers</h3><div class="res" id="res"></div></div>
-  </div>
+    <div class="fnav"><button id="prev2" title="Previous">◀</button><div class="trk"><div class="bar" id="bar"></div></div><span class="c2" id="cnt2"></span><button id="next2" title="Next">▶</button></div>
+  </aside>
   <div class="note" style="margin-top:6px">Tip: use the ← → keys. Want to try your own text? Open the <b>Playground</b> tab. Ready to test yourself? Open <b>Quiz</b>.</div>
 </section>
 
 <section id="p-play" class="hide"><div id="playroot"></div></section>
 <section id="p-quiz" class="hide"><div id="quizroot"></div></section>
 
+<button id="fab" title="Open explainer (drag me anywhere)" aria-label="Open explainer" style="display:none"><svg viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6.2c4-2.2 7.5-2.2 10-.7V19c-2.5-1.5-6-1.5-10 .7-4-2.2-7.5-2.2-10-.7z"/><path d="M12 6.2v13.5"/></svg><span class="badge" id="fabn">1</span></button>
 /*KATEX_JS*/
 <script>
 /*COMMON_JS*/
@@ -53,6 +57,7 @@
 /*INCLUDE:ngram_steps.js*/
 /*INCLUDE:ngram_play.js*/
 /*INCLUDE:ngram_quiz.js*/
+/*PANEL_JS*/
 /*INCLUDE:ngram_ui.js*/
 </script>
 /*INCLUDE:shell_foot.html*/

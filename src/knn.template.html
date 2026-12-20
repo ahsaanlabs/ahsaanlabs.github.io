@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNN Lab · K-Nearest Neighbours, distance, K and scaling</title>
+<link rel="icon" href="../favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+/*KATEX_CSS*/
+<style>
+/*COMMON_CSS*/
+/*INCLUDE:shell.css*/
+/*INCLUDE:ngram.css*/
+/*INCLUDE:knn.css*/
+</style>
+</head>
+<body>
+/*INCLUDE:shell_top.html*/
+<header>
+  <div><div class="kick">Artificial Intelligence · Interactive lab · Module 8</div><h1>KNN Lab: classify by asking the nearest neighbours</h1></div>
+  <div class="tabs" id="tabs"><button class="tab on" data-t="step">Step by step</button><button class="tab" data-t="play">Playground</button></div>
+</header>
+
+<section id="p-step">
+  <div class="ctrl">
+    <button class="btn" id="prev">◀ Prev</button>
+    <button class="btn pri" id="next">Next ▶</button>
+    <input type="range" id="slider" min="0" max="0" value="0" aria-label="Step">
+    <span class="cnt" id="cnt"></span>
+    <button class="btn" id="play">▶ Play</button>
+  </div>
+  <div class="ng-stage"><svg id="svg" viewBox="0 0 960 430" role="img" aria-label="Diagram of the current step"></svg></div>
+  <aside class="panel floating" id="panel">
+    <div class="fhead" id="fhead"><span class="grip">⋮⋮</span><span class="ft">Explainer · drag me anywhere</span>
+      <button id="fmin" title="Collapse to a book icon">–</button></div>
+    <div class="fbody" id="fbody">
+      <div class="k" id="kick"></div>
+      <h2 id="title"></h2>
+      <div class="path" id="path"></div>
+      <div id="learn"></div>
+      <div class="res" id="res"></div>
+      <div class="what"><h3>What happens</h3><ul id="what"></ul></div>
+      <div class="say"><h3>Teaching note</h3><div id="say"></div></div>
+    </div>
+    <div class="fnav"><button id="prev2" title="Previous">◀</button><div class="trk"><div class="bar" id="bar"></div></div><span class="c2" id="cnt2"></span><button id="next2" title="Next">▶</button></div>
+  </aside>
+  <div class="note" style="margin-top:6px">Tip: use the ← → keys. Want to place your own points? Open the <b>Playground</b> tab.</div>
+</section>
+
+<section id="p-play" class="hide"><div id="playroot"></div></section>
+
+<button id="fab" title="Open explainer (drag me anywhere)" aria-label="Open explainer" style="display:none"><svg viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6.2c4-2.2 7.5-2.2 10-.7V19c-2.5-1.5-6-1.5-10 .7-4-2.2-7.5-2.2-10-.7z"/><path d="M12 6.2v13.5"/></svg><span class="badge" id="fabn">1</span></button>
+/*KATEX_JS*/
+<script>
+/*COMMON_JS*/
+/*INCLUDE:knn_engine.js*/
+/*INCLUDE:knn_steps.js*/
+/*INCLUDE:knn_play.js*/
+/*PANEL_JS*/
+/*INCLUDE:knn_ui.js*/
+</script>
+/*INCLUDE:shell_foot.html*/
+<script src="../labs-auth.js" defer></script>
+</body>
+</html>
