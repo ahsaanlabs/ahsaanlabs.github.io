@@ -987,7 +987,7 @@ function openPptx(){const old=document.getElementById('pptxroot');if(old)old.rem
 /* ================= maths (mirror of src/rnn_ref.py) ================= */
 const sig=z=>1/(1+Math.exp(-z));
 const ACTS={tanh:{f:Math.tanh,d:(z,h)=>1-h*h,tex:R`\tanh`,dtex:'1-h^2',name:'tanh'},sigmoid:{f:sig,d:(z,h)=>h*(1-h),tex:R`\sigma`,dtex:'h(1-h)',name:'sigmoid'},relu:{f:z=>Math.max(0,z),d:(z,h)=>z>0?1:0,tex:R`\mathrm{ReLU}`,dtex:R`\mathbb 1[s>0]`,name:'ReLU'}};
-function defaultCfg(){return{T:2,d:2,H:2,C:2,act:'tanh',out:'sigmoid',mode:'last',Wxh:[[.5,-.3],[.2,.4]],Whh:[[.1,.3],[-.2,.2]],b:[.1,-.1],Why:[[.6,-.4],[.3,.5]],by:[0,.1],x:[[1,.5],[.5,-1]],t:[[1,0]],eta:.5,gran:'neuron'};}
+function defaultCfg(){return{T:2,d:1,H:1,C:1,act:'tanh',out:'sigmoid',mode:'last',Wxh:[[.5]],Whh:[[.8]],b:[.1],Why:[[.6]],by:[.1],x:[[1],[.5]],t:[[1]],eta:.5,gran:'neuron'};}
 const outSteps=cfg=>cfg.mode==='all'?[...Array(cfg.T).keys()]:[cfg.T-1];
 const mv=(M,v)=>M.map(r=>r.reduce((s,w,i)=>s+w*v[i],0));
 function forward(cfg){const {T,H}=cfg,A=ACTS[cfg.act];const h=[Array(H).fill(0)],s=[];
@@ -1029,6 +1029,15 @@ const S={cfg:defaultCfg(),i:0};let steps=[],tab='step';
 /* ---------- colour code used to pair operands visually ---------- */
 const OP={x:'#D9730D',h:'#7C3AED',b:'#16A34A',o:'#0E7490',g:'#C0392B'},LOSSC='#B7791F';
 const cc=(col,tex)=>R`\textcolor{${col}}{${tex}}`;
+/* one aligned block: the equation with its symbols, then the same terms with numbers, then the result (only the terms that are really used) */
+const eqBlock=(lhs,sym,num,res,per=3,given=[])=>{const rows=(a)=>{const r=[];for(let i=0;i<a.length;i+=per)r.push(a.slice(i,i+per).join('+'));return r;};
+  const sr=rows(sym),nr=rows(num),L=[];
+  const gr=[];for(let i=0;i<given.length;i+=per)gr.push(given.slice(i,i+per).join(R`,\ `));
+  gr.forEach((r,i)=>L.push(i?R`&\ ${r}`:R`\text{with}&\ ${r}`));
+  sr.forEach((r,i)=>L.push(i?R`&\quad+\,${r}`:R`${lhs}&=${r}`));
+  nr.forEach((r,i)=>L.push(i?R`&\quad+\,${r}`:R`&=${r}`));
+  L.push(R`&=${res}`);
+  return R`\begin{aligned}${L.join(R` \\[3pt] `)}\end{aligned}`;};
 const ACTINFO={
   tanh:{t:'Activation function: tanh',w:R`tanh is an S-shaped curve: $\tanh(s)=\dfrac{e^{s}-e^{-s}}{e^{s}+e^{-s}}$. Very negative $s$ gives about $-1$, $s=0$ gives $0$, very positive $s$ gives about $+1$.`,y:`Without a non-linear function, many layers collapse into one big linear map and the network could not learn curved, complex patterns. tanh also keeps every hidden value between −1 and 1, so the memory cannot blow up, and it is centred on 0, which makes learning easier.`},
   sigmoid:{t:'Activation function: sigmoid',w:R`sigmoid is an S-shaped curve $\sigma(s)=\dfrac{1}{1+e^{-s}}$ that maps every number to a value between 0 and 1.`,y:`It adds the needed non-linearity and keeps values bounded. Its drawback: the slope is at most 0.25, so the error shrinks quickly when it travels back through many steps (vanishing gradient).`},
@@ -1085,10 +1094,13 @@ function build(){
         what:[R`$h_${tt}=${A.tex}(s_${tt})$ applied to every unit.`],res:[R`h_${tt}=${A.tex}(s_${tt})=${A.tex}\!\left(${bmc(m.s[t])}\right)=${bmc(m.h[t+1])}`,R`\text{Unit 1 in detail:}`,...actLines(m.s[t][0],m.h[t+1][0],tHh(tt,0),tS(tt,0))],say:`This vector is passed to the next time step as memory.`});
     }else for(let j=0;j<H;j++){
       const tx=cfg.Wxh[j].map((w,i)=>cc(OP.x,`${Q(w)}${Q(x[i])}`)),th_=cfg.Whh[j].map((w,k)=>cc(OP.h,`${Q(w)}${Q(hp[k])}`));
+      const sx=cfg.Wxh[j].map((_,i)=>cc(OP.x,`W^{xh}_{${j+1}${i+1}}x_{${tt},${i+1}}`)),sh=cfg.Whh[j].map((_,k)=>cc(OP.h,`W^{hh}_{${j+1}${k+1}}h_{${t},${k+1}}`));
+      const useH=true;                                                    /* at t=1 the memory h0 is zero: the term is shown and is simply 0 */
+      const gv=[...cfg.Wxh[j].flatMap((w,i)=>[cc(OP.x,`W^{xh}_{${j+1}${i+1}}=${N(w)}`),cc(OP.x,`x_{${tt},${i+1}}=${N(x[i])}`)]),...cfg.Whh[j].flatMap((w,k)=>[cc(OP.h,`W^{hh}_{${j+1}${k+1}}=${N(w)}`),cc(OP.h,`h_{${t},${k+1}}=${N(hp[k])}`)]),cc(OP.b,`b^h_{${j+1}}=${N(cfg.b[j])}`)];
       P({ph:'F',title:`Forward t=${tt}${tkTxt(t)}: $${tS(tt,j)}$ of hidden unit ${j+1}`,path:`x${tt}, h${t}, row ${j+1} of the weights → s${tt},${j+1}`,act:[K('s',tt,j),`a:xs:${tt}`,`a:hs:${tt}`],gives:[K('s',tt,j)],mats:['Wxh','Whh','b'],learn:sLearn,
         ops:{cells:{...colorCells(xs,OP.x),...colorCells(hprev,OP.h)},mats:{Wxh:{rows:[j],col:OP.x},Whh:{rows:[j],col:OP.h},b:{idx:[j],col:OP.b}},arrows:{[`a:xs:${tt}`]:OP.x,[`a:hs:${tt}`]:OP.h},key:sKey(j)},
-        what:[`Hidden unit ${j+1} reads the **input** $x_${tt}$ (orange) and the **previous hidden state** $h_${t}$ (purple). Only **row ${j+1}** of each weight matrix is used, shown with the same colours in the matrices below the picture.`,t===0?R`At $t=1$ the previous state is $h_0=\mathbf 0$, so the purple part contributes nothing.`:`The recurrent weights bring in what the network remembers from step ${t}.`],
-        res:[R`${tS(tt,j)}=\sum_i W^{xh}_{${j+1}i}\,x_{${tt},i}+\sum_k W^{hh}_{${j+1}k}\,h_{${t},k}+b^h_{${j+1}}`,R`=${alignLines([...tx,...th_],3)}+${cc(OP.b,Q(cfg.b[j]))}=${hl(m.s[t][j])}`],say:`Same dot-product idea as a feed-forward neuron, with one extra input: the old hidden state.`});
+        what:[`Hidden unit ${j+1} reads the **input** $x_${tt}$ (orange) and the **previous hidden state** $h_${t}$ (purple). Only **row ${j+1}** of each weight matrix is used, shown with the same colours in the matrices below the picture.`,R`**Concept:** $${tS(tt,j)}=\sum_i W^{xh}_{${j+1}i}\,x_{${tt},i}+\sum_k W^{hh}_{${j+1}k}\,h_{${t},k}+b^h_{${j+1}}$. The sign $\sum$ only means “add up”: multiply every input number $i$ by its weight and every memory number $k$ by its weight, then add everything together with the bias.`,t===0?R`At $t=1$ the previous state is $h_0=\mathbf 0$, so the purple part contributes nothing.`:`The recurrent weights bring in what the network remembers from step ${t}.`],
+        res:[eqBlock(tS(tt,j),[...sx,...(useH?sh:[]),cc(OP.b,`b^h_{${j+1}}`)],[...tx,...(useH?th_:[]),cc(OP.b,Q(cfg.b[j]))],hl(m.s[t][j]),3,gv)],say:`Same dot-product idea as a feed-forward neuron, with one extra input: the old hidden state.`});
       P({ph:'F',title:`Forward t=${tt}: activation $${tHh(tt,j)}$`,path:`s${tt},${j+1} → h${tt},${j+1}`,act:[K('s',tt,j),K('h',tt,j),`a:sh:${tt}`],gives:[K('h',tt,j)],mats:[],learn:L_('act',ACTINFO[cfg.act].t,ACTINFO[cfg.act].w,ACTINFO[cfg.act].y),
         what:[R`$${tHh(tt,j)}=${A.tex}(${tS(tt,j)})$`,cfg.act==='tanh'?'tanh squashes the number into the range (−1, 1).':cfg.act==='sigmoid'?'sigmoid squashes the number into (0, 1).':'ReLU keeps positive values and sets negative ones to 0.'],
         res:actLines(m.s[t][j],m.h[t+1][j],tHh(tt,j),tS(tt,j)),say:`This value is copied forward in time as memory and also used for the output (if there is one at this step).`});}
@@ -1104,7 +1116,7 @@ function build(){
         for(let c=0;c<C;c++){const terms=cfg.Why[c].map((w,j)=>cc(OP.o,`${Q(w)}${Q(m.h[t+1][j])}`));
           P({ph:'F',title:`Forward t=${tt}: $${tU(tt,c)}$ of output unit ${c+1}`,path:`h${tt}, row ${c+1} of W_hy → u${tt},${c+1}`,act:[K('u',tt,c),`a:hu:${tt}`],gives:[K('u',tt,c)],mats:['Why','by'],learn:roLearn,
             ops:{cells:colorCells(hn,OP.o),mats:{Why:{rows:[c],col:OP.o},by:{idx:[c],col:OP.b}},arrows:{[`a:hu:${tt}`]:OP.o},key:[[OP.o,`hidden state $h_${tt}$ with **row ${c+1}** of $W_{hy}$`],[OP.b,`bias $b_y$ (element ${c+1})`]]},
-            what:[R`$${tU(tt,c)}=\sum_j W^{hy}_{${c+1}j}\,${R`h_{${tt},j}`}+b^y_{${c+1}}$`,`Output unit ${c+1} uses **row ${c+1}** of $W_{hy}$ (teal) and the whole hidden state $h_${tt}$.`],res:[R`${tU(tt,c)}=${alignLines(terms,3)}+${cc(OP.b,Q(cfg.by[c]))}=${hl(m.u[t][c])}`],say:`Read the hidden state out to output ${c+1}.`});
+            what:[R`**Concept:** $${tU(tt,c)}=\sum_j W^{hy}_{${c+1}j}\,${R`h_{${tt},j}`}+b^y_{${c+1}}$. The sign $\sum$ only means “add up” the products for every hidden unit $j$, then add the bias.`,`Output unit ${c+1} uses **row ${c+1}** of $W_{hy}$ (teal) and the whole hidden state $h_${tt}$.`],res:[eqBlock(tU(tt,c),cfg.Why[c].map((_,j)=>cc(OP.o,`W^{hy}_{${c+1}${j+1}}h_{${tt},${j+1}}`)).concat(cc(OP.b,`b^y_{${c+1}}`)),terms.concat(cc(OP.b,Q(cfg.by[c]))),hl(m.u[t][c]),3,[...cfg.Why[c].flatMap((w,j)=>[cc(OP.o,`W^{hy}_{${c+1}${j+1}}=${N(w)}`),cc(OP.o,`h_{${tt},${j+1}}=${N(m.h[t+1][j])}`)]),cc(OP.b,`b^y_{${c+1}}=${N(cfg.by[c])}`)])],say:`Read the hidden state out to output ${c+1}.`});
           if(cfg.out!=='softmax')P({ph:'F',title:`Forward t=${tt}: prediction $${tY(tt,c)}$`,path:`u${tt},${c+1} → y${tt},${c+1}`,act:[K('u',tt,c),K('y',tt,c),`a:uy:${tt}`],gives:[K('y',tt,c)],mats:[],
             what:[cfg.out==='sigmoid'?R`$${tY(tt,c)}=\sigma(${tU(tt,c)})$ (sigmoid output)`:R`$${tY(tt,c)}=${tU(tt,c)}$ (linear output, no squashing)`,`Target: $t=${N(tg[c])}$.`],
             res:[cfg.out==='sigmoid'?R`${tY(tt,c)}=\sigma(${Q(m.u[t][c])})=\dfrac{1}{1+e^{-${Q(m.u[t][c])}}}=\dfrac{1}{1+${N(Math.exp(-m.u[t][c]))}}=${hl(m.y[t][c])}`:R`${tY(tt,c)}=${tU(tt,c)}=${hl(m.y[t][c])}`],say:`Prediction ${N(m.y[t][c])} against target ${N(tg[c])}.`});}
@@ -1580,7 +1592,8 @@ function randCfg(o,seed){const r=mulberry(seed),rn=(a)=>+((r()*2-1)*a).toFixed(2
   c.Why=Array.from({length:C},()=>Array.from({length:H},()=>rn(.7)));c.by=Array.from({length:C},()=>rn(.2));
   c.x=Array.from({length:T},()=>Array.from({length:d},()=>rn(1)));
   const k=c.mode==='all'?T:1;c.t=Array.from({length:k},(_,q)=>c.out==='softmax'?Array.from({length:C},(_,j)=>j===q%C?1:0):Array.from({length:C},(_,j)=>(q+j)%2?0:1));return c;}
-const PRESETS={'Default: 2 steps, 2 inputs, 2 hidden, 2 sigmoid outputs (last step)':()=>defaultCfg(),
+const PRESETS={'Default: 2 steps, 1 input, 1 hidden unit, 1 sigmoid output (last step)':()=>defaultCfg(),
+  'Bigger: 2 steps, 2 inputs, 2 hidden, 2 sigmoid outputs (last step)':()=>Object.assign(defaultCfg(),{d:2,H:2,C:2,Wxh:[[.5,-.3],[.2,.4]],Whh:[[.1,.3],[-.2,.2]],b:[.1,-.1],Why:[[.6,-.4],[.3,.5]],by:[0,.1],x:[[1,.5],[.5,-1]],t:[[1,0]]}),
   'Many-to-many: 4 steps, 3 hidden units (output at every step)':()=>{const c=randCfg({T:4,d:2,H:3,C:2,act:'tanh',out:'sigmoid',mode:'all',eta:.3},1);return c;},
   'Sequence classifier: 3 steps, ReLU hidden, softmax + cross-entropy':()=>randCfg({T:3,d:3,H:2,C:3,act:'relu',out:'softmax',mode:'last',eta:.2},2),
   'Vanishing gradient demo: 5 steps, sigmoid hidden, small recurrent weights':()=>{const c=randCfg({T:5,d:1,H:2,C:1,act:'sigmoid',out:'sigmoid',mode:'last',eta:.5},4);c.Whh=[[.3,-.2],[.2,.3]];c.Wxh=[[.8],[-.6]];c.x=[[1],[.5],[-.5],[.8],[.2]];c.t=[[1]];return c;},
