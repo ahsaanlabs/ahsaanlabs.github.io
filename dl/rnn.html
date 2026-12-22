@@ -373,9 +373,7 @@ body{padding-top:10px}
 .topnav{font-size:12.5px;margin-bottom:6px;color:var(--mut)}.topnav a{color:var(--acc);text-decoration:none;font-weight:600}
 .stage{aspect-ratio:auto}
 body.cellview .legend{display:none}
-body.cellview .stagewrap{overflow-x:auto}
-body.cellview .stage{overflow:visible}
-@media(max-width:760px){body.cellview .stage{min-width:660px}}
+@media(max-width:760px){body.cellview .stage{min-width:0}body.cellview .stage svg{aspect-ratio:4/3;height:auto}body.cellview .stagewrap:after{display:none}}
 @media(min-width:1150px){body.cellview.panelup .stage svg{width:calc(100% - 556px);margin:0}}
 body.cellview .stage svg{max-height:max(430px,calc(100vh - 190px));margin:0 auto}
 .scflow{animation:scflow 1s linear infinite;pointer-events:none}.scflow.rev{animation-direction:reverse}
@@ -1288,11 +1286,89 @@ if(CELLVIEW){const p=document.getElementById('panel'),f=()=>document.body.classL
 
 const scVec=(a,show,max=4)=>'['+a.slice(0,max).map((v,i)=>show(i)?f2(v):'·').join(', ')+(a.length>max?', …':'')+']';
 
-/* narrow screens: scroll the picture so the lit parts are in view; the time strip jumps to a time step */
+/* ================= zoom and pan for the cell diagrams =================
+   The picture always starts "fitted" (the whole unrolled sequence in a fixed area, no scroll bar).
+   Mouse wheel / + − buttons / pinch zoom, drag moves, double-click or Fit goes back. While zoomed in, the view follows the lit part. */
+const SCZ={k:1,cx:0,cy:0,VW:0,VH:0,key:''};
+const SCZ_MAX=8;
+/* size of the visible part of the picture (in picture units) at zoom k; k = 1 shows the whole picture */
+function scGeom(svg,k){const r=svg.getBoundingClientRect(),s=k*Math.min(r.width/SCZ.VW,r.height/SCZ.VH);return{w:r.width/s,h:r.height/s,s};}
+function scZoomApply(svg){
+  const {VW,VH}=SCZ,k=SCZ.k;
+  if(k<=1.001){SCZ.k=1;SCZ.cx=VW/2;SCZ.cy=VH/2;svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);}
+  else{const g=scGeom(svg,k);
+    SCZ.cx=g.w>=VW?VW/2:Math.min(VW-g.w/2,Math.max(g.w/2,SCZ.cx));SCZ.cy=g.h>=VH?VH/2:Math.min(VH-g.h/2,Math.max(g.h/2,SCZ.cy));
+    svg.setAttribute('viewBox',`${(SCZ.cx-g.w/2).toFixed(2)} ${(SCZ.cy-g.h/2).toFixed(2)} ${g.w.toFixed(2)} ${g.h.toFixed(2)}`);}
+  svg.style.cursor=SCZ.k>1?'grab':'';svg.style.touchAction=SCZ.k>1?'none':'pan-y';
+  const z=svg._zc;if(z){z.querySelector('[data-z="fit"]').textContent=Math.round(SCZ.k*100)+'%';z.querySelector('[data-z="out"]').disabled=SCZ.k<=1.001;z.querySelector('[data-z="in"]').disabled=SCZ.k>=SCZ_MAX-.001;}
+}
+/* zoom by factor f keeping the picture point under (clientX, clientY) still; without a point it zooms about the centre */
+function scZoomBy(svg,f,clientX,clientY){
+  const k0=SCZ.k,k1=Math.min(SCZ_MAX,Math.max(1,k0*f));if(k1===k0)return;
+  if(k0<=1.001){svg.setAttribute('viewBox',`0 0 ${SCZ.VW} ${SCZ.VH}`);}
+  const m=svg.getScreenCTM();let px=SCZ.cx,py=SCZ.cy;
+  if(clientX!=null&&m){const p=new DOMPoint(clientX,clientY).matrixTransform(m.inverse());px=p.x;py=p.y;}
+  const g0=scGeom(svg,k0),g1=scGeom(svg,k1);
+  const u=(px-(SCZ.cx-g0.w/2))/g0.w,v=(py-(SCZ.cy-g0.h/2))/g0.h;
+  SCZ.k=k1;SCZ.cx=px-u*g1.w+g1.w/2;SCZ.cy=py-v*g1.h+g1.h/2;
+  scZoomApply(svg);
+}
+function scZoomShow(svg,on){if(svg._zc){svg._zc.style.display=on?'':'none';svg._zc.nextSibling.style.display=on?'':'none';}if(!on){svg.style.cursor='';svg.style.touchAction='';}}
+function scZoomFit(svg){SCZ.k=1;SCZ.cx=SCZ.VW/2;SCZ.cy=SCZ.VH/2;scZoomApply(svg);}
+function scZoomInit(svg){
+  if(svg._zc)return;
+  if(!document.getElementById('sczcss')){const st=document.createElement('style');st.id='sczcss';st.textContent=
+   '.zc{position:absolute;left:10px;top:10px;z-index:3;display:flex;gap:4px;align-items:center;background:#fff;border:1px solid #D6DEE9;border-radius:10px;padding:3px;box-shadow:0 2px 8px rgba(15,23,42,.08)}'+
+   '.zc button{min-width:34px;height:32px;border:0;border-radius:7px;background:#fff;color:#0f172a;font:700 17px/1 inherit;cursor:pointer;padding:0 8px}'+
+   '.zc button:hover:not(:disabled){background:#E6F4F1;color:#0D9488}.zc button:disabled{color:#b6c0cd;cursor:default}'+
+   '.zc [data-z="fit"]{font-size:12px;min-width:52px}.zh{position:absolute;left:12px;bottom:8px;z-index:3;font-size:11.5px;color:#64748B;pointer-events:none}'+
+   '@media(max-width:760px){.zh{display:none}}';document.head.appendChild(st);}
+  const host=svg.parentElement;
+  const z=document.createElement('div');z.className='zc';z.setAttribute('role','group');z.setAttribute('aria-label','Zoom the diagram');
+  z.innerHTML='<button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit the whole diagram" title="Fit the whole diagram">100%</button><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button>';
+  const hint=document.createElement('div');hint.className='zh';hint.textContent='Scroll to zoom · drag to move · double-click to fit';
+  host.appendChild(z);host.appendChild(hint);svg._zc=z;
+  const mid=()=>{const r=svg.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};
+  z.querySelector('[data-z="in"]').onclick=()=>scZoomBy(svg,1.4);
+  z.querySelector('[data-z="out"]').onclick=()=>scZoomBy(svg,1/1.4);
+  z.querySelector('[data-z="fit"]').onclick=()=>scZoomFit(svg);
+  svg.addEventListener('wheel',e=>{e.preventDefault();scZoomBy(svg,Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0035),e.clientX,e.clientY);},{passive:false});
+  svg.addEventListener('dblclick',e=>{e.preventDefault();scZoomFit(svg);});
+  /* drag to move, two fingers to pinch */
+  const ptr=new Map();let last=null,moved=false,pd=0;
+  svg.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=false;last=[e.clientX,e.clientY];if(ptr.size===2){const a=[...ptr.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}});
+  svg.addEventListener('pointermove',e=>{
+    if(!ptr.has(e.pointerId))return;
+    const prev=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptr.size===2){const a=[...ptr.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd>0)scZoomBy(svg,d/pd,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);pd=d;moved=true;return;}
+    if(SCZ.k<=1.001)return;
+    if(!moved&&Math.hypot(e.clientX-last[0],e.clientY-last[1])<4)return;
+    if(!moved){moved=true;try{svg.setPointerCapture(e.pointerId);}catch(_){}svg.style.cursor='grabbing';}
+    const gs=scGeom(svg,SCZ.k).s;
+    SCZ.cx-=(e.clientX-prev[0])/gs;SCZ.cy-=(e.clientY-prev[1])/gs;scZoomApply(svg);
+  });
+  const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pd=0;if(SCZ.k>1)svg.style.cursor='grab';};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  /* a drag must not count as a click on the time strip */
+  svg.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+}
+/* called by the painters after they have drawn: (VW x VH) is the whole picture */
+function scView(svg,VW,VH){
+  scZoomInit(svg);scZoomShow(svg,true);
+  const key=VW+'x'+VH;SCZ.VW=VW;SCZ.VH=VH;
+  if(SCZ.key!==key){SCZ.key=key;SCZ.k=1;svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+    /* a phone: start at a readable size (the picture fills the height) and follow the lit part */
+    if(innerWidth<760){const r=svg.getBoundingClientRect();SCZ.k=Math.max(1,(r.height/VH)/(r.width/VW));}}
+  if(SCZ.k<=1.001){SCZ.k=1;SCZ.cx=VW/2;SCZ.cy=VH/2;}
+  else{ /* zoomed in: follow the part that is lit in this step */
+    const lit=[...svg.querySelectorAll('[data-lit]')];
+    if(lit.length){svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);const m=svg.getScreenCTM();
+      if(m){const r=lit.map(e=>e.getBoundingClientRect()),cxp=(Math.min(...r.map(q=>q.left))+Math.max(...r.map(q=>q.right)))/2,cyp=(Math.min(...r.map(q=>q.top))+Math.max(...r.map(q=>q.bottom)))/2,p=new DOMPoint(cxp,cyp).matrixTransform(m.inverse());SCZ.cx=p.x;SCZ.cy=p.y;}}}
+  scZoomApply(svg);
+}
+
+/* the time strip jumps to a time step */
 function scFinish(svg){
-  const wrap=svg.closest('.stagewrap');
-  if(wrap&&wrap.scrollWidth>wrap.clientWidth+4){const r=[...svg.querySelectorAll('[data-lit]')].map(e=>e.getBoundingClientRect()),box=svg.getBoundingClientRect();
-    const mid=r.length?(Math.min(...r.map(q=>q.left))+Math.max(...r.map(q=>q.right)))/2-box.left:box.width/2;wrap.scrollLeft=mid-wrap.clientWidth/2;}
   svg.querySelectorAll('.sct').forEach(g=>g.onclick=()=>{const k=+g.dataset.t,ph=steps[S.i].ph==='B'?'B':'F';const i=steps.findIndex(q=>q.ph===ph&&scFocus(q).t===k);if(i>=0){stopPlay();go(i);}});
 }
 
@@ -1427,14 +1503,10 @@ function paintCell(cur,cs,M,th,G,showG){
   }
   const note=phase==='S'?'The same cell (same weights) is repeated at every time step':phase==='U'?'The weights inside the blue boxes (and the bias) are updated: every time step uses the new values':back&&whole?'Gradients of all time steps are added up for the shared weights':phase==='C'?'Forward pass again with the new weights':'';
   if(note)s+=`<text x="${VW/2}" y="532" text-anchor="middle" font-size="13.5" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;
-  const svg=$('#svg');svg.setAttribute('viewBox',`0 0 ${VW} 540`);
-  /* one cell fits the screen; a longer sequence is wider than the screen and the page scrolls sideways to the lit cell */
-  svg.style.width=T>1?Math.round(VW*.78)+'px':'';
-  svg.style.marginRight=T>1&&document.body.classList.contains('panelup')&&innerWidth>=1150?'560px':'';
+  const svg=$('#svg');
   svg.innerHTML=s;
+  scView(svg,VW,540);
   scFinish(svg);
-  /* the explainer covers the right side: keep the lit cell in the free left part */
-  if(svg.style.marginRight){const wrap=svg.closest('.stagewrap');if(wrap)wrap.scrollLeft+=278;}
 }
 
 /* ================= layout (SVG): older grid view, ?view=grid ================= */

@@ -491,10 +491,8 @@ details.cast{margin:10px 0;background:var(--card);border-radius:12px;padding:8px
 .mbar{display:block;height:6px;background:#EEF1F5;border-radius:3px;margin-top:3px;overflow:hidden}.mbar i{display:block;height:100%}
 .gf .fl{position:absolute;left:0;top:0;bottom:0;background:var(--err);opacity:.75}
 body.cellview .legend{display:none}
-body.cellview .stagewrap{overflow-x:auto}
-body.cellview .stage{overflow:visible}
 @media(min-width:1150px){body.cellview.panelup .stage svg{width:calc(100% - 556px);margin:0}}
-@media(max-width:760px){body.cellview .stage{min-width:760px}}
+@media(max-width:760px){body.cellview .stage{min-width:0}body.cellview .stage svg{aspect-ratio:4/3;height:auto}body.cellview .stagewrap:after{display:none}}
 body.cellview .stage svg{max-height:max(430px,calc(100vh - 190px));margin:0 auto}
 .scflow{animation:scflow 1s linear infinite;pointer-events:none}.scflow.rev{animation-direction:reverse}
 @keyframes scflow{to{stroke-dashoffset:-14}}
@@ -976,7 +974,7 @@ function openPptx(){const old=document.getElementById('pptxroot');if(old)old.rem
       showPptxPreview(rec,pptx,document.title.split('·')[0].trim().replace(/[^A-Za-z0-9 _-]/g,'')+' - Ahsaan Labs.pptx',()=>{q('#px-m').textContent='';q('#px-p').style.width='0';});}
     catch(e){_pvRec=null;q('#px-m').textContent='Sorry, it did not work: '+e.message+' (check your internet connection and try again).';}b.disabled=false;};}
 
-const DEFAULTS={"lstm": {"cell": "lstm", "T": 2, "d": 2, "H": 2, "C": 2, "out": "sigmoid", "mode": "last", "p": {"f": {"W": [[-0.59, -0.0], [0.16, -0.75]], "U": [[-0.56, 0.69], [-0.69, -0.59]], "b": [0.77, 0.57]}, "i": {"W": [[-0.21, 0.02], [0.26, -0.36]], "U": [[-0.58, 0.46], [0.27, 0.02]], "b": [0.19, 0.03]}, "g": {"W": [[0.77, -0.47], [0.09, -0.03]], "U": [[-0.23, 0.15], [-0.42, 0.48]], "b": [0.22, -0.22]}, "o": {"W": [[-0.05, -0.36], [-0.67, 0.63]], "U": [[-0.11, -0.56], [0.28, -0.48]], "b": [0.24, -0.17]}}, "Why": [[-0.75, -0.48], [-0.25, -0.05]], "by": [0.16, 0.08], "x": [[-0.32, -0.97], [-0.68, 0.99]], "t": [[1, 0]], "eta": 0.5}, "gru": {"cell": "gru", "T": 2, "d": 2, "H": 2, "C": 2, "out": "sigmoid", "mode": "last", "p": {"z": {"W": [[-0.4, 0.71], [-0.5, -0.51]], "U": [[-0.24, -0.43], [0.27, -0.62]], "b": [0.24, 0.21]}, "r": {"W": [[-0.8, 0.07], [-0.63, -0.39]], "U": [[-0.13, -0.07], [-0.05, 0.68]], "b": [-0.14, -0.19]}, "n": {"W": [[0.27, 0.71], [0.68, 0.61]], "U": [[-0.7, 0.7], [0.24, 0.59]], "b": [-0.06, -0.17]}}, "Why": [[0.47, 0.26], [0.45, -0.48]], "by": [-0.15, 0.11], "x": [[-0.96, 0.89], [-0.73, 0.2]], "t": [[1, 0]], "eta": 0.5}};
+const DEFAULTS={"lstm": {"cell": "lstm", "T": 2, "d": 1, "H": 1, "C": 1, "out": "sigmoid", "mode": "last", "p": {"f": {"W": [[0.5]], "U": [[0.3]], "b": [0.5]}, "i": {"W": [[0.6]], "U": [[0.2]], "b": [0.1]}, "g": {"W": [[0.8]], "U": [[0.4]], "b": [0.1]}, "o": {"W": [[0.7]], "U": [[0.3]], "b": [0.2]}}, "Why": [[0.9]], "by": [0.1], "x": [[1], [0.5]], "t": [[1]], "eta": 0.5}, "gru": {"cell": "gru", "T": 2, "d": 1, "H": 1, "C": 1, "out": "sigmoid", "mode": "last", "p": {"z": {"W": [[0.5]], "U": [[0.3]], "b": [0.1]}, "r": {"W": [[0.6]], "U": [[0.2]], "b": [0.1]}, "n": {"W": [[0.8]], "U": [[0.4]], "b": [0.1]}}, "Why": [[0.9]], "by": [0.1], "x": [[1], [0.5]], "t": [[1]], "eta": 0.5}, "lstm_big": {"cell": "lstm", "T": 2, "d": 2, "H": 2, "C": 2, "out": "sigmoid", "mode": "last", "p": {"f": {"W": [[-0.59, -0.0], [0.16, -0.75]], "U": [[-0.56, 0.69], [-0.69, -0.59]], "b": [0.77, 0.57]}, "i": {"W": [[-0.21, 0.02], [0.26, -0.36]], "U": [[-0.58, 0.46], [0.27, 0.02]], "b": [0.19, 0.03]}, "g": {"W": [[0.77, -0.47], [0.09, -0.03]], "U": [[-0.23, 0.15], [-0.42, 0.48]], "b": [0.22, -0.22]}, "o": {"W": [[-0.05, -0.36], [-0.67, 0.63]], "U": [[-0.11, -0.56], [0.28, -0.48]], "b": [0.24, -0.17]}}, "Why": [[-0.75, -0.48], [-0.25, -0.05]], "by": [0.16, 0.08], "x": [[-0.32, -0.97], [-0.68, 0.99]], "t": [[1, 0]], "eta": 0.5}, "gru_big": {"cell": "gru", "T": 2, "d": 2, "H": 2, "C": 2, "out": "sigmoid", "mode": "last", "p": {"z": {"W": [[-0.4, 0.71], [-0.5, -0.51]], "U": [[-0.24, -0.43], [0.27, -0.62]], "b": [0.24, 0.21]}, "r": {"W": [[-0.8, 0.07], [-0.63, -0.39]], "U": [[-0.13, -0.07], [-0.05, 0.68]], "b": [-0.14, -0.19]}, "n": {"W": [[0.27, 0.71], [0.68, 0.61]], "U": [[-0.7, 0.7], [0.24, 0.59]], "b": [-0.06, -0.17]}}, "Why": [[0.47, 0.26], [0.45, -0.48]], "by": [-0.15, 0.11], "x": [[-0.96, 0.89], [-0.73, 0.2]], "t": [[1, 0]], "eta": 0.5}};
 
 /* ================= maths (mirror of src/lstm_ref.py) ================= */
 const sig=z=>1/(1+Math.exp(-z));
@@ -1036,6 +1034,14 @@ const gact=k=>(k==='g'||k==='n')?R`\tanh`:R`\sigma`;
 /* ================= state ================= */
 const S={cfg:clone(DEFAULTS.lstm),i:0};S.cfg.gran='vector';let steps=[],tab='step';
 /* ================= steps ================= */
+/* one aligned block: values used, the equation with symbols, the same terms with numbers, then the result (symbols and numbers are coloured alike) */
+const eqBlock=(lhs,sym,num,res,per=3,given=[],tail='')=>{const rows=a=>{const r=[];for(let i=0;i<a.length;i+=per)r.push(a.slice(i,i+per).join('+'));return r;};
+  const sr=rows(sym),nr=rows(num),L=[],gr=[];for(let i=0;i<given.length;i+=per)gr.push(given.slice(i,i+per).join(R`,\ `));
+  gr.forEach((r,i)=>L.push(i?R`&\ ${r}`:R`\text{with}&\ ${r}`));
+  sr.forEach((r,i)=>L.push(i?R`&\quad+\,${r}`:R`${lhs}&=${r}`));
+  nr.forEach((r,i)=>L.push(i?R`&\quad+\,${r}`:R`&=${r}`));
+  L.push(R`&=${res}`);if(tail)L.push(tail);
+  return R`\begin{aligned}${L.join(R` \\[3pt] `)}\end{aligned}`;};
 function build(){
   const cfg=S.cfg,{T,d,H,C}=cfg,lstm=cfg.cell==='lstm',GK=GATES[cfg.cell],eta=cfg.eta,outs=outSteps(cfg);
   const {m,g}=backward(cfg),cfg1=apply(cfg,g,eta),m1=forward(cfg1),st=[],LL=makeLearn(),L_=LL.L,P=o=>st.push(o);
@@ -1064,9 +1070,12 @@ function build(){
     say:lstm?`Compared with a plain RNN, the LSTM adds the cell state highway. Gradients can flow along it with only a multiplication by the forget gate, which fights vanishing gradients.`:`The GRU merges the cell and hidden state and uses fewer gates, so it has fewer parameters than the LSTM.`});
   // ---------- forward
   const gateStep=(k,t)=>{const tt=t+1,x=cfg.x[t],hp=m.h[t],gg=m.G[t],Pk=cfg.p[k],hin=(!lstm&&k==='n')?hp.map((v,q)=>gg.r[q]*v):hp,isTanh=(k==='g'||k==='n');
+    const ws=WS[k],hs=q=>(!lstm&&k==='n')?`(r\\odot h)_{${q+1}}`:`h_{${tt-1},${q+1}}`;
     const lines=Pk.W.map((_,j)=>{const tx=Pk.W[j].map((w,i)=>ccol(PC.a,`${Q(w)}${Q(x[i])}`)),th_=Pk.U[j].map((w,q)=>ccol(PC.b,`${Q(w)}${Q(hin[q])}`));
       const pre=Pk.W[j].reduce((s,w,i)=>s+w*x[i],0)+Pk.U[j].reduce((s,w,q)=>s+w*hin[q],0)+Pk.b[j];
-      return R`${GT[k]}_{${tt},${j+1}}=${gact(k)}\!\left(${alignLines([...tx,...th_],3)}+${ccol(PC.bias,Q(Pk.b[j]))}\right)=${gact(k)}(${N(pre)})=${hl(gg[k][j])}`;});
+      const sx=Pk.W[j].map((_,i)=>ccol(PC.a,`W^{${ws}}_{${j+1}${i+1}}x_{${tt},${i+1}}`)),sh=Pk.U[j].map((_,q)=>ccol(PC.b,`U^{${ws}}_{${j+1}${q+1}}${hs(q)}`));
+      const gv=[...Pk.W[j].flatMap((w,i)=>[ccol(PC.a,`W^{${ws}}_{${j+1}${i+1}}=${N(w)}`),ccol(PC.a,`x_{${tt},${i+1}}=${N(x[i])}`)]),...Pk.U[j].flatMap((w,q)=>[ccol(PC.b,`U^{${ws}}_{${j+1}${q+1}}=${N(w)}`),ccol(PC.b,`${hs(q)}=${N(hin[q])}`)]),ccol(PC.bias,`b^{${ws}}_{${j+1}}=${N(Pk.b[j])}`)];
+      return eqBlock(`p_{${tt},${j+1}}`,[...sx,...sh,ccol(PC.bias,`b^{${ws}}_{${j+1}}`)],[...tx,...th_,ccol(PC.bias,Q(Pk.b[j]))],N(pre),3,gv,R`${GT[k]}_{${tt},${j+1}}&=${gact(k)}(p_{${tt},${j+1}})=${gact(k)}(${N(pre)})=${hl(gg[k][j])}`);});
     const pre0=Pk.W[0].reduce((s,w,i)=>s+w*x[i],0)+Pk.U[0].reduce((s,w,q)=>s+w*hin[q],0)+Pk.b[0];
     const detail=actFormulaLines(isTanh?'tanh':'sigmoid',pre0,gg[k][0],`${GT[k]}_{${tt},1}`,'p');
     const resetLine=(!lstm&&k==='n')?[R`r_${tt}\odot h_${tt-1}=${bmc(gg.r)}\odot${bmc(hp)}=${bmc(hin)}`]:[];
@@ -1076,15 +1085,15 @@ function build(){
     P({ph:'F',title:`Forward t=${tt}: ${GN[k]} $${GT[k]}_${tt}$`,path:`x${tt}, h${tt-1}, W${WS[k]}, U${WS[k]}, b${WS[k]} → ${k==='g'?'c̃':k==='n'?'h̃':k}${tt}`,act:[...rk(k,tt,H),`a:xg:${tt}`,`a:hg:${tt}`],gives:rk(k,tt,H),mats:[k],learn,
       ops:{cells:{...colorCells(rk('x',tt,d),PC.a),...colorCells(rk('h',t,H),PC.b),...(k==='n'?colorCells(rk('r',tt,H),PC.c):{})},mats:gateMats(k,PC.a,PC.b,PC.bias),arrows:{[`a:xg:${tt}`]:PC.a,[`a:hg:${tt}`]:PC.b},
         key:[[PC.a,`input $x_${tt}$ with $W_${WS[k]}$`],[PC.b,`${(!lstm&&k==='n')?`reset part $r\\odot h_${tt-1}$`:`previous state $h_${tt-1}$`} with $U_${WS[k]}$`],[PC.bias,`bias $b_${WS[k]}$`]]},
-      what:[R`$${GT[k]}_${tt}=${gact(k)}(W_${WS[k]}x_${tt}+U_${WS[k]}${(!lstm&&k==='n')?R`(r_${tt}\odot h_${tt-1})`:`h_${tt-1}`}+b_${WS[k]})$`,`The ${GN[k]} ${GM[k]}`,t===0?R`At $t=1$ the previous state is $\mathbf 0$, so only the input contributes.`:`It looks at both the new input (orange) and the previous hidden state (purple).`],
+      what:[R`$${GT[k]}_${tt}=${gact(k)}(W_${WS[k]}x_${tt}+U_${WS[k]}${(!lstm&&k==='n')?R`(r_${tt}\odot h_${tt-1})`:`h_${tt-1}`}+b_${WS[k]})$`,`The ${GN[k]} ${GM[k]}`,R`**Concept:** $p_{${tt},j}=\sum_i W^{${WS[k]}}_{ji}\,x_{${tt},i}+\sum_q U^{${WS[k]}}_{jq}\,${(!lstm&&k==='n')?R`(r\odot h)_{q}`:R`h_{${tt-1},q}`}+b^{${WS[k]}}_{j}$, then $${GT[k]}_{${tt},j}=${gact(k)}(p_{${tt},j})$. The sign $\sum$ only means “add up”: multiply every input number $i$ and every memory number $q$ by its weight, add them together with the bias, then pass the sum through ${isTanh?'tanh':'sigmoid'}.`,t===0?R`At $t=1$ the previous state is $\mathbf 0$, so only the input contributes.`:`It looks at both the new input (orange) and the previous hidden state (purple).`],
       res:[...resetLine,...lines,R`\text{Activation in detail (unit 1, }p\text{ = the sum inside):}`,...detail],say:k==='f'||k==='z'?`Look at the values: near 1 keeps (or updates) a lot, near 0 almost nothing.`:`Each unit has its own weights, so units can learn different jobs.`});};
   const outStep=(t)=>{const tt=t+1,tg=cfg.t[outs.indexOf(t)],ti=tg.indexOf(Math.max(...tg)),y=m.y[t],hnk=rk('h',tt,H);
     const roLearn=[...L_('readout','Read-out layer $W_{hy}$',`An ordinary output layer on top of the hidden state: $u=W_{hy}h+b_y$.`,`The hidden state is an internal summary. We need the answer in the form of the task (a class, a probability, a number).`),
       ...(cfg.out==='sigmoid'?L_('sigout','Sigmoid output',R`$y=\sigma(u)$ squashes each output to a number between 0 and 1.`,`Targets of 0 or 1 live in exactly this range.`):cfg.out==='linear'?L_('linout','Linear output',`The output is just $u$: no squashing.`,`Used when we predict a quantity (price, temperature) rather than a probability.`):L_('softmax','Softmax',R`Turns scores $u_k$ into probabilities $y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$ that are positive and add up to 1.`,`When exactly one class is correct, the classes compete: raising one probability lowers the others.`))];
     P({ph:'F',title:`Forward t=${tt}: output $u_${tt}$ and prediction $y_${tt}$`,path:`h${tt}, W_hy, b_y → u${tt} → y${tt}`,act:[...rk('u',tt,C),...rk('y',tt,C),`a:hu:${tt}`,`a:uy:${tt}`],gives:[...rk('u',tt,C),...rk('y',tt,C)],mats:['Why'],learn:roLearn,
       ops:{cells:colorCells(hnk,PC.c),mats:{Why:{all:1,col:PC.c}},arrows:{[`a:hu:${tt}`]:PC.c},key:[[PC.c,`hidden state $h_${tt}$ with $W_{hy}$`],[PC.bias,`bias $b_y$`]]},
-      what:[R`$u_${tt}=W_{hy}h_${tt}+b_y$, then ${cfg.out==='sigmoid'?R`$y_${tt}=\sigma(u_${tt})$`:cfg.out==='linear'?R`$y_${tt}=u_${tt}$ (linear)`:R`$y_${tt}=\mathrm{softmax}(u_${tt})$`}.`],
-      res:[R`u_${tt}=${ccol(PC.c,bmM(cfg.Why)+bmc(m.h[t+1]))}+${ccol(PC.bias,bmc(cfg.by))}=${bmc(m.u[t])}`,R`y_${tt}=${bmc(m.y[t])},\quad t_${tt}=${bmc(tg)}`],say:`An ordinary read-out layer on the hidden state.`});
+      what:[R`**Concept:** $u_{${tt},c}=\sum_j W^{hy}_{cj}\,h_{${tt},j}+b^y_{c}$. The sign $\sum$ only means “add up” the products for every hidden unit $j$, then add the bias.`,R`$u_${tt}=W_{hy}h_${tt}+b_y$, then ${cfg.out==='sigmoid'?R`$y_${tt}=\sigma(u_${tt})$`:cfg.out==='linear'?R`$y_${tt}=u_${tt}$ (linear)`:R`$y_${tt}=\mathrm{softmax}(u_${tt})$`}.`],
+      res:[...cfg.Why.map((row,c)=>eqBlock(`u_{${tt},${c+1}}`,[...row.map((_,j)=>ccol(PC.c,`W^{hy}_{${c+1}${j+1}}h_{${tt},${j+1}}`)),ccol(PC.bias,`b^y_{${c+1}}`)],[...row.map((w,j)=>ccol(PC.c,`${Q(w)}${Q(m.h[t+1][j])}`)),ccol(PC.bias,Q(cfg.by[c]))],hl(m.u[t][c]),3,[...row.flatMap((w,j)=>[ccol(PC.c,`W^{hy}_{${c+1}${j+1}}=${N(w)}`),ccol(PC.c,`h_{${tt},${j+1}}=${N(m.h[t+1][j])}`)]),ccol(PC.bias,`b^y_{${c+1}}=${N(cfg.by[c])}`)])),R`y_${tt}=${bmc(m.y[t])},\quad t_${tt}=${bmc(tg)}`],say:`An ordinary read-out layer on the hidden state.`});
     const lossLearn=cfg.out==='softmax'?L_('ce','Cross-entropy loss',R`$L=-\sum_k t_k\ln y_k$. With a one-hot target only the true class counts: the loss is $-\ln$ of the probability given to it.`,`Small when the true class gets a high probability, very large when it gets a low one. With softmax it gives the simple error $y-t$.`):L_('mse','Squared-error loss',R`$L=\tfrac12\sum_k (y_k-t_k)^2$: the squared gap between each prediction $y$ and its target $t$.`,`Training needs one number that says how wrong the network is. Squaring makes errors positive and punishes big mistakes more.`);
     const soft=cfg.out==='softmax';
     P({ph:'F',title:outs.length>1?`Forward: loss $L_${tt}$ at step ${tt}`:'Forward: loss $L$',path:`y${tt}, t → L${outs.length>1?tt:''}`,act:[...rk('y',tt,C),`l:${tt}`,`a:yl:${tt}`],gives:[`l:${tt}`,...(outs.length===1?['L']:[])],mats:[],learn:lossLearn,
@@ -1225,11 +1234,89 @@ if(CELLVIEW){const p=document.getElementById('panel'),f=()=>document.body.classL
 
 const scVec=(a,show,max=4)=>'['+a.slice(0,max).map((v,i)=>show(i)?f2(v):'·').join(', ')+(a.length>max?', …':'')+']';
 
-/* narrow screens: scroll the picture so the lit parts are in view; the time strip jumps to a time step */
+/* ================= zoom and pan for the cell diagrams =================
+   The picture always starts "fitted" (the whole unrolled sequence in a fixed area, no scroll bar).
+   Mouse wheel / + − buttons / pinch zoom, drag moves, double-click or Fit goes back. While zoomed in, the view follows the lit part. */
+const SCZ={k:1,cx:0,cy:0,VW:0,VH:0,key:''};
+const SCZ_MAX=8;
+/* size of the visible part of the picture (in picture units) at zoom k; k = 1 shows the whole picture */
+function scGeom(svg,k){const r=svg.getBoundingClientRect(),s=k*Math.min(r.width/SCZ.VW,r.height/SCZ.VH);return{w:r.width/s,h:r.height/s,s};}
+function scZoomApply(svg){
+  const {VW,VH}=SCZ,k=SCZ.k;
+  if(k<=1.001){SCZ.k=1;SCZ.cx=VW/2;SCZ.cy=VH/2;svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);}
+  else{const g=scGeom(svg,k);
+    SCZ.cx=g.w>=VW?VW/2:Math.min(VW-g.w/2,Math.max(g.w/2,SCZ.cx));SCZ.cy=g.h>=VH?VH/2:Math.min(VH-g.h/2,Math.max(g.h/2,SCZ.cy));
+    svg.setAttribute('viewBox',`${(SCZ.cx-g.w/2).toFixed(2)} ${(SCZ.cy-g.h/2).toFixed(2)} ${g.w.toFixed(2)} ${g.h.toFixed(2)}`);}
+  svg.style.cursor=SCZ.k>1?'grab':'';svg.style.touchAction=SCZ.k>1?'none':'pan-y';
+  const z=svg._zc;if(z){z.querySelector('[data-z="fit"]').textContent=Math.round(SCZ.k*100)+'%';z.querySelector('[data-z="out"]').disabled=SCZ.k<=1.001;z.querySelector('[data-z="in"]').disabled=SCZ.k>=SCZ_MAX-.001;}
+}
+/* zoom by factor f keeping the picture point under (clientX, clientY) still; without a point it zooms about the centre */
+function scZoomBy(svg,f,clientX,clientY){
+  const k0=SCZ.k,k1=Math.min(SCZ_MAX,Math.max(1,k0*f));if(k1===k0)return;
+  if(k0<=1.001){svg.setAttribute('viewBox',`0 0 ${SCZ.VW} ${SCZ.VH}`);}
+  const m=svg.getScreenCTM();let px=SCZ.cx,py=SCZ.cy;
+  if(clientX!=null&&m){const p=new DOMPoint(clientX,clientY).matrixTransform(m.inverse());px=p.x;py=p.y;}
+  const g0=scGeom(svg,k0),g1=scGeom(svg,k1);
+  const u=(px-(SCZ.cx-g0.w/2))/g0.w,v=(py-(SCZ.cy-g0.h/2))/g0.h;
+  SCZ.k=k1;SCZ.cx=px-u*g1.w+g1.w/2;SCZ.cy=py-v*g1.h+g1.h/2;
+  scZoomApply(svg);
+}
+function scZoomShow(svg,on){if(svg._zc){svg._zc.style.display=on?'':'none';svg._zc.nextSibling.style.display=on?'':'none';}if(!on){svg.style.cursor='';svg.style.touchAction='';}}
+function scZoomFit(svg){SCZ.k=1;SCZ.cx=SCZ.VW/2;SCZ.cy=SCZ.VH/2;scZoomApply(svg);}
+function scZoomInit(svg){
+  if(svg._zc)return;
+  if(!document.getElementById('sczcss')){const st=document.createElement('style');st.id='sczcss';st.textContent=
+   '.zc{position:absolute;left:10px;top:10px;z-index:3;display:flex;gap:4px;align-items:center;background:#fff;border:1px solid #D6DEE9;border-radius:10px;padding:3px;box-shadow:0 2px 8px rgba(15,23,42,.08)}'+
+   '.zc button{min-width:34px;height:32px;border:0;border-radius:7px;background:#fff;color:#0f172a;font:700 17px/1 inherit;cursor:pointer;padding:0 8px}'+
+   '.zc button:hover:not(:disabled){background:#E6F4F1;color:#0D9488}.zc button:disabled{color:#b6c0cd;cursor:default}'+
+   '.zc [data-z="fit"]{font-size:12px;min-width:52px}.zh{position:absolute;left:12px;bottom:8px;z-index:3;font-size:11.5px;color:#64748B;pointer-events:none}'+
+   '@media(max-width:760px){.zh{display:none}}';document.head.appendChild(st);}
+  const host=svg.parentElement;
+  const z=document.createElement('div');z.className='zc';z.setAttribute('role','group');z.setAttribute('aria-label','Zoom the diagram');
+  z.innerHTML='<button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit the whole diagram" title="Fit the whole diagram">100%</button><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button>';
+  const hint=document.createElement('div');hint.className='zh';hint.textContent='Scroll to zoom · drag to move · double-click to fit';
+  host.appendChild(z);host.appendChild(hint);svg._zc=z;
+  const mid=()=>{const r=svg.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];};
+  z.querySelector('[data-z="in"]').onclick=()=>scZoomBy(svg,1.4);
+  z.querySelector('[data-z="out"]').onclick=()=>scZoomBy(svg,1/1.4);
+  z.querySelector('[data-z="fit"]').onclick=()=>scZoomFit(svg);
+  svg.addEventListener('wheel',e=>{e.preventDefault();scZoomBy(svg,Math.exp(-Math.max(-120,Math.min(120,e.deltaY))*.0035),e.clientX,e.clientY);},{passive:false});
+  svg.addEventListener('dblclick',e=>{e.preventDefault();scZoomFit(svg);});
+  /* drag to move, two fingers to pinch */
+  const ptr=new Map();let last=null,moved=false,pd=0;
+  svg.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=false;last=[e.clientX,e.clientY];if(ptr.size===2){const a=[...ptr.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}});
+  svg.addEventListener('pointermove',e=>{
+    if(!ptr.has(e.pointerId))return;
+    const prev=ptr.get(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptr.size===2){const a=[...ptr.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd>0)scZoomBy(svg,d/pd,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);pd=d;moved=true;return;}
+    if(SCZ.k<=1.001)return;
+    if(!moved&&Math.hypot(e.clientX-last[0],e.clientY-last[1])<4)return;
+    if(!moved){moved=true;try{svg.setPointerCapture(e.pointerId);}catch(_){}svg.style.cursor='grabbing';}
+    const gs=scGeom(svg,SCZ.k).s;
+    SCZ.cx-=(e.clientX-prev[0])/gs;SCZ.cy-=(e.clientY-prev[1])/gs;scZoomApply(svg);
+  });
+  const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pd=0;if(SCZ.k>1)svg.style.cursor='grab';};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  /* a drag must not count as a click on the time strip */
+  svg.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+}
+/* called by the painters after they have drawn: (VW x VH) is the whole picture */
+function scView(svg,VW,VH){
+  scZoomInit(svg);scZoomShow(svg,true);
+  const key=VW+'x'+VH;SCZ.VW=VW;SCZ.VH=VH;
+  if(SCZ.key!==key){SCZ.key=key;SCZ.k=1;svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+    /* a phone: start at a readable size (the picture fills the height) and follow the lit part */
+    if(innerWidth<760){const r=svg.getBoundingClientRect();SCZ.k=Math.max(1,(r.height/VH)/(r.width/VW));}}
+  if(SCZ.k<=1.001){SCZ.k=1;SCZ.cx=VW/2;SCZ.cy=VH/2;}
+  else{ /* zoomed in: follow the part that is lit in this step */
+    const lit=[...svg.querySelectorAll('[data-lit]')];
+    if(lit.length){svg.setAttribute('viewBox',`0 0 ${VW} ${VH}`);const m=svg.getScreenCTM();
+      if(m){const r=lit.map(e=>e.getBoundingClientRect()),cxp=(Math.min(...r.map(q=>q.left))+Math.max(...r.map(q=>q.right)))/2,cyp=(Math.min(...r.map(q=>q.top))+Math.max(...r.map(q=>q.bottom)))/2,p=new DOMPoint(cxp,cyp).matrixTransform(m.inverse());SCZ.cx=p.x;SCZ.cy=p.y;}}}
+  scZoomApply(svg);
+}
+
+/* the time strip jumps to a time step */
 function scFinish(svg){
-  const wrap=svg.closest('.stagewrap');
-  if(wrap&&wrap.scrollWidth>wrap.clientWidth+4){const r=[...svg.querySelectorAll('[data-lit]')].map(e=>e.getBoundingClientRect()),box=svg.getBoundingClientRect();
-    const mid=r.length?(Math.min(...r.map(q=>q.left))+Math.max(...r.map(q=>q.right)))/2-box.left:box.width/2;wrap.scrollLeft=mid-wrap.clientWidth/2;}
   svg.querySelectorAll('.sct').forEach(g=>g.onclick=()=>{const k=+g.dataset.t,ph=steps[S.i].ph==='B'?'B':'F';const i=steps.findIndex(q=>q.ph===ph&&scFocus(q).t===k);if(i>=0){stopPlay();go(i);}});
 }
 
@@ -1381,13 +1468,10 @@ function paintCellLSTM(cur,cs,M,th,G,showG){
   }
   const note=phase==='S'?'The same cell, with the same weights, is used at every time step':phase==='U'?'The weights of the four gates and of the read-out are updated: every time step uses the new values':back&&whole?'Gradients of all time steps are added up for the shared weights':phase==='C'?'Forward pass again with the new weights':'';
   if(note)s+=`<text x="${VW/2}" y="590" text-anchor="middle" font-size="14" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;
-  const svg=$('#svg');svg.setAttribute('viewBox',`0 0 ${VW} 600`);
-  /* one cell fits the screen; a longer sequence is wider than the screen and the page scrolls sideways to the lit cell */
-  svg.style.width=T>1?Math.round(VW*.78)+'px':'';
-  svg.style.marginRight=T>1&&document.body.classList.contains('panelup')&&innerWidth>=1150?'560px':'';
+  const svg=$('#svg');
   svg.innerHTML=s;
+  scView(svg,VW,600);
   scFinish(svg);
-  if(svg.style.marginRight){const wrap=svg.closest('.stagewrap');if(wrap)wrap.scrollLeft+=278;}
 }
 
 /* ================= layout ================= */
@@ -1455,7 +1539,7 @@ function paint(){
     const gvv=showG&&cs.gv.has(key)?gradOf(key,g):undefined;const keep=LAY.c>=19||isAct||!!oc;
     e.tv.textContent=keep?txt:'';e.tv.setAttribute('fill','#1d2229');e.tg.textContent=(gvv===undefined||!keep)?'':f2(gvv);e.tv.setAttribute('dy',gvv===undefined?'.34em':'-.05em');
     e.ti.textContent=shown?`${cellName(key)} = ${N(isZero0(key)?0:valOf(key,M,th))}${gvv===undefined?'':' · gradient '+N(gvv)}`:'';}
-  if(lsCell())paintCellLSTM(cur,cs,M,th,g,showG);
+  if(lsCell())paintCellLSTM(cur,cs,M,th,g,showG);else scZoomShow($('#svg'),false);
   for(const [id,ln] of Object.entries(arrEls)){const ao=cur.ops&&cur.ops.arrows&&cur.ops.arrows[id],on=act.has(id)||!!ao;ln.style.stroke=on?(ao||(back?ERR:ACC)):'#9aa0a6';ln.style.strokeWidth=on?3.2:1.6;ln.style.opacity=on?1:.55;ln.classList.toggle('flow',on);ln.classList.toggle('rev',on&&back);setHead($('#svg'),id,ln.style.stroke,on);}
   const hi=new Set(cur.mats||[]),om=cur.ops&&cur.ops.mats;
   const heat=(rows,sp)=>{const mx=Math.max(.05,...rows.flat().map(Math.abs));const used=(r,c)=>sp&&(sp.all||(sp.rows&&sp.rows.includes(r))||(sp.cols&&sp.cols.includes(c))||(sp.idx&&sp.idx.includes(r)));
@@ -1514,7 +1598,7 @@ function randCfg(o,seed){const r=mulberry(seed),rn=a=>+((r()*2-1)*a).toFixed(2),
   if(cell==='lstm')c.p.f.b=c.p.f.b.map(v=>+(v+.5).toFixed(2));
   c.Why=Array.from({length:C},()=>Array.from({length:H},()=>rn(.8)));c.by=Array.from({length:C},()=>rn(.2));c.x=Array.from({length:T},()=>Array.from({length:d},()=>rn(1)));
   const k=c.mode==='all'?T:1;c.t=Array.from({length:k},(_,q)=>c.out==='softmax'?Array.from({length:C},(_,j)=>j===q%C?1:0):Array.from({length:C},(_,j)=>(q+j+1)%2));c.gran='vector';return c;}
-const PRESETS={'LSTM default: 2 steps, 2 inputs, 2 hidden, 2 sigmoid outputs':()=>clone(DEFAULTS.lstm),'GRU default: same sizes':()=>clone(DEFAULTS.gru),
+const PRESETS={'LSTM default: 2 steps, 1 input, 1 hidden unit, 1 sigmoid output':()=>clone(DEFAULTS.lstm),'GRU default: same sizes':()=>clone(DEFAULTS.gru),'LSTM bigger: 2 inputs, 2 hidden, 2 outputs':()=>clone(DEFAULTS.lstm_big),'GRU bigger: 2 inputs, 2 hidden, 2 outputs':()=>clone(DEFAULTS.gru_big),
   'LSTM many-to-many: 4 steps, 3 hidden, softmax':()=>randCfg({cell:'lstm',T:4,d:2,H:3,C:3,out:'softmax',mode:'all',eta:.2},3),
   'GRU many-to-many: 4 steps, 3 inputs, linear output':()=>randCfg({cell:'gru',T:4,d:3,H:3,C:1,out:'linear',mode:'all',eta:.1},4),
   'Long memory: LSTM, 5 steps, 1 input':()=>randCfg({cell:'lstm',T:5,d:1,H:2,C:1,out:'sigmoid',mode:'last',eta:.5},5),
