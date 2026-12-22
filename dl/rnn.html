@@ -1349,7 +1349,6 @@ function paintCell(cur,cs,M,th,G,showG){
   tintC['w:cross'+(tt-1)]=cross;tintC['w:cross'+tt]=cross;
   const all=new Set(SC_ALL);for(let k=1;k<T;k++)all.add('w:cross'+k);
   const D=scDraw({on,done:all,back,tint:tintC});                              /* the cell being worked on */
-  const Do=scDraw({on:new Set(['·']),done:all,back,tint:{}});                 /* the other cells: drawn, not lit */
   const vecAt=(p,k,a)=>{if(!a||![...a.keys()].some(i=>cs.vis.has(`${p}:${k}:${i}`)))return'';return scVec(a,i=>cs.vis.has(`${p}:${k}:${i}`));};
   const gvecAt=(p,k,a)=>{if(!showG||!a||![...a.keys()].some(i=>cs.gv.has(`${p}:${k}:${i}`)))return'';return scVec(a,i=>cs.gv.has(`${p}:${k}:${i}`));};
   const pre=(label,v)=>v?`${label} ${v}`:'';
@@ -1359,7 +1358,7 @@ function paintCell(cur,cs,M,th,G,showG){
   let s=scDefs([...Object.values(OP),LOSSC]);
   s+=scStrip(cfg,whole?0:tt,cs,phase,VW/2);
   for(let k=1;k<=T;k++){
-    const cur_=k===tt,Dk=cur_?D:Do,ti=k-1,oh=outs.includes(ti);
+    const cur_=k===tt,ti=k-1,cx='w:cross'+k,Dk=cur_?D:scDraw({on:new Set(['·',...(on.has(cx)?[cx]:[])]),done:all,back,tint:{[cx]:tintC[cx]}}),oh=outs.includes(ti);
     const hv=cur_?(p,a)=>vecAt(p,k,a):(p,a)=>vecAt(p,k,a),gv=cur_?(p,a)=>gvecAt(p,k,a):()=>'';
     const lit=id=>cur_&&on.has(id);
     const tok=cfg.tok?cfg.tok.vocab[cfg.tok.seq[ti]]:null,kk=outs.indexOf(ti),tg=oh?cfg.t[kk]:null;
@@ -1374,7 +1373,7 @@ function paintCell(cur,cs,M,th,G,showG){
     s+=Dk.wire('w:hin',[[62,250],[122,250]],SC.h)+Dk.wire('w:hsum',[[217,250],[281,250]],SC.h);
     s+=Dk.wire('w:bsum',[[376,250],[319,250]],SC.ink,2);
     s+=Dk.wire('w:sact',[[300,233],[300,186]],SC.ink)+Dk.wire('w:acth',[[300,137],[300,91]],SC.ink);
-    if(k<T)s+=D.wire('w:cross'+k,[[319,70],[SC_PITCH+42,70],[SC_PITCH+42,229]],SC.h);
+    if(k<T)s+=Dk.wire(cx,[[319,70],[SC_PITCH+42,70],[SC_PITCH+42,229]],SC.h);
     else s+=Dk.wire('w:hnext',[[319,70],[722,70]],SC.h);
     if(outs.length&&oh){s+=Dk.wire('w:hmo',[[480,70],[480,128]],SC.out)+Dk.wire('w:uf',[[480,169],[480,208]],SC.ink)+Dk.wire('w:fy',[[480,252],[480,300]],SC.ink)
       +Dk.wire('w:yl',[[499,320],[564,320]],SC.loss)+Dk.wire('w:tl',[[604,391],[604,340]],SC.ink);}
@@ -1411,9 +1410,9 @@ function paintCell(cur,cs,M,th,G,showG){
       s+=Dk.chip(628,414,'start','target '+scVec(tg,()=>true),'',lit('tg'));
     }
     if(k===tt&&outs.length>1&&cs.vis.has('L'))s+=Dk.chip(604,262,'middle','total L = '+N(M.L),'',phase==='F'&&whole);
+    s+=Dk.heads();
     s+='</g>';
   }
-  s+=D.heads()+Do.heads();
   const note=phase==='S'?'The same cell (same weights) is repeated at every time step':phase==='U'?'The weights inside the blue boxes (and the bias) are updated: every time step uses the new values':back&&whole?'Gradients of all time steps are added up for the shared weights':phase==='C'?'Forward pass again with the new weights':'';
   if(note)s+=`<text x="${VW/2}" y="532" text-anchor="middle" font-size="13.5" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;
   const svg=$('#svg');svg.setAttribute('viewBox',`0 0 ${VW} 540`);

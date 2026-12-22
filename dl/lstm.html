@@ -491,6 +491,8 @@ details.cast{margin:10px 0;background:var(--card);border-radius:12px;padding:8px
 .mbar{display:block;height:6px;background:#EEF1F5;border-radius:3px;margin-top:3px;overflow:hidden}.mbar i{display:block;height:100%}
 .gf .fl{position:absolute;left:0;top:0;bottom:0;background:var(--err);opacity:.75}
 body.cellview .legend{display:none}
+body.cellview .stagewrap{overflow-x:auto}
+body.cellview .stage{overflow:visible}
 @media(min-width:1150px){body.cellview.panelup .stage svg{width:calc(100% - 556px);margin:0}}
 @media(max-width:760px){body.cellview .stage{min-width:760px}}
 body.cellview .stage svg{max-height:max(430px,calc(100vh - 190px));margin:0 auto}
@@ -1264,121 +1266,128 @@ function lsParts(cur,t){
   return{on,tint};
 }
 
+/* the whole sequence is drawn: the cell is repeated side by side and the next cell starts where this cell's c / h wires end.
+   Only the parts used by the current calculation are lit; the other cells stay visible but not highlighted. */
+const LS_PITCH=923;
 function paintCellLSTM(cur,cs,M,th,G,showG){
   const cfg=S.cfg,{T,H,C}=cfg,outs=outSteps(cfg),f=scFocus(cur),phase=cur.ph,back=phase==='B';
   let t=f.t;const whole=!t;
   if(!t)t=phase==='B'||phase==='S'?1:T;
-  const tt=t,ti=t-1,oh=outs.includes(ti);
+  const tt=t;
   let on=new Set(),tint={};
   const shared=['cat_f','cat_i','cat_g','cat_o','b_f','b_i','b_g','b_o','mo'];
   if(!whole)({on,tint}=lsParts(cur,tt));
   else if(phase==='U'||back){on=new Set(shared);const c=phase==='U'?PC.bias:PC.g;shared.forEach(id=>tint[id]=c);}
   else if(phase==='F'){on=new Set(['loss']);tint.loss=PC.loss;}
-  /* parts already calculated at this time step */
-  const any=(p,T_,n)=>[...Array(n).keys()].some(i=>cs.vis.has(`${p}:${T_}:${i}`));
-  const done=new Set(['x','cprev']),mark=ids=>ids.forEach(v=>done.add(v));
-  if(tt===1||any('h',tt-1,H))mark(['hprev']);
-  for(const k of LK)if(any(k,tt,H))mark(lsGate(k));
-  if(any('c',tt,H))mark(['w:c0','mulf','w:f',...LS_WRITE,'w:c1','addc','w:c2','w:cnext','cnext']);
-  if(any('h',tt,H))mark(['w:ct','tanhc','w:th','w:o','mulh','w:ho','ht',...(tt<T?['w:hnext','hnext']:[])]);
-  if(oh&&any('u',tt,C))mark(['w:hmo','mo']);
-  if(oh&&any('y',tt,C))mark(['w:uf','oact','w:fy','y','tg']);
-  if(oh&&cs.vis.has(`l:${tt}`))mark(['w:yl','loss','w:tl']);
-  const D=scDraw({on,done,back,tint,cf:13.5});
+  /* wires that carry c and h from one cell to the next belong to the cell on their left */
+  if(tt>1&&on.has('cprev')){on.add('w:xc'+(tt-1));tint['w:xc'+(tt-1)]=tint.cprev;}
+  if(tt>1&&on.has('hprev')){on.add('w:xh'+(tt-1));tint['w:xh'+(tt-1)]=tint.hprev;}
+  if(tt<T&&on.has('cnext')){on.add('w:xc'+tt);tint['w:xc'+tt]=tint.cnext||tint['w:cnext'];}
+  if(tt<T&&on.has('hnext')){on.add('w:xh'+tt);tint['w:xh'+tt]=tint.hnext||tint['w:hnext'];}
+  const all=new Set(['x','cprev','hprev','w:c0','mulf','w:f','w:i','w:g','muli','w:ig','w:c1','addc','w:c2','w:cnext','cnext','w:ct','tanhc','w:th','w:o','mulh','w:ho','ht','w:hnext','hnext','w:hmo','mo','w:uf','oact','w:fy','y','tg','w:yl','loss','w:tl']);
+  for(const k of LK)lsGate(k).forEach(v=>all.add(v));
+  for(let k=1;k<T;k++){all.add('w:xc'+k);all.add('w:xh'+k);}
+  const D=scDraw({on,done:all,back,tint,cf:13.5});                    /* the cell being worked on */
 
-  /* values (only what has been calculated) and gradients (only what backward has reached) */
   const few=H>2?2:H;
   const full=a=>a.map(v=>N(v)).join(', ');
   const part=(p,T_,a,seen,max)=>[...a.keys()].some(i=>seen.has(`${p}:${T_}:${i}`))?scVec(a,i=>seen.has(`${p}:${T_}:${i}`),max):'';
-  const val=(label,p,a,max=few)=>{const v=part(p,tt,a,cs.vis,max);return v?label+v:'';};
-  const grd=(label,p,a,max=few)=>{if(!showG||!a)return'';const v=part(p,tt,a,cs.gv,max);return v?label+v:'';};
-  const stepNow=steps[S.i].title,st_=G.steps[ti];
   const seenGrad=rx=>showG&&steps.slice(0,S.i+1).some(s=>s.ph==='B'&&rx.test(s.title));
+  const VW=1080+LS_PITCH*(T-1);
 
   let s=scDefs(Object.values(PC));
-  s+=scStrip(cfg,whole?0:tt,cs,phase,540);
-  s+=`<g transform="translate(50,104)">`;
-  s+=`<rect x="100" y="40" width="820" height="362" rx="34" fill="#F4F7FB" stroke="${SC.line}" stroke-width="1.5"/>`;
-  for(const [x,w,fill,name] of [[140,130,'#FFF8E6','FORGET'],[296,296,'#EEF9F3','INPUT'],[622,252,'#F3EFFD','OUTPUT']])
-    s+=`<rect x="${x}" y="96" width="${w}" height="224" rx="18" fill="${fill}" stroke="#E1E7EF" stroke-width="1.2"/><text x="${name==='OUTPUT'?778:x+w/2}" y="${name==='OUTPUT'?308:114}" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.6" fill="#8A97A8">${name}</text>`;
-  s+=`<text x="116" y="391" font-size="13.5" font-weight="600" fill="${SC.mut}">LSTM cell · t = ${tt}</text>`;
+  s+=scStrip(cfg,whole?0:tt,cs,phase,VW/2);
+  for(let k=1;k<=T;k++){
+    const cu=k===tt,xs=['w:xc'+k,'w:xh'+k],Dk=cu?D:scDraw({on:new Set(['·',...xs.filter(id=>on.has(id))]),done:all,back,tint:{[xs[0]]:tint[xs[0]],[xs[1]]:tint[xs[1]]},cf:13.5}),ti=k-1,oh=outs.includes(ti),st_=G.steps[ti],lit=id=>cu&&on.has(id);
+    const val=(label,p,a,max=few)=>{const v=part(p,k,a,cs.vis,max);return v?label+v:'';};
+    const grd=(label,p,a,max=few)=>{if(!cu||!showG||!a)return'';const v=part(p,k,a,cs.gv,max);return v?label+v:'';};
+    s+=`<g transform="translate(${50+LS_PITCH*(k-1)},104)">`;
+    s+=`<rect x="100" y="40" width="820" height="362" rx="34" fill="${cu?'#F4F7FB':'#F8FAFC'}" stroke="${cu?SC.line:'#E3E9F1'}" stroke-width="${cu?1.5:1.2}"/>`;
+    for(const [x,w,fill,name] of [[140,130,'#FFF8E6','FORGET'],[296,296,'#EEF9F3','INPUT'],[622,252,'#F3EFFD','OUTPUT']])
+      s+=`<rect x="${x}" y="96" width="${w}" height="224" rx="18" fill="${fill}" stroke="#E1E7EF" stroke-width="1.2"/><text x="${name==='OUTPUT'?778:x+w/2}" y="${name==='OUTPUT'?308:114}" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.6" fill="#8A97A8">${name}</text>`;
+    s+=`<text x="116" y="391" font-size="13.5" font-weight="600" fill="${SC.mut}">LSTM cell · t = ${k}</text>`;
 
-  /* wires: unlit first so that the lit ones stay on top where paths share a segment */
-  const W=[];const wire=(id,pts,col,w)=>W.push([id,pts,col,w]);
-  for(const k of LK){const x=LG[k];
-    wire('w:h_'+k,[[62,345],[x-24,345],[x-24,306]],SC.h);
-    wire('w:x_'+k,[[360,421],[360,372],[x,372],[x,306]],SC.x);
-    wire('w:b_'+k,[[x+24,315],[x+24,306]],SC.ink,2);
-    wire('w:cat_'+k,[[x,275],[x,241]],SC.ink,2.5);}
-  wire('w:c0',[[64,70],[183,70]],SC.h,5);wire('w:c1',[[217,70],[491,70]],SC.h,5);wire('w:c2',[[549,70],[830,70]],SC.h,5);
-  wire('w:cnext',[[830,70],[949,70]],SC.h,5);
-  wire('w:f',[[200,191],[200,87]],SC.ink);
-  wire('w:i',[[360,191],[360,140],[503,140]],SC.ink);wire('w:g',[[520,193],[520,157]],SC.ink);wire('w:ig',[[520,123],[520,87]],SC.ink);
-  wire('w:ct',[[830,70],[830,116]],SC.h);wire('w:th',[[830,162],[830,198]],SC.ink);wire('w:o',[[713,215],[813,215]],SC.ink);
-  wire('w:ho',[[830,232],[830,345],[861,345]],SC.out);wire('w:hnext',[[899,345],[950,345]],SC.out);
-  if(oh){wire('w:hmo',[[880,326],[880,-14],[787,-14]],SC.out);const sg=cfg.out==='sigmoid';wire('w:uf',[[655,-14],[sg?584:603,-14]],SC.ink);wire('w:fy',[[sg?538:517,-14],[450,-14]],SC.ink);
-    wire('w:yl',[[410,-14],[340,-14]],SC.loss);wire('w:tl',[[188,-14],[260,-14]],SC.ink);}
-  const rank=id=>on.has(id)?2:done.has(id)?1:0;
-  s+=W.sort((a,b)=>rank(a[0])-rank(b[0])).map(w=>D.wire(...w)).join('');
+    /* wires: unlit first so that the lit ones stay on top where paths share a segment */
+    const W=[];const wire=(id,pts,col,w)=>W.push([id,pts,col,w]);
+    for(const q of LK){const x=LG[q];
+      wire('w:h_'+q,[[62,345],[x-24,345],[x-24,306]],SC.h);
+      wire('w:x_'+q,[[360,421],[360,372],[x,372],[x,306]],SC.x);
+      wire('w:b_'+q,[[x+24,315],[x+24,306]],SC.ink,2);
+      wire('w:cat_'+q,[[x,275],[x,241]],SC.ink,2.5);}
+    wire('w:c0',[[64,70],[183,70]],SC.h,5);wire('w:c1',[[217,70],[491,70]],SC.h,5);wire('w:c2',[[549,70],[830,70]],SC.h,5);
+    wire('w:f',[[200,191],[200,87]],SC.ink);
+    wire('w:i',[[360,191],[360,140],[503,140]],SC.ink);wire('w:g',[[520,193],[520,157]],SC.ink);wire('w:ig',[[520,123],[520,87]],SC.ink);
+    wire('w:ct',[[830,70],[830,116]],SC.h);wire('w:th',[[830,162],[830,198]],SC.ink);wire('w:o',[[713,215],[813,215]],SC.ink);
+    wire('w:ho',[[830,232],[830,345],[861,345]],SC.out);
+    if(k===T){wire('w:cnext',[[830,70],[949,70]],SC.h,5);wire('w:hnext',[[899,345],[950,345]],SC.out);}
+    if(oh){wire('w:hmo',[[880,326],[880,-14],[787,-14]],SC.out);const sg=cfg.out==='sigmoid';wire('w:uf',[[655,-14],[sg?584:603,-14]],SC.ink);wire('w:fy',[[sg?538:517,-14],[450,-14]],SC.ink);
+      wire('w:yl',[[410,-14],[340,-14]],SC.loss);wire('w:tl',[[188,-14],[260,-14]],SC.ink);}
+    const rank=id=>Dk.st(id)==='on'?2:1;
+    s+=W.sort((a,b)=>rank(a[0])-rank(b[0])).map(w=>Dk.wire(...w)).join('');
+    if(k<T){s+=Dk.wire('w:xc'+k,[[830,70],[LS_PITCH+26,70]],SC.h,5);s+=Dk.wire('w:xh'+k,[[899,345],[LS_PITCH+27,345]],SC.out);}
 
-  const op=(id,x,y,sym,fill)=>{const q=D.st(id);return`<g data-p="${id}">${q==='on'?`<circle data-lit="1" cx="${x}" cy="${y}" r="23" fill="none" stroke="${D.lit(id)}" stroke-width="5" opacity=".85"/>`:''}<g opacity="${q==='on'?1:q==='done'?.75:.25}"><circle cx="${x}" cy="${y}" r="17" fill="${fill||'#fff'}" stroke="${fill?'#fff':'#8EA3BC'}" stroke-width="2.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="22" font-weight="700" fill="${fill?'#fff':'#3C5068'}">${sym}</text></g></g>`;};
+    const op=(id,x,y,sym,fill)=>{const q=Dk.st(id);return`<g data-p="${id}">${q==='on'?`<circle data-lit="1" cx="${x}" cy="${y}" r="23" fill="none" stroke="${Dk.lit(id)}" stroke-width="5" opacity=".85"/>`:''}<g opacity="${q==='on'?1:.55}"><circle cx="${x}" cy="${y}" r="17" fill="${fill||'#fff'}" stroke="${fill?'#fff':'#8EA3BC'}" stroke-width="2.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="22" font-weight="700" fill="${fill?'#fff':'#3C5068'}">${sym}</text></g></g>`;};
 
-  /* inputs */
-  s+=D.circ('x',360,440,19,SC.x,'x',String(tt));
-  s+=D.chip(390,445,'start',scVec(th.x[ti],()=>true,3),'',on.has('x'),'x = '+full(th.x[ti]));
-  const hp=tt===1?scVec(Array(H).fill(0),()=>true,few):part('h',tt-1,M.h[ti],cs.vis,few);
-  const cp=tt===1?scVec(Array(H).fill(0),()=>true,few):part('c',tt-1,M.c[ti],cs.vis,few);
-  const toPrevH=showG&&ti>0&&seenGrad(new RegExp(`^Gradient t=${tt}: contributions`))?'δ '+scVec(st_.dhPrev,()=>true,few):'';
-  const toPrevC=showG&&ti>0&&seenGrad(new RegExp(`^Backward t=${tt}: forget`))?'δ '+scVec(st_.dcPrev,()=>true,few):'';
-  s+=D.circ('hprev',45,345,19,SC.h,'h',String(tt-1));s+=D.chip(45,383,'middle',hp,toPrevH,on.has('hprev'),'h(t−1)');
-  s+=D.circ('cprev',45,70,19,SC.h,'c',String(tt-1));s+=D.chip(45,107,'middle',cp,toPrevC,on.has('cprev'),'c(t−1)');
+    /* inputs */
+    s+=Dk.circ('x',360,440,19,SC.x,'x',String(k));
+    s+=Dk.chip(390,445,'start',scVec(th.x[ti],()=>true,3),'',lit('x'),'x = '+full(th.x[ti]));
+    const hp=k===1?scVec(Array(H).fill(0),()=>true,few):part('h',k-1,M.h[ti],cs.vis,few);
+    const cp=k===1?scVec(Array(H).fill(0),()=>true,few):part('c',k-1,M.c[ti],cs.vis,few);
+    const toPrevH=cu&&showG&&ti>0&&seenGrad(new RegExp(`^Gradient t=${k}: contributions`))?'δ '+scVec(st_.dhPrev,()=>true,few):'';
+    const toPrevC=cu&&showG&&ti>0&&seenGrad(new RegExp(`^Backward t=${k}: forget`))?'δ '+scVec(st_.dcPrev,()=>true,few):'';
+    s+=Dk.circ('hprev',45,345,19,SC.h,'h',String(k-1));s+=Dk.chip(45,383,'middle',hp,toPrevH,lit('hprev'),'h(t−1)');
+    s+=Dk.circ('cprev',45,70,19,SC.h,'c',String(k-1));s+=Dk.chip(45,107,'middle',cp,toPrevC,lit('cprev'),'c(t−1)');
 
-  /* the four gate columns: weighted sum, bias, activation */
-  const gname={f:'f = ',i:'i = ',g:'c̃ = ',o:'o = '};
-  for(const k of LK){const x=LG[k];
-    s+=D.box('cat_'+k,x,290,70,28,'#5B7A99','+','#fff',20);
-    s+=D.circ('b_'+k,x+24,325,10,'#DB2777','b');
-    s+=k==='g'?D.box(LN[k],x,215,56,42,SC.tan,'tanh'):D.circ(LN[k],x,215,23,SC.sig,'σ');
-    const a=M.G[ti][k],v=val(gname[k],k,a),g=grd('δ ',k,st_.dpost[k]);
-    if(k==='o')s+=D.chip(664,248,'end',v,g,on.has(LN[k]),'output gate: '+full(a));
-    else s+=D.chip(x+10,162,'start',v,g,on.has(LN[k]),GN[k]+': '+full(a));}
+    /* the four gate columns: weighted sum, bias, activation */
+    const gname={f:'f = ',i:'i = ',g:'c̃ = ',o:'o = '};
+    for(const q of LK){const x=LG[q];
+      s+=Dk.box('cat_'+q,x,290,70,28,'#5B7A99','+','#fff',20);
+      s+=Dk.circ('b_'+q,x+24,325,10,'#DB2777','b');
+      s+=q==='g'?Dk.box(LN[q],x,215,56,42,SC.tan,'tanh'):Dk.circ(LN[q],x,215,23,SC.sig,'σ');
+      const a=M.G[ti][q],v=val(gname[q],q,a),g=grd('δ ',q,st_.dpost[q]);
+      if(q==='o')s+=Dk.chip(664,248,'end',v,g,lit(LN[q]),'output gate: '+full(a));
+      else s+=Dk.chip(x+10,162,'start',v,g,lit(LN[q]),GN[q]+': '+full(a));}
 
-  /* cell state belt */
-  s+=op('mulf',200,70,'×','#3B82F6')+op('addc',520,70,'+')+op('muli',520,140,'×','#3B82F6');
-  s+=D.chip(553,98,'start',val('c = ','c',M.c[tt]),grd('δc ','c',st_.dc),on.has('addc'),'cell state: '+full(M.c[tt]));
-  /* output gate side */
-  s+=D.box('tanhc',830,140,56,42,SC.tan,'tanh');
-  s+=op('mulh',830,215,'×','#3B82F6');
-  s+=D.circ('ht',880,345,19,SC.out,'h',String(tt));
-  s+=D.chip(868,383,'middle',val('h = ','h',M.h[tt]),grd('δh ','h',st_.dh),on.has('ht'),'hidden state: '+full(M.h[tt]));
-  /* to / from the next time step */
-  s+=D.circ('cnext',968,70,18,SC.h,'c',String(tt));
-  s+=D.circ('hnext',968,345,18,SC.out,'h',String(tt));
-  s+=D.chip(968,107,'middle',tt<T?'to t = '+(tt+1):'last step','',on.has('cnext'));
-  if(back&&tt<T&&on.has('cnext'))s+=D.chip(1006,134,'end','','δ '+scVec(st_.dcIn,()=>true,few),true);
-  if(back&&tt<T&&on.has('hnext'))s+=D.chip(1004,314,'end','','δ '+scVec(st_.dhRec,()=>true,few),true);
+    /* cell state belt */
+    s+=op('mulf',200,70,'×','#3B82F6')+op('addc',520,70,'+')+op('muli',520,140,'×','#3B82F6');
+    s+=Dk.chip(553,98,'start',val('c = ','c',M.c[k]),grd('δc ','c',st_.dc),lit('addc'),'cell state: '+full(M.c[k]));
+    /* output gate side */
+    s+=Dk.box('tanhc',830,140,56,42,SC.tan,'tanh');
+    s+=op('mulh',830,215,'×','#3B82F6');
+    s+=Dk.circ('ht',880,345,19,SC.out,'h',String(k));
+    s+=Dk.chip(868,383,'middle',val('h = ','h',M.h[k]),grd('δh ','h',st_.dh),lit('ht'),'hidden state: '+full(M.h[k]));
+    /* only the last cell still ends in open "to the next step" circles; elsewhere the next cell starts there */
+    if(k===T){s+=Dk.circ('cnext',968,70,18,SC.h,'c',String(k));s+=Dk.circ('hnext',968,345,18,SC.out,'h',String(k));s+=Dk.chip(968,107,'middle','last step','',lit('cnext'));}
+    if(cu&&back&&k<T&&on.has('cnext'))s+=D.chip(1006,134,'end','','δ '+scVec(st_.dcIn,()=>true,few),true);
+    if(cu&&back&&k<T&&on.has('hnext'))s+=D.chip(1004,314,'end','','δ '+scVec(st_.dhRec,()=>true,few),true);
 
-  /* read-out and loss */
-  if(oh){const k=outs.indexOf(ti),tg=cfg.t[k],cm=C>2?2:C,one=cfg.out==='softmax'&&C>2&&tg.filter(v=>v===1).length===1;
-    s+=D.box('mo',720,-14,130,38,SC.op,'W<tspan font-size="9" dy="3">hy</tspan><tspan dy="-3"> · h + b</tspan>');
-    s+=cfg.out==='sigmoid'?D.circ('oact',560,-14,22,SC.sig,'σ'):D.box('oact',560,-14,82,38,cfg.out==='softmax'?SC.sig:SC.gray,cfg.out==='softmax'?'softmax':'identity',cfg.out==='softmax'?'#3b2f00':'#fff');
-    s+=D.circ('y',430,-14,19,SC.out,'y',String(tt));
-    s+=D.box('loss',300,-14,76,36,SC.loss,'loss');
-    s+=D.circ('tg',170,-14,17,SC.ink,'t');
-    s+=D.chip(720,22,'middle',val('u = ','u',M.u[ti],cm),grd('δu ','u',st_.du,cm),on.has('mo'),'u: '+full(M.u[ti]));
-    s+=D.chip(430,22,'middle',val('y = ','y',M.y[ti],cm),cfg.out==='softmax'?'':grd('δy ','y',st_.dy,cm),on.has('y'),'y: '+full(M.y[ti]));
-    s+=D.chip(300,22,'middle',cs.vis.has(`l:${tt}`)?'L = '+N(M.lt[ti]):'','',on.has('loss'));
-    s+=D.chip(150,22,'middle',one?'target: class '+(tg.indexOf(1)+1):'target '+scVec(tg,()=>true,cm),'',on.has('tg'),'target: '+full(tg));
-    if(seenGrad(new RegExp(`^Gradient t=${tt}: contribution to \\$W_\\{hy\\}`)))s+=D.chip(720,-44,'middle','','∇W_hy ready',false);
-  }else s+=`<text x="880" y="14" text-anchor="end" font-size="13" fill="${SC.mut}">no output at this step</text>`;
-  if(outs.length>1&&cs.vis.has('L'))s+=D.chip(300,-44,'middle','total L = '+N(M.L),'',phase==='F'&&whole);
-  if(seenGrad(new RegExp(`^Gradient t=${tt}: contributions`)))s+=D.chip(420,396,'start','','∇W, ∇U, ∇b of the four gates ready',false);
-  s+=D.heads();
-  s+='</g>';
+    /* read-out and loss */
+    if(oh){const kk=outs.indexOf(ti),tg=cfg.t[kk],cm=C>2?2:C,one=cfg.out==='softmax'&&C>2&&tg.filter(v=>v===1).length===1;
+      s+=Dk.box('mo',720,-14,130,38,SC.op,'W<tspan font-size="9" dy="3">hy</tspan><tspan dy="-3"> · h + b</tspan>');
+      s+=cfg.out==='sigmoid'?Dk.circ('oact',560,-14,22,SC.sig,'σ'):Dk.box('oact',560,-14,82,38,cfg.out==='softmax'?SC.sig:SC.gray,cfg.out==='softmax'?'softmax':'identity',cfg.out==='softmax'?'#3b2f00':'#fff');
+      s+=Dk.circ('y',430,-14,19,SC.out,'y',String(k));
+      s+=Dk.box('loss',300,-14,76,36,SC.loss,'loss');
+      s+=Dk.circ('tg',170,-14,17,SC.ink,'t');
+      s+=Dk.chip(720,22,'middle',val('u = ','u',M.u[ti],cm),grd('δu ','u',st_.du,cm),lit('mo'),'u: '+full(M.u[ti]));
+      s+=Dk.chip(430,22,'middle',val('y = ','y',M.y[ti],cm),cfg.out==='softmax'?'':grd('δy ','y',st_.dy,cm),lit('y'),'y: '+full(M.y[ti]));
+      s+=Dk.chip(300,22,'middle',cs.vis.has(`l:${k}`)?'L = '+N(M.lt[ti]):'','',lit('loss'));
+      s+=Dk.chip(150,22,'middle',one?'target: class '+(tg.indexOf(1)+1):'target '+scVec(tg,()=>true,cm),'',lit('tg'),'target: '+full(tg));
+      if(cu&&seenGrad(new RegExp(`^Gradient t=${k}: contribution to \\$W_\\{hy\\}`)))s+=Dk.chip(720,-44,'middle','','∇W_hy ready',false);
+    }else s+=`<text x="880" y="14" text-anchor="end" font-size="13" fill="${SC.mut}">no output at this step</text>`;
+    if(cu&&outs.length>1&&cs.vis.has('L'))s+=Dk.chip(300,-44,'middle','total L = '+N(M.L),'',phase==='F'&&whole);
+    if(cu&&seenGrad(new RegExp(`^Gradient t=${k}: contributions`)))s+=Dk.chip(420,396,'start','','∇W, ∇U, ∇b of the four gates ready',false);
+    s+=Dk.heads();
+    s+='</g>';
+  }
   const note=phase==='S'?'The same cell, with the same weights, is used at every time step':phase==='U'?'The weights of the four gates and of the read-out are updated: every time step uses the new values':back&&whole?'Gradients of all time steps are added up for the shared weights':phase==='C'?'Forward pass again with the new weights':'';
-  if(note)s+=`<text x="540" y="590" text-anchor="middle" font-size="14" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;
-  const svg=$('#svg');svg.setAttribute('viewBox','0 0 1080 600');svg.innerHTML=s;
+  if(note)s+=`<text x="${VW/2}" y="590" text-anchor="middle" font-size="14" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;
+  const svg=$('#svg');svg.setAttribute('viewBox',`0 0 ${VW} 600`);
+  /* one cell fits the screen; a longer sequence is wider than the screen and the page scrolls sideways to the lit cell */
+  svg.style.width=T>1?Math.round(VW*.78)+'px':'';
+  svg.style.marginRight=T>1&&document.body.classList.contains('panelup')&&innerWidth>=1150?'560px':'';
+  svg.innerHTML=s;
   scFinish(svg);
+  if(svg.style.marginRight){const wrap=svg.closest('.stagewrap');if(wrap)wrap.scrollLeft+=278;}
 }
 
 /* ================= layout ================= */
