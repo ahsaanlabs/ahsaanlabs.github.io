@@ -388,7 +388,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .al-gb.cur{background:rgba(13,148,136,.10);color:#0D9488}
 .al-dd{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:190px;padding:6px;border:1px solid #E3E7EC;border-radius:12px;background:#fff;box-shadow:0 14px 30px -14px rgba(15,23,34,.35);z-index:50}
 .al-grp.open .al-dd{display:block}
-@media(hover:hover) and (min-width:1051px){.al-grp:hover .al-dd{display:block}}
+@media(hover:hover) and (min-width:1051px){.al-dd{display:block;visibility:hidden;opacity:0;transition:opacity .18s .45s,visibility 0s .63s}.al-grp:hover .al-dd,.al-grp.open .al-dd{visibility:visible;opacity:1;transition-delay:0s}.al-dd::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}}
 .al-dd a{display:block;padding:8px 12px;border-radius:8px}
 .al-labs .al-dd a[aria-current=page]{background:rgba(13,148,136,.10);color:#0D9488!important}
 .al-grp:last-child .al-dd{left:auto;right:0}
@@ -523,6 +523,46 @@ body.cellview .stage svg{max-height:max(430px,calc(100vh - 190px));margin:0 auto
 .scflow{animation:scflow 1s linear infinite;pointer-events:none}.scflow.rev{animation-direction:reverse}
 @keyframes scflow{to{stroke-dashoffset:-14}}
 @media(prefers-reduced-motion:reduce){.scflow{animation:none}}
+/* guided tour */
+.tg-dim{position:fixed;z-index:2147480000;background:rgba(9,14,24,.62);transition:all .28s ease}
+.tg-ring{position:fixed;z-index:2147480001;border:2px solid #14B8A6;border-radius:12px;box-shadow:0 0 0 4px rgba(20,184,166,.28),0 0 26px rgba(20,184,166,.55);pointer-events:none;transition:all .28s ease}
+.tg-ring.click{animation:tgpulse 1.4s ease-in-out infinite}
+@keyframes tgpulse{50%{box-shadow:0 0 0 10px rgba(20,184,166,.10),0 0 34px rgba(20,184,166,.75)}}
+.tg-card{position:fixed;z-index:2147480002;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:#0F1722;border-radius:16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);padding:18px 20px 16px;font:400 14.5px/1.55 "IBM Plex Sans",system-ui,sans-serif;transition:top .28s ease,left .28s ease}
+.tg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tg-count{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0D9488}
+.tg-card h4{margin:0 0 6px;font-size:18px;line-height:1.3}
+.tg-card p{margin:0}
+.tg-do{margin-top:10px;background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px;padding:8px 11px;font-weight:600;color:#115E59;font-size:13.5px}
+.tg-lock{margin-top:10px;font-size:12.5px;color:#92600A;background:#FFF7E6;border-radius:10px;padding:7px 11px}
+.tg-bar{display:flex;gap:3px;margin:12px 0}
+.tg-bar i{flex:1;height:3px;border-radius:2px;background:#E3E7EC}.tg-bar i.on{background:#0D9488}
+.tg-nav{display:flex;align-items:center;gap:8px}
+.tg-nav button,.tg-hello button{font:600 13.5px inherit;font-family:inherit;border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid #D7DEE6;background:#fff;color:#0F1722}
+.tg-nav .pri,.tg-hello .pri{background:#0D9488;border-color:#0D9488;color:#fff}
+.tg-nav .skip{margin-right:auto;border:0;background:none;color:#6B7685;padding:9px 4px}
+.tg-nav button:disabled{opacity:.4;cursor:default}
+.tg-hello{position:fixed;inset:0;z-index:2147480003;background:rgba(9,14,24,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"IBM Plex Sans",system-ui,sans-serif}
+.tg-box{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#0F1722;border-radius:22px;padding:30px 32px 24px;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);animation:tgin .35s ease}
+@keyframes tgin{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.tg-box svg.tg-logo{width:76px;height:76px}
+.tg-box h3{margin:10px 0 6px;font-size:26px;line-height:1.2}
+.tg-box p{margin:0 auto;color:#4A5666;font-size:15.5px;line-height:1.55;max-width:420px}
+.tg-box .tg-main{display:block;width:100%;margin-top:20px;padding:15px;font-size:16px;border-radius:12px}
+.tg-box .tg-alt{display:block;width:100%;margin-top:10px;padding:12px}
+.tg-rec{display:inline-block;margin-left:8px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 8px;vertical-align:middle}
+.tg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;font-size:13px;color:#6B7685;flex-wrap:wrap}
+.tg-foot label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.tg-open{font:600 13px "IBM Plex Sans",system-ui,sans-serif;border:1px solid #D7DEE6;background:#fff;color:#0F1722;border-radius:999px;height:36px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.tg-open:hover{border-color:#0D9488;color:#0D9488}
+@media(max-width:700px){.tg-card{left:12px!important;right:12px;width:auto;top:auto!important;bottom:12px;max-height:46vh}.tg-box{padding:24px 20px 18px}.tg-box h3{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.tg-dim,.tg-ring,.tg-card{transition:none}.tg-ring.click,.tg-box{animation:none}}
+@media print{.tg-dim,.tg-ring,.tg-card,.tg-hello,.tg-open{display:none!important}}
+@media(min-width:701px){body.tg-stage #stage{aspect-ratio:auto!important;height:max(260px,calc(100vh - 390px))!important}body.tg-stage #stage #svg{width:100%;height:100%!important}}
+/* keep the sign-in chip and bar out of the way while the tour or its pop-up is open */
+body.tg-live #authchip,body.tg-live #authbar{display:none!important}
+@media(max-width:700px){.tg-card.top{top:12px!important;bottom:auto!important}}
+
 </style>
 </head>
 <body>
@@ -2085,6 +2125,435 @@ init();
   <div class="al-c">© 2026 Asif Ahsaan · Free for non-commercial use · <a href="../about.html#licensing">Licensing</a></div>
 </footer>
 
+<script>
+/* ---------- guided tour engine (shared by labs) ----------
+   LabTour.setup({id, name, prepare, steps}) shows the welcome pop-up (until the tour is
+   finished or "Don't show this again" is ticked) and adds a "Tutorial" button to the header.
+   A step: {sel (string or function), title, text, click:true, use:true (the target stays usable),
+   done() (advance when it becomes true), act, lock, before(), wait}.
+   LabTour.tab(key, tour) adds a tour for one tab of the lab; it is offered on the first visit */
+(function () {
+  'use strict';
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+  };
+  var UI = {
+    hello: 'Welcome to the {n}',
+    intro: 'New here? A short guided tour shows you where to click, what happens next and why. It takes about 3 minutes.',
+    take: 'Take the tutorial', rec: 'Recommended',
+    own: 'Try on my own', never: "Don't show this again",
+    later: 'You can start it any time from the Tutorial button at the top.',
+    back: 'Back', next: 'Next', done: 'Finish', skip: 'End tour',
+    skipStep: 'Skip step', step: 'Step {i} of {t}'
+  };
+  var tr = function (v) { return (typeof v === 'function' ? v() : v) || ''; };
+  var el = function (tag, cls, parent) { var n = document.createElement(tag); if (cls) n.className = cls; (parent || document.body).appendChild(n); return n; };
+  var main = null, tabs = {}, follow = null, cfg = null, idx = 0, live = false, dims = [], ring = null, card = null, target = null, onClick = null, timer = null, shown = null;
+
+  /* ---- welcome pop-up ---- */
+  function hello(t) {
+    if (document.querySelector('.tg-hello') || live) return;
+    cfg = t || main;
+    document.body.classList.add('tg-live');
+    var wrap = el('div', 'tg-hello'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Tutorial');
+    var box = el('div', 'tg-box', wrap), never = false;
+    function draw() {
+      var logo = document.querySelector('.al-brand svg');
+      box.innerHTML = (logo ? logo.outerHTML.replace('<svg', '<svg class="tg-logo"') : '') +
+        '<h3>' + (cfg.title ? tr(cfg.title) : tr(UI.hello).replace('{n}', cfg.name)) + '</h3><p>' + tr(cfg.intro || UI.intro) + '</p>' +
+        '<button class="pri tg-main">' + tr(UI.take) + '<span class="tg-rec">' + tr(UI.rec) + '</span></button>' +
+        '<button class="tg-alt">' + tr(UI.own) + '</button>' +
+        '<div class="tg-foot"><label><input type="checkbox"' + (never ? ' checked' : '') + '> ' + tr(UI.never) + '</label>' + '</div>' +
+        '<div class="tg-foot" style="justify-content:center;margin-top:10px;font-size:12px">' + tr(UI.later) + '</div>';
+      box.querySelector('input').onchange = function (e) { never = e.target.checked; };
+      var mine = cfg; box.querySelector('.tg-main').onclick = function () { close(); start(mine); };
+      box.querySelector('.tg-alt').onclick = function () { never = true; close(); };
+      box.querySelector('.tg-main').focus();
+    }
+    function close() { if (never) store.set('al-tour-' + cfg.id, 'never'); document.body.classList.remove('tg-live'); wrap.remove(); document.removeEventListener('keydown', esc, true); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', esc, true);
+    draw();
+  }
+
+  /* ---- spotlight ---- */
+  function find(s) { var q = typeof s.sel === 'function' ? s.sel() : s.sel; return !q ? null : (typeof q === 'string' ? document.querySelector(q) : q); }
+  function visible(n) { if (!n) return false; var r = n.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(n).visibility !== 'hidden'; }
+  function place() {
+    if (!live) return;
+    var s = cfg.steps[idx], vw = innerWidth, vh = innerHeight, r = null;
+    target = find(s);
+    if (visible(target)) { var b = target.getBoundingClientRect(); r = { l: Math.max(0, b.left - 6), t: Math.max(0, b.top - 6), r: Math.min(vw, b.right + 6), b: Math.min(vh, b.bottom + 6) }; }
+    var set = function (n, l, t, w, h) { n.style.left = l + 'px'; n.style.top = t + 'px'; n.style.width = Math.max(0, w) + 'px'; n.style.height = Math.max(0, h) + 'px'; };
+    if (r) {
+      set(dims[0], 0, 0, vw, r.t); set(dims[1], 0, r.b, vw, vh - r.b); set(dims[2], 0, r.t, r.l, r.b - r.t); set(dims[3], r.r, r.t, vw - r.r, r.b - r.t);
+      ring.style.display = ''; set(ring, r.l, r.t, r.r - r.l - 4, r.b - r.t - 4);
+      /* a step that only explains must not let clicks through */
+      ring.style.pointerEvents = s.click || s.use || s.done ? 'none' : 'auto';
+    } else {
+      set(dims[0], 0, 0, vw, vh); [1, 2, 3].forEach(function (i) { set(dims[i], 0, 0, 0, 0); }); ring.style.display = 'none';
+    }
+    /* phone: the card is a bottom sheet; it moves to the top when the target sits low on the screen */
+    if (vw <= 700) { card.classList.toggle('top', !!r && (r.t + r.b) / 2 > vh * .55); return; }
+    var cw = card.offsetWidth, ch = card.offsetHeight, x, y, G = 16;
+    if (!r) { x = (vw - cw) / 2; y = (vh - ch) / 2; }
+    else if (vh - r.b >= ch + G) { x = r.l; y = r.b + G; }
+    else if (r.t >= ch + G) { x = r.l; y = r.t - ch - G; }
+    else if (vw - r.r >= cw + G) { x = r.r + G; y = r.t; }
+    else if (r.l >= cw + G) { x = r.l - cw - G; y = r.t; }
+    else { x = vw - cw - G; y = vh - ch - G; }
+    card.style.left = Math.max(12, Math.min(vw - cw - 12, x)) + 'px';
+    card.style.top = Math.max(12, Math.min(vh - ch - 12, y)) + 'px';
+  }
+  function drawCard() {
+    var s = cfg.steps[idx], n = cfg.steps.length, last = idx === n - 1, lock = s.lock ? tr(s.lock) : '';
+    card.innerHTML = '<div class="tg-top"><span class="tg-count">' + tr(UI.step).replace('{i}', idx + 1).replace('{t}', n) + '</span>' + '</div>' +
+      '<h4>' + tr(s.title) + '</h4><p>' + tr(s.text) + '</p>' +
+      (s.act ? '<div class="tg-do">👉 ' + tr(s.act) + '</div>' : '') +
+      (lock ? '<div class="tg-lock">' + lock + '</div>' : '') +
+      '<div class="tg-bar">' + cfg.steps.map(function (_, i) { return '<i class="' + (i <= idx ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<div class="tg-nav"><button class="skip">' + tr(UI.skip) + '</button>' +
+      (s.extra ? '<button class="pri x">' + tr(s.extra.label) + '</button>' : '') +
+      '<button class="b"' + (idx === 0 ? ' disabled' : '') + '>' + tr(UI.back) + '</button>' +
+      '<button class="' + (s.click || s.extra ? '' : 'pri ') + 'n">' + tr(last ? UI.done : s.click ? UI.skipStep : UI.next) + '</button></div>';
+    card.querySelector('.skip').onclick = function () { stop(false); };
+    card.querySelector('.b').onclick = function () { show(idx - 1); };
+    card.querySelector('.n').onclick = function () { if (last) stop(true); else show(idx + 1); };
+    if (s.extra) card.querySelector('.x').onclick = function () { stop(true); s.extra.run(); };
+    ring.classList.toggle('click', !!s.click);
+  }
+  function unhook() { if (onClick) { ['click', 'change', 'input'].forEach(function (n) { document.removeEventListener(n, onClick, true); }); onClick = null; } clearTimeout(timer); }
+  function show(i) {
+    unhook();
+    idx = Math.max(0, Math.min(cfg.steps.length - 1, i));
+    var s = cfg.steps[idx], mine = {}; shown = mine;
+    try { if (s.before) s.before(); } catch (e) { console.warn(e); }
+    drawCard();
+    setTimeout(function () {
+      if (!live || shown !== mine) return;
+      var t = find(s);
+      if (visible(t) && getComputedStyle(t).position !== 'fixed' && !t.closest('.floating')) {
+        var b = t.getBoundingClientRect(), phone = innerWidth <= 700;
+        var want = phone || b.height > innerHeight * .35 ? 76 : Math.max(80, (innerHeight - b.height) / 2);
+        window.scrollBy({ top: b.top - want, behavior: 'instant' });
+      }
+      place();
+      /* follow the user's own actions: move on when the step is done, and re-place after redraws */
+      onClick = function (e) {
+        if (card.contains(e.target)) return;
+        var tg = find(s), inside = tg && tg.contains(e.target);
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          if (!live || shown !== mine) return;
+          if ((s.click && inside && e.type === 'click') || (s.done && s.done())) show(idx + 1); else place();
+        }, s.after || (s.click ? 900 : 600));
+      };
+      ['click', 'change', 'input'].forEach(function (n) { document.addEventListener(n, onClick, true); });
+    }, s.wait || 60);
+  }
+  function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); stop(false); } }
+  function start(t) {
+    if (live) return; live = true; cfg = t || main;
+    document.body.classList.add('tg-live');
+    dims = [0, 1, 2, 3].map(function () { return el('div', 'tg-dim'); });
+    ring = el('div', 'tg-ring'); card = el('div', 'tg-card'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Tutorial step');
+    addEventListener('resize', place); addEventListener('scroll', place, true); document.addEventListener('keydown', onKey, true);
+    try { if (cfg.prepare) cfg.prepare(); } catch (e) { console.warn(e); }
+    show(0);
+    /* pages redraw and resize under the tour: keep the spotlight on its target */
+    follow = setInterval(place, 350);
+  }
+  function stop(finished) {
+    live = false; unhook(); clearInterval(follow);
+    document.body.classList.remove('tg-live');
+    removeEventListener('resize', place); removeEventListener('scroll', place, true); document.removeEventListener('keydown', onKey, true);
+    dims.concat([ring, card]).forEach(function (n) { if (n) n.remove(); });
+    if (finished) store.set('al-tour-' + cfg.id, 'done');
+    try { if (cfg.finish) cfg.finish(); } catch (e) { console.warn(e); }
+  }
+  function here() { return (main && main.tabName && tabs[main.tabName()]) || null; }
+  function seen(t) { var v = store.get('al-tour-' + t.id); return v === 'done' || v === 'never'; }
+  function setup(c) {
+    main = cfg = c;
+    var head = document.querySelector('.al-shell');
+    if (head) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tg-open'; b.textContent = '? Tutorial';
+      b.onclick = function () { start(here() || main); };
+      head.insertBefore(b, head.querySelector('.al-pf'));
+    }
+    if (!seen(c)) setTimeout(function () { hello(here() || main); }, 700);
+    /* first visit to a tab that has its own tour */
+    document.addEventListener('click', function (e) {
+      if (live || !(e.target.closest && e.target.closest('#tabs .tab'))) return;
+      setTimeout(function () { var t = here(); if (t && !live && !seen(t)) hello(t); }, 600);
+    });
+  }
+  function tab(key, t) { tabs[key] = t; }
+  window.LabTour = { setup: setup, tab: tab, start: function (key) { start(typeof key === 'string' ? tabs[key] : key); }, hello: hello, stop: stop, state: function () { return { live: live, i: idx, n: cfg ? cfg.steps.length : 0, id: cfg && cfg.id }; } };
+})();
+
+/* ---------- guided tutorials for the step-by-step labs (one table, one builder) ----------
+   Every lab gets: a welcome pop-up, a tour of the Step-by-step tab (picture, question bar, Next, slider, Play,
+   explainer, tabs, PDF/PPTX) and, where the lab has one, a short tour of its Playground tab.
+   The tour engine itself is tour.js (LabTour). CNN and ANN have their own longer tours (tour_cnn.js, tour_nn.js). */
+(function () {
+  if (!window.LabTour) return;
+  var file = (location.pathname.split('/').pop() || '').replace(/\.html?$/, '');
+  var $q = function (q) { return document.querySelector(q); };
+  var has = function (s) { return !!$q(s); };
+  var fn = function (name) { try { return typeof window[name] === 'function' ? window[name] : null; } catch (e) { return null; } };
+  var guest = function () { var A = window.LabsAuth; return !!(A && A.enabled && !A.state.ok && !A.state.failOpen); };
+  var lockTab = function () { return guest() ? 'This tab opens after you sign in with your Google account.' : null; };
+  var curTab = function () { try { return typeof tab !== 'undefined' ? tab : 'step'; } catch (e) { return 'step'; } };
+  var hidePanel = function () { var p = document.getElementById('panel'); if (p && p.style.display !== 'none' && fn('closePanel')) closePanel(); };
+  var showPanel = function () { var p = document.getElementById('panel'); if (p && p.style.display === 'none' && fn('openPanel')) openPanel(); };
+  var base = function () { try { if (fn('stopPlay')) stopPlay(); } catch (e) { } if (curTab() !== 'step' && fn('setTab')) setTab('step'); };
+  var first = function () { base(); if (fn('go')) go(0); };
+
+  var L = {
+    rnn: {
+      name: 'RNN Lab',
+      stage: 'The recurrent network <b>unrolled in time</b>: one copy of the same cell for every time step. The hidden state flows from left to right, and in the backward phase the error flows from right to left (backpropagation through time).',
+      extra: [
+        { sel: '#jump', title: 'Jump to a phase', text: 'Setup, Forward, Backward, Update and Check. Use these to go straight to the part you want to revise.' }
+      ]
+    },
+    lstm: {
+      name: 'LSTM and GRU Lab',
+      stage: 'An <b>LSTM</b> (or GRU) unrolled in time. Besides the hidden state it carries a <b>memory cell</b>, and three <b>gates</b> decide what to forget, what to write and what to show.',
+      extra: [
+        { sel: '#jump', title: 'Jump to a phase', text: 'Setup, Forward, Backward, Update and Check. Use these to go straight to the part you want to revise.' }
+      ],
+      tabText: { story: 'The gates explained with a small story: watch what the cell remembers and forgets while it reads a sentence.', arch: 'The inside of one cell, drawn as a diagram. Click any shape to see what it is and its live numbers.' }
+    },
+    ngram: {
+      name: 'N-Gram Lab',
+      stage: 'A small <b>text corpus</b> and the <b>counts</b> taken from it. A bigram model predicts the next word only from the word before it, so every probability is a count divided by a count.',
+      play: {
+        intro: 'Type your own text, choose unigram, bigram or trigram, and see counts, next-word probabilities and perplexity.',
+        steps: [
+          { sel: '#pg-text', title: 'Your own text', text: 'Replace the example with any sentences. Everything below recalculates.' },
+          { sel: '#pg-n', title: 'Unigram, bigram or trigram', text: 'The "n" of the model: how many words of history it looks at.' },
+          { sel: '#pg-counts', title: 'Counts', text: 'How often each word (or pair of words) occurs. All probabilities are built from these counts.' },
+          { sel: '#pg-next', title: 'What comes next?', text: 'Type the start of a sentence and see the most likely next words with their probabilities.' },
+          { sel: '#pg-sent', title: 'Probability and perplexity of a sentence', text: 'Multiply the word probabilities to get the probability of a whole sentence. Lower perplexity means the model is less surprised.' }
+        ]
+      }
+    },
+    knn: {
+      name: 'KNN Lab',
+      stage: 'Labelled points on a plane (two features) and one <b>new point "?"</b>. KNN classifies it by the labels of the <b>K points closest to it</b>.',
+      play: {
+        intro: 'Place your own points, move the "?" and change K or the distance measure to see how the answer changes.',
+        steps: [
+          { sel: '#pg-svg', title: 'Place points', text: 'Choose "add a fruit" or "add a vegetable" and click on the plane. You can also move the "?" or erase a point.' },
+          { sel: '#pg-k', title: 'Choose K', text: 'How many neighbours vote. A small K follows noise, a large K is smoother.' },
+          { sel: '#pg-m', title: 'Distance measure', text: 'Euclidean (straight line) or Manhattan (along the grid). The neighbours can change with the measure.' },
+          { sel: '#pg-res', title: 'The answer', text: 'The predicted class and the votes.' },
+          { sel: '#pg-nb', title: 'The K nearest points', text: 'The table of the K nearest points with their distances, exactly what you write in the exam.' }
+        ]
+      }
+    },
+    kmeans: {
+      name: 'K-Means Lab',
+      stage: 'Points on a plane and <b>K centres</b>. Each round does two things: every point joins its nearest centre, then every centre moves to the mean of its points.',
+      play: {
+        intro: 'Place your own points, choose K and run K-Means round by round.',
+        steps: [
+          { sel: '#pg-svg', title: 'Place points', text: 'Click on the plane to add points. You can also erase a point or load random points.' },
+          { sel: '#pg-k', title: 'Choose K', text: 'The number of groups you want. A different K can give a very different result.' },
+          { sel: '#pg-new', title: 'New random start', text: 'The first centres are random. A new start can end in a different result: that is the weakness of K-Means.' },
+          { sel: '#pg-next', title: 'Run it', text: 'Next does one assign-and-move round. "Run to the end" stops when nothing changes any more.' },
+          { sel: '#pg-info', title: 'What just happened', text: 'A plain explanation of the round you are looking at.' }
+        ]
+      }
+    },
+    pca: {
+      name: 'PCA Lab',
+      stage: 'Data points and the <b>principal axes</b>. PCA finds the direction in which the data varies most (PC1), then the next direction at a right angle (PC2).',
+      play: {
+        intro: 'Type your own data points and watch the covariance matrix, the eigenvalues and the principal axes.',
+        steps: [
+          { sel: '#pg-txt', title: 'Your points', text: 'One point per line. Change the numbers and everything recalculates.' },
+          { sel: '#pg-std', title: 'Standardise first', text: 'Tick it when the variables are on different scales, so that no variable dominates only because of its units.' },
+          { sel: '#pg-svg', title: 'The principal axes', text: 'The longer axis is PC1: the direction that keeps the most variance.' },
+          { sel: '#pg-num', title: 'The numbers', text: 'Mean, covariance matrix, eigenvalues and eigenvectors: the same numbers you compute by hand in the exam.' },
+          { sel: '#pg-sc', title: 'Scores', text: 'The coordinates of every point along the new axes.' }
+        ]
+      }
+    },
+    pagerank: {
+      name: 'PageRank Lab',
+      stage: 'Web pages as <b>nodes</b> and links as <b>arrows</b>. A page is important when important pages link to it. The rank is shared along the links, round after round, until it settles.',
+      play: {
+        intro: 'Type your own links, choose the damping factor and see the rank settle round by round.',
+        steps: [
+          { sel: '#pg-txt', title: 'Your links', text: 'One link per line, like A -> B. Load the normal, dangling or trap example to see the special cases.' },
+          { sel: '#pg-d', title: 'Damping factor', text: 'The chance of following a link instead of jumping to a random page. 0.85 is the usual value.' },
+          { sel: '#pg-dang', title: 'Dangling pages', text: 'A page without outgoing links would lose rank. Choose how the lab treats it.' },
+          { sel: '#pg-svg', title: 'The graph', text: 'A darker node has a higher rank.' },
+          { sel: '#pg-rk', title: 'Ranking', text: 'The final order of the pages.' }
+        ]
+      }
+    },
+    hits: {
+      name: 'HITS Lab',
+      stage: 'Pages as <b>nodes</b>, links as <b>arrows</b>. Every page gets two scores: an <b>authority</b> score (good content, many good hubs point to it) and a <b>hub</b> score (it points to many good authorities).',
+      play: {
+        intro: 'Type your own links and watch the hub and authority scores settle round by round.',
+        steps: [
+          { sel: '#pg-txt', title: 'Your links', text: 'One link per line. Load the normal example or the two-communities example.' },
+          { sel: '#pg-n', title: 'Normalisation', text: 'After each round the scores are scaled so that they stay small. Choose how.' },
+          { sel: '#pg-svg', title: 'The graph', text: 'The shade shows the authority score.' },
+          { sel: '#pg-num', title: 'Rounds', text: 'The hub and authority values after every round.' },
+          { sel: '#pg-rk', title: 'Ranking', text: 'Pages ordered by authority and by hub score.' }
+        ]
+      }
+    },
+    bfs: {
+      name: 'BFS Lab',
+      stage: 'A <b>graph</b> and the search running on it. BFS explores <b>level by level</b> with a <b>queue</b>: first in, first out. The picture shows the node being expanded and the queue and visited list at every step.',
+      play: 'graph'
+    },
+    dfs: {
+      name: 'DFS Lab',
+      stage: 'A <b>graph</b> and the search running on it. DFS goes <b>as deep as possible</b> before it backs up, using a <b>stack</b>: last in, first out. The picture shows the node being expanded and the stack and visited list at every step.',
+      play: 'graph'
+    },
+    ucs: {
+      name: 'UCS Lab',
+      stage: 'A <b>weighted graph</b> and the search running on it. Uniform-Cost Search always expands the node with the <b>smallest path cost so far</b> g(n), using a priority queue.',
+      play: 'graph'
+    },
+    astar: {
+      name: 'A* Lab',
+      stage: 'A <b>weighted graph</b> with a heuristic h(n) for every node. A* always expands the node with the smallest <b>f(n) = g(n) + h(n)</b>: the cost so far plus the estimated cost to the goal.',
+      play: 'graph',
+      playExtra: [{ sel: '#pg-htxt', title: 'Heuristic values', text: 'Type h(n) for every node: your estimate of the remaining cost to the goal.' }, { sel: '#pg-fc', title: 'A*, Greedy and UCS together', text: 'The same graph solved by three methods, so you can compare the paths and the number of expanded nodes.' }]
+    },
+    minimax: {
+      name: 'Minimax Lab',
+      stage: 'A <b>game tree</b>. MAX picks the largest child value, MIN picks the smallest, and the values travel up from the leaves to the root. Alpha-Beta gives the same answer but <b>prunes</b> branches that cannot matter.',
+      play: {
+        intro: 'Edit the leaf values and run Minimax or Alpha-Beta on your own tree.',
+        steps: [
+          { sel: '#pg-lv', title: 'Leaf values', text: 'The numbers at the bottom of the tree. Change them or press "Random leaves".' },
+          { sel: '#pg-sh', title: 'Tree shape', text: 'Choose how many levels and branches the tree has.' },
+          { sel: '#pg-a', title: 'Method', text: 'Minimax visits every leaf. Alpha-Beta skips the branches that cannot change the answer.' },
+          { sel: '#pg-svg', title: 'The tree', text: 'Press Next to see values go up the tree and crossed-out branches that were pruned.' },
+          { sel: '#pg-cmp', title: 'Minimax and Alpha-Beta on this tree', text: 'Same answer, different number of visited leaves.' }
+        ]
+      }
+    },
+    ga: {
+      name: 'Genetic Algorithm Lab',
+      stage: 'A <b>population</b> of bit-string chromosomes. Each generation: measure the <b>fitness</b>, <b>select</b> parents, <b>cross over</b> their bits, <b>mutate</b> a few bits and keep the best.',
+      play: {
+        intro: 'Choose the problem and the settings, then evolve the population generation by generation.',
+        steps: [
+          { sel: '#pg-fn', title: 'The problem', text: 'The fitness function to maximise, and how many bits a chromosome has.' },
+          { sel: '#pg-pc', title: 'Crossover and mutation rates', text: 'How often parents swap parts of their bits, and how often a single bit flips.' },
+          { sel: '#pg-el', title: 'Elitism', text: 'Keep the best chromosome unchanged so that progress is never lost.' },
+          { sel: '#pg-new', title: 'New start or same start', text: 'A new random start gives a different population. "Same start, new luck" repeats it with different random choices.' },
+          { sel: '#pg-next', title: 'Run it', text: 'Next generation does one full cycle. "Run to generation 30" evolves many at once.' }
+        ]
+      }
+    },
+    transformer: {
+      name: 'Transformer Lab',
+      stage: 'An English sentence travelling <b>block by block</b> through the Transformer until French words come out: embeddings, positional encoding, self-attention, feed-forward layers and the decoder.',
+      noPanel: true,
+      tabText: { arch: 'The whole Transformer drawn as blocks. Click a block to see what it does.' }
+    },
+    agentic: {
+      name: 'Agentic AI Lab',
+      stage: 'An <b>agent</b> works toward a goal in a loop: <b>observe, plan, act, check</b>. The picture follows one run, with the tools it calls and the rules that surround it.',
+      noPanel: true,
+      tabText: {
+        arch: 'The parts of an agent: the loop, the model, its tools, rules and memory. Click any part to look inside.',
+        multi: 'A lead agent splits a job between helper agents and combines their answers.',
+        self: 'An agent that studies its own past results, finds a better way and updates itself after a human approves.',
+        mcp: 'MCP: one standard way to connect AI apps to tools, instead of a separate connector for every pair.',
+        guard: 'Guardrails: rules that allow, pause for a human, or block each action the agent tries. Switch them on and off.',
+        eval: 'Evals: test the agent on cases with known answers, then use the trace to find where it went wrong.',
+        cost: 'An AI gateway in front of the models: access checks, budgets and routing to a small or a large model.'
+      }
+    }
+  };
+
+  var cfg = L[file];
+  if (!cfg) return;
+
+  var tabText = {
+    arch: 'Architecture: the network drawn as a diagram. Click any part to see what it is and its live numbers.',
+    all: 'Show all: every step of the calculation written one under the other. Good for revision and for checking your own working.',
+    check: 'Gradient check: compares the gradients from backpropagation with a slow numerical estimate. If they agree, the maths is right.',
+    train: 'Training: repeat forward, backward and update many times and watch the loss fall.',
+    cust: 'Custom: change sizes, weights, activation or input and run your own example.',
+    story: 'Story: the idea explained with a small story.',
+    quiz: 'Quiz: 15 questions on the lesson. Nothing is stored; your answers stay on this page.',
+    play: 'Playground: use your own data and run the method yourself.'
+  };
+  var tabName = { arch: 'Architecture', all: 'Show all', check: 'Gradient check', train: 'Training', cust: 'Custom', story: 'Story', quiz: 'Quiz', play: 'Playground', multi: 'Multi-agent', self: 'Self-improving', mcp: 'MCP', guard: 'Guardrails', eval: 'Evals + trace', cost: 'Cost / gateway' };
+
+  /* the playground of the graph-search labs (BFS, DFS, UCS, A*) */
+  var graphPlay = function (extra) {
+    var s = [
+      { sel: '#pg-txt', title: 'Your graph', text: 'One edge per line. Change the text and the graph is redrawn. Use "Random graph" for a new one.' },
+      { sel: '#pg-s', title: 'Start and goal', text: 'Choose where the search starts and which node it must find.' }
+    ];
+    if (extra) s = s.concat(extra);
+    s.push({ sel: '#pg-svg', title: 'The graph', text: 'Nodes change colour as the search runs.' });
+    s.push({ sel: '#pg-next', title: 'Run it', text: 'Next does one step, Back undoes it and "Run to the end" finishes the search.' });
+    s.push({ sel: '#pg-info', title: 'What just happened', text: 'A plain explanation of the step you are looking at, with the queue or stack and the visited list.' });
+    return { intro: 'Type your own graph, choose the start and the goal and run the search step by step.', steps: s };
+  };
+
+  var play = cfg.play === 'graph' ? graphPlay(cfg.playExtra) : cfg.play;
+  var toPlay = function () { try { if (fn('stopPlay')) stopPlay(); } catch (e) { } if (fn('setTab')) setTab('play'); };
+
+  var steps = [];
+  var stageSel = has('#stage') ? '#stage' : (has('#viz') ? '#viz' : '#svg');
+  steps.push({ sel: stageSel, before: function () { base(); hidePanel(); }, wait: 420, title: 'What you see', text: cfg.stage });
+  if (has('#qbar')) {
+    steps.push({ sel: '#qbar', title: 'Choose a question', text: 'Each lab has worked <b>exam-style questions</b>. Pick one from the list, or use Prev and Next question. The first question is the full lesson.' });
+    if (has('#qstmt')) steps.push({ sel: '#qstmt', title: 'Given and Question', text: 'This box says what is given and what you must find. Try to solve it yourself first, then use the steps to check your working.' });
+  }
+  steps.push({ sel: has('#next') ? '#next' : '#next2', click: true, before: function () { first(); hidePanel(); }, title: 'Take your first step', text: 'The lab shows <b>one thing at a time</b>. Each press of Next does exactly one calculation.', act: 'Click "Next ▶".' });
+  if (has('#slider')) steps.push({ sel: '#slider', title: 'Go to any step', text: 'Drag the slider to jump forward or back. The left and right arrow keys work too.' });
+  if (has('#play')) steps.push({ sel: '#play', title: 'Play', text: 'Plays all steps automatically, like a slide show. Press it again to pause.' });
+  if (has('#panel') || has('#fab')) steps.push({ sel: has('#panel') ? '#panel' : '#fab', before: showPanel, wait: 300, title: 'The explainer', text: 'For every step it says <b>what happens</b> and <b>why</b>, and it shows the concept cards for new words. You can drag it anywhere, or collapse it to the book icon.' });
+  (cfg.extra || []).forEach(function (s) { if (has(s.sel)) steps.push(s); });
+
+  var seen = {};
+  [].forEach.call(document.querySelectorAll('#tabs .tab'), function (b) {
+    var t = b.dataset.t; if (!t || t === 'step' || seen[t]) return; seen[t] = 1;
+    var txt = (cfg.tabText && cfg.tabText[t]) || tabText[t]; if (!txt) return;
+    steps.push({ sel: '#tabs [data-t="' + t + '"]', lock: lockTab, before: function () { base(); hidePanel(); }, title: tabName[t] || b.textContent.trim(), text: txt });
+  });
+  if (has('#pdfbtn')) steps.push({ sel: '#pdfbtn', title: 'Take it with you', text: 'Download this lab as a <b>PDF</b> (with the question you chose) or as a <b>PowerPoint</b> deck for class, one slide per step.' });
+  steps.push({ title: 'You are ready', text: 'Press Next to walk through the calculation, and use the question list to practise.' });
+  if (play) {
+    var last = steps[steps.length - 1];
+    var signin = { label: 'Sign in', run: function () { var b = document.getElementById('authin'); if (b) b.click(); } };
+    var go2 = { label: 'Open the Playground', run: function () { toPlay(); LabTour.start('play'); } };
+    Object.defineProperty(last, 'extra', { get: function () { return guest() ? signin : go2; } });
+    var psteps = play.steps.filter(function (s) { return true; });
+    psteps.push({ title: 'Your turn', text: 'Change anything you like. The lab recalculates at once, so you can test your own ideas.' });
+    LabTour.tab('play', { id: file + '-play', title: 'Try your own data', intro: play.intro, prepare: toPlay, steps: psteps });
+  }
+
+  LabTour.setup({
+    id: file, name: cfg.name, steps: steps,
+    tabName: function () { return curTab(); },
+    intro: 'New here? A short guided tour shows you where to click, what happens next and why.' + (play ? ' The Playground tab has its own tour.' : ''),
+    prepare: first,
+    finish: function () { try { if (fn('stopPlay')) stopPlay(); } catch (e) { } if (fn('go')) go(0); showPanel(); }
+  });
+})();
+
+</script>
 <script src="../labs-auth.js" defer></script>
 </body>
 </html>

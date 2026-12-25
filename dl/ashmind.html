@@ -387,7 +387,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .al-gb.cur{background:rgba(13,148,136,.10);color:#0D9488}
 .al-dd{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:190px;padding:6px;border:1px solid #E3E7EC;border-radius:12px;background:#fff;box-shadow:0 14px 30px -14px rgba(15,23,34,.35);z-index:50}
 .al-grp.open .al-dd{display:block}
-@media(hover:hover) and (min-width:1051px){.al-grp:hover .al-dd{display:block}}
+@media(hover:hover) and (min-width:1051px){.al-dd{display:block;visibility:hidden;opacity:0;transition:opacity .18s .45s,visibility 0s .63s}.al-grp:hover .al-dd,.al-grp.open .al-dd{visibility:visible;opacity:1;transition-delay:0s}.al-dd::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}}
 .al-dd a{display:block;padding:8px 12px;border-radius:8px}
 .al-labs .al-dd a[aria-current=page]{background:rgba(13,148,136,.10);color:#0D9488!important}
 .al-grp:last-child .al-dd{left:auto;right:0}

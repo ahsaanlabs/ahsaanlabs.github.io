@@ -388,7 +388,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 .al-gb.cur{background:rgba(13,148,136,.10);color:#0D9488}
 .al-dd{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:190px;padding:6px;border:1px solid #E3E7EC;border-radius:12px;background:#fff;box-shadow:0 14px 30px -14px rgba(15,23,34,.35);z-index:50}
 .al-grp.open .al-dd{display:block}
-@media(hover:hover) and (min-width:1051px){.al-grp:hover .al-dd{display:block}}
+@media(hover:hover) and (min-width:1051px){.al-dd{display:block;visibility:hidden;opacity:0;transition:opacity .18s .45s,visibility 0s .63s}.al-grp:hover .al-dd,.al-grp.open .al-dd{visibility:visible;opacity:1;transition-delay:0s}.al-dd::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}}
 .al-dd a{display:block;padding:8px 12px;border-radius:8px}
 .al-labs .al-dd a[aria-current=page]{background:rgba(13,148,136,.10);color:#0D9488!important}
 .al-grp:last-child .al-dd{left:auto;right:0}
@@ -1972,9 +1972,10 @@ const NNQ=[
   {t:'Question 4: tanh hidden layer, softmax output (classification)',cfg:()=>({sizes:[2,2,2],act:'tanh',out:'softmax',W:[[[.4,-.3],[.2,.5]],[[.6,-.4],[-.5,.7]]],b:[[0,0],[.1,-.1]],x:[1,-1],t:[0,1],eta:.3,gran:'neuron'}),task:'Find the class probabilities and the cross-entropy loss, then do the backward pass and the update.'}];
 const nnFmt=v=>{const s=(+v).toFixed(3);return s.replace(/\.?0+$/,'')||'0';};
 const nnStmt=(c,task)=>{const nm={sigmoid:'sigmoid',tanh:'tanh',relu:'ReLU',linear:'linear',softmax:'softmax (with cross-entropy loss)'};
-  const mat=m=>'['+m.map(r=>'['+r.map(nnFmt).join(', ')+']').join(', ')+']';
-  const lay=c.W.map((W,l)=>`layer ${l+1}: W = ${mat(W)}, b = [${c.b[l].map(nnFmt).join(', ')}]`).join('; ');
-  return `**Given.** A network with ${c.sizes.join('-')} neurons (hidden activation ${nm[c.act]}, output ${nm[c.out]}). Weights (row = receiving neuron): ${lay}. Input x = [${c.x.map(nnFmt).join(', ')}], target t = [${c.t.map(nnFmt).join(', ')}], learning rate ${nnFmt(c.eta)}.||**Question.** ${task||'Solve the network step by step.'}`;};
+  const sz=c.sizes,ws=[],bs=[];let k=0,n=0;
+  for(let l=1;l<sz.length;l++){for(let i=0;i<sz[l-1];i++)for(let j=0;j<sz[l];j++)ws.push(`w${k+i*sz[l]+j+1} = ${nnFmt(c.W[l-1][j][i])}`);k+=sz[l-1]*sz[l];
+    for(let j=0;j<sz[l];j++){n++;bs.push(`b${n} = ${nnFmt(c.b[l-1][j])}`);}}
+  return `**Given.** A network with ${sz.join('-')} neurons (hidden activation ${nm[c.act]}, output ${nm[c.out]}). Weights (numbered as in the diagram): ${ws.join(', ')}. Biases: ${bs.join(', ')}. Input x = (${c.x.map(nnFmt).join(', ')}), target t = (${c.t.map(nnFmt).join(', ')}), learning rate ${nnFmt(c.eta)}.||**Question.** ${task||'Solve the network step by step.'}`;};
 let QB=null,qOwn=false;
 {const own=NNQ.length;
  const items=NNQ.map(q=>q.t).concat(['Your own network (from the Custom network tab)']);
@@ -2032,7 +2033,7 @@ let QB=null,qOwn=false;
         '<div class="tg-foot" style="justify-content:center;margin-top:10px;font-size:12px">' + tr(UI.later) + '</div>';
       box.querySelector('input').onchange = function (e) { never = e.target.checked; };
       var mine = cfg; box.querySelector('.tg-main').onclick = function () { close(); start(mine); };
-      box.querySelector('.tg-alt').onclick = close;
+      box.querySelector('.tg-alt').onclick = function () { never = true; close(); };
       box.querySelector('.tg-main').focus();
     }
     function close() { if (never) store.set('al-tour-' + cfg.id, 'never'); document.body.classList.remove('tg-live'); wrap.remove(); document.removeEventListener('keydown', esc, true); }
