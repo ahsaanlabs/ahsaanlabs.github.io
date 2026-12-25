@@ -441,6 +441,8 @@ details.concepts:not([open])>summary:after{content:" · tap to read";}
 .fbox{display:inline-block;background:var(--card);border-radius:10px;padding:10px 12px;margin:0 10px 10px 0;vertical-align:top}
 .fbox .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:4px}
 .okk{color:#1c6b3a;font-size:13px}
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.qbar select{font:500 13px inherit;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+.qstmt{border:1px solid var(--line);border-left:4px solid var(--acc);background:#F0FDFA;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:14.5px;line-height:1.65}.qstmt b{color:#0F1722}.qstmt.hide{display:none}
 .vscroll{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
 .gf .b{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
 .gf .tr{flex:1;height:16px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:relative}
@@ -542,6 +544,8 @@ var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if
 </header>
 
 <section id="p-step">
+  <div class="qbar" id="qbar"><button class="btn" id="qprev">◀ Prev question</button><label class="note">Question <select id="qsel"></select></label><button class="btn" id="qnext">Next question ▶</button></div>
+  <div class="qstmt" id="qstmt"></div>
   <div class="ctrl">
     <button class="btn" id="prev">◀ Prev</button>
     <button class="btn pri" id="next">Next ▶</button>
@@ -743,10 +747,10 @@ const N=v=>{const a=Math.abs(v)<5e-5?0:v;return trimZ(a.toFixed(4))};
 const Q=v=>`(${N(v)})`;
 const hl=v=>R`\textcolor{#115E59}{\mathbf{${N(v)}}}`;
 const cache=new Map();
-function K(tex,disp){tex=String(tex).replace(/\u0002\u0001/g,'\\cdot ').replace(/[\u0001\u0002]/g,'');const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
+function K(tex,disp){tex=String(tex).replace(/\u0002\u0001/g,'\\cdot ').replace(/[\u0001\u0002]/g,'');if(window.__texHook)tex=window.__texHook(tex);const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
   try{h=katex.renderToString(tex,{displayMode:!!disp,throwOnError:false,strict:false})}catch(e){h=tex}cache.set(key,h);return h;}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function rt(s){return s.split(/(\$[^$]+\$)/).map(p=>(p.length>1&&p[0]==='$'&&p.endsWith('$'))?K(p.slice(1,-1)):esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('');}
+function rt(s){return s.split(/(\$[^$]+\$)/).map(p=>(p.length>1&&p[0]==='$'&&p.endsWith('$'))?K(p.slice(1,-1)):esc(window.__txtHook?window.__txtHook(p):p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('');}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
 function gauss(rnd){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1002,6 +1006,22 @@ function openPptx(){const old=document.getElementById('pptxroot');if(old)old.rem
 const sig=z=>1/(1+Math.exp(-z));
 const ACTS={tanh:{f:Math.tanh,d:(z,h)=>1-h*h,tex:R`\tanh`,dtex:'1-h^2',name:'tanh'},sigmoid:{f:sig,d:(z,h)=>h*(1-h),tex:R`\sigma`,dtex:'h(1-h)',name:'sigmoid'},relu:{f:z=>Math.max(0,z),d:(z,h)=>z>0?1:0,tex:R`\mathrm{ReLU}`,dtex:R`\mathbb 1[s>0]`,name:'ReLU'}};
 function defaultCfg(){return{T:2,d:1,H:1,C:1,act:'tanh',out:'sigmoid',mode:'last',Wxh:[[.5]],Whh:[[.8]],b:[.1],Why:[[.6]],by:[.1],x:[[1],[.5]],t:[[1]],eta:.5,gran:'neuron'};}
+/* ================= exam-style questions (the step view solves the chosen question) ================= */
+const QUESTIONS=[
+  {t:'Question 1: 2 time steps, loss at t = 2',cfg:()=>defaultCfg()},
+  {t:'Question 2: 3 time steps, loss at t = 3',cfg:()=>Object.assign(defaultCfg(),{T:3,x:[[1],[.5],[-1]],t:[[0]]})}];
+let QI=0;
+function qStatement(c){
+  if(!(c.d===1&&c.H===1&&c.C===1&&c.mode==='last'&&!c.tok))return '';
+  const A=ACTS[c.act],f=v=>trimZ(String(v)),T=c.T;
+  const xs=c.x.map((r,i)=>`$x_${i+1}=${f(r[0])}$`).join(', ');
+  const loss=c.out==='softmax'?'cross-entropy':'squared error $L=\\tfrac12(\\hat y-t)^2$';
+  return `**Given.** An RNN has **1 input**, **1 hidden unit** (${A.name}) and **1 ${c.out} output**. Input weight $W_{xh}=${f(c.Wxh[0][0])}$, recurrent (memory) weight $W_{hh}=${f(c.Whh[0][0])}$, output weight $W_{hy}=${f(c.Why[0][0])}$. Hidden bias $b_h=${f(c.b[0])}$, output bias $b_y=${f(c.by[0])}$. Start with $h_0=0$. The inputs are ${xs}. The output is read only at the last step; its target is $t=${f(c.t[0][0])}$. The loss is the ${loss}.||**Question.** Calculate $s_t$ and $h_t$ for every step up to $t=${T}$, then the output $\\hat y$ and the loss $L$ at $t=${T}$.`;}
+function renderQ(){
+  const sel=$('#qsel');if(!sel.options.length)sel.innerHTML=QUESTIONS.map((q,i)=>`<option value="${i}">${q.t}</option>`).join('')+'<option value="-1">Your own network (from the other tabs)</option>';
+  sel.value=String(QI);$('#qprev').disabled=QI<=0;$('#qnext').disabled=QI<0||QI>=QUESTIONS.length-1;
+  const el=$('#qstmt'),s=QI>=0?qStatement(S.cfg):'';el.classList.toggle('hide',!s);el.innerHTML=s?s.split('||').map(p=>`<div>${rt(p)}</div>`).join(''):'';}
+function setQ(i){if(i<0||i>=QUESTIONS.length)return;const gran=S.cfg.gran,eta=S.cfg.eta;const c=QUESTIONS[i].cfg();c.gran=gran;applyCfg(c,'Loaded '+QUESTIONS[i].t.toLowerCase()+'.');QI=i;renderQ();if(typeof buildCustom==='function')buildCustom();}
 const outSteps=cfg=>cfg.mode==='all'?[...Array(cfg.T).keys()]:[cfg.T-1];
 const mv=(M,v)=>M.map(r=>r.reduce((s,w,i)=>s+w*v[i],0));
 function forward(cfg){const {T,H}=cfg,A=ACTS[cfg.act];const h=[Array(H).fill(0)],s=[];
@@ -1062,6 +1082,8 @@ const SCP=[
  [/\\sum_k W\^\{hh\}_\{k1\}\\,\\delta\^s_\{(\d+),k\}/g,'W^{hh}\\delta^s_{$1}'],
  [/W\^\{(xh|hh|hy)\}_\{11\}/g,'W^{$1}'],[/b\^(h|y)_\{1\}/g,'b^$1'],[/_\{(\d+),1\}/g,'_{$1}'],
  [/The old memory is mixed by this matrix\./g,'The old memory is multiplied by this weight.'],[/the memory is all zeros\./g,'the memory is zero.'],[/one big matrix multiplication/g,'one big multiplication'],
+ [/Our \$W_\{xh\},W_\{hh\},W_\{hy\}\$ are called \$U,W,V\$ in some articles and \$W_x,W_h,W_y\$ in many slides\. Some books call the pre-activation \$a_t\$, others \$z_t\$ or \$s_t\$\./g,'In this small network the weights are numbered like in the Neural Network lab: $w_1$ (input), $w_2$ (memory loop), $w_3$ (output), with biases $b_1$ and $c_1$. In bigger networks they become the matrices $\\mathrm{W}_{xh},\\mathrm{W}_{hh},\\mathrm{W}_{hy}$ (called $U,W,V$ in some articles). Some books call the pre-activation $a_t$, others $z_t$ or $s_t$.'],
+ [/\\text\{Unit 1 in detail:\}/g,'\\text{In detail:}'],
  [/\^\{\\top\}|\^\\top/g,''],
  [/\\tfrac12\\sum_k \(y_\{(\d+),k\}-t_k\)\^2/g,'\\tfrac12(y_{$1}-t)^2'],[/\\tfrac12\\sum_k \(y_k-t_k\)\^2/g,'\\tfrac12(y-t)^2'],[/Read the hidden state out to output 1\./g,'Read the hidden state out to the output.'],
  [/W\^\{(xh|hh|hy)\}(?!_)/g,'W_{$1}'],[/b\^h(?![_a-z])/g,'b_h'],[/b\^y(?![_a-z])/g,'b_y'],[/\\odot/g,'\\cdot '],[/\\text\{Unit 1 in detail:\}/g,'\\text{In detail:}'],
@@ -1095,7 +1117,14 @@ const SCP=[
  [/Each possible answer has its own row of weights that reads the memory and produces a raw score\./g,'The output weight reads the memory and produces the raw score.'],
  [/Every hidden unit has its own row of weights\. It multiplies each input number by its weight and adds the results\./g,'The input is multiplied by its weight.']
 ];
-function scal(s){if(typeof s!=='string'||!sc1())return s;for(const [a,b] of SCP)s=s.replace(a,b);return s;}
+/* names in the 1x1 case follow the Neural Network lab: w1 (input), w2 (memory loop), w3 (output), b1 (hidden bias), c1 (output bias) */
+const WN={xh:1,hh:2,hy:3},SUB=['','\u2081','\u2082','\u2083'];
+const nameTex=s=>s.replace(/W_\{(xh|hh|hy)\}/g,(_,k)=>`w_{${WN[k]}}`).replace(/\bb_h\b/g,'b_{1}').replace(/\bb_y\b/g,'c_{1}');
+const namePlain=s=>s.replace(/W_(xh|hh|hy)\b/g,(_,k)=>'w'+SUB[WN[k]]).replace(/\bb_h\b/g,'b\u2081').replace(/\bb_y\b/g,'c\u2081');
+const svgNames=h=>namePlain(h.replace(/W<tspan font-size="9" dy="3">(xh|hh|hy)<\/tspan>/g,(_,k)=>`w<tspan font-size="9" dy="3">${WN[k]}</tspan>`).replace(/<tspan dy="-3"> · h \+ b<\/tspan>/g,'<tspan dy="-3"> · h + c</tspan>'));
+function scal(s,tex){if(typeof s!=='string'||!sc1())return s;for(const [a,b] of SCP)s=s.replace(a,b);
+  return tex?nameTex(s):s.split(/(\$[^$]*\$)/).map((p,i)=>i%2?nameTex(p):namePlain(p)).join('');}
+window.__texHook=t=>sc1()?nameTex(scal(t,true)):t;window.__txtHook=t=>sc1()?namePlain(t):t;
 const ACTINFO={
   tanh:{t:'Activation function: tanh',w:R`tanh is an S-shaped curve: $\tanh(s)=\dfrac{e^{s}-e^{-s}}{e^{s}+e^{-s}}$. Very negative $s$ gives about $-1$, $s=0$ gives $0$, very positive $s$ gives about $+1$.`,y:`Without a non-linear function, many layers collapse into one big linear map and the network could not learn curved, complex patterns. tanh also keeps every hidden value between −1 and 1, so the memory cannot blow up, and it is centred on 0, which makes learning easier.`},
   sigmoid:{t:'Activation function: sigmoid',w:R`sigmoid is an S-shaped curve $\sigma(s)=\dfrac{1}{1+e^{-s}}$ that maps every number to a value between 0 and 1.`,y:`It adds the needed non-linearity and keeps values bounded. Its drawback: the slope is at most 0.25, so the error shrinks quickly when it travels back through many steps (vanishing gradient).`},
@@ -1133,7 +1162,7 @@ function build(){
       cfg.mode==='all'?`An output is produced at **every** step (many-to-many), and the losses add up.`:`One output is produced after the **last** step (many-to-one), like classifying a whole sentence.`,`The picture shows the same network copied $${T}$ times. The weights are **shared** by all copies.`,
       ...(cfg.tok?[`Vocabulary: ${cfg.tok.vocab.map((w,i)=>`**${w}** (${i+1})`).join(', ')}. Inputs: ${cfg.tok.seq.slice(0,T).map(i=>`“${cfg.tok.vocab[i]}”`).join(', ')}. ${cfg.mode==='all'?`Targets (the next token at every step): ${cfg.tok.seq.slice(1).map(i=>`“${cfg.tok.vocab[i]}”`).join(', ')}.`:`Target (the token after the last input): “${cfg.tok.vocab[cfg.tok.seq[cfg.tok.seq.length-1]]}”.`}`,cfg.tok.emb?`Every word is replaced by ${d} numbers (an embedding) before it enters the network.`:`Every token is written as a one-hot vector with ${d} slots.`]:[]),
       `Numbers are computed without rounding and shown with 4 decimals. If you round after every step by hand, the last digits will differ slightly.`],
-    res:sc1()?[R`\#\text{parameters}=5\ (\text{one number each: }W_{xh},W_{hh},b_h,W_{hy},b_y)`,R`s_t=W_{xh}x_t+W_{hh}h_{t-1}+b_h\ \text{ is plain multiplication and addition of single numbers}`]:[R`\#\text{parameters}=Hd+H^2+H+CH+C=${H*d}+${H*H}+${H}+${C*H}+${C}=${H*d+H*H+H+C*H+C}`,R`\text{Shapes: }W_{xh}x_t:\ (${H}\times${d})(${d}\times1)=(${H}\times1),\quad W_{hh}h_{t-1}:\ (${H}\times${H})(${H}\times1)=(${H}\times1),\quad b_h:\ (${H}\times1)`,R`W_{hy}h_t:\ (${C}\times${H})(${H}\times1)=(${C}\times1)\ \text{ (one score per output)}`],
+    res:sc1()?[R`\#\text{parameters}=5\ (\text{one number each: }W_{xh},W_{hh},W_{hy},b_h,b_y)`,R`s_t=W_{xh}x_t+W_{hh}h_{t-1}+b_h\ \text{ is plain multiplication and addition of single numbers}`]:[R`\#\text{parameters}=Hd+H^2+H+CH+C=${H*d}+${H*H}+${H}+${C*H}+${C}=${H*d+H*H+H+C*H+C}`,R`\text{Shapes: }W_{xh}x_t:\ (${H}\times${d})(${d}\times1)=(${H}\times1),\quad W_{hh}h_{t-1}:\ (${H}\times${H})(${H}\times1)=(${H}\times1),\quad b_h:\ (${H}\times1)`,R`W_{hy}h_t:\ (${C}\times${H})(${H}\times1)=(${C}\times1)\ \text{ (one score per output)}`],
     say:`Unrolling turns a loop into a deep network whose layers share weights. Backpropagation through time is just ordinary backpropagation on this unrolled picture.`});
   // ---- forward
   for(let t=0;t<T;t++){const tt=t+1,hp=m.h[t],x=cfg.x[t];
@@ -1292,7 +1321,7 @@ function build(){
   P({ph:'C',title:'Check: run the forward pass again',path:'new weights → y → L′',act:[],upd:true,check:true,mats:[],what:[`Same sequence, **new** weights.`,R`$L'=${N(m1.L)}$ against $L=${N(m.L)}$`,m1.L<m.L?`**The loss went down**, so the update helped.`:`The loss did **not** go down: try a smaller $\\eta$.`],
     res:[R`L'=${hl(m1.L)}\;${m1.L<m.L?'<':'\\ge'}\;${N(m.L)}=L`],say:`Repeat this many times and you get training (see the Training tab).`});
   if(sc1()){const f=scal,fl=l=>{if(!l.__s){l.title=f(l.title);l.what=f(l.what);l.why=f(l.why);l.__s=1;}};
-    st.forEach(o=>{o.title=f(o.title);o.path=f(o.path);o.say=f(o.say);o.what=o.what.map(f);o.res=o.res.map(f);if(o.ops&&o.ops.key)o.ops.key=o.ops.key.map(k=>[k[0],f(k[1])]);(o.learn||[]).forEach(fl);});gloss.forEach(fl);}
+    st.forEach(o=>{o.title=f(o.title);o.path=f(o.path);o.say=f(o.say);o.what=o.what.map(f);o.res=o.res.map(x=>scal(x,true));if(o.ops&&o.ops.key)o.ops.key=o.ops.key.map(k=>[k[0],f(k[1])]);(o.learn||[]).forEach(fl);});gloss.forEach(fl);}
   st.gloss=gloss;
   return st;
 }
@@ -1566,7 +1595,7 @@ function paintCell(cur,cs,M,th,G,showG){
   const note=phase==='S'?'The same cell (same weights) is repeated at every time step':phase==='U'?'The weights inside the blue boxes (and the bias) are updated: every time step uses the new values':back&&whole?'Gradients of all time steps are added up for the shared weights':phase==='C'?'Forward pass again with the new weights':'';
   if(note)s+=`<text x="${VW/2}" y="532" text-anchor="middle" font-size="13.5" font-weight="700" fill="${back?SC.g:'#115E59'}">${esc(note)}</text>`;
   const svg=$('#svg');
-  svg.innerHTML=s;
+  svg.innerHTML=sc1()?svgNames(s):s;
   scView(svg,VW,540);
   scFinish(svg);
 }
@@ -1622,7 +1651,7 @@ function makeLayout(){
   for(const t of texts)h+=`<text x="${t.x}" y="${t.y}" text-anchor="${t.a}" font-size="${t.s||(t.b?12:10.5)}" fill="${t.col||(t.b?'#444':'#6b7280')}" font-weight="${t.b?700:400}">${esc(t.t)}</text>`;
   h+='<g id="arrg">';for(const a of arrows)h+=`<line class="arr" id="${a.id}" x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round"/>${a.label?`<text x="${a.lx}" y="${a.ly}" font-size="10.5" fill="#115E59" font-weight="700">${a.label.replace('_xh','ₓₕ').replace('_hh','ₕₕ').replace('_hy','ₕᵧ')}</text>`:''}`;h+='</g>';
   for(const [key,r] of Object.entries(geo))h+=`<g class="cell" data-k="${key}"><title></title><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"/><text class="tv" x="${r.x+r.w/2}" y="${r.y+r.h/2}" text-anchor="middle" font-size="${Math.max(7.5,c*.32)}"></text><text class="tg" x="${r.x+r.w/2}" y="${r.y+r.h-Math.max(2,c*.09)}" text-anchor="middle" font-size="${Math.max(6.5,c*.25)}" fill="#C0392B" font-weight="700"></text></g>`;
-  svg.innerHTML=h;LAY={c,rowY,md};arrowKey();
+  svg.innerHTML=sc1()?svgNames(h):h;LAY={c,rowY,md};arrowKey();
   cellEls={};svg.querySelectorAll('.cell').forEach(g=>{cellEls[g.dataset.k]={g,ti:g.querySelector('title'),r:g.querySelector('rect'),tv:g.querySelector('.tv'),tg:g.querySelector('.tg')};});
   arrEls={};svg.querySelectorAll('.arr').forEach(l=>arrEls[l.id]=l);buildHeads(svg);
 }
@@ -1659,7 +1688,7 @@ function paint(){
   $('#mats').innerHTML=mats.map(([n,tex,sh])=>{const A=th[n],is2=Array.isArray(A[0]),rows=is2?A:A.map(v=>[v]),mx=Math.max(.05,...rows.flat().map(Math.abs)),sp=om&&om[n];
     const used=(r,c)=>sp&&(sp.all||(sp.rows&&sp.rows.includes(r))||(sp.cols&&sp.cols.includes(c))||(sp.idx&&sp.idx.includes(r))||(sp.at&&sp.at.some(q=>q[0]===r&&q[1]===c)));
     const cells=rows.map((row,r)=>row.map((v,c)=>{const u=used(r,c);return`<i style="background:${v>=0?`rgba(13,148,136,${.1+.5*Math.abs(v)/mx})`:`rgba(224,123,57,${.1+.5*Math.abs(v)/mx})`};${u?`outline:3px solid ${sp.col};outline-offset:-1px;font-weight:800`:(om?'opacity:.3':'')}">${trimZ(v.toFixed(3))}</i>`;}).join('')).join('');
-    return`<div class="mat ${(om?!!sp:hi.has(n))?'hi':''}" style="${om&&!sp?'opacity:.55':''}"><div class="mk">${K(tex)} · ${sh}</div><div class="mg" style="grid-template-columns:repeat(${rows[0].length},auto)">${cells}</div></div>`;}).join('');
+    return`<div class="mat ${(om?!!sp:hi.has(n))?'hi':''}" style="${om&&!sp?'opacity:.55':''}"><div class="mk">${K(tex)}${sc1()?'':' · '+sh}</div><div class="mg" style="grid-template-columns:repeat(${rows[0].length},auto)">${cells}</div></div>`;}).join('');
   {const lr=cur.learn||[];$('#learn').innerHTML=lr.length?`<details class="concepts" ${window.__conceptsOpen===false?'':'open'}><summary>Concept${lr.length>1?'s':''} in this step</summary>${lr.map(l=>`<div class="lcard"><div class="lh">${rt(l.title)}</div><p><b>What it is:</b> ${rt(l.what)}</p><p><b>Why we use it:</b> ${rt(l.why)}</p></div>`).join('')}</details>`:'';}
   $('#opkey').innerHTML=(cur.ops&&cur.ops.key||[]).map(([c,t])=>`<span><i style="background:${c}"></i>${rt(t)}</span>`).join('');
   // panel
@@ -1732,7 +1761,7 @@ const PRESETS={'Default: 2 steps, 1 input, 1 hidden unit, 1 sigmoid output (last
   'Sequence classifier: 3 steps, ReLU hidden, softmax + cross-entropy':()=>randCfg({T:3,d:3,H:2,C:3,act:'relu',out:'softmax',mode:'last',eta:.2},2),
   'Vanishing gradient demo: 5 steps, sigmoid hidden, small recurrent weights':()=>{const c=randCfg({T:5,d:1,H:2,C:1,act:'sigmoid',out:'sigmoid',mode:'last',eta:.5},4);c.Whh=[[.3,-.2],[.2,.3]];c.Wxh=[[.8],[-.6]];c.x=[[1],[.5],[-.5],[.8],[.2]];c.t=[[1]];return c;},
   'Exploding gradient demo: 5 steps, ReLU hidden, large recurrent weights':()=>{const c=randCfg({T:5,d:1,H:2,C:1,act:'relu',out:'linear',mode:'last',eta:.001},4);c.Whh=[[1.2,.5],[.4,1.2]];c.Wxh=[[.5],[.4]];c.b=[.1,.1];c.Why=[[.5,.4]];c.by=[0];c.x=[[1],[.5],[.3],[.6],[.2]];c.t=[[.5]];return c;}};
-function applyCfg(next,msg){S.cfg=next;S.i=0;TR.cfg=null;stopTrainPlay();$('#cmsg').innerHTML=`<span class="okk">${msg||'Updated.'}</span>`;rebuild(true);}
+function applyCfg(next,msg){QI=-1;S.cfg=next;S.i=0;TR.cfg=null;stopTrainPlay();$('#cmsg').innerHTML=`<span class="okk">${msg||'Updated.'}</span>`;rebuild(true);if(typeof renderQ==='function'&&$('#qsel'))renderQ();}
 function numI(id,lab,v,min,max,step=1){return`<label>${lab}<input type="number" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;}
 function buildCustom(){const cfg=S.cfg,{T,d,H,C}=cfg,outs=outSteps(cfg);
   $('#cpre').innerHTML='<option value="">choose…</option>'+Object.keys(PRESETS).map(k=>`<option>${esc(k)}</option>`).join('');
@@ -2053,7 +2082,7 @@ function inCurve(kind,zs,ys){const W=360,Hh=200,p=34,xr=kind==='sig'?[-6,6]:[-3,
    <circle cx="${p}" cy="${yy}" r="0" fill="${c}" stroke="#fff" stroke-width="2"><animate attributeName="r" from="0" to="6.5" dur=".4s" begin="3.7s" fill="freeze"/></circle>`}).join('');
   return`<svg class="icurve" viewBox="0 0 ${W} ${Hh}">${yt}<line x1="${p}" x2="${W-p}" y1="${Hh-p}" y2="${Hh-p}" class="ax"/><line x1="${p}" x2="${p}" y1="${p-8}" y2="${Hh-p}" class="ax"/>${ticks}<path d="${d}" fill="none" stroke="#475569" stroke-width="2.5"/>${dots}<text x="${W-p}" y="${p-12}" text-anchor="end" class="tk">number in (bottom) → number out (left)</text></svg>`;}
 function rCard(title,sym,symc,lede,inHTML,fn,outHTML,curve,table){
-  title=scal(title);lede=scal(lede);
+  title=scal(title);lede=scal(lede);if(sc1()){inHTML=namePlain(inHTML);outHTML=namePlain(outHTML);}
   return`<div class="ihead"><span class="isym" style="background:${symc};color:${symc===AC.box?'#3C5068':'#fff'}">${sym}</span><div><h3>${title}</h3><div class="ilede">${esc(lede)}</div></div></div>
   <div class="iflow"><div class="ibox"><div class="ik">What came in</div>${inHTML}</div><div class="iarr">➜</div><div class="ibox mid"><div class="ik">What happens inside</div>${fn}</div><div class="iarr">➜</div><div class="ibox"><div class="ik">What came out</div>${outHTML}</div></div>
   ${curve?`<div class="icwrap">${curve}</div>`:''}<div class="itw">${table}</div>`;
@@ -2061,7 +2090,7 @@ function rCard(title,sym,symc,lede,inHTML,fn,outHTML,curve,table){
 function rInside(nm,t){
   const cfg=S.cfg,m=RA.m,x=cfg.x[t],hp=m.h[t],ht=m.h[t+1],sv=m.s[t],H=cfg.H,AF=ACTS[cfg.act],oh=oHere(t),k=outSteps(cfg).indexOf(t);
   const K=(a,b)=>window.K(sc1()?scal(a):a,b);
-  const T=(h,r)=>{if(sc1()&&(h[0]==='unit'||h[0]==='output')){h=h.slice(1);r=r.map(x=>x.slice(1));}return `<table class="itab"><tr>${h.map(c=>`<th>${c}</th>`).join('')}</tr>${r.map((row,i)=>`<tr style="--i:${i}">${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;};
+  const T=(h,r)=>{if(sc1())h=h.map(namePlain);if(sc1()&&(h[0]==='unit'||h[0]==='output')){h=h.slice(1);r=r.map(x=>x.slice(1));}return `<table class="itab"><tr>${h.map(c=>`<th>${c}</th>`).join('')}</tr>${r.map((row,i)=>`<tr style="--i:${i}">${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;};
   const dot=j=>`<b class="ud" style="background:${UC[j%6]}">${j+1}</b>`;
   const prod=(row,v)=>{const sm=row.reduce((s,w,i)=>s+w*v[i],0);return`${row.map((w,i)=>`${f2(w)}×${f2(v[i])}`).join(' + ')}<br><b>= ${N(sm)}</b>`;};
   if(nm==='mx'){const xa=mv(cfg.Wxh,x);return rCard('Inside the input weights W_xh · x','W·x',AC.op,'Every hidden unit has its own row of weights. It multiplies each input number by its weight and adds the results.',`<span class="vl">x(t)</span>${uvec(x)}`,K(R`(W_{xh}x)_j=\sum_i W_{xh,ji}\,x_i`,true),`<span class="vl">W_xh · x</span>${uvec(xa)}`,'',T(['unit','weights × x','= result'],xa.map((v,j)=>[dot(j),prod(cfg.Wxh[j],x),`<b>${N(v)}</b>`])));}
@@ -2101,7 +2130,7 @@ function guidedHTML(){const sq=SEQ(),n=Math.min(RA.g.s,sq.length-1),g=sq[n],t=RA
   const body=RA.g.back?bInfo(g.k,t):g.k.map(k=>rInfo(k,t,true)).join('<hr class="sep">');
   const look=!RA.g.back&&RIN.has(g.k[0])?`<button class="btn lookb" data-look="${g.k[0]}">🔍 Look inside this part</button>`:'';
   return`<div class="gstep"><div class="gk">${RA.g.back?'Backward':'Forward'} · step ${n+1} of ${sq.length} · time step t = ${t+1}</div><h3>${rt(scal(g.t))}</h3>
-   <div class="flow"><span class="fb">${esc(g.from)}</span><span class="fa">➜</span><span class="fb to">${esc(g.to)}</span></div>
+   <div class="flow"><span class="fb">${esc(scal(g.from))}</span><span class="fa">➜</span><span class="fb to">${esc(scal(g.to))}</span></div>
    <p class="gsay${RA.g.back?' back':''}">${rt(scal(g.say))}</p>${look}${body}</div>`;}
 function renderArch(){
   const root=$('#archroot');
@@ -2140,7 +2169,7 @@ function renderArch(){
   $('#a-t').innerHTML=[...Array(T).keys()].map(t=>`<button data-t="${t}" class="${t===RA.t?'on':''}">t = ${t+1}</button>`).join('');
   $('#a-cap').style.display=gd?'none':'';$('#a-cap').innerHTML=rt(RA.mode==='time'?`**The same cell, repeated.** All ${T} blocks use exactly the same weights $W_{xh}$, $W_{hh}$, $W_{hy}$ and bias. Only the memory $h$ travels from block to block. Click a block to open it.`:'Every part of one RNN cell. Click any shape to see what it is and its live numbers, or press a step-by-step button.');
   if(gd){const n=SEQ().length;$('#g-dots').innerHTML=SEQ().map((_,i)=>`<i class="${i<RA.g.s?'d':i===RA.g.s?'a':''}" data-i="${i}" title="${esc(SEQ()[i].t)}"></i>`).join('');$('#g-play').textContent=RA.g.play?'⏸ Pause':'▶ Play';$('#g-prev').disabled=RA.g.s===0;$('#g-next').disabled=RA.g.s===n-1;}
-  const g=archRSVG(),svg=$('#a-svg'),z=RA.zoom||archFit(g.W,g.H);svg.setAttribute('viewBox',`0 0 ${g.W} ${g.H}`);svg.style.width=Math.round(g.W*z)+'px';svg.style.height=Math.round(g.H*z)+'px';svg.innerHTML=g.html;RA._W=g.W;RA._H=g.H;
+  const g=archRSVG(),svg=$('#a-svg'),z=RA.zoom||archFit(g.W,g.H);svg.setAttribute('viewBox',`0 0 ${g.W} ${g.H}`);svg.style.width=Math.round(g.W*z)+'px';svg.style.height=Math.round(g.H*z)+'px';svg.innerHTML=sc1()?svgNames(g.html):g.html;RA._W=g.W;RA._H=g.H;
   $('#a-info').innerHTML=gd?guidedHTML():(RA.sel?rInfo(RA.sel,RA.t)+(RIN.has(RA.sel)?`<button class="btn lookb" data-look="${RA.sel}">🔍 Look inside this part</button>`:''):`<h3>Click any part</h3><p class="note">Every shape is clickable: the input, the two weight products, the adder, the activation, the memory h, the output layer and the loss. You will see what it is, why it exists and its numbers for the chosen time step.</p><p class="note">Press <b>▶ Forward, step by step</b> to build the cell one operation at a time, or <b>◀ Backward (BPTT)</b> to watch the error flow back. <b>Unrolled in time</b> shows the same cell repeated for every step of the sequence.</p>`);
   root.classList.toggle('guided',gd);
 }
@@ -2149,7 +2178,8 @@ function archFit(W,H){W=W||RA._W||960;H=H||RA._H||490;const w=($('#a-wrap')&&$('
 /* ================= wiring ================= */
 function init(){initPdf();
   document.querySelectorAll('.fnote,.note').forEach(el=>{if(el.textContent.includes('$'))el.innerHTML=rt(el.textContent);});
-  steps=build();makeLayout();renderJump();paint();
+  steps=build();makeLayout();renderJump();paint();renderQ();
+  $('#qprev').onclick=()=>setQ(QI-1);$('#qnext').onclick=()=>setQ(QI+1);$('#qsel').onchange=e=>{const v=+e.target.value;if(v>=0)setQ(v);else renderQ();};
   document.body.appendChild(panel);$('#fmin').onclick=closePanel;placeFab();
   $('#prev2').onclick=()=>{stopPlay();go(S.i-1)};$('#next2').onclick=()=>{stopPlay();go(S.i+1)};
   if(innerWidth<700){panelOpen=false;syncPanel();}else openPanel();
@@ -2163,7 +2193,7 @@ function init(){initPdf();
   $('#t1').onclick=()=>{trainResetIfNeeded();trainN(1)};$('#t10').onclick=()=>{trainResetIfNeeded();trainN(10)};$('#t100').onclick=()=>{trainResetIfNeeded();trainN(100)};
   $('#treset').onclick=()=>{stopTrainPlay();trainReset();renderTrain()};
   $('#tplay').onclick=()=>{if(trainTimer){stopTrainPlay();return;}trainResetIfNeeded();$('#tplay').textContent='⏸ Pause';trainTimer=setInterval(()=>trainN(5),120);};
-  $('#tload').onclick=()=>{trainResetIfNeeded();const eta=S.cfg.eta,gran=S.cfg.gran;S.cfg=clone(TR.cfg);S.cfg.eta=eta;S.cfg.gran=gran;TR.cfg=null;stopTrainPlay();rebuild(true);setTab('step');go(0);};
+  $('#tload').onclick=()=>{trainResetIfNeeded();const eta=S.cfg.eta,gran=S.cfg.gran;QI=-1;S.cfg=clone(TR.cfg);S.cfg.eta=eta;S.cfg.gran=gran;TR.cfg=null;stopTrainPlay();rebuild(true);renderQ();setTab('step');go(0);};
   $('#teta').oninput=e=>{S.cfg.eta=parseFloat(e.target.value);rebuild(false);renderTrain();};
   $('#tlog').onchange=drawChart;
   $('#creset').onclick=()=>{applyCfg(defaultCfg(),'Back to the default example.');buildCustom();};
