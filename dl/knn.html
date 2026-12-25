@@ -348,6 +348,19 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @keyframes headin{0%,82%{opacity:0}100%{opacity:1}}
 #archroot.guided #a-svg path.hd.enter,#svg path.hd.enter{animation:headin 2.6s ease-in-out both}
 
+#pdfpage .pqst{border:1px solid #BFDDD7;border-left:4px solid #0D9488;background:#F0FDFA;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.6;margin:4px 0 8px;break-inside:avoid}
+#pdfpage .pqst div+div{margin-top:3px}
+#pdfpage .pdsheet{width:100%;border-collapse:collapse}#pdfpage .pdsheet>thead>tr>td,#pdfpage .pdsheet>tbody>tr>td{padding:0;border:0;vertical-align:top}#pdfpage .pdsheet>thead{display:table-header-group}
+#pdfpage .prun{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.2px solid #0D9488;padding:0 0 7px;margin:0 0 12px;background:#fff}
+#pdfpage .prl{display:flex;align-items:center;gap:10px}#pdfpage .prl svg{width:30px;height:30px;flex:none}
+#pdfpage .prl b{display:block;font-size:13px;letter-spacing:.2em;color:#102B31}#pdfpage .prl i{display:block;font-style:normal;font-size:6.5pt;letter-spacing:.14em;color:#5C6B80}
+#pdfpage .pri{text-align:right;font-size:7pt;color:#5C6B80;line-height:1.35}#pdfpage .pri strong{display:block;font-size:10pt;color:#102B31}
+@media print{#pdfpage .pdoc{padding:0}}
+@media print{#pdfpage h2{break-after:avoid;page-break-after:avoid}#pdfpage .pstep>.pk,#pdfpage .pstep>.pt2{break-after:avoid}}
+
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.qbar select{font:500 13px inherit;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+.qstmt{border:1px solid var(--line);border-left:4px solid var(--acc);background:#F0FDFA;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:14.5px;line-height:1.65}.qstmt b{color:#0F1722}
+
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
 .al-shell a{text-decoration:none}
@@ -447,7 +460,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
   <button type="button" class="al-menu" aria-expanded="false" aria-controls="al-labs" aria-label="Menu">☰</button>
-  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="pca.html">PCA</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a><a href="pagerank.html">PageRank</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
+  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="pca.html">PCA</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a><a href="pagerank.html">PageRank</a><a href="hits.html">HITS</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
 <script>(function(){var f=location.pathname.split('/').pop(),sh=document.querySelector('.al-shell'),gs=sh.querySelectorAll('.al-grp');function closeAll(x){gs.forEach(function(g){if(g!==x){g.classList.remove('open');g.firstChild.setAttribute('aria-expanded','false')}})}
@@ -703,7 +716,8 @@ const svgCss=()=>SVGCSS+(typeof LAB_SVGCSS==='string'?LAB_SVGCSS:'');
 function cfgRows(cfg){const rows=[];for(const [k,v] of Object.entries(cfg)){if(k==='tok'||k==='gran')continue;if(v&&typeof v==='object'&&!Array.isArray(v))continue;
   const t=Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x).slice(0,140):String(v);rows.push(`<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`);}return rows.join('');}
 function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
-  let h=coverHTML(_docId)+`<div class="phead" hidden><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
+  const cover=coverHTML(_docId);let h=`<div class="phead" hidden><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
+  {const qe=document.getElementById('qstmt');if(qe&&!qe.classList.contains('hide')&&qe.textContent.trim())h+=`<h2>The question</h2><div class="pqst">${qe.innerHTML}</div>`;}
   h+=`<h2>The example</h2><table class="pt"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>${cfgRows(cfg)}</tbody></table>`;
   if(o.concepts&&steps.gloss&&steps.gloss.length)h+=`<h2>Concepts</h2>`+steps.gloss.map(cardHTML).join('');
   if(o.calc){h+=`<h2>Step-by-step calculations (${steps.length} steps)</h2>`;
@@ -712,14 +726,16 @@ function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
       +(s.ops&&s.ops.key&&s.ops.key.length?`<div class="opkey">${keyHTML(s.ops.key)}</div>`:'')
       +`<ul>${(s.what||[]).map(w=>`<li>${rt(w)}</li>`).join('')}</ul>${resHTML(s)}`+(s.say?`<div class="psay"><b>Teaching note:</b> ${rt(s.say)}</div>`:'')+`</div>`;});}
   h+=noticeHTML();
-  return`<div class="pdoc">${h}</div>`;}
+  const lab=(document.title.split('·')[0]||'').trim(),dt=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const head=`<div class="prun"><div class="prl"><span>${logoSvg(30)}</span><div><b>AHSAAN LABS</b><i>${esc(lab).toUpperCase()}</i></div></div><div class="pri">DOCUMENT ID<strong>${esc(_docId)}</strong>Version ${DOC_VER} · ${dt}</div></div>`;
+  return`<div class="pdoc">${cover}<table class="pdsheet"><thead><tr><td>${head}</td></tr></thead><tbody><tr><td>${h}</td></tr></tbody></table></div>`;}
 function openPdf(){const old=document.getElementById('pdfroot');if(old)old.remove();_docId=newDocId();
   if(!document.getElementById('psvgcss')){const st=document.createElement('style');st.id='psvgcss';st.textContent=svgCss().split('}').filter(x=>x.trim()).map(x=>'#pdfpage .psvg '+x.trim()+'}').join('\n');document.head.appendChild(st);}/* diagram labels need these styles outside the live lab */
   const root=document.createElement('div');root.id='pdfroot';
   root.innerHTML=`<div class="pdots" aria-hidden="true"></div><div class="pwm" aria-hidden="true">${logoSvg(600).replace('viewBox="-6 -5 44 44"','viewBox="-6 -5 44 52"').replace('</svg>','<text x="16" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="3.6" font-weight="700" letter-spacing="1.1" fill="#087F75">AHSAAN LABS</text></svg>')}</div><div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
   /* print identity shared with every export: compact logo + wordmark and the document id in the page header (see brand.js) */
   {let st2=document.getElementById('pdfpagecss');if(!st2){st2=document.createElement('style');st2.id='pdfpagecss';document.head.appendChild(st2);}
-   st2.textContent=`@media print{@page{margin:21mm 12mm 17mm;@top-left{content:"AHSAAN LABS";font:700 8.5pt Arial,sans-serif;letter-spacing:.2em;color:#102B31;background:url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg(40))}") left center/8mm 8mm no-repeat;padding-left:10mm;vertical-align:middle;white-space:nowrap}@top-right{content:"Document ID  ${_docId}";font:7pt Arial,sans-serif;letter-spacing:normal;font-weight:400;color:#5C6B80}}@page cover{size:A4;margin:0;@top-left{content:none;background:none}@top-right{content:none}@top-center{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}}`;}
+   st2.textContent=`@media print{@page{margin:5mm 12mm 19mm;@top-left{content:none;background:none}@top-right{content:none}@bottom-left{content:"${COPY_LINE}";width:64%;white-space:normal;text-align:left;font:6.5pt/1.35 Arial,sans-serif;color:#5C6B80;vertical-align:top;padding-top:2mm;border-top:1px solid #0D9488}@bottom-right{content:"Page " counter(page) " of " counter(pages) "\\A ahsaanlabs.github.io\\A Document ID ${_docId}";white-space:pre;text-align:right;font:6.5pt/1.35 Arial,sans-serif;color:#5C6B80;vertical-align:top;padding-top:2mm;border-top:1px solid #0D9488}}@page cover{size:A4;margin:0;@top-left{content:none;background:none}@top-right{content:none}@top-center{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}}`;}
   document.body.appendChild(root);
   const page=root.querySelector('#pdfpage');let busy=false;
   const render=()=>{if(busy)return;busy=true;page.innerHTML='<div class="pdoc">Preparing the preview…</div>';
@@ -771,6 +787,7 @@ async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C
     const hc={bold:true,color:'FFFFFF',fill:{color:'102B31'},fontSize:11};
     const rows=[[{text:'Setting',options:hc},{text:'Value',options:hc}]].concat(ents.map(([k,v],ri)=>{const fill={color:ri%2?'F1F7F6':'FFFFFF'};return[{text:k,options:{bold:true,color:'087F75',fontSize:11,fill}},{text:(Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x):String(v)).slice(0,90),options:{fontSize:11,color:'1D2229',fill}}]}));
     if(ents.length)sl.addTable(rows,{x:.6,y:3.3,w:12.13,colW:[2.4,9.73],rowH:.27,fontFace:'Arial',border:{type:'solid',color:'D9E2E1',pt:.5},valign:'middle',margin:[0,.1,0,.1]});
+    {const qe=document.getElementById('qstmt');if(qe&&!qe.classList.contains('hide')&&qe.textContent.trim())sl.addText(plainTxt(qe.innerText.replace(/\n+/g,'  ')),{x:.6,y:5.0,w:12.13,h:1.4,fontSize:12,color:'1D2229',fontFace:'Arial',valign:'top',fill:{color:'F0FDFA'},line:{color:'0D9488',width:1},margin:6});}
     sl.addText('Asif Ahsaan · Lecturer, Machine Learning & AI',{x:.6,y:6.55,w:12,h:.4,fontSize:14,color:'0D9488',bold:true,fontFace:'Arial'});tick('title');}
   if(o.concepts)for(const c of (steps.gloss||[])){const sl=pptx.addSlide({masterName:'VL'});sl.addText(plainTxt(c.title),{x:.4,y:.3,w:11.6,h:.7,fontSize:26,bold:true,color:'1E5873',fontFace:'Arial'});
     sl.addText('CONCEPT',{x:.4,y:.18,w:4,h:.25,fontSize:10,color:'B58B00',bold:true,fontFace:'Arial'});
@@ -846,6 +863,22 @@ function openPptx(){const old=document.getElementById('pptxroot');if(old)old.rem
       showPptxPreview(rec,pptx,document.title.split('·')[0].trim().replace(/[^A-Za-z0-9 _-]/g,'')+' - Ahsaan Labs.pptx',()=>{q('#px-m').textContent='';q('#px-p').style.width='0';});}
     catch(e){_pvRec=null;q('#px-m').textContent='Sorry, it did not work: '+e.message+' (check your internet connection and try again).';}b.disabled=false;};}
 
+/* ---------- question bar shared by the labs: dropdown + Prev/Next + "Given / Question" statement ----------
+   o.items = titles, o.stmt(i) = statement text ("||" starts a new line), o.set(i) = switch the lab to question i */
+function initQBar(o){
+  const ps=document.getElementById('p-step'),ctrl=ps&&ps.querySelector('.ctrl');if(!ps||!ctrl||document.getElementById('qbar'))return;
+  const bar=document.createElement('div');bar.className='qbar';bar.id='qbar';
+  bar.innerHTML='<button class="btn" id="qprev">\u25C0 Prev question</button><label class="note">Question <select id="qsel"></select></label><button class="btn" id="qnext">Next question \u25B6</button>';
+  const box=document.createElement('div');box.className='qstmt';box.id='qstmt';
+  ps.insertBefore(box,ctrl);ps.insertBefore(bar,box);
+  const sel=bar.querySelector('#qsel');sel.innerHTML=o.items.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
+  let cur=0;
+  const render=()=>{sel.value=String(cur);bar.querySelector('#qprev').disabled=cur<=0;bar.querySelector('#qnext').disabled=cur>=o.items.length-1;
+    box.innerHTML=o.stmt(cur).split('||').map(p=>`<div>${rt(p)}</div>`).join('');};
+  const set=i=>{if(i<0||i>=o.items.length)return;cur=i;o.set(i);render();};
+  bar.querySelector('#qprev').onclick=()=>set(cur-1);bar.querySelector('#qnext').onclick=()=>set(cur+1);sel.onchange=()=>set(+sel.value);
+  render();return{set,render,mark:i=>{cur=i;render();}};}
+
 /* ================= K-Nearest Neighbours: the data and every calculation =================
    Nothing in the lesson is typed in by hand: distances, ranks, votes, scaling and averages
    are all computed here from the toy data below. */
@@ -888,6 +921,20 @@ const knLetter=i=>String.fromCharCode(65+i);
 const knByK=(D,r,w)=>r.map((_,i)=>knVote(D.cls,r,i+1,w));
 /* the class of a point on the plane, used for the decision-boundary shading */
 const knClassAt=(D,x,y,k,m,w)=>knVote(D.cls,knRank(D.pts,{x,y},m),k,w).win;
+
+/* ---- extra exam questions (the first question is the full lesson above) ---- */
+const mk=(a)=>a.map(([n,x,y,c])=>({n,x,y,c}));
+KN.D4={title:'Pass or fail?',fx:'Hours studied',fy:'Hours slept',qname:'New student',
+  cls:{P:{name:'Pass',col:'#EA580C',tint:'#FFEDD5'},F:{name:'Fail',col:'#2563EB',tint:'#DBEAFE'}},
+  pts:mk([['A',5,9,'P'],['B',6,5,'F'],['C',3,1,'F'],['D',8,9,'F'],['E',9,3,'P'],['F',9,9,'P'],['G',8,3,'P']]),q:{x:8,y:8}};
+KN.D5={title:'Spam or not spam?',fx:'Links',fy:'Capital words',qname:'New email',
+  cls:{S:{name:'Spam',col:'#EA580C',tint:'#FFEDD5'},H:{name:'Not spam',col:'#2563EB',tint:'#DBEAFE'}},
+  pts:mk([['A',4,6,'H'],['B',5,7,'S'],['C',1,2,'S'],['D',7,4,'H'],['E',8,6,'S'],['F',9,7,'H'],['G',9,6,'H']]),q:{x:2,y:4}};
+const KNQ=[
+  {t:'Question 1: Fruit or vegetable? (full lesson)',full:1},
+  {t:'Question 2: Pass or fail? (K = 1 and K = 3)',D:'D4',k:3,kind:'k'},
+  {t:'Question 3: Spam or not spam? (Euclidean vs Manhattan)',D:'D5',k:3,kind:'metric'}];
+let XI=0;
 
 /* ================= Step by step: worked examples, every picture drawn from the real numbers ================= */
 const SW=960,SH=430,SF='IBM Plex Sans, Arial, sans-serif',TEAL='#0F766E';
@@ -1066,6 +1113,7 @@ function dLimits(){
   return s+T(40,SH-22,'Faster search structures (k-d trees, approximate search) exist, but the idea stays the same.',{fs:12.5,fill:'#64748B'});}
 
 function buildSteps(){
+  if(typeof XI!=='undefined'&&XI>0)return buildQSteps(KNQ[XI]);
   const D=KN.D1,Q=D.q,r=knRank(D.pts,Q,'euc'),rM=knRank(D.pts,Q,'man'),ls=makeLearn(),L=ls.L,st=[];
   const step=(ph,title,path,what,res,say,svg,lr)=>st.push({ph,title,path,what,res,say,svg,lr:lr||[],ops:{key:[]}});
   const cn=c=>D.cls[c].name,vt=(k,w,rr)=>knVote(D.cls,rr||r,k,w),win=(k,w,rr)=>{const v=vt(k,w,rr);return v.tie?'a tie':cn(v.win);};
@@ -1174,6 +1222,59 @@ function buildSteps(){
   return st;
 }
 
+/* ================= extra questions: a compact worked solution (data, distances, ranking, vote) ================= */
+function buildQSteps(X){
+  const D=KN[X.D],Q=D.q,k=X.k,r=knRank(D.pts,Q,'euc'),rM=knRank(D.pts,Q,'man'),ls=makeLearn(),L=ls.L,st=[];
+  const step=(ph,title,path,what,res,say,svg,lr)=>st.push({ph,title,path,what,res,say,svg,lr:lr||[],ops:{key:[]}});
+  const cn=c=>D.cls[c].name,n=D.pts.length,byI=[...r].sort((a,b)=>a.i-b.i);
+  const calc=(p,x)=>String.raw`d(Q,${p.n})=\sqrt{(${Q.x}-${p.x})^2+(${Q.y}-${p.y})^2}=\sqrt{${(Q.x-p.x)**2+(Q.y-p.y)**2}}=${knTex(x.d)}`;
+  const calcM=(p,x)=>String.raw`d(Q,${p.n})=|${Q.x}-${p.x}|+|${Q.y}-${p.y}|=${Math.abs(Q.x-p.x)}+${Math.abs(Q.y-p.y)}=${knTex(x.d,0)}`;
+  const vk=(kk,rr)=>knVote(D.cls,rr||r,kk),win=(kk,rr)=>{const v=vk(kk,rr);return v.tie?'a tie':cn(v.win);};
+  const lrKnn=L('knn','K-Nearest Neighbours','A method that classifies a new point by the majority class of its K closest training points.','It needs no training and is easy to explain, so it is a good first classifier and a useful baseline.')
+    .concat(L('feat','Feature and class','A feature is a measured number; the class is the label we want to predict.','KNN compares items only through their features, so the choice of features decides the result.'));
+  step('S','The data',D.title+': '+n+' labelled points and one unknown point',
+    [`Each row is a known case: two **features** (${D.fx.toLowerCase()}, ${D.fy.toLowerCase()}) and a **class** (${Object.values(D.cls).map(c=>c.name).join(' or ')}).`,`The teal diamond is the **${D.qname.toLowerCase()}** $(${Q.x},${Q.y})$ that we must classify.`,X.kind==='k'?`We are asked for **K = 1** and **K = 3**, and whether the answers agree.`:`We are asked for **K = 3** with **Euclidean** and with **Manhattan** distance, and whether the answers agree.`],
+    [String.raw`\text{query}=(${Q.x},${Q.y})\Rightarrow\text{class}=\;?`],
+    'Write the data into a table first and name the query point. Then follow the same four steps every time: distance, rank, vote, answer.',dData(D),lrKnn);
+  step('F','Step 1: distance to every point',X.kind==='k'?'Euclidean distance, one line per point':'Euclidean distance first',
+    ['For every training point compute the straight-line distance to the query: $d=\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$.',`Point ${r[0].p.n} is the closest (${knF(r[0].d,2)}); point ${r[r.length-1].p.n} is the farthest (${knF(r[r.length-1].d,2)}).`],
+    [String.raw`d_i=\sqrt{(${Q.x}-x_i)^2+(${Q.y}-y_i)^2}`].concat(byI.slice(0,3).map(x=>calc(x.p,x))),
+    'In the exam show at least the working of two or three points, then the table of all distances.',dAllDist(D,r),
+    L('dist','Distance','A number that says how different two points are. Smaller means more similar.','KNN is only as good as its distance: it decides who counts as a neighbour.'));
+  step('F','Step 2: rank by distance','Sort from nearest to farthest',
+    ['Sort the points by distance, smallest first.',`The three nearest are ${r.slice(0,3).map(x=>x.p.n+' ('+cn(x.p.c)+')').join(', ')}.`,'Now "the K nearest" simply means "the first K rows" of this list.'],
+    [String.raw`\text{rank 1}=${r[0].p.n}\;(d=${knTex(r[0].d)})\quad\text{rank 2}=${r[1].p.n}\;(d=${knTex(r[1].d)})\quad\text{rank 3}=${r[2].p.n}\;(d=${knTex(r[2].d)})`],
+    'If two distances are equal you need a tie-break rule (for example, the point listed first).',dRank(D,r));
+  const kStep=(kk)=>{const v=vk(kk);step('F',`Step 3: vote with K = ${kk}`,kk===1?'Only the nearest point speaks':`The ${kk} nearest points vote`,
+    kk===1?[`The nearest point is **${r[0].p.n}**, class **${cn(r[0].p.c)}**.`,'With K = 1 its class is simply copied.']:
+      [`Take the first ${kk} rows: ${v.n.map(x=>x.p.n).join(', ')}.`,`Count the classes: ${Object.keys(D.cls).map(c=>v.t[c]+' '+cn(c).toLowerCase()).join(', ')}.`,`The majority is **${v.tie?'tied':cn(v.win)}**.`],
+    [String.raw`K=${kk}:\quad ${Object.keys(D.cls).map(c=>String.raw`\text{${cn(c)}}=${v.t[c]}`).join(String.raw`\quad`)}`,String.raw`\hat y=\mathbf{\text{${v.tie?'tie':cn(v.win)}}}`],
+    'Different K can give different answers for the same point.',dK(D,r,kk,false),
+    kk===1||X.kind==='metric'?L('vote','Majority vote','The class that appears most often among the K neighbours wins.','Counting votes is the whole decision rule of KNN.'):[]);};
+  if(X.kind==='k'){
+    kStep(1);kStep(3);
+    step('F','Answer and comment','Do K = 1 and K = 3 agree?',
+      [`K = 1 gives **${win(1)}** and K = 3 gives **${win(3)}**.`,'They **disagree**: the single nearest point is an unusual case, and the other neighbours outvote it.','So K = 3 is the safer answer. A small K reacts to noise, a larger K is smoother.'],
+      [String.raw`K=1\Rightarrow\text{${win(1)}},\qquad K=3\Rightarrow\text{${win(3)}}`],
+      'State your final answer clearly and say why you prefer it. Use an odd K to avoid ties in two-class problems.',
+      T(30,44,'Result for different K',{fs:18,w:800,fill:'#334155'})+[1,2,3,4,5].map((kk,i)=>{const v=vk(kk),y=70+i*58;return T(40,y+28,'K = '+kk,{fs:16,w:800,fill:'#334155'})+(v.tie?chipc(130,y+8,'tie','#B42318','#FDECEA',120):chipc(130,y+8,cn(v.win),D.cls[v.win].col,D.cls[v.win].tint,120))+T(270,y+28,Object.keys(D.cls).map(c=>cn(c)+' '+v.t[c]).join('   '),{fs:14,fill:'#475569'});}).join(''),
+      L('chk','Choosing K','K is how many neighbours may vote. Small K is flexible but noisy, large K is smooth but can ignore local detail.','K is the main setting of KNN. Try several values and prefer an odd one.'));
+  }else{
+    kStep(3);
+    step('F','Step 4: the same with Manhattan distance','|Δx| + |Δy|, then rank and vote again',
+      ['**Manhattan distance** adds the differences: $|\\Delta x|+|\\Delta y|$. It is the distance of a taxi on a city grid.',`The three nearest are now ${rM.slice(0,3).map(x=>x.p.n).join(', ')}, so the vote is **${win(3,rM)}**.`,`With Euclidean distance the answer was **${win(3)}**. The metric changes the answer.`],
+      [String.raw`d_{\text{Manhattan}}(a,b)=|a_x-b_x|+|a_y-b_y|`].concat(rM.slice(0,3).map(x=>calcM(x.p,x))),
+      'The metric is a design choice. Quote both answers and say which distance you trust more for the data.',dMetric(D,r,rM,3),
+      L('man','Manhattan distance','The sum of the absolute differences of every feature.','It treats each feature separately and is less dominated by one big difference.'));
+    step('F','Answer and comment','Do the two distances agree?',
+      [`Euclidean, K = 3: **${win(3)}**. Manhattan, K = 3: **${win(3,rM)}**.`,'Different distance means a different list of neighbours, and so possibly a different class.','There is no single correct metric: choose it from the meaning of the features and test it on known cases.'],
+      [String.raw`\text{Euclidean}\Rightarrow\text{${win(3)}},\qquad\text{Manhattan}\Rightarrow\text{${win(3,rM)}}`],
+      'Always state the metric you used together with the answer.',
+      T(30,44,'Nearest 3 under each distance',{fs:18,w:800,fill:'#334155'})+
+      [['Euclidean',r],['Manhattan',rM]].map(([nm,rr],i)=>{const y=80+i*130,v=vk(3,rr);return T(40,y+24,nm,{fs:16,w:800,fill:TEAL})+rr.slice(0,3).map((x,j)=>chipc(40+j*150,y+40,x.p.n+' ('+cn(x.p.c)+', '+knF(x.d,2)+')',D.cls[x.p.c].col,D.cls[x.p.c].tint,140)).join('')+T(40,y+90,'vote: '+(v.tie?'tie':cn(v.win)),{fs:15,w:800,fill:v.tie?'#B42318':D.cls[v.win].col});}).join(''));
+  }
+  st.gloss=ls.gloss;return st;}
+
 /* ================= Playground: place your own points. Everything stays in the browser. ================= */
 const PD=KN.D1,PG={pts:PD.pts.map(p=>({...p})),q:{...PD.q},tool:'F',k:3,m:'euc',w:false,bound:true,next:0};
 const pgSeg=(id,items,cur)=>`<div class="seg2" id="${id}">${items.map(([v,l])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${l}</button>`).join('')}</div>`;
@@ -1261,7 +1362,7 @@ addEventListener('resize',()=>{placeFab();if(!panelOpen)return;const r=panel.get
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panelOpen&&tab==='step'&&panel.style.display!=='none')closePanel();});
 /* ================= page controls ================= */
 const S={i:0,cfg:{Example:'Fruit or vegetable? 9 labelled points, 2 features (sweetness, crunchiness)','Second example':'Will a customer buy? age and salary, with and without scaling','Third example':'Marks from study hours (KNN regression)',Distances:'Euclidean, Manhattan',Method:'Majority vote, weighted vote, average'}};
-const steps=buildSteps();let tab='step',playTimer=null;
+let steps=buildSteps();let tab='step',playTimer=null;
 PH_NAMES.S='Intro';PH_NAMES.F='Lesson';
 function paint(){
   const s=steps[S.i];
@@ -1296,6 +1397,12 @@ function init(){
   $('#slider').oninput=e=>{stopPlay();go(+e.target.value);};
   $('#play').onclick=()=>{if(playTimer){stopPlay();return;}if(S.i>=steps.length-1)go(0);$('#play').textContent='⏸ Pause';playTimer=setInterval(()=>{if(S.i>=steps.length-1){stopPlay();return;}go(S.i+1);},6000);};
   document.addEventListener('keydown',e=>{if(tab!=='step'||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'){stopPlay();go(S.i+1);}if(e.key==='ArrowLeft'){stopPlay();go(S.i-1);}});
+  initQBar({items:KNQ.map(q=>q.t),
+    stmt:i=>[
+      '**Given.** 9 labelled foods with two features (sweetness, crunchiness) and a tomato with sweetness 4 and crunchiness 3.||**Question.** Classify the tomato with K = 1, 3 and 5 using Euclidean distance. Then compare Manhattan distance, weighted voting and ties, and show why scaling the features matters (the lesson also covers KNN regression).',
+      `**Given.** ${KN.D4.pts.length} past students (hours studied, hours slept, result): ${KN.D4.pts.map(p=>p.n+'=('+p.x+', '+p.y+', '+KN.D4.cls[p.c].name+')').join(', ')}. A new student studied ${KN.D4.q.x} hours and slept ${KN.D4.q.y} hours.||**Question.** Predict Pass or Fail using K = 1 and K = 3 (Euclidean distance). Do the two answers agree? Which would you trust?`,
+      `**Given.** ${KN.D5.pts.length} emails (links, capital words, class): ${KN.D5.pts.map(p=>p.n+'=('+p.x+', '+p.y+', '+KN.D5.cls[p.c].name+')').join(', ')}. A new email has ${KN.D5.q.x} links and ${KN.D5.q.y} capital words.||**Question.** Classify the new email with K = 3 using Euclidean distance and then Manhattan distance. Do the two metrics agree?`][i],
+    set:i=>{XI=i;S.cfg.Example=KNQ[i].t;steps=buildSteps();S.i=0;paint();}});
   paint();
   if(innerWidth<700){panelOpen=false;syncPanel();}else openPanel();
 }

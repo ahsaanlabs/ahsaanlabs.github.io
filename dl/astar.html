@@ -348,6 +348,19 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @keyframes headin{0%,82%{opacity:0}100%{opacity:1}}
 #archroot.guided #a-svg path.hd.enter,#svg path.hd.enter{animation:headin 2.6s ease-in-out both}
 
+#pdfpage .pqst{border:1px solid #BFDDD7;border-left:4px solid #0D9488;background:#F0FDFA;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.6;margin:4px 0 8px;break-inside:avoid}
+#pdfpage .pqst div+div{margin-top:3px}
+#pdfpage .pdsheet{width:100%;border-collapse:collapse}#pdfpage .pdsheet>thead>tr>td,#pdfpage .pdsheet>tbody>tr>td{padding:0;border:0;vertical-align:top}#pdfpage .pdsheet>thead{display:table-header-group}
+#pdfpage .prun{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.2px solid #0D9488;padding:0 0 7px;margin:0 0 12px;background:#fff}
+#pdfpage .prl{display:flex;align-items:center;gap:10px}#pdfpage .prl svg{width:30px;height:30px;flex:none}
+#pdfpage .prl b{display:block;font-size:13px;letter-spacing:.2em;color:#102B31}#pdfpage .prl i{display:block;font-style:normal;font-size:6.5pt;letter-spacing:.14em;color:#5C6B80}
+#pdfpage .pri{text-align:right;font-size:7pt;color:#5C6B80;line-height:1.35}#pdfpage .pri strong{display:block;font-size:10pt;color:#102B31}
+@media print{#pdfpage .pdoc{padding:0}}
+@media print{#pdfpage h2{break-after:avoid;page-break-after:avoid}#pdfpage .pstep>.pk,#pdfpage .pstep>.pt2{break-after:avoid}}
+
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.qbar select{font:500 13px inherit;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+.qstmt{border:1px solid var(--line);border-left:4px solid var(--acc);background:#F0FDFA;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:14.5px;line-height:1.65}.qstmt b{color:#0F1722}
+
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
 .al-shell a{text-decoration:none}
@@ -446,7 +459,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
   <button type="button" class="al-menu" aria-expanded="false" aria-controls="al-labs" aria-label="Menu">☰</button>
-  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="pca.html">PCA</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a><a href="pagerank.html">PageRank</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
+  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="pca.html">PCA</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a><a href="pagerank.html">PageRank</a><a href="hits.html">HITS</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
 <script>(function(){var f=location.pathname.split('/').pop(),sh=document.querySelector('.al-shell'),gs=sh.querySelectorAll('.al-grp');function closeAll(x){gs.forEach(function(g){if(g!==x){g.classList.remove('open');g.firstChild.setAttribute('aria-expanded','false')}})}
@@ -702,7 +715,8 @@ const svgCss=()=>SVGCSS+(typeof LAB_SVGCSS==='string'?LAB_SVGCSS:'');
 function cfgRows(cfg){const rows=[];for(const [k,v] of Object.entries(cfg)){if(k==='tok'||k==='gran')continue;if(v&&typeof v==='object'&&!Array.isArray(v))continue;
   const t=Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x).slice(0,140):String(v);rows.push(`<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`);}return rows.join('');}
 function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
-  let h=coverHTML(_docId)+`<div class="phead" hidden><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
+  const cover=coverHTML(_docId);let h=`<div class="phead" hidden><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
+  {const qe=document.getElementById('qstmt');if(qe&&!qe.classList.contains('hide')&&qe.textContent.trim())h+=`<h2>The question</h2><div class="pqst">${qe.innerHTML}</div>`;}
   h+=`<h2>The example</h2><table class="pt"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>${cfgRows(cfg)}</tbody></table>`;
   if(o.concepts&&steps.gloss&&steps.gloss.length)h+=`<h2>Concepts</h2>`+steps.gloss.map(cardHTML).join('');
   if(o.calc){h+=`<h2>Step-by-step calculations (${steps.length} steps)</h2>`;
@@ -711,14 +725,16 @@ function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
       +(s.ops&&s.ops.key&&s.ops.key.length?`<div class="opkey">${keyHTML(s.ops.key)}</div>`:'')
       +`<ul>${(s.what||[]).map(w=>`<li>${rt(w)}</li>`).join('')}</ul>${resHTML(s)}`+(s.say?`<div class="psay"><b>Teaching note:</b> ${rt(s.say)}</div>`:'')+`</div>`;});}
   h+=noticeHTML();
-  return`<div class="pdoc">${h}</div>`;}
+  const lab=(document.title.split('·')[0]||'').trim(),dt=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const head=`<div class="prun"><div class="prl"><span>${logoSvg(30)}</span><div><b>AHSAAN LABS</b><i>${esc(lab).toUpperCase()}</i></div></div><div class="pri">DOCUMENT ID<strong>${esc(_docId)}</strong>Version ${DOC_VER} · ${dt}</div></div>`;
+  return`<div class="pdoc">${cover}<table class="pdsheet"><thead><tr><td>${head}</td></tr></thead><tbody><tr><td>${h}</td></tr></tbody></table></div>`;}
 function openPdf(){const old=document.getElementById('pdfroot');if(old)old.remove();_docId=newDocId();
   if(!document.getElementById('psvgcss')){const st=document.createElement('style');st.id='psvgcss';st.textContent=svgCss().split('}').filter(x=>x.trim()).map(x=>'#pdfpage .psvg '+x.trim()+'}').join('\n');document.head.appendChild(st);}/* diagram labels need these styles outside the live lab */
   const root=document.createElement('div');root.id='pdfroot';
   root.innerHTML=`<div class="pdots" aria-hidden="true"></div><div class="pwm" aria-hidden="true">${logoSvg(600).replace('viewBox="-6 -5 44 44"','viewBox="-6 -5 44 52"').replace('</svg>','<text x="16" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="3.6" font-weight="700" letter-spacing="1.1" fill="#087F75">AHSAAN LABS</text></svg>')}</div><div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
   /* print identity shared with every export: compact logo + wordmark and the document id in the page header (see brand.js) */
   {let st2=document.getElementById('pdfpagecss');if(!st2){st2=document.createElement('style');st2.id='pdfpagecss';document.head.appendChild(st2);}
-   st2.textContent=`@media print{@page{margin:21mm 12mm 17mm;@top-left{content:"AHSAAN LABS";font:700 8.5pt Arial,sans-serif;letter-spacing:.2em;color:#102B31;background:url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg(40))}") left center/8mm 8mm no-repeat;padding-left:10mm;vertical-align:middle;white-space:nowrap}@top-right{content:"Document ID  ${_docId}";font:7pt Arial,sans-serif;letter-spacing:normal;font-weight:400;color:#5C6B80}}@page cover{size:A4;margin:0;@top-left{content:none;background:none}@top-right{content:none}@top-center{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}}`;}
+   st2.textContent=`@media print{@page{margin:5mm 12mm 19mm;@top-left{content:none;background:none}@top-right{content:none}@bottom-left{content:"${COPY_LINE}";width:64%;white-space:normal;text-align:left;font:6.5pt/1.35 Arial,sans-serif;color:#5C6B80;vertical-align:top;padding-top:2mm;border-top:1px solid #0D9488}@bottom-right{content:"Page " counter(page) " of " counter(pages) "\\A ahsaanlabs.github.io\\A Document ID ${_docId}";white-space:pre;text-align:right;font:6.5pt/1.35 Arial,sans-serif;color:#5C6B80;vertical-align:top;padding-top:2mm;border-top:1px solid #0D9488}}@page cover{size:A4;margin:0;@top-left{content:none;background:none}@top-right{content:none}@top-center{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}}`;}
   document.body.appendChild(root);
   const page=root.querySelector('#pdfpage');let busy=false;
   const render=()=>{if(busy)return;busy=true;page.innerHTML='<div class="pdoc">Preparing the preview…</div>';
@@ -770,6 +786,7 @@ async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C
     const hc={bold:true,color:'FFFFFF',fill:{color:'102B31'},fontSize:11};
     const rows=[[{text:'Setting',options:hc},{text:'Value',options:hc}]].concat(ents.map(([k,v],ri)=>{const fill={color:ri%2?'F1F7F6':'FFFFFF'};return[{text:k,options:{bold:true,color:'087F75',fontSize:11,fill}},{text:(Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x):String(v)).slice(0,90),options:{fontSize:11,color:'1D2229',fill}}]}));
     if(ents.length)sl.addTable(rows,{x:.6,y:3.3,w:12.13,colW:[2.4,9.73],rowH:.27,fontFace:'Arial',border:{type:'solid',color:'D9E2E1',pt:.5},valign:'middle',margin:[0,.1,0,.1]});
+    {const qe=document.getElementById('qstmt');if(qe&&!qe.classList.contains('hide')&&qe.textContent.trim())sl.addText(plainTxt(qe.innerText.replace(/\n+/g,'  ')),{x:.6,y:5.0,w:12.13,h:1.4,fontSize:12,color:'1D2229',fontFace:'Arial',valign:'top',fill:{color:'F0FDFA'},line:{color:'0D9488',width:1},margin:6});}
     sl.addText('Asif Ahsaan · Lecturer, Machine Learning & AI',{x:.6,y:6.55,w:12,h:.4,fontSize:14,color:'0D9488',bold:true,fontFace:'Arial'});tick('title');}
   if(o.concepts)for(const c of (steps.gloss||[])){const sl=pptx.addSlide({masterName:'VL'});sl.addText(plainTxt(c.title),{x:.4,y:.3,w:11.6,h:.7,fontSize:26,bold:true,color:'1E5873',fontFace:'Arial'});
     sl.addText('CONCEPT',{x:.4,y:.18,w:4,h:.25,fontSize:10,color:'B58B00',bold:true,fontFace:'Arial'});
@@ -844,6 +861,22 @@ function openPptx(){const old=document.getElementById('pptxroot');if(old)old.rem
       const rec=_pvRec;_pvRec=null;q('#px-m').textContent='Preview ready.';q('#px-p').style.width='100%';
       showPptxPreview(rec,pptx,document.title.split('·')[0].trim().replace(/[^A-Za-z0-9 _-]/g,'')+' - Ahsaan Labs.pptx',()=>{q('#px-m').textContent='';q('#px-p').style.width='0';});}
     catch(e){_pvRec=null;q('#px-m').textContent='Sorry, it did not work: '+e.message+' (check your internet connection and try again).';}b.disabled=false;};}
+
+/* ---------- question bar shared by the labs: dropdown + Prev/Next + "Given / Question" statement ----------
+   o.items = titles, o.stmt(i) = statement text ("||" starts a new line), o.set(i) = switch the lab to question i */
+function initQBar(o){
+  const ps=document.getElementById('p-step'),ctrl=ps&&ps.querySelector('.ctrl');if(!ps||!ctrl||document.getElementById('qbar'))return;
+  const bar=document.createElement('div');bar.className='qbar';bar.id='qbar';
+  bar.innerHTML='<button class="btn" id="qprev">\u25C0 Prev question</button><label class="note">Question <select id="qsel"></select></label><button class="btn" id="qnext">Next question \u25B6</button>';
+  const box=document.createElement('div');box.className='qstmt';box.id='qstmt';
+  ps.insertBefore(box,ctrl);ps.insertBefore(bar,box);
+  const sel=bar.querySelector('#qsel');sel.innerHTML=o.items.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
+  let cur=0;
+  const render=()=>{sel.value=String(cur);bar.querySelector('#qprev').disabled=cur<=0;bar.querySelector('#qnext').disabled=cur>=o.items.length-1;
+    box.innerHTML=o.stmt(cur).split('||').map(p=>`<div>${rt(p)}</div>`).join('');};
+  const set=i=>{if(i<0||i>=o.items.length)return;cur=i;o.set(i);render();};
+  bar.querySelector('#qprev').onclick=()=>set(cur-1);bar.querySelector('#qnext').onclick=()=>set(cur+1);sel.onchange=()=>set(+sel.value);
+  render();return{set,render,mark:i=>{cur=i;render();}};}
 
 /* ================= A* search: the graph, the heuristic and every step of A*, Greedy and UCS =================
    Everything shown in the lesson is computed here. Rules (same in every method so they compare fairly):

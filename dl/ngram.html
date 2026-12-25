@@ -348,6 +348,19 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @keyframes headin{0%,82%{opacity:0}100%{opacity:1}}
 #archroot.guided #a-svg path.hd.enter,#svg path.hd.enter{animation:headin 2.6s ease-in-out both}
 
+#pdfpage .pqst{border:1px solid #BFDDD7;border-left:4px solid #0D9488;background:#F0FDFA;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.6;margin:4px 0 8px;break-inside:avoid}
+#pdfpage .pqst div+div{margin-top:3px}
+#pdfpage .pdsheet{width:100%;border-collapse:collapse}#pdfpage .pdsheet>thead>tr>td,#pdfpage .pdsheet>tbody>tr>td{padding:0;border:0;vertical-align:top}#pdfpage .pdsheet>thead{display:table-header-group}
+#pdfpage .prun{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.2px solid #0D9488;padding:0 0 7px;margin:0 0 12px;background:#fff}
+#pdfpage .prl{display:flex;align-items:center;gap:10px}#pdfpage .prl svg{width:30px;height:30px;flex:none}
+#pdfpage .prl b{display:block;font-size:13px;letter-spacing:.2em;color:#102B31}#pdfpage .prl i{display:block;font-style:normal;font-size:6.5pt;letter-spacing:.14em;color:#5C6B80}
+#pdfpage .pri{text-align:right;font-size:7pt;color:#5C6B80;line-height:1.35}#pdfpage .pri strong{display:block;font-size:10pt;color:#102B31}
+@media print{#pdfpage .pdoc{padding:0}}
+@media print{#pdfpage h2{break-after:avoid;page-break-after:avoid}#pdfpage .pstep>.pk,#pdfpage .pstep>.pt2{break-after:avoid}}
+
+.qbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.qbar select{font:500 13px inherit;font-family:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;max-width:100%}
+.qstmt{border:1px solid var(--line);border-left:4px solid var(--acc);background:#F0FDFA;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:14.5px;line-height:1.65}.qstmt b{color:#0F1722}
+
 /* shared Ahsaan Labs shell (same identity as the home page) */
 .al-shell{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-4px 0 14px;padding:8px 10px 8px 12px;border:1px solid #E3E7EC;border-radius:14px;background:#fff;box-shadow:0 8px 24px -18px rgba(15,23,34,.35);font-size:13.5px;color:#0F1722}
 .al-shell a{text-decoration:none}
@@ -436,7 +449,7 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
   <button type="button" class="al-menu" aria-expanded="false" aria-controls="al-labs" aria-label="Menu">☰</button>
-  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="pca.html">PCA</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a><a href="pagerank.html">PageRank</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
+  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="pca.html">PCA</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a><a href="pagerank.html">PageRank</a><a href="hits.html">HITS</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
 <script>(function(){var f=location.pathname.split('/').pop(),sh=document.querySelector('.al-shell'),gs=sh.querySelectorAll('.al-grp');function closeAll(x){gs.forEach(function(g){if(g!==x){g.classList.remove('open');g.firstChild.setAttribute('aria-expanded','false')}})}
@@ -693,7 +706,8 @@ const svgCss=()=>SVGCSS+(typeof LAB_SVGCSS==='string'?LAB_SVGCSS:'');
 function cfgRows(cfg){const rows=[];for(const [k,v] of Object.entries(cfg)){if(k==='tok'||k==='gran')continue;if(v&&typeof v==='object'&&!Array.isArray(v))continue;
   const t=Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x).slice(0,140):String(v);rows.push(`<tr><td>${esc(k)}</td><td>${esc(t)}</td></tr>`);}return rows.join('');}
 function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
-  let h=coverHTML(_docId)+`<div class="phead" hidden><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
+  const cover=coverHTML(_docId);let h=`<div class="phead" hidden><span class="plogo">${logoSvg(46)}</span><div><div class="pbrand">AHSAAN LABS</div><div class="ptag">Interactive AI lab · lecture notes</div></div></div><h1>${esc(title)}</h1><div class="psub">Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io</div>`;
+  {const qe=document.getElementById('qstmt');if(qe&&!qe.classList.contains('hide')&&qe.textContent.trim())h+=`<h2>The question</h2><div class="pqst">${qe.innerHTML}</div>`;}
   h+=`<h2>The example</h2><table class="pt"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>${cfgRows(cfg)}</tbody></table>`;
   if(o.concepts&&steps.gloss&&steps.gloss.length)h+=`<h2>Concepts</h2>`+steps.gloss.map(cardHTML).join('');
   if(o.calc){h+=`<h2>Step-by-step calculations (${steps.length} steps)</h2>`;
@@ -702,14 +716,16 @@ function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
       +(s.ops&&s.ops.key&&s.ops.key.length?`<div class="opkey">${keyHTML(s.ops.key)}</div>`:'')
       +`<ul>${(s.what||[]).map(w=>`<li>${rt(w)}</li>`).join('')}</ul>${resHTML(s)}`+(s.say?`<div class="psay"><b>Teaching note:</b> ${rt(s.say)}</div>`:'')+`</div>`;});}
   h+=noticeHTML();
-  return`<div class="pdoc">${h}</div>`;}
+  const lab=(document.title.split('·')[0]||'').trim(),dt=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const head=`<div class="prun"><div class="prl"><span>${logoSvg(30)}</span><div><b>AHSAAN LABS</b><i>${esc(lab).toUpperCase()}</i></div></div><div class="pri">DOCUMENT ID<strong>${esc(_docId)}</strong>Version ${DOC_VER} · ${dt}</div></div>`;
+  return`<div class="pdoc">${cover}<table class="pdsheet"><thead><tr><td>${head}</td></tr></thead><tbody><tr><td>${h}</td></tr></tbody></table></div>`;}
 function openPdf(){const old=document.getElementById('pdfroot');if(old)old.remove();_docId=newDocId();
   if(!document.getElementById('psvgcss')){const st=document.createElement('style');st.id='psvgcss';st.textContent=svgCss().split('}').filter(x=>x.trim()).map(x=>'#pdfpage .psvg '+x.trim()+'}').join('\n');document.head.appendChild(st);}/* diagram labels need these styles outside the live lab */
   const root=document.createElement('div');root.id='pdfroot';
   root.innerHTML=`<div class="pdots" aria-hidden="true"></div><div class="pwm" aria-hidden="true">${logoSvg(600).replace('viewBox="-6 -5 44 44"','viewBox="-6 -5 44 52"').replace('</svg>','<text x="16" y="43" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="3.6" font-weight="700" letter-spacing="1.1" fill="#087F75">AHSAAN LABS</text></svg>')}</div><div id="pdfbar"><b>PDF preview</b><label><input type="checkbox" id="po-c" checked> Concepts</label><label><input type="checkbox" id="po-k" checked> Calculations</label><label><input type="checkbox" id="po-d" ${steps.length<=70?'checked':''}> Diagram with every step</label><span class="pdfnote">Check the preview. If it looks right, press Download and choose “Save as PDF”.</span><span style="flex:1"></span><button class="btn pri" id="po-dl">⬇ Download PDF</button><button class="btn" id="po-x">Close</button></div><div id="pdfscroll"><div id="pdfpage"><div class="pdoc">Preparing the preview…</div></div></div>`;
   /* print identity shared with every export: compact logo + wordmark and the document id in the page header (see brand.js) */
   {let st2=document.getElementById('pdfpagecss');if(!st2){st2=document.createElement('style');st2.id='pdfpagecss';document.head.appendChild(st2);}
-   st2.textContent=`@media print{@page{margin:21mm 12mm 17mm;@top-left{content:"AHSAAN LABS";font:700 8.5pt Arial,sans-serif;letter-spacing:.2em;color:#102B31;background:url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(logoSvg(40))}") left center/8mm 8mm no-repeat;padding-left:10mm;vertical-align:middle;white-space:nowrap}@top-right{content:"Document ID  ${_docId}";font:7pt Arial,sans-serif;letter-spacing:normal;font-weight:400;color:#5C6B80}}@page cover{size:A4;margin:0;@top-left{content:none;background:none}@top-right{content:none}@top-center{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}}`;}
+   st2.textContent=`@media print{@page{margin:5mm 12mm 19mm;@top-left{content:none;background:none}@top-right{content:none}@bottom-left{content:"${COPY_LINE}";width:64%;white-space:normal;text-align:left;font:6.5pt/1.35 Arial,sans-serif;color:#5C6B80;vertical-align:top;padding-top:2mm;border-top:1px solid #0D9488}@bottom-right{content:"Page " counter(page) " of " counter(pages) "\\A ahsaanlabs.github.io\\A Document ID ${_docId}";white-space:pre;text-align:right;font:6.5pt/1.35 Arial,sans-serif;color:#5C6B80;vertical-align:top;padding-top:2mm;border-top:1px solid #0D9488}}@page cover{size:A4;margin:0;@top-left{content:none;background:none}@top-right{content:none}@top-center{content:none}@bottom-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}}`;}
   document.body.appendChild(root);
   const page=root.querySelector('#pdfpage');let busy=false;
   const render=()=>{if(busy)return;busy=true;page.innerHTML='<div class="pdoc">Preparing the preview…</div>';
@@ -761,6 +777,7 @@ async function buildPptx(o,prog){await loadScript(PPTX_URL);await loadScript(H2C
     const hc={bold:true,color:'FFFFFF',fill:{color:'102B31'},fontSize:11};
     const rows=[[{text:'Setting',options:hc},{text:'Value',options:hc}]].concat(ents.map(([k,v],ri)=>{const fill={color:ri%2?'F1F7F6':'FFFFFF'};return[{text:k,options:{bold:true,color:'087F75',fontSize:11,fill}},{text:(Array.isArray(v)?JSON.stringify(v,(kk,x)=>typeof x==='number'?+x.toFixed(4):x):String(v)).slice(0,90),options:{fontSize:11,color:'1D2229',fill}}]}));
     if(ents.length)sl.addTable(rows,{x:.6,y:3.3,w:12.13,colW:[2.4,9.73],rowH:.27,fontFace:'Arial',border:{type:'solid',color:'D9E2E1',pt:.5},valign:'middle',margin:[0,.1,0,.1]});
+    {const qe=document.getElementById('qstmt');if(qe&&!qe.classList.contains('hide')&&qe.textContent.trim())sl.addText(plainTxt(qe.innerText.replace(/\n+/g,'  ')),{x:.6,y:5.0,w:12.13,h:1.4,fontSize:12,color:'1D2229',fontFace:'Arial',valign:'top',fill:{color:'F0FDFA'},line:{color:'0D9488',width:1},margin:6});}
     sl.addText('Asif Ahsaan · Lecturer, Machine Learning & AI',{x:.6,y:6.55,w:12,h:.4,fontSize:14,color:'0D9488',bold:true,fontFace:'Arial'});tick('title');}
   if(o.concepts)for(const c of (steps.gloss||[])){const sl=pptx.addSlide({masterName:'VL'});sl.addText(plainTxt(c.title),{x:.4,y:.3,w:11.6,h:.7,fontSize:26,bold:true,color:'1E5873',fontFace:'Arial'});
     sl.addText('CONCEPT',{x:.4,y:.18,w:4,h:.25,fontSize:10,color:'B58B00',bold:true,fontFace:'Arial'});
@@ -835,6 +852,22 @@ function openPptx(){const old=document.getElementById('pptxroot');if(old)old.rem
       const rec=_pvRec;_pvRec=null;q('#px-m').textContent='Preview ready.';q('#px-p').style.width='100%';
       showPptxPreview(rec,pptx,document.title.split('·')[0].trim().replace(/[^A-Za-z0-9 _-]/g,'')+' - Ahsaan Labs.pptx',()=>{q('#px-m').textContent='';q('#px-p').style.width='0';});}
     catch(e){_pvRec=null;q('#px-m').textContent='Sorry, it did not work: '+e.message+' (check your internet connection and try again).';}b.disabled=false;};}
+
+/* ---------- question bar shared by the labs: dropdown + Prev/Next + "Given / Question" statement ----------
+   o.items = titles, o.stmt(i) = statement text ("||" starts a new line), o.set(i) = switch the lab to question i */
+function initQBar(o){
+  const ps=document.getElementById('p-step'),ctrl=ps&&ps.querySelector('.ctrl');if(!ps||!ctrl||document.getElementById('qbar'))return;
+  const bar=document.createElement('div');bar.className='qbar';bar.id='qbar';
+  bar.innerHTML='<button class="btn" id="qprev">\u25C0 Prev question</button><label class="note">Question <select id="qsel"></select></label><button class="btn" id="qnext">Next question \u25B6</button>';
+  const box=document.createElement('div');box.className='qstmt';box.id='qstmt';
+  ps.insertBefore(box,ctrl);ps.insertBefore(bar,box);
+  const sel=bar.querySelector('#qsel');sel.innerHTML=o.items.map((t,i)=>`<option value="${i}">${esc(t)}</option>`).join('');
+  let cur=0;
+  const render=()=>{sel.value=String(cur);bar.querySelector('#qprev').disabled=cur<=0;bar.querySelector('#qnext').disabled=cur>=o.items.length-1;
+    box.innerHTML=o.stmt(cur).split('||').map(p=>`<div>${rt(p)}</div>`).join('');};
+  const set=i=>{if(i<0||i>=o.items.length)return;cur=i;o.set(i);render();};
+  bar.querySelector('#qprev').onclick=()=>set(cur-1);bar.querySelector('#qnext').onclick=()=>set(cur+1);sel.onchange=()=>set(+sel.value);
+  render();return{set,render,mark:i=>{cur=i;render();}};}
 
 /* ================= N-gram language model: unigram, bigram, trigram =================
    Everything the lab shows is computed here from the text, nothing is typed in by hand.
@@ -1057,6 +1090,7 @@ function dLimits(ms){
 
 /* ---------- the lesson: the solved numerical of the course, step by step ---------- */
 function buildSteps(){
+  if(typeof XI!=='undefined'&&XI>0)return buildQSteps(NGQ[XI]);
   const C=NG.CORPUS,test=ngTok(NG.TEST),c=ngCourse(C,test),{m1,m2,m3,r1,r2,r3}=c,V=c.V,N=c.N,ls=makeLearn(),L=ls.L,st=[];
   const step=(ph,title,path,what,res,say,svg,lr)=>st.push({ph,title,path,what,res,say,svg,lr:lr||[],ops:{key:[]}});
   const P=(w,h)=>String.raw`P(${txw(w)}${h?String.raw`\mid ${txh(h)}`:''})`;
@@ -1158,6 +1192,59 @@ function buildSteps(){
   st.gloss=ls.gloss;
   return st;
 }
+
+/* ================= extra questions: a compact worked bigram solution ================= */
+const NGQ=[
+  {t:'Question 1: the full lesson (unigram, bigram, trigram, smoothing, perplexity)',full:1},
+  {t:'Question 2: sentence probability with a bigram model',corpus:['the cat sat','the dog sat','the cat ran'],test:'the cat sat',smooth:false},
+  {t:'Question 3: an unseen bigram and add-one smoothing',corpus:['I like tea','I drink coffee','you like tea'],test:'you like coffee',smooth:true}];
+let XI=0;
+function buildQSteps(X){
+  const saved={c:NG.CORPUS,t:NG.TEST};NG.CORPUS=X.corpus;NG.TEST=X.test;
+  try{
+  const words=ngTok(X.test),m=ngModel(X.corpus,2),ls=makeLearn(),L=ls.L,st=[],V=m.V,r0=ngSentence(m,words,false),r1=ngSentence(m,words,true);
+  const step=(ph,title,path,what,res,say,svg,lr)=>st.push({ph,title,path,what,res,say,svg,lr:lr||[],ops:{key:[]}});
+  const P=(w,h)=>String.raw`P(${txw(w)}\mid ${txh(h)})`;
+  const sm=X.smooth,fr=r=>r.factors;
+  const lineMLE=f=>`${P(f.w,f.h)}=${String.raw`\dfrac{C(${txh(f.h)}\ ${txw(f.w)})}{C(${txh(f.h)})}`}=\\dfrac{${f.c}}{${f.ch}}=${ngTex(f.p)}`;
+  const lineSM=f=>`${P(f.w,f.h)}=\\dfrac{${f.c}+1}{${f.ch}+${V}}=${ngTex(f.p)}`;
+  const prodTex=r=>String.raw`P=${fr(r).map(f=>ngTex(f.p)).join(String.raw`\times `)}=${ngTex(r.prob)}`;
+  const lrB=L('bigram','Bigram model','The probability of a word depends only on the one word before it.','It is the simplest model that remembers a little context.')
+    .concat(L('mle','Counting (maximum likelihood)','P(w | h) = C(h w) / C(h): how often w followed h, divided by how often h appeared.','It is the most direct way to turn counts into probabilities.'));
+  step('S','The corpus and the task',X.corpus.length+' short sentences, test sentence “'+X.test+'”',
+    ['Every sentence gets a start token $\\langle s\\rangle$ and an end token $\\langle /s\\rangle$.',`The test sentence is **“${X.test}”**. We want $P$(sentence) with a **bigram** model.`,sm?'One bigram in the test sentence never occurs in the corpus, so plain counting will give 0. We will fix this with **add-one smoothing**.':'We multiply one bigram probability per word, including the end token.'],
+    [String.raw`P(w_1\dots w_n)=\prod_i P(w_i\mid w_{i-1})`],
+    'Always write the padded sentence first. The end token has a probability too.',dCorpus(true),lrB);
+  step('F','Step 1: count the bigrams','Row = previous word, column = next word',
+    ['Slide a window of 2 tokens over every padded sentence and add 1 to the cell of (previous word, next word).',`The vocabulary has **V = ${V}** words (including $\\langle /s\\rangle$); the row totals are the history counts $C(h)$.`],
+    [String.raw`C(\text{${X.corpus[0].split(' ')[0]}}\ \text{${X.corpus[0].split(' ')[1]}})=${ngCount(m,X.corpus[0].split(' ')[0],X.corpus[0].split(' ')[1])}`],
+    'Keep this table: every probability below is one cell divided by its row total.',dMatrix(m,{h:fr(r0)[0].h,w:fr(r0)[0].w}));
+  step('F','Step 2: one probability per word',sm?'Plain counting first':'Divide the cell by its row total',
+    ['For each word of the test sentence compute $P(w\\mid h)=C(h\\,w)/C(h)$.',...(sm?[`The factor $${P(r0.factors.find(f=>f.p===0).w,r0.factors.find(f=>f.p===0).h)}$ is **0**, so the whole product is 0.`]:[`The factors are ${fr(r0).map(f=>ngTex(f.p)).join(', ')}.`])],
+    fr(r0).map(lineMLE),
+    sm?'A zero factor kills the whole sentence. That is the problem smoothing solves.':'Show one line per factor, then multiply.',dChain(m,words,false,'Plain counting: “'+X.test+'”'));
+  if(!sm){
+    step('F','Step 3: multiply and read the answer','Probability and perplexity',
+      [`Multiply the factors: **P = ${ngTex(r0.prob)}**.`,`Perplexity is $P^{-1/T}$ with $T=${r0.T}$ tokens: **${(+r0.ppl).toFixed(3)}**.`,'A perplexity close to 1 means the model is rarely surprised by this sentence.'],
+      [prodTex(r0),String.raw`\text{PP}=P^{-1/${r0.T}}=${ngTex(r0.prob)}^{-1/${r0.T}}=${(+r0.ppl).toFixed(3)}`],
+      'Perplexity = the inverse probability, normalised by the number of tokens (including the end token).',
+      T(40,46,'Result',{fs:20,w:800,fill:'#334155'})+box(40,70,880,90,'#F0FDFA','#0D9488')+T(70,108,'P(“'+X.test+'”) = '+ngTex(r0.prob),{fs:22,w:800,fill:'#115E59'})+T(70,142,'Perplexity = '+(+r0.ppl).toFixed(3)+'   (T = '+r0.T+' tokens)',{fs:16,w:600,fill:'#475569'}),
+      L('ppl','Perplexity','The inverse probability of the test text, normalised by its length.','Lower is better: it is the standard way to compare language models.'));
+  }else{
+    step('F','Step 3: add-one (Laplace) smoothing','Give every bigram one extra count',
+      ['Add 1 to every count and add $V$ to the row total, so unseen bigrams get a small non-zero probability.',`With $V=${V}$: $P(w\\mid h)=\\dfrac{C(h\\,w)+1}{C(h)+V}$.`,`Now every factor is positive and the sentence has **P = ${ngTex(r1.prob)}**.`],
+      fr(r1).map(lineSM).concat([prodTex(r1)]),
+      'Smoothing steals a little probability from seen bigrams and gives it to unseen ones. All probabilities in a row still add up to 1.',dChain(m,words,true,'Add-one smoothing: “'+X.test+'”'),
+      L('lap','Add-one smoothing','Add 1 to every count (and V to the total) so no bigram has probability 0.','It stops one unseen bigram from setting the whole sentence probability to 0.'));
+    step('F','Step 4: perplexity and comment','How surprised is the model?',
+      [`Perplexity $=P^{-1/T}$ with $T=${r1.T}$: **${(+r1.ppl).toFixed(3)}**.`,'It is finite only because of smoothing. Without it the perplexity would be infinite.','The price: the seen bigrams now have a slightly smaller probability than before.'],
+      [String.raw`\text{PP}=${ngTex(r1.prob)}^{-1/${r1.T}}=${(+r1.ppl).toFixed(3)}`],
+      'State both facts: P(sentence) with and without smoothing, and say why smoothing was needed.',
+      T(40,46,'Without and with smoothing',{fs:20,w:800,fill:'#334155'})+box(40,70,430,110,'#FDECEA','#E3A59D')+T(60,102,'Plain counting',{fs:15,w:800,fill:'#B42318'})+T(60,134,'P = '+ngTex(r0.prob),{fs:22,w:800,fill:'#B42318'})+T(60,162,'perplexity: infinite',{fs:14,fill:'#7F1D1D'})+
+      box(490,70,430,110,'#F0FDFA','#0D9488')+T(510,102,'Add-one smoothing',{fs:15,w:800,fill:'#115E59'})+T(510,134,'P = '+ngTex(r1.prob),{fs:22,w:800,fill:'#115E59'})+T(510,162,'perplexity: '+(+r1.ppl).toFixed(3),{fs:14,fill:'#334155'}));
+  }
+  st.gloss=ls.gloss;return st;
+  }finally{NG.CORPUS=saved.c;NG.TEST=saved.t;}}
 
 /* ================= Playground: the learner's own text. It stays in the browser and is never sent anywhere. ================= */
 const PG={text:NG.CORPUS.join('\n'),n:2,smooth:true,hist:'I am',sent:NG.TEST,mode:'greedy',seed:1,run:0,ic:false,lam:[...NG.LAMBDA]};
@@ -1310,7 +1397,7 @@ addEventListener('resize',()=>{placeFab();if(!panelOpen)return;const r=panel.get
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panelOpen&&tab==='step'&&panel.style.display!=='none')closePanel();});
 /* ================= page controls ================= */
 const S={i:0,cfg:{Corpus:NG.CORPUS.length+' short sentences ('+NG.CORPUS.map((l,i)=>'S'+(i+1)+': “'+l+'”').join(', ')+')','Test sentence':'“'+NG.TEST+'”','Counting rule':'N and V include </s> and exclude <s>',Models:'unigram, bigram, trigram',Smoothing:'Laplace (add-one) for bigram and trigram; the unigram only if a word is unseen','Mixing weights':'λ₁ = '+NG.LAMBDA[0]+', λ₂ = '+NG.LAMBDA[1]+', λ₃ = '+NG.LAMBDA[2]}};
-const steps=buildSteps();let tab='step',playTimer=null;
+let steps=buildSteps();let tab='step',playTimer=null;
 /* the export dialogs use the words of the other labs; say what this lab means */
 PH_NAMES.S='Intro';PH_NAMES.F='Lesson';
 function paint(){
@@ -1348,6 +1435,10 @@ function init(){
   $('#slider').oninput=e=>{stopPlay();go(+e.target.value);};
   $('#play').onclick=()=>{if(playTimer){stopPlay();return;}if(S.i>=steps.length-1)go(0);$('#play').textContent='⏸ Pause';playTimer=setInterval(()=>{if(S.i>=steps.length-1){stopPlay();return;}go(S.i+1);},6000);};
   document.addEventListener('keydown',e=>{if(tab!=='step'||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight'){stopPlay();go(S.i+1);}if(e.key==='ArrowLeft'){stopPlay();go(S.i-1);}});
+  initQBar({items:NGQ.map(q=>q.t),
+    stmt:i=>i===0?`**Given.** The corpus ${NG.CORPUS.map((l,j)=>'S'+(j+1)+': “'+l+'”').join(', ')} and the test sentence “${NG.TEST}”.||**Question.** Build unigram, bigram and trigram models, find the probability of the test sentence (with add-one smoothing and with interpolation) and its perplexity.`
+      :`**Given.** The corpus ${NGQ[i].corpus.map((l,j)=>'S'+(j+1)+': “'+l+'”').join(', ')} and the test sentence “${NGQ[i].test}”.||**Question.** ${i===1?'Using a bigram model, compute the probability of the test sentence and its perplexity.':'Using a bigram model, compute the probability of the test sentence. Show that plain counting gives 0 and fix it with add-one smoothing, then find the perplexity.'}`,
+    set:i=>{XI=i;steps=buildSteps();S.i=0;paint();}});
   paint();
   if(innerWidth<700){panelOpen=false;syncPanel();}else openPanel();
 }
