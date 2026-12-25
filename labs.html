@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab library · Ahsaan Labs</title><meta name="description" content="Browse every Ahsaan Labs interactive lab by domain, level and topic, and see which labs are coming next.">
+<link rel="canonical" href="https://ahsaanlabs.github.io/labs.html">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('al-theme');if(!t)t='light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="assets/tokens.css"><link rel="stylesheet" href="assets/site.css">
+<style>
+.lib{padding-top:clamp(96px,10vw,128px);padding-bottom:clamp(48px,6vw,80px)}
+.lib h1{font-size:clamp(2rem,1.5rem + 2vw,3rem);margin:10px 0 8px}
+.lib .lead{color:var(--text-2);max-width:60ch}
+.lib section{padding:0}.lib-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:32px;align-items:start}
+.side{position:sticky;top:84px;display:grid;gap:4px}
+.side h2{font:600 var(--t-xs) var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text-3);margin:0 0 8px 10px}
+.side button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:0;background:transparent;color:var(--text-2);font:500 var(--t-sm) var(--f-body);padding:10px 12px;border-radius:var(--r-2);cursor:pointer}
+.side button:hover{background:var(--glass-2);color:var(--text)}
+.side button.on{background:var(--accent-soft);color:var(--text);font-weight:600}
+.side .n{font:500 11px var(--f-mono);color:var(--text-3)}
+.bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.srch{flex:1 1 260px;display:flex;align-items:center;gap:10px;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-2);padding:0 14px;min-height:46px}
+.srch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+.srch:focus-within{border-color:var(--accent)}
+.bar2 select{min-height:46px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:var(--r-2);padding:0 12px;font:inherit}
+.vw{display:flex;border:1px solid var(--line-2);border-radius:var(--r-2);overflow:hidden}
+.vw button{border:0;background:var(--surface);color:var(--text-2);padding:0 14px;min-height:46px;cursor:pointer;font:inherit}
+.vw button.on{background:var(--accent-soft);color:var(--text);font-weight:600}
+.cnt{color:var(--text-3);font:500 var(--t-xs) var(--f-mono);margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.cards.list{grid-template-columns:1fr}
+.lc{display:flex;flex-direction:column;gap:10px;padding:20px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--surface);transition:border-color var(--d-fast),box-shadow var(--d-fast)}
+.lc:hover{border-color:var(--line-2);box-shadow:var(--shadow-1)}
+.lc .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+.lc .tag{background:var(--glass-2);color:var(--text-2);border-radius:var(--r-pill);padding:4px 10px;letter-spacing:.04em}
+.lc.soon{background:transparent;border-style:dashed}
+.lc.soon h3,.lc.soon p{opacity:.8}
+.lc h3{font-size:1.25rem;margin:0}
+.lc .hook{color:var(--accent);font-weight:500;margin:0}
+.lc .d{color:var(--text-2);font-size:.95rem;margin:0}
+.lc .ft{margin-top:auto;flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line);font:500 var(--t-xs) var(--f-mono);color:var(--text-2)}
+.lc .ft .btn{min-height:40px;padding:0 16px}
+.cards.list .lc{flex-direction:row;align-items:center;gap:18px}
+.lc>.main{display:contents}.cards.list .lc>.main{flex:1;display:grid;gap:6px}
+.cards.list .lc .ft{margin:0;border:0;padding:0;flex-direction:column;align-items:flex-end;min-width:150px}
+.pg{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:26px;color:var(--text-2)}
+.pg button{border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:var(--r-2);min-height:40px;padding:0 16px;cursor:pointer;font:inherit}
+.pg button:disabled{opacity:.4;cursor:default}
+.none{padding:48px;text-align:center;border:1px dashed var(--line-2);border-radius:var(--r-3);color:var(--text-2)}
+.dm{display:none}
+@media(max-width:860px){.lib-grid{grid-template-columns:1fr}.side{display:none}.dm{display:block}.cards{grid-template-columns:1fr}.cards.list .lc{flex-direction:column;align-items:stretch}.cards.list .lc .ft{flex-direction:row;align-items:center}}
+</style>
+</head><body>
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="./" aria-label="Ahsaan Labs home">
+      <svg class="logo-atom" viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="var(--accent)"/><circle cx="6" cy="26" r="3" fill="currentColor"/><circle cx="26" cy="26" r="3" fill="currentColor"/><circle cx="10.5" cy="17" r="2.4" fill="var(--mint)"/><circle cx="21.5" cy="17" r="2.4" fill="var(--mint)"/><circle r="1.7" fill="var(--accent)"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="var(--accent)"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="var(--accent)"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg>
+      Ahsaan Labs
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a class="mob pfm" href="https://asifahsaan.github.io/"><span class="av" aria-hidden="true">AA</span>Asif Ahsaan · Portfolio <span aria-hidden="true">↗</span></a>
+      <a href="labs.html" aria-current="page">Labs</a>
+      <a href="index.html#community">Community</a>
+      <a href="index.html#about">About</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="pf" href="https://asifahsaan.github.io/" aria-label="Asif Ahsaan, portfolio"><span class="av" aria-hidden="true">AA</span>Asif Ahsaan <span class="ar" aria-hidden="true">↗</span></a>
+      <button class="icon-btn" id="themeBtn" aria-label="Switch between light and dark theme">
+        <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="icon-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main"><div class="wrap lib">
+<p class="eyebrow">Lab library</p>
+<h1>Explore the labs</h1>
+<p class="lead">Every interactive lab in one place. Search, filter by domain and level, and see what is coming next.</p>
+<div class="lib-grid">
+<nav class="side" id="side" aria-label="Domains"></nav>
+<section>
+<div class="bar2">
+<label class="srch"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search labs and topics…" aria-label="Search labs"></label>
+<select id="dsel" class="dm" aria-label="Domain"></select>
+<select id="lvl" aria-label="Level"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+<select id="stt" aria-label="Availability"><option value="">Live and coming soon</option><option value="live">Live now</option><option value="soon">Coming soon</option></select>
+<select id="sort" aria-label="Sort"><option value="rec">Live first</option><option value="az">Title A–Z</option><option value="time">Shortest first</option></select>
+<div class="vw" aria-label="View"><button data-v="grid" title="Grid view">▦ Grid</button><button data-v="list" title="List view">☰ List</button></div>
+<button class="btn ghost" id="clr" style="min-height:46px">Clear</button>
+</div>
+<p class="cnt" id="cnt" aria-live="polite"></p>
+<div id="cards" class="cards"></div>
+<div class="pg" id="pg"></div>
+<p class="note" style="text-align:center;margin-top:28px">Coming soon topics are planned and their order may change.</p>
+</section></div></div></main>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="./"><svg class="logo-atom" viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="currentColor" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="var(--accent)"/><circle cx="6" cy="26" r="3" fill="currentColor"/><circle cx="26" cy="26" r="3" fill="currentColor"/><circle cx="10.5" cy="17" r="2.4" fill="var(--mint)"/><circle cx="21.5" cy="17" r="2.4" fill="var(--mint)"/><circle r="1.7" fill="var(--accent)"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="var(--accent)"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="var(--accent)"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg>Ahsaan Labs</a>
+        <p class="statement">Built in Pakistan.<br><span class="hl">Open to the World.</span></p>
+        <p class="small muted">Intelligence, Made Visible.</p>
+        <div class="socials" id="socials"></div>
+      </div>
+      <div><h4>Labs</h4><ul><li><a href="dl/neural-network.html">Neural Network</a></li><li><a href="dl/cnn.html">CNN</a></li><li><a href="dl/rnn.html">RNN</a></li><li><a href="dl/lstm.html">LSTM and GRU</a></li><li><a href="dl/ngram.html">N-Gram</a></li><li><a href="dl/knn.html">KNN</a></li><li><a href="dl/kmeans.html">K-Means</a></li><li><a href="dl/transformer.html">Transformer</a></li><li><a href="dl/ashmind.html">AshMind</a></li></ul></div>
+      <div><h4>Community</h4><ul><li><a href="https://github.com/ahsaanlabs/ahsaanlabs.github.io">GitHub</a></li><li><a href="https://github.com/ahsaanlabs/ahsaanlabs.github.io/blob/main/CONTRIBUTING.md">Contribute</a></li><li><a href="https://github.com/ahsaanlabs/ahsaanlabs.github.io#readme">Documentation</a></li><li><a href="#notify">Newsletter</a></li></ul></div>
+      <div><h4>About</h4><ul><li><a href="index.html#about">Founder</a></li><li><a href="about.html">About and community</a></li><li><a href="about.html#contact">Contact</a></li><li><a href="about.html#cite">Cite</a></li><li><a href="about.html#misuse">Report misuse</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Use</a></li><li><a href="about.html#licensing">Licensing and permissions</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Ahsaan Labs · Asif Ahsaan</span><span>Free for non-commercial learning · <a href="about.html#licensing">Licensing</a></span></div>
+  </div>
+</footer>
+<script>(function(){var t=document.getElementById('themeBtn'),m=document.getElementById('menuBtn'),l=document.getElementById('navLinks');
+t.addEventListener('click',function(){var v=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=v;try{localStorage.setItem('al-theme',v)}catch(e){}});
+m.addEventListener('click',function(){var o=l.classList.toggle('open');m.setAttribute('aria-expanded',String(o));m.setAttribute('aria-label',o?'Close menu':'Open menu')});})();</script>
+<script src="labs-auth.js" defer></script>
+<script src="assets/labs-data.js"></script>
+<script>
+(function(){
+var D=window.AL_DOMAINS,L=window.AL_LABS,$=function(i){return document.getElementById(i)};
+var st={d:'',q:'',lvl:'',s:'',sort:'rec',view:'grid',p:1},PER=12;
+try{var u=new URLSearchParams(location.search),d=u.get('d');if(d&&D.some(function(x){return x.id===d}))st.d=d;if(u.get('q'))st.q=u.get('q');if(u.get('v')==='list')st.view='list'}catch(e){}
+var dn={};D.forEach(function(x){dn[x.id]=x.name});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pass(l,skipD){return(skipD||!st.d||l.d===st.d)&&(!st.lvl||l.lvl===st.lvl)&&(!st.s||l.s===st.s)&&(!st.q||(l.t+' '+l.desc+' '+(l.hook||'')+' '+l.topic+' '+dn[l.d]).toLowerCase().indexOf(st.q.toLowerCase())>-1)}
+function side(){var h='<h2>Domains</h2>',all=L.filter(function(l){return pass(l,true)}).length;
+ h+='<button data-d="" class="'+(st.d===''?'on':'')+'">All labs<span class="n">'+all+'</span></button>';
+ D.forEach(function(x){var n=L.filter(function(l){return l.d===x.id&&pass(l,true)}).length,lv=L.filter(function(l){return l.d===x.id&&l.s==='live'}).length;
+  h+='<button data-d="'+x.id+'" class="'+(st.d===x.id?'on':'')+'">'+esc(x.name)+'<span class="n">'+n+'</span></button>'});
+ $('side').innerHTML=h;
+ $('dsel').innerHTML='<option value="">All domains</option>'+D.map(function(x){return'<option value="'+x.id+'"'+(st.d===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')}
+function card(l){var soon=l.s==='soon';
+ return'<article class="lc'+(soon?' soon':'')+'"><div class="main"><div class="top"><span>'+esc(dn[l.d])+' · '+esc(l.topic)+'</span>'+(soon?'<span class="tag">Coming soon</span>':'<span class="tag">'+esc(l.lvl)+'</span>')+'</div>'
+ +'<h3>'+esc(l.t)+'</h3>'+(l.hook?'<p class="hook">'+esc(l.hook)+'</p>':'')+'<p class="d">'+esc(l.desc)+'</p></div>'
+ +'<div class="ft">'+(soon?'<span>In preparation</span>':'<span>≈ '+l.min+' min first walk-through</span><a class="btn primary" href="'+esc(l.href)+'">Launch Lab <span class="arr" aria-hidden="true">→</span></a>')+'</div></article>'}
+function render(){
+ var a=L.filter(function(l){return pass(l)});
+ var o=function(l){return l.s==='live'?0:1};
+ a.sort(function(x,y){if(st.sort==='az')return x.t.localeCompare(y.t);if(st.sort==='time')return(o(x)-o(y))||((x.min||999)-(y.min||999));return o(x)-o(y)});
+ var pages=Math.max(1,Math.ceil(a.length/PER));st.p=Math.min(st.p,pages);
+ side();$('q').value=st.q;
+ var live=a.filter(function(l){return l.s==='live'}).length;
+ $('cnt').textContent=a.length+(a.length===1?' result':' results')+(a.length?' · '+live+' live, '+(a.length-live)+' coming soon':'');
+ $('cards').className='cards'+(st.view==='list'?' list':'');
+ $('cards').innerHTML=a.length?a.slice((st.p-1)*PER,st.p*PER).map(card).join(''):'<div class="none" style="grid-column:1/-1">No labs match. Try another search or clear the filters.</div>';
+ $('pg').innerHTML=pages>1?'<button id="pv"'+(st.p===1?' disabled':'')+'>← Previous</button><span>Page '+st.p+' of '+pages+'</span><button id="nx"'+(st.p===pages?' disabled':'')+'>Next →</button>':'';
+ if($('pv'))$('pv').onclick=function(){st.p--;render();window.scrollTo(0,0)};if($('nx'))$('nx').onclick=function(){st.p++;render();window.scrollTo(0,0)};
+ document.querySelectorAll('.vw button').forEach(function(b){b.classList.toggle('on',b.dataset.v===st.view)});
+}
+$('side').onclick=function(e){var b=e.target.closest('[data-d]');if(b){st.d=b.dataset.d;st.p=1;render()}};
+$('dsel').onchange=function(e){st.d=e.target.value;st.p=1;render()};
+$('q').oninput=function(e){st.q=e.target.value.trim();st.p=1;render()};
+$('lvl').onchange=function(e){st.lvl=e.target.value;st.p=1;render()};
+$('stt').onchange=function(e){st.s=e.target.value;st.p=1;render()};
+$('sort').onchange=function(e){st.sort=e.target.value;render()};
+$('clr').onclick=function(){st={d:'',q:'',lvl:'',s:'',sort:'rec',view:st.view,p:1};$('lvl').value='';$('stt').value='';$('sort').value='rec';render()};
+document.querySelector('.vw').onclick=function(e){var b=e.target.closest('[data-v]');if(b){st.view=b.dataset.v;render()}};
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus()}});
+render();
+})();
+</script>
+</body></html>

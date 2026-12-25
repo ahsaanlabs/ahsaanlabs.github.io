@@ -368,6 +368,19 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @media(max-width:1050px){.al-shell{gap:8px}.al-menu{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid #E3E7EC;border-radius:10px;background:#fff;color:#0F1722;font-size:18px;cursor:pointer}.al-pf{margin-left:auto;padding:0 8px 0 4px}.al-labs{display:none;order:9;width:100%;margin-left:0;grid-template-columns:1fr 1fr;gap:4px}.al-labs.open{display:grid}.al-labs a{border-radius:10px;padding:11px 12px;background:#F6F8FA}}
 @media(max-width:420px){.al-pf{font-size:0;gap:0;padding:0 4px}.al-pf b{display:none}.al-pf span{font-size:10.5px}}
 
+.al-grp{position:relative}
+.al-gb{font:inherit;font-weight:600;padding:7px 14px;border-radius:999px;border:0;background:none;color:#4A5666;cursor:pointer;white-space:nowrap}
+.al-gb::after{content:"";display:inline-block;margin-left:7px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.al-gb:hover,.al-grp.open .al-gb{background:#F3F5F8;color:#0F1722}
+.al-gb.cur{background:rgba(13,148,136,.10);color:#0D9488}
+.al-dd{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:190px;padding:6px;border:1px solid #E3E7EC;border-radius:12px;background:#fff;box-shadow:0 14px 30px -14px rgba(15,23,34,.35);z-index:50}
+.al-grp.open .al-dd{display:block}
+@media(hover:hover) and (min-width:1051px){.al-grp:hover .al-dd{display:block}}
+.al-dd a{display:block;padding:8px 12px;border-radius:8px}
+.al-labs .al-dd a[aria-current=page]{background:rgba(13,148,136,.10);color:#0D9488!important}
+.al-grp:last-child .al-dd{left:auto;right:0}
+@media(max-width:1050px){.al-labs{grid-template-columns:1fr}.al-gb{display:block;width:100%;text-align:left;border-radius:10px;background:#F6F8FA;padding:11px 12px}.al-dd{position:static;display:none;box-shadow:none;border:0;padding:4px 0 4px 12px}.al-grp.open .al-dd{display:block}.al-labs .al-dd a{background:none;padding:9px 12px}}
+
 /* guided tour */
 .tg-dim{position:fixed;z-index:2147480000;background:rgba(9,14,24,.62);transition:all .28s ease}
 .tg-ring{position:fixed;z-index:2147480001;border:2px solid #14B8A6;border-radius:12px;box-shadow:0 0 0 4px rgba(20,184,166,.28),0 0 26px rgba(20,184,166,.55);pointer-events:none;transition:all .28s ease}
@@ -548,10 +561,13 @@ body{padding-top:10px}
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
   <button type="button" class="al-menu" aria-expanded="false" aria-controls="al-labs" aria-label="Menu">☰</button>
-  <nav class="al-labs" id="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></nav>
+  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
-<script>(function(){var f=location.pathname.split('/').pop();document.querySelectorAll('.al-labs a').forEach(function(a){if(a.getAttribute('href')===f)a.setAttribute('aria-current','page')});var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if(m)m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'✕':'☰'}})()</script>
+<script>(function(){var f=location.pathname.split('/').pop(),sh=document.querySelector('.al-shell'),gs=sh.querySelectorAll('.al-grp');function closeAll(x){gs.forEach(function(g){if(g!==x){g.classList.remove('open');g.firstChild.setAttribute('aria-expanded','false')}})}
+gs.forEach(function(g){var b=g.firstChild;g.querySelectorAll('a').forEach(function(a){if(a.getAttribute('href')===f){a.setAttribute('aria-current','page');b.classList.add('cur')}});b.onclick=function(e){e.stopPropagation();var o=g.classList.toggle('open');b.setAttribute('aria-expanded',o);closeAll(g)}});
+document.addEventListener('click',function(){closeAll()});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if(m)m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'\u2715':'\u2630'}})()</script>
 
 <header>
   <div><div class="kick">Artificial Intelligence · Interactive lab · Module 1</div><h1 id="h1">Neural Network Lab: any network, step by step</h1></div>
@@ -758,7 +774,7 @@ const N=v=>{const a=Math.abs(v)<5e-5?0:v;return trimZ(a.toFixed(4))};
 const Q=v=>`(${N(v)})`;
 const hl=v=>R`\textcolor{#115E59}{\mathbf{${N(v)}}}`;
 const cache=new Map();
-function K(tex,disp){const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
+function K(tex,disp){tex=String(tex).replace(/\u0002\u0001/g,'\\cdot ').replace(/[\u0001\u0002]/g,'');const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
   try{h=katex.renderToString(tex,{displayMode:!!disp,throwOnError:false,strict:false})}catch(e){h=tex}cache.set(key,h);return h;}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function rt(s){return s.split(/(\$[^$]+\$)/).map(p=>(p.length>1&&p[0]==='$'&&p.endsWith('$'))?K(p.slice(1,-1)):esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('');}
@@ -1041,14 +1057,15 @@ const lect=()=>NL===2;
 function widxG(l,j,i){const sz=S.cfg.sizes;let k=0;for(let q=1;q<l;q++)k+=sz[q-1]*sz[q];return k+i*sz[l]+j+1;}
 const tW=(l,j,i)=>`w_{${widxG(l,j,i)}}`;
 const tB=(l,j)=>lect()?(l===1?`b_${j+1}`:`c_${j+1}`):`b^{(${l})}_{${j+1}}`;
-const tZ=(l,j)=>lect()?(l===1?`z_${j+1}`:`u_${j+1}`):`z^{(${l})}_{${j+1}}`;
+const zIdx=(l,j)=>{const sz=S.cfg.sizes;let k=0;for(let q=1;q<l;q++)k+=sz[q];return k+j+1;};   /* neurons are numbered through the whole network: z1, z2 (hidden), z3 (output) */
+const tZ=(l,j)=>lect()?`z_{${zIdx(l,j)}}`:`z^{(${l})}_{${j+1}}`;
 const tA=(l,j)=>l===0?`x_${j+1}`:l===NL?`\\hat y_{${j+1}}`:(lect()?`a_${j+1}`:`a^{(${l})}_{${j+1}}`);
 const tDA=(l,j)=>lect()?(l===2?R`\delta^{\hat y}_${j+1}`:R`\delta^a_${j+1}`):R`\delta^{a(${l})}_{${j+1}}`;
-const tDZ=(l,j)=>lect()?(l===2?R`\delta^u_${j+1}`:R`\delta^z_${j+1}`):R`\delta^{z(${l})}_{${j+1}}`;
-const tZv=l=>lect()?(l===1?'z':'u'):`z^{(${l})}`;const tAv=l=>l===0?'x':l===NL?'\\hat y':(lect()?'a':`a^{(${l})}`);
+const tDZ=(l,j)=>lect()?(l===2?R`\delta^z_{${zIdx(l,j)}}`:R`\delta^z_{${zIdx(l,j)}}`):R`\delta^{z(${l})}_{${j+1}}`;
+const tZv=l=>lect()?'z':`z^{(${l})}`;const tAv=l=>l===0?'x':l===NL?'\\hat y':(lect()?'a':`a^{(${l})}`);
 const tWm=l=>lect()?(l===1?'W':'V'):`W^{(${l})}`;const tBv=l=>lect()?(l===1?'b':'c'):`b^{(${l})}`;
-const tDZv=l=>lect()?(l===2?R`\delta^u`:R`\delta^z`):R`\delta^{z(${l})}`;const tDAv=l=>lect()?(l===2?R`\delta^{\hat y}`:R`\delta^a`):R`\delta^{a(${l})}`;
-const nodeTxt={z:l=>lect()?(l===1?'z':'u'):'z',a:l=>l===NL?'y':'a',dz:l=>lect()?(l===2?'δu':'δz'):'δz',da:l=>lect()?(l===2?'δy':'δa'):'δa'};
+const tDZv=l=>lect()?R`\delta^z`:R`\delta^{z(${l})}`;const tDAv=l=>lect()?(l===2?R`\delta^{\hat y}`:R`\delta^a`):R`\delta^{a(${l})}`;
+const nodeTxt={z:l=>'z',a:l=>l===NL?'y':'a',dz:l=>'δz',da:l=>lect()?(l===2?'δy':'δa'):'δa'};
 /* a neuron drawn as ONE circle split in two: left = z (weighted sum + bias), right = a (after the activation; this is what the next weights multiply) */
 const nnSplit=(x,y,R,fl,fr,st,sw,tl,tr,ll,lr,fs,dv)=>`<path d="M${x} ${y-R}A${R} ${R} 0 0 0 ${x} ${y+R}Z" fill="${fl}"/><path d="M${x} ${y-R}A${R} ${R} 0 0 1 ${x} ${y+R}Z" fill="${fr}"/><circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${st}" stroke-width="${sw}"/><line x1="${x}" y1="${y-R+1}" x2="${x}" y2="${y+R-1}" stroke="${dv}" stroke-width="2"/><text x="${x-R*.5}" y="${y+fs*.3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tl}">${ll}</text><text x="${x+R*.5}" y="${y+fs*.3}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${tr}">${lr}</text>`;
 const bmc=v=>R`\begin{bmatrix}${v.map(N).join(R` \\ `)}\end{bmatrix}`;
@@ -1070,7 +1087,7 @@ function build(){
   const layerMode=cfg.gran==='layer';
   const soft=cfg.out==='softmax',tgt=cfg.t;
   const plainN=s=>s.replace(/\\hat y/g,'ŷ').replace(/[_{}^()\\]/g,'');
-  const outLearn=()=>[...(cfg.out==='sigmoid'?L_('sigout','Sigmoid output',R`$\hat y=\sigma(u)$ squashes each output to a number between 0 and 1.`,`Targets of 0 or 1 live in exactly this range.`):cfg.out==='linear'?L_('linout','Linear output',`The output is just the weighted sum $u$: no squashing.`,`Used when we predict a quantity (price, temperature) rather than a probability.`):L_('softmax','Softmax',R`Turns the scores $u_k$ into probabilities $\hat y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$ that are positive and add up to 1.`,`When exactly one class is correct, the classes compete: raising one probability lowers the others.`))];
+  const outLearn=()=>[...(cfg.out==='sigmoid'?L_('sigout','Sigmoid output',R`$\hat y=\sigma(z)$ squashes each output to a number between 0 and 1.`,`Targets of 0 or 1 live in exactly this range.`):cfg.out==='linear'?L_('linout','Linear output',`The output is just the weighted sum $z$: no squashing.`,`Used when we predict a quantity (price, temperature) rather than a probability.`):L_('softmax','Softmax',R`Turns the scores $z_k$ into probabilities $\hat y_k=\dfrac{e^{z_k}}{\sum_j e^{z_j}}$ that are positive and add up to 1.`,`When exactly one class is correct, the classes compete: raising one probability lowers the others.`))];
   const bpL=()=>[...L_('backprop','Backpropagation',`The error starts at the loss and is sent **backwards**, layer by layer, using the chain rule. Each weight learns how much it contributed to the error.`,`To improve a weight we must know how it changed the loss. Backpropagation computes that for all weights with one backward sweep.`),
     ...L_('delta','Error signal $\\delta$',R`$\delta=\dfrac{\partial L}{\partial(\text{value})}$: how much the loss changes if that value changes a little. Red numbers in the picture are $\delta$ values.`,`It tells every number which way and how strongly to change.`)];
   const slopeL=()=>L_('slope','Activation slope $f\'(\\cdot)$',R`How steep the activation curve is at the current value: sigmoid $a(1-a)$, tanh $1-a^2$, ReLU 1 or 0.`,`The error has to pass through the activation on its way back, so it is multiplied by this slope. Where the curve is flat the error is cut down (vanishing gradient).`);
@@ -1079,7 +1096,7 @@ function build(){
     learn:[...L_('nn','Neural network',`A stack of layers of simple units (neurons). Each neuron takes the numbers from the previous layer, mixes them with weights, adds a bias and squashes the result with an activation function.`,`Many simple units together can represent very complicated relationships, and the weights can be learned from examples.`),
       ...L_('neuron','Neuron',R`A neuron computes $z=\sum_i w_i a_i+b$ (a weighted sum of its inputs plus a bias) and then outputs $a=f(z)$.`,`It is the basic building block. The weights say how much each input matters.`),
       ...L_('layer','Input, hidden and output layer',`The **input** layer holds the data. **Hidden** layers are in between and learn useful intermediate features. The **output** layer gives the answer.`,`Hidden layers let the network build complex features from simple ones.`),
-      ...L_('notation','Different names for the same thing',R`This lab writes weights as $w,v$ (one hidden layer) or $W^{(l)}$ (more layers), pre-activations as $z,u$ and activations as $h,y$. Other books use $\theta$, $a$ or $\hat y$.`,`Only the names differ, the maths is identical.`)],
+      ...L_('notation','Different names for the same thing',R`This lab writes weights as $w,v$ (one hidden layer) or $W^{(l)}$ (more layers), pre-activations as $z$ (numbered through the whole network, e.g. $z_1,z_2$ hidden and $z_3$ output) and activations as $a$ and $\hat y$. Other books use $\theta$, $a$ or $\hat y$.`,`Only the names differ, the maths is identical.`)],
     what:[`The network has layers of sizes **${sz.join(' → ')}** (input, ${L>1?'hidden, ':''}output). Hidden activation: **${A.name}**. Output: **${cfg.out}**, loss: **${soft?'cross-entropy':'squared error'}**.`,`Step order: forward pass (compute every neuron), loss, backward pass (error signals and gradients), update, check.`,`Numbers are computed without rounding and shown with 4 decimals.`],
     res:[...Array.from({length:L},(_,l)=>R`W^{(${l+1})}:\ (${sz[l+1]}\times${sz[l]}),\quad b^{(${l+1})}:\ (${sz[l+1]}\times1),\quad z^{(${l+1})}=W^{(${l+1})}a^{(${l})}+b^{(${l+1})}:\ (${sz[l+1]}\times${sz[l]})(${sz[l]}\times1)=(${sz[l+1]}\times1)`),
       R`\#\text{parameters}=${Array.from({length:L},(_,l)=>`${sz[l+1]}\\cdot${sz[l]}+${sz[l+1]}`).join('+')}=${paramList(cfg).length}`],
@@ -1096,7 +1113,7 @@ function build(){
         gives:m.z[l-1].map((v,j)=>({k:`z:${l}:${j}`})),say:`Layer ${l} computes all its weighted sums at once.`});
       if(!(l===L&&cfg.out==='linear'))P({ph:'F',title:l<L?`Forward: activation of layer ${l}`:`Forward: output $\\hat y$`,path:`${tZv(l)} → ${tAv(l)}`,act:{n:layerNodes(l),e:[]},
         learn:l<L?L_('act',ACTINFO2[cfg.act].t,ACTINFO2[cfg.act].w,ACTINFO2[cfg.act].y):outLearn(),
-        what:[l<L?R`$${tAv(l)}=${A.tex}(${tZv(l)})$ applied to every neuron.`:cfg.out==='softmax'?R`$\hat y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$ (softmax).`:R`$\hat y=\sigma(${tZv(l)})$ (sigmoid output).`],
+        what:[l<L?R`$${tAv(l)}=${A.tex}(${tZv(l)})$ applied to every neuron.`:cfg.out==='softmax'?R`$\hat y_k=\dfrac{e^{z_k}}{\sum_j e^{z_j}}$ (softmax).`:R`$\hat y=\sigma(${tZv(l)})$ (sigmoid output).`],
         res:[R`${tAv(l)}=${actTex(l)}\!\left(${bmc(m.z[l-1])}\right)=${bmc(m.a[l])}`,...(l<L||cfg.out==='sigmoid'?[R`\text{Neuron 1 in detail:}`,...actFormulaLines(l<L?cfg.act:'sigmoid',m.z[l-1][0],m.a[l][0],tA(l,0),tZ(l,0))]:[])],gives:m.a[l].map((v,j)=>({k:`a:${l}:${j}`})),say:`Same activation for every neuron of the layer.`});
       else P({ph:'F',title:'Forward: linear output $\\hat y=z$',path:`${tZv(l)} → ŷ`,act:{n:layerNodes(l),e:[]},learn:outLearn(),what:['Linear output: no squashing, $\\hat y=z$.'],res:[R`\hat y=${bmc(m.a[l])}`],gives:m.a[l].map((v,j)=>({k:`a:${l}:${j}`})),say:'Useful for regression.'});
     }else{
@@ -1120,8 +1137,8 @@ function build(){
       }
       if(l===L&&cfg.out==='softmax'){const pi=m.a[L].indexOf(Math.max(...m.a[L])),ti=cfg.t.indexOf(Math.max(...cfg.t));
         P({ph:'F',title:'Forward: softmax over all outputs',path:'u → y',act:{n:layerNodes(L),e:[]},learn:outLearn(),
-          what:[R`$\hat y_k=\dfrac{e^{u_k}}{\sum_j e^{u_j}}$: positive numbers that sum to 1.`,`Prediction: output **${pi+1}** (${trimZ((m.a[L][pi]*100).toFixed(1))}%). The target output **${ti+1}** gets ${trimZ((m.a[L][ti]*100).toFixed(1))}%. A random guess would give each ${(100/sz[L]).toFixed(1)}%.`],
-          res:[R`\sum_j e^{u_j}=${m.z[L-1].map(v=>`e^{${N(v)}}`).join('+')}=${N(m.z[L-1].reduce((s,v)=>s+Math.exp(v),0))}`,R`\begin{aligned}${m.a[L].map((v,k)=>`\\hat y_{${k+1}}&=\\frac{e^{${N(m.z[L-1][k])}}}{${N(m.z[L-1].reduce((s,q)=>s+Math.exp(q),0))}}=${hl(v)}`).join(R` \\ `)}\end{aligned}`],gives:m.a[L].map((v,k)=>({k:`a:${L}:${k}`})),say:`Class probabilities. The target is one-hot.`});}
+          what:[R`$\hat y_k=\dfrac{e^{z_k}}{\sum_j e^{z_j}}$: positive numbers that sum to 1.`,`Prediction: output **${pi+1}** (${trimZ((m.a[L][pi]*100).toFixed(1))}%). The target output **${ti+1}** gets ${trimZ((m.a[L][ti]*100).toFixed(1))}%. A random guess would give each ${(100/sz[L]).toFixed(1)}%.`],
+          res:[R`\sum_j e^{z_j}=${m.z[L-1].map(v=>`e^{${N(v)}}`).join('+')}=${N(m.z[L-1].reduce((s,v)=>s+Math.exp(v),0))}`,R`\begin{aligned}${m.a[L].map((v,k)=>`\\hat y_{${k+1}}&=\\frac{e^{${N(m.z[L-1][k])}}}{${N(m.z[L-1].reduce((s,q)=>s+Math.exp(q),0))}}=${hl(v)}`).join(R` \\ `)}\end{aligned}`],gives:m.a[L].map((v,k)=>({k:`a:${L}:${k}`})),say:`Class probabilities. The target is one-hot.`});}
     }
   }
   // ---- loss

@@ -368,6 +368,19 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @media(max-width:1050px){.al-shell{gap:8px}.al-menu{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid #E3E7EC;border-radius:10px;background:#fff;color:#0F1722;font-size:18px;cursor:pointer}.al-pf{margin-left:auto;padding:0 8px 0 4px}.al-labs{display:none;order:9;width:100%;margin-left:0;grid-template-columns:1fr 1fr;gap:4px}.al-labs.open{display:grid}.al-labs a{border-radius:10px;padding:11px 12px;background:#F6F8FA}}
 @media(max-width:420px){.al-pf{font-size:0;gap:0;padding:0 4px}.al-pf b{display:none}.al-pf span{font-size:10.5px}}
 
+.al-grp{position:relative}
+.al-gb{font:inherit;font-weight:600;padding:7px 14px;border-radius:999px;border:0;background:none;color:#4A5666;cursor:pointer;white-space:nowrap}
+.al-gb::after{content:"";display:inline-block;margin-left:7px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.al-gb:hover,.al-grp.open .al-gb{background:#F3F5F8;color:#0F1722}
+.al-gb.cur{background:rgba(13,148,136,.10);color:#0D9488}
+.al-dd{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:190px;padding:6px;border:1px solid #E3E7EC;border-radius:12px;background:#fff;box-shadow:0 14px 30px -14px rgba(15,23,34,.35);z-index:50}
+.al-grp.open .al-dd{display:block}
+@media(hover:hover) and (min-width:1051px){.al-grp:hover .al-dd{display:block}}
+.al-dd a{display:block;padding:8px 12px;border-radius:8px}
+.al-labs .al-dd a[aria-current=page]{background:rgba(13,148,136,.10);color:#0D9488!important}
+.al-grp:last-child .al-dd{left:auto;right:0}
+@media(max-width:1050px){.al-labs{grid-template-columns:1fr}.al-gb{display:block;width:100%;text-align:left;border-radius:10px;background:#F6F8FA;padding:11px 12px}.al-dd{position:static;display:none;box-shadow:none;border:0;padding:4px 0 4px 12px}.al-grp.open .al-dd{display:block}.al-labs .al-dd a{background:none;padding:9px 12px}}
+
 .comps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .comps button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px 6px 7px;font:600 13px inherit;font-family:inherit;color:#1f2937;cursor:pointer}
 .comps button i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--card);font-size:12px;border:2px solid var(--c,#0D9488)}
@@ -430,10 +443,13 @@ body.num #viz .vbars{max-width:420px}
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
   <button type="button" class="al-menu" aria-expanded="false" aria-controls="al-labs" aria-label="Menu">☰</button>
-  <nav class="al-labs" id="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></nav>
+  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
-<script>(function(){var f=location.pathname.split('/').pop();document.querySelectorAll('.al-labs a').forEach(function(a){if(a.getAttribute('href')===f)a.setAttribute('aria-current','page')});var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if(m)m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'✕':'☰'}})()</script>
+<script>(function(){var f=location.pathname.split('/').pop(),sh=document.querySelector('.al-shell'),gs=sh.querySelectorAll('.al-grp');function closeAll(x){gs.forEach(function(g){if(g!==x){g.classList.remove('open');g.firstChild.setAttribute('aria-expanded','false')}})}
+gs.forEach(function(g){var b=g.firstChild;g.querySelectorAll('a').forEach(function(a){if(a.getAttribute('href')===f){a.setAttribute('aria-current','page');b.classList.add('cur')}});b.onclick=function(e){e.stopPropagation();var o=g.classList.toggle('open');b.setAttribute('aria-expanded',o);closeAll(g)}});
+document.addEventListener('click',function(){closeAll()});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if(m)m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'\u2715':'\u2630'}})()</script>
 
 <header>
   <div><div class="kick">Artificial Intelligence · Interactive lab · Module 6</div><h1>Transformer Lab: from English words to French, block by block</h1></div>
@@ -566,7 +582,7 @@ const N=v=>{const a=Math.abs(v)<5e-5?0:v;return trimZ(a.toFixed(4))};
 const Q=v=>`(${N(v)})`;
 const hl=v=>R`\textcolor{#115E59}{\mathbf{${N(v)}}}`;
 const cache=new Map();
-function K(tex,disp){const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
+function K(tex,disp){tex=String(tex).replace(/\u0002\u0001/g,'\\cdot ').replace(/[\u0001\u0002]/g,'');const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
   try{h=katex.renderToString(tex,{displayMode:!!disp,throwOnError:false,strict:false})}catch(e){h=tex}cache.set(key,h);return h;}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function rt(s){return s.split(/(\$[^$]+\$)/).map(p=>(p.length>1&&p[0]==='$'&&p.endsWith('$'))?K(p.slice(1,-1)):esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('');}

@@ -368,6 +368,19 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 @media(max-width:1050px){.al-shell{gap:8px}.al-menu{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid #E3E7EC;border-radius:10px;background:#fff;color:#0F1722;font-size:18px;cursor:pointer}.al-pf{margin-left:auto;padding:0 8px 0 4px}.al-labs{display:none;order:9;width:100%;margin-left:0;grid-template-columns:1fr 1fr;gap:4px}.al-labs.open{display:grid}.al-labs a{border-radius:10px;padding:11px 12px;background:#F6F8FA}}
 @media(max-width:420px){.al-pf{font-size:0;gap:0;padding:0 4px}.al-pf b{display:none}.al-pf span{font-size:10.5px}}
 
+.al-grp{position:relative}
+.al-gb{font:inherit;font-weight:600;padding:7px 14px;border-radius:999px;border:0;background:none;color:#4A5666;cursor:pointer;white-space:nowrap}
+.al-gb::after{content:"";display:inline-block;margin-left:7px;width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.al-gb:hover,.al-grp.open .al-gb{background:#F3F5F8;color:#0F1722}
+.al-gb.cur{background:rgba(13,148,136,.10);color:#0D9488}
+.al-dd{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:190px;padding:6px;border:1px solid #E3E7EC;border-radius:12px;background:#fff;box-shadow:0 14px 30px -14px rgba(15,23,34,.35);z-index:50}
+.al-grp.open .al-dd{display:block}
+@media(hover:hover) and (min-width:1051px){.al-grp:hover .al-dd{display:block}}
+.al-dd a{display:block;padding:8px 12px;border-radius:8px}
+.al-labs .al-dd a[aria-current=page]{background:rgba(13,148,136,.10);color:#0D9488!important}
+.al-grp:last-child .al-dd{left:auto;right:0}
+@media(max-width:1050px){.al-labs{grid-template-columns:1fr}.al-gb{display:block;width:100%;text-align:left;border-radius:10px;background:#F6F8FA;padding:11px 12px}.al-dd{position:static;display:none;box-shadow:none;border:0;padding:4px 0 4px 12px}.al-grp.open .al-dd{display:block}.al-labs .al-dd a{background:none;padding:9px 12px}}
+
 /* ---- RNN lab ---- */
 body{padding-top:10px}
 .topnav{font-size:12.5px;margin-bottom:6px;color:var(--mut)}.topnav a{color:var(--acc);text-decoration:none;font-weight:600}
@@ -508,10 +521,13 @@ details.concepts:not([open])>summary:after{content:" · tap to read";}
 <div class="topnav al-shell" role="navigation" aria-label="Ahsaan Labs">
   <a class="al-brand" href="../" aria-label="Ahsaan Labs home"><svg viewBox="-6 -5 44 44" aria-hidden="true"><g fill="none" stroke="#0D9488" stroke-opacity=".45" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#0F1722" stroke-opacity=".45" stroke-width="1.6" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#0D9488"/><circle cx="6" cy="26" r="3" fill="#0F1722"/><circle cx="26" cy="26" r="3" fill="#0F1722"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/><circle r="1.7" fill="#0D9488"><animateMotion dur="3s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle><g transform="rotate(60 16 17)"><circle r="1.7" fill="#0D9488"><animateMotion dur="3.8s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g><g transform="rotate(120 16 17)"><circle r="1.5" fill="#0D9488"><animateMotion dur="2.6s" repeatCount="indefinite" path="M36 17 A20 7 0 1 0 -4 17 A20 7 0 1 0 36 17"/></circle></g></svg><span>Ahsaan Labs</span></a>
   <button type="button" class="al-menu" aria-expanded="false" aria-controls="al-labs" aria-label="Menu">☰</button>
-  <nav class="al-labs" id="al-labs" aria-label="Labs"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a><a href="ngram.html">N-Gram</a><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></nav>
+  <nav class="al-labs" id="al-labs" aria-label="Labs"><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Artificial Intelligence">AI</button><div class="al-dd"><a href="bfs.html">BFS</a><a href="dfs.html">DFS</a><a href="ucs.html">UCS</a><a href="astar.html">A* Search</a><a href="minimax.html">Minimax</a><a href="ga.html">Genetic Algorithm</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Machine Learning">ML</button><div class="al-dd"><a href="knn.html">KNN</a><a href="kmeans.html">K-Means</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Deep Learning">Deep Learning</button><div class="al-dd"><a href="neural-network.html">Neural Network</a><a href="cnn.html">CNN</a><a href="rnn.html">RNN</a><a href="lstm.html">LSTM / GRU</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Natural Language Processing">NLP</button><div class="al-dd"><a href="ngram.html">N-Gram</a></div></div><div class="al-grp"><button type="button" class="al-gb" aria-expanded="false" aria-haspopup="true" title="Generative AI">Generative AI</button><div class="al-dd"><a href="transformer.html">Transformer</a><a href="ashmind.html">AshMind</a></div></div></nav>
   <a class="al-pf" href="https://asifahsaan.github.io/"><span aria-hidden="true">AA</span>Asif Ahsaan <b aria-hidden="true">↗</b></a>
 </div>
-<script>(function(){var f=location.pathname.split('/').pop();document.querySelectorAll('.al-labs a').forEach(function(a){if(a.getAttribute('href')===f)a.setAttribute('aria-current','page')});var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if(m)m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'✕':'☰'}})()</script>
+<script>(function(){var f=location.pathname.split('/').pop(),sh=document.querySelector('.al-shell'),gs=sh.querySelectorAll('.al-grp');function closeAll(x){gs.forEach(function(g){if(g!==x){g.classList.remove('open');g.firstChild.setAttribute('aria-expanded','false')}})}
+gs.forEach(function(g){var b=g.firstChild;g.querySelectorAll('a').forEach(function(a){if(a.getAttribute('href')===f){a.setAttribute('aria-current','page');b.classList.add('cur')}});b.onclick=function(e){e.stopPropagation();var o=g.classList.toggle('open');b.setAttribute('aria-expanded',o);closeAll(g)}});
+document.addEventListener('click',function(){closeAll()});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if(m)m.onclick=function(){var o=n.classList.toggle('open');m.setAttribute('aria-expanded',o);m.textContent=o?'\u2715':'\u2630'}})()</script>
 
 <header>
   <div><div class="kick">Artificial Intelligence · Interactive lab · Module 3</div><h1>RNN Lab: unrolling a recurrent network and backpropagation through time</h1></div>
@@ -727,7 +743,7 @@ const N=v=>{const a=Math.abs(v)<5e-5?0:v;return trimZ(a.toFixed(4))};
 const Q=v=>`(${N(v)})`;
 const hl=v=>R`\textcolor{#115E59}{\mathbf{${N(v)}}}`;
 const cache=new Map();
-function K(tex,disp){const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
+function K(tex,disp){tex=String(tex).replace(/\u0002\u0001/g,'\\cdot ').replace(/[\u0001\u0002]/g,'');const key=(disp?'D':'I')+tex;if(cache.has(key))return cache.get(key);let h;
   try{h=katex.renderToString(tex,{displayMode:!!disp,throwOnError:false,strict:false})}catch(e){h=tex}cache.set(key,h);return h;}
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function rt(s){return s.split(/(\$[^$]+\$)/).map(p=>(p.length>1&&p[0]==='$'&&p.endsWith('$'))?K(p.slice(1,-1)):esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('');}
@@ -1015,12 +1031,13 @@ const getP=(o,p)=>p.reduce((a,k)=>a[k],o);const setP=(o,p,v)=>{const t=p.slice(0
 function analytic(cfg){const {g}=backward(cfg),o={};for(const pr of paramList(cfg)){const G=g[GN[pr.n]];o[pr.id]=pr.path.length===3?G[pr.path[1]][pr.path[2]]:G[pr.path[1]];}return o;}
 function numgrad(cfg,eps){const o={};for(const pr of paramList(cfg)){const a=clone(cfg),b=clone(cfg);setP(a,pr.path,getP(cfg,pr.path)+eps);setP(b,pr.path,getP(cfg,pr.path)-eps);o[pr.id]=(forward(a).L-forward(b).L)/(2*eps);}return o;}
 /* ================= LaTeX helpers ================= */
-const bmc=v=>R`\begin{bmatrix}${v.map(N).join(R` \\ `)}\end{bmatrix}`;
-const bmM=M=>R`\begin{bmatrix}${M.map(r=>r.map(N).join(' & ')).join(R` \\ `)}\end{bmatrix}`;
+const bmc=v=>v.length===1?`\u0001${N(v[0])}\u0002`:R`\begin{bmatrix}${v.map(N).join(R` \\ `)}\end{bmatrix}`;
+const bmM=M=>(M.length===1&&M[0].length===1)?`\u0001${N(M[0][0])}\u0002`:R`\begin{bmatrix}${M.map(r=>r.map(N).join(' & ')).join(R` \\ `)}\end{bmatrix}`;
 const colLines=(items,per)=>{const rows=[];for(let i=0;i<items.length;i+=per)rows.push(items.slice(i,i+per));return R`\begin{array}{${'l'.repeat(per)}}${rows.map(r=>r.join(' & ')).join(R` \\[1pt] `)}\end{array}`;};
 const alignLines=(items,per)=>{const rows=[];for(let i=0;i<items.length;i+=per)rows.push(items.slice(i,i+per));return R`\begin{aligned}${rows.map((r,i)=>`&${i?'+':''}${r.join('+')}`).join(R` \\ `)}\end{aligned}`;};
-const tX=(tt,i)=>`x_{${tt},${i+1}}`,tS=(tt,j)=>`s_{${tt},${j+1}}`,tHh=(tt,j)=>`h_{${tt},${j+1}}`,tU=(tt,c)=>`u_{${tt},${c+1}}`,tY=(tt,c)=>`y_{${tt},${c+1}}`;
-const tDS=(tt,j)=>R`\delta^s_{${tt},${j+1}}`,tDH=(tt,j)=>R`\delta^h_{${tt},${j+1}}`,tDU=(tt,c)=>R`\delta^u_{${tt},${c+1}}`,tDY=(tt,c)=>R`\delta^y_{${tt},${c+1}}`;
+const ix=(tt,i)=>sc1()?`${tt}`:`${tt},${i+1}`;
+const tX=(tt,i)=>`x_{${ix(tt,i)}}`,tS=(tt,j)=>`s_{${ix(tt,j)}}`,tHh=(tt,j)=>`h_{${ix(tt,j)}}`,tU=(tt,c)=>`u_{${ix(tt,c)}}`,tY=(tt,c)=>`y_{${ix(tt,c)}}`;
+const tDS=(tt,j)=>R`\delta^s_{${ix(tt,j)}}`,tDH=(tt,j)=>R`\delta^h_{${ix(tt,j)}}`,tDU=(tt,c)=>R`\delta^u_{${ix(tt,c)}}`,tDY=(tt,c)=>R`\delta^y_{${ix(tt,c)}}`;
 /* ================= state ================= */
 const S={cfg:defaultCfg(),i:0};let steps=[],tab='step';
 /* ================= steps ================= */
@@ -1036,6 +1053,49 @@ const eqBlock=(lhs,sym,num,res,per=3,given=[])=>{const rows=(a)=>{const r=[];for
   nr.forEach((r,i)=>L.push(i?R`&\quad+\,${r}`:R`&=${r}`));
   L.push(R`&=${res}`);
   return R`\begin{aligned}${L.join(R` \\[3pt] `)}\end{aligned}`;};
+/* ---------- scalar mode: when every matrix is 1x1 the text speaks about single numbers, not rows, columns and vectors ---------- */
+const sc1=()=>{const c=S.cfg;return c.d===1&&c.H===1&&c.C===1;};
+const SCP=[
+ [/\\sum_i W\^\{xh\}_\{1i\}(?:\\,)?\s*x_\{(\d+),i\}\+\\sum_k W\^\{hh\}_\{1k\}(?:\\,)?\s*h_\{(\d+),k\}\+b\^h_\{1\}/g,'W^{xh}x_{$1}+W^{hh}h_{$2}+b^h'],
+ [/\\sum_j W\^\{hy\}_\{1j\}(?:\\,)?\s*h_\{(\d+),j\}\+b\^y_\{1\}/g,'W^{hy}h_{$1}+b^y'],
+ [/\\sum_c W\^\{hy\}_\{c1\}\\,\\delta\^u_\{(\d+),c\}/g,'W^{hy}\\delta^u_{$1}'],
+ [/\\sum_k W\^\{hh\}_\{k1\}\\,\\delta\^s_\{(\d+),k\}/g,'W^{hh}\\delta^s_{$1}'],
+ [/W\^\{(xh|hh|hy)\}_\{11\}/g,'W^{$1}'],[/b\^(h|y)_\{1\}/g,'b^$1'],[/_\{(\d+),1\}/g,'_{$1}'],
+ [/The old memory is mixed by this matrix\./g,'The old memory is multiplied by this weight.'],[/the memory is all zeros\./g,'the memory is zero.'],[/one big matrix multiplication/g,'one big multiplication'],
+ [/\^\{\\top\}|\^\\top/g,''],
+ [/\\tfrac12\\sum_k \(y_\{(\d+),k\}-t_k\)\^2/g,'\\tfrac12(y_{$1}-t)^2'],[/\\tfrac12\\sum_k \(y_k-t_k\)\^2/g,'\\tfrac12(y-t)^2'],[/Read the hidden state out to output 1\./g,'Read the hidden state out to the output.'],
+ [/W\^\{(xh|hh|hy)\}(?!_)/g,'W_{$1}'],[/b\^h(?![_a-z])/g,'b_h'],[/b\^y(?![_a-z])/g,'b_y'],[/\\odot/g,'\\cdot '],[/\\text\{Unit 1 in detail:\}/g,'\\text{In detail:}'],
+ [/\*\*Concept:\*\* (\$[^$]*\$)\. The sign \$\\sum\$ only means “add up”: multiply every input number \$i\$ by its weight and every memory number \$k\$ by its weight, then add everything together with the bias\./g,'**Concept:** $1. Multiply the input by its weight, multiply the previous hidden state by its weight, then add the bias.'],
+ [/\*\*Concept:\*\* (\$[^$]*\$)\. The sign \$\\sum\$ only means “add up” the products for every hidden unit \$j\$, then add the bias\./g,'**Concept:** $1. Multiply the hidden state by its weight, then add the bias.'],
+ [/Hidden unit 1 reads the \*\*input\*\* (\$[^$]+\$) \(orange\) and the \*\*previous hidden state\*\* (\$[^$]+\$) \(purple\)\. Only \*\*row 1\*\* of each weight matrix is used, shown with the same colours in the matrices below the picture\./g,'The hidden unit reads the **input** $1 (orange) and the **previous hidden state** $2 (purple). Each one has a single weight, shown with the same colours in the boxes below the picture.'],
+ [/Output unit 1 uses \*\*row 1\*\* of \$W_\{hy\}\$ \(teal\) and the whole hidden state (\$[^$]+\$)\./g,'The output unit multiplies the hidden state $1 by $W_{hy}$ (teal).'],
+ [/^Unit 1 gets error/g,'The hidden unit gets error'],
+ [/Going backwards we use the \*\*column\*\* 1 of the weight matrices \(the weights that left unit 1\), because unit 1 sent its value forward through them\./g,'Going backwards we use the same weights that carried the value forward.'],
+ [/ of hidden unit 1/g,' of the hidden unit'],[/ of output unit 1/g,' of the output unit'],
+ [/, row 1 of the weights/g,', the weights'],[/, row 1 of W_hy/g,', W_hy'],[/ with \*\*row 1\*\* of /g,' with '],[/ with \*\*column 1\*\* of /g,' with '],[/ \(element 1\)/g,''],
+ [/hidden pre-activation vector/g,'hidden pre-activation'],[/output vector \$/g,'output $'],[/This vector (is passed|arrives)/g,'This value $1'],
+ [/at each step the network reads an input vector of size \$1\$ and updates a hidden state of size \$1\$/gi,'at each step the network reads **one input number** and updates **one hidden number** (the memory)'],
+ [/matrices that \*\*receive\*\* a gradient/g,'weights that **receive** a gradient'],[/matrices whose gradients are summed/g,'weights whose gradients are summed'],
+ [/Each weight matrix is used/g,'Each weight is used'],[/The same matrix is used/g,'The same weight is used'],[/same matrix is used at every step/g,'same weight is used at every step'],[/The matrices \$/g,'The weights $'],
+ [/The matrices below the diagram now show the new weights\./g,'The weights below the diagram now show their new values.'],
+ [/A matrix that says how strongly each \*\*input number\*\* pushes each hidden unit\. Row \$j\$ belongs to hidden unit \$j\$\./g,'A weight (one number here) that says how strongly the **input** pushes the hidden unit.'],
+ [/A matrix that says how strongly each number of the \*\*previous hidden state\*\* pushes each new hidden unit\./g,'A weight (one number here) that says how strongly the **previous hidden state** pushes the new hidden unit.'],
+ [/One constant per hidden unit that is simply added to the sum\./g,'One constant that is simply added to the sum.'],
+ [/reaches a hidden unit, /g,'reaches the hidden unit, '],[/A vector of numbers that summarises/g,'A number that summarises'],
+ [/The matrix \*\*W_xh\*\* decides how much each input number matters\. It multiplies the input and gives one number per hidden unit\./g,'The weight **W_xh** decides how much the input matters. It multiplies the input and gives the new-information part of the memory.'],
+ [/The matrix \*\*W_hh\*\* decides/g,'The weight **W_hh** decides'],[/A separate weight matrix \*\*W_hy\*\* turns the memory into one raw score \*\*u\*\* for each possible answer\./g,'A separate weight **W_hy** turns the memory into the raw score **u** for the answer.'],
+ [/\(a number vector, for example a letter or a word\)/g,'(a number)'],[/the memory is all zeros\./g,'the memory is zero.'],[/ as a vector\./g,' as a number.'],
+ [/Each hidden unit has a row of weights saying how much every input number matters to it\./g,'This weight says how much the input matters to the hidden unit.'],
+ [/Different rows let different hidden units listen to different parts of the input\./g,'With more hidden units, each one could listen to a different part of the input.'],
+ [/The old memory is mixed by this matrix\. It is the loop of the RNN and the same matrix is used at every step\./g,'The old memory is multiplied by this weight. It is the loop of the RNN and the same weight is used at every step.'],
+ [/added to each hidden unit/g,'added to the hidden unit'],[/one raw score per possible answer/g,'one raw score for the answer'],
+ [/\(W_\{xh\}x\)_j=\\sum_i W_\{xh,ji\}\\,x_i/g,'W_{xh}x'],[/\(W_\{hh\}h\)_j=\\sum_i W_\{hh,ji\}\\,h_i/g,'W_{hh}h'],[/s_j=\(W_\{xh\}x\)_j\+\(W_\{hh\}h\)_j\+b_j/g,'s=W_{xh}x+W_{hh}h+b'],[/u_c=\\sum_j W_\{hy,cj\}h_j\+b_\{y,c\}/g,'u=W_{hy}h+b_y'],
+ [/The old memory is mixed by the recurrent weights\. Each hidden unit looks at all the old memory numbers\./g,'The old memory is multiplied by the recurrent weight.'],
+ [/For every hidden unit the two products and the bias are added\./g,'The two products and the bias are added.'],
+ [/Each possible answer has its own row of weights that reads the memory and produces a raw score\./g,'The output weight reads the memory and produces the raw score.'],
+ [/Every hidden unit has its own row of weights\. It multiplies each input number by its weight and adds the results\./g,'The input is multiplied by its weight.']
+];
+function scal(s){if(typeof s!=='string'||!sc1())return s;for(const [a,b] of SCP)s=s.replace(a,b);return s;}
 const ACTINFO={
   tanh:{t:'Activation function: tanh',w:R`tanh is an S-shaped curve: $\tanh(s)=\dfrac{e^{s}-e^{-s}}{e^{s}+e^{-s}}$. Very negative $s$ gives about $-1$, $s=0$ gives $0$, very positive $s$ gives about $+1$.`,y:`Without a non-linear function, many layers collapse into one big linear map and the network could not learn curved, complex patterns. tanh also keeps every hidden value between −1 and 1, so the memory cannot blow up, and it is centred on 0, which makes learning easier.`},
   sigmoid:{t:'Activation function: sigmoid',w:R`sigmoid is an S-shaped curve $\sigma(s)=\dfrac{1}{1+e^{-s}}$ that maps every number to a value between 0 and 1.`,y:`It adds the needed non-linearity and keeps values bounded. Its drawback: the slope is at most 0.25, so the error shrinks quickly when it travels back through many steps (vanishing gradient).`},
@@ -1073,7 +1133,7 @@ function build(){
       cfg.mode==='all'?`An output is produced at **every** step (many-to-many), and the losses add up.`:`One output is produced after the **last** step (many-to-one), like classifying a whole sentence.`,`The picture shows the same network copied $${T}$ times. The weights are **shared** by all copies.`,
       ...(cfg.tok?[`Vocabulary: ${cfg.tok.vocab.map((w,i)=>`**${w}** (${i+1})`).join(', ')}. Inputs: ${cfg.tok.seq.slice(0,T).map(i=>`“${cfg.tok.vocab[i]}”`).join(', ')}. ${cfg.mode==='all'?`Targets (the next token at every step): ${cfg.tok.seq.slice(1).map(i=>`“${cfg.tok.vocab[i]}”`).join(', ')}.`:`Target (the token after the last input): “${cfg.tok.vocab[cfg.tok.seq[cfg.tok.seq.length-1]]}”.`}`,cfg.tok.emb?`Every word is replaced by ${d} numbers (an embedding) before it enters the network.`:`Every token is written as a one-hot vector with ${d} slots.`]:[]),
       `Numbers are computed without rounding and shown with 4 decimals. If you round after every step by hand, the last digits will differ slightly.`],
-    res:[R`\#\text{parameters}=Hd+H^2+H+CH+C=${H*d}+${H*H}+${H}+${C*H}+${C}=${H*d+H*H+H+C*H+C}`,R`\text{Shapes: }W_{xh}x_t:\ (${H}\times${d})(${d}\times1)=(${H}\times1),\quad W_{hh}h_{t-1}:\ (${H}\times${H})(${H}\times1)=(${H}\times1),\quad b_h:\ (${H}\times1)`,R`W_{hy}h_t:\ (${C}\times${H})(${H}\times1)=(${C}\times1)\ \text{ (one score per output)}`],
+    res:sc1()?[R`\#\text{parameters}=5\ (\text{one number each: }W_{xh},W_{hh},b_h,W_{hy},b_y)`,R`s_t=W_{xh}x_t+W_{hh}h_{t-1}+b_h\ \text{ is plain multiplication and addition of single numbers}`]:[R`\#\text{parameters}=Hd+H^2+H+CH+C=${H*d}+${H*H}+${H}+${C*H}+${C}=${H*d+H*H+H+C*H+C}`,R`\text{Shapes: }W_{xh}x_t:\ (${H}\times${d})(${d}\times1)=(${H}\times1),\quad W_{hh}h_{t-1}:\ (${H}\times${H})(${H}\times1)=(${H}\times1),\quad b_h:\ (${H}\times1)`,R`W_{hy}h_t:\ (${C}\times${H})(${H}\times1)=(${C}\times1)\ \text{ (one score per output)}`],
     say:`Unrolling turns a loop into a deep network whose layers share weights. Backpropagation through time is just ordinary backpropagation on this unrolled picture.`});
   // ---- forward
   for(let t=0;t<T;t++){const tt=t+1,hp=m.h[t],x=cfg.x[t];
@@ -1231,6 +1291,8 @@ function build(){
     what:[R`$\theta\leftarrow\theta-\eta\,\dfrac{\partial L}{\partial\theta}$ with $\eta=${N(eta)}$`],res:[R`\small ${colLines(items,2)}`],say:`Gradient descent. The matrices below the diagram now show the new weights.`});
   P({ph:'C',title:'Check: run the forward pass again',path:'new weights → y → L′',act:[],upd:true,check:true,mats:[],what:[`Same sequence, **new** weights.`,R`$L'=${N(m1.L)}$ against $L=${N(m.L)}$`,m1.L<m.L?`**The loss went down**, so the update helped.`:`The loss did **not** go down: try a smaller $\\eta$.`],
     res:[R`L'=${hl(m1.L)}\;${m1.L<m.L?'<':'\\ge'}\;${N(m.L)}=L`],say:`Repeat this many times and you get training (see the Training tab).`});
+  if(sc1()){const f=scal,fl=l=>{if(!l.__s){l.title=f(l.title);l.what=f(l.what);l.why=f(l.why);l.__s=1;}};
+    st.forEach(o=>{o.title=f(o.title);o.path=f(o.path);o.say=f(o.say);o.what=o.what.map(f);o.res=o.res.map(f);if(o.ops&&o.ops.key)o.ops.key=o.ops.key.map(k=>[k[0],f(k[1])]);(o.learn||[]).forEach(fl);});gloss.forEach(fl);}
   st.gloss=gloss;
   return st;
 }
@@ -1952,6 +2014,7 @@ function rInfo(nm,t,noHead){
   else if(nm==='loss'||nm==='tg'){title=nm==='tg'?'The target':'Loss';if(!oh)what='No loss at this step.';else{const tg=cfg.t[k];what=nm==='tg'?'The answer the network should have given (the correct one).':cfg.out==='softmax'?'Cross-entropy: only the probability given to the right answer matters.':'Half the squared difference between prediction and target.';
     tex=[cfg.out==='softmax'?R`L_t=-\sum_c t_c\ln y_c=${N(m.lt[t])}`:R`L_t=\tfrac12\sum_c(y_c-t_c)^2=${N(m.lt[t])}`,R`y=${bmc(m.y[t])},\; t=${bmc(tg)}`];}}
   else{title='Cell';what='Click a shape.';}
+  if(sc1()){title=scal(title);what=scal(what);why=scal(why);read=scal(read);tex=tex.map(scal);}
   return`${noHead?`<h4 class="ih">${rt(title)}</h4>`:`<h3>${rt(title)} <span class="tbadge">t = ${tt}</span></h3>`}<p>${rt(what)}</p>${tex.map(D).join('')}${read?`<div class="read">${esc(read)}</div>`:''}${why?`<p class="why"><b>Why it exists:</b> ${rt(why)}</p>`:''}`;
 }
 function bInfo(key,t){
@@ -1970,13 +2033,14 @@ function bInfo(key,t){
     tex=[R`\dfrac{\partial L}{\partial W^{xh}_{11}}=\dfrac{\partial L}{\partial h_1}\cdot\dfrac{\partial h_1}{\partial s_1}\cdot\dfrac{\partial s_1}{\partial W^{xh}_{11}}=\delta^h_1\cdot f'(s_1)\cdot x_1=(${N(dh0)})(${N(sl)})(${N(cfg.x[t][0])})=${N(cb.cWxh[0][0])}`,R`\nabla W_{xh}=\delta s_t\,x_t^{\top}=${bmM(cb.cWxh)}`,R`\nabla W_{hh}=\delta s_t\,h_{t-1}^{\top}=${bmM(cb.cWhh)}`,R`\nabla b=\delta s_t=${bmc(gr.ds[t])}`];note='The first line is the chain rule of one weight (W11 of W_xh as the example). W_hh uses h(t-1) as its last factor, a bias uses 1. These are only this step\'s contributions; the final gradient is the sum over all steps.';}
   else if(false){tex=[R`\nabla W_{xh}=\delta s_t\,x_t^{\top}=${bmM(cb.cWxh)}`,R`\nabla W_{hh}=\delta s_t\,h_{t-1}^{\top}=${bmM(cb.cWhh)}`,R`\nabla b=\delta s_t=${bmc(gr.ds[t])}`];note='These are only this step\'s contributions. The final gradient is the sum over all steps.';}
   else if(key==='b6'){tex=[R`\delta h_{t-1}\;(\text{from this step})=W_{hh}^{\top}\delta s_t=${bmM(cfg.Whh)}^{\top}${bmc(gr.ds[t])}=${bmc(rTv(cfg.Whh,gr.ds[t]))}`];note=t===0?'This is the first step: the error stops here (nothing before it).':'This vector arrives at the previous step as its "from the next step" message.';}
+  if(sc1())tex=tex.map(scal);
   return tex.map(D).join('')+(note?`<div class="read">${esc(note)}</div>`:'');
 }
 
 /* ---------- "Look inside" views ---------- */
 const RIN=new Set(['mx','mh','sum','act','mo','oact','loss']);
 const UC=['#D9730D','#7C3AED','#16A34A','#0E7490','#B7791F','#C0392B'];
-const uvec=v=>v.map((x,j)=>`<span class="uv" style="--uc:${UC[j%6]}"><i>unit ${j+1}</i>${N(x)}</span>`).join('');
+const uvec=v=>v.map((x,j)=>`<span class="uv" style="--uc:${UC[j%6]}">${sc1()?'':`<i>unit ${j+1}</i>`}${N(x)}</span>`).join('');
 function inCurve(kind,zs,ys){const W=360,Hh=200,p=34,xr=kind==='sig'?[-6,6]:[-3,3],yr=kind==='sig'?[0,1]:kind==='relu'?[0,3]:[-1,1];
   const X=z=>p+(Math.max(xr[0],Math.min(xr[1],z))-xr[0])/(xr[1]-xr[0])*(W-2*p),Y=y=>Hh-p-(Math.max(yr[0],Math.min(yr[1],y))-yr[0])/(yr[1]-yr[0])*(Hh-2*p);
   const f=kind==='sig'?z=>1/(1+Math.exp(-z)):kind==='relu'?z=>Math.max(0,z):Math.tanh;let d='';for(let i=0;i<=120;i++){const z=xr[0]+(xr[1]-xr[0])*i/120;d+=(i?'L':'M')+X(z).toFixed(1)+' '+Y(f(z)).toFixed(1);}
@@ -1989,13 +2053,15 @@ function inCurve(kind,zs,ys){const W=360,Hh=200,p=34,xr=kind==='sig'?[-6,6]:[-3,
    <circle cx="${p}" cy="${yy}" r="0" fill="${c}" stroke="#fff" stroke-width="2"><animate attributeName="r" from="0" to="6.5" dur=".4s" begin="3.7s" fill="freeze"/></circle>`}).join('');
   return`<svg class="icurve" viewBox="0 0 ${W} ${Hh}">${yt}<line x1="${p}" x2="${W-p}" y1="${Hh-p}" y2="${Hh-p}" class="ax"/><line x1="${p}" x2="${p}" y1="${p-8}" y2="${Hh-p}" class="ax"/>${ticks}<path d="${d}" fill="none" stroke="#475569" stroke-width="2.5"/>${dots}<text x="${W-p}" y="${p-12}" text-anchor="end" class="tk">number in (bottom) → number out (left)</text></svg>`;}
 function rCard(title,sym,symc,lede,inHTML,fn,outHTML,curve,table){
+  title=scal(title);lede=scal(lede);
   return`<div class="ihead"><span class="isym" style="background:${symc};color:${symc===AC.box?'#3C5068':'#fff'}">${sym}</span><div><h3>${title}</h3><div class="ilede">${esc(lede)}</div></div></div>
   <div class="iflow"><div class="ibox"><div class="ik">What came in</div>${inHTML}</div><div class="iarr">➜</div><div class="ibox mid"><div class="ik">What happens inside</div>${fn}</div><div class="iarr">➜</div><div class="ibox"><div class="ik">What came out</div>${outHTML}</div></div>
   ${curve?`<div class="icwrap">${curve}</div>`:''}<div class="itw">${table}</div>`;
 }
 function rInside(nm,t){
   const cfg=S.cfg,m=RA.m,x=cfg.x[t],hp=m.h[t],ht=m.h[t+1],sv=m.s[t],H=cfg.H,AF=ACTS[cfg.act],oh=oHere(t),k=outSteps(cfg).indexOf(t);
-  const T=(h,r)=>`<table class="itab"><tr>${h.map(c=>`<th>${c}</th>`).join('')}</tr>${r.map((row,i)=>`<tr style="--i:${i}">${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+  const K=(a,b)=>window.K(sc1()?scal(a):a,b);
+  const T=(h,r)=>{if(sc1()&&(h[0]==='unit'||h[0]==='output')){h=h.slice(1);r=r.map(x=>x.slice(1));}return `<table class="itab"><tr>${h.map(c=>`<th>${c}</th>`).join('')}</tr>${r.map((row,i)=>`<tr style="--i:${i}">${row.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;};
   const dot=j=>`<b class="ud" style="background:${UC[j%6]}">${j+1}</b>`;
   const prod=(row,v)=>{const sm=row.reduce((s,w,i)=>s+w*v[i],0);return`${row.map((w,i)=>`${f2(w)}×${f2(v[i])}`).join(' + ')}<br><b>= ${N(sm)}</b>`;};
   if(nm==='mx'){const xa=mv(cfg.Wxh,x);return rCard('Inside the input weights W_xh · x','W·x',AC.op,'Every hidden unit has its own row of weights. It multiplies each input number by its weight and adds the results.',`<span class="vl">x(t)</span>${uvec(x)}`,K(R`(W_{xh}x)_j=\sum_i W_{xh,ji}\,x_i`,true),`<span class="vl">W_xh · x</span>${uvec(xa)}`,'',T(['unit','weights × x','= result'],xa.map((v,j)=>[dot(j),prod(cfg.Wxh[j],x),`<b>${N(v)}</b>`])));}
@@ -2034,9 +2100,9 @@ function gGo(s){RA.g.s=Math.max(0,Math.min(SEQ().length-1,s));renderArch();}
 function guidedHTML(){const sq=SEQ(),n=Math.min(RA.g.s,sq.length-1),g=sq[n],t=RA.t;
   const body=RA.g.back?bInfo(g.k,t):g.k.map(k=>rInfo(k,t,true)).join('<hr class="sep">');
   const look=!RA.g.back&&RIN.has(g.k[0])?`<button class="btn lookb" data-look="${g.k[0]}">🔍 Look inside this part</button>`:'';
-  return`<div class="gstep"><div class="gk">${RA.g.back?'Backward':'Forward'} · step ${n+1} of ${sq.length} · time step t = ${t+1}</div><h3>${rt(g.t)}</h3>
+  return`<div class="gstep"><div class="gk">${RA.g.back?'Backward':'Forward'} · step ${n+1} of ${sq.length} · time step t = ${t+1}</div><h3>${rt(scal(g.t))}</h3>
    <div class="flow"><span class="fb">${esc(g.from)}</span><span class="fa">➜</span><span class="fb to">${esc(g.to)}</span></div>
-   <p class="gsay${RA.g.back?' back':''}">${rt(g.say)}</p>${look}${body}</div>`;}
+   <p class="gsay${RA.g.back?' back':''}">${rt(scal(g.say))}</p>${look}${body}</div>`;}
 function renderArch(){
   const root=$('#archroot');
   if(!root.dataset.ready){root.dataset.ready='1';
