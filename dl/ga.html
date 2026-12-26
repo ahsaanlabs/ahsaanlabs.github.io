@@ -352,7 +352,8 @@ details.concepts:not([open])>summary:after{content:" · tap to read"}
 #pdfpage .pqst div+div{margin-top:3px}
 #pdfpage .pdsheet{width:100%;border-collapse:collapse}#pdfpage .pdsheet>thead>tr>td,#pdfpage .pdsheet>tbody>tr>td{padding:0;border:0;vertical-align:top}#pdfpage .pdsheet>thead{display:table-header-group}
 #pdfpage .prun{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.2px solid #0D9488;padding:0 0 7px;margin:0 0 12px;background:#fff}
-#pdfpage .prl{display:flex;align-items:center;gap:10px}#pdfpage .prl svg{width:30px;height:30px;flex:none}
+#pdfpage .prun{position:relative;padding-top:11px}#pdfpage .prun::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#102B31,#087F75);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#pdfpage .prl{display:flex;align-items:center;gap:10px}#pdfpage .prl svg{width:40px;height:40px;flex:none}
 #pdfpage .prl b{display:block;font-size:13px;letter-spacing:.2em;color:#102B31}#pdfpage .prl i{display:block;font-style:normal;font-size:6.5pt;letter-spacing:.14em;color:#5C6B80}
 #pdfpage .pri{text-align:right;font-size:7pt;color:#5C6B80;line-height:1.35}#pdfpage .pri strong{display:block;font-size:10pt;color:#102B31}
 @media print{#pdfpage .pdoc{padding:0}}
@@ -555,7 +556,7 @@ var m=document.querySelector('.al-menu'),n=document.querySelector('.al-labs');if
 const Brand=(()=>{
   const T={deep:'#102B31',teal:'#087F75',mint:'#5EC4B6',ink:'#172437',muted:'#5C6B80',line:'#D5DEE5',soft:'#EAF6F3'};
   const SITE='ahsaanlabs.github.io',YEAR=2026,AUTHOR='Asif Ahsaan',VERSION='1.0';
-  const LOGO_INNER='<g fill="none" stroke="#087F75" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#087F75"/><circle cx="6" cy="26" r="3" fill="#102B31"/><circle cx="26" cy="26" r="3" fill="#102B31"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/>';
+  const LOGO_INNER='<g fill="none" stroke="#087F75" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><path d="M26 34.3205A20 7 60 0 1 6 -.3205A20 7 60 0 1 26 34.3205Z"/><path d="M6 34.3205A20 7 120 0 1 26 -.3205A20 7 120 0 1 6 34.3205Z"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#087F75"/><circle cx="6" cy="26" r="3" fill="#102B31"/><circle cx="26" cy="26" r="3" fill="#102B31"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/>';
   const LOGO_VB='-6 -5 44 44';
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const logo=(px,extra)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${LOGO_VB}" width="${px}" height="${px}" role="img" aria-label="Ahsaan Labs"${extra||''}>${LOGO_INNER}</svg>`;
@@ -682,7 +683,7 @@ function initPdf(){if(document.getElementById('pdfbtn'))return;const tabs=docume
   const b=document.createElement('button');b.id='pdfbtn';b.className='btn';b.textContent='⬇ PDF';b.title='Preview this lab as a PDF, then download it';b.style.marginLeft='8px';b.onclick=openPdf;tabs.insertAdjacentElement('afterend',b);
   const p=document.createElement('button');p.id='pptxbtn';p.className='btn';p.textContent='⬇ PPTX';p.title='Make a PowerPoint deck for class (one slide per step)';p.style.marginLeft='6px';p.onclick=openPptx;b.insertAdjacentElement('afterend',p);}
 /* Ahsaan Labs identity: the official atom logo, used in the PDF preview and on every PowerPoint slide */
-const LOGO_RAW=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 44 44" width="{S}" height="{S}"><g fill="none" stroke="#087F75" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(60 16 17)"/><ellipse cx="16" cy="17" rx="20" ry="7" transform="rotate(120 16 17)"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#087F75"/><circle cx="6" cy="26" r="3" fill="#102B31"/><circle cx="26" cy="26" r="3" fill="#102B31"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/></svg>`;
+const LOGO_RAW=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -5 44 44" width="{S}" height="{S}"><g fill="none" stroke="#087F75" stroke-width=".9"><ellipse cx="16" cy="17" rx="20" ry="7"/><path d="M26 34.3205A20 7 60 0 1 6 -.3205A20 7 60 0 1 26 34.3205Z"/><path d="M6 34.3205A20 7 120 0 1 26 -.3205A20 7 120 0 1 6 34.3205Z"/></g><path d="M16 5 L6 26 M16 5 L26 26 M10.5 17 H21.5" stroke="#102B31" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="16" cy="5" r="3.4" fill="#087F75"/><circle cx="6" cy="26" r="3" fill="#102B31"/><circle cx="26" cy="26" r="3" fill="#102B31"/><circle cx="10.5" cy="17" r="2.4" fill="#5EC4B6"/><circle cx="21.5" cy="17" r="2.4" fill="#5EC4B6"/></svg>`;
 const logoSvg=n=>LOGO_RAW.replace(/\{S\}/g,n);
 const COPY_LINE='© 2026 Ahsaan Labs · Asif Ahsaan · ahsaanlabs.github.io · Content CC BY-NC-ND 4.0 · Code PolyForm Noncommercial 1.0.0';
 function logoPng(px,alpha){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=px;const g=cv.getContext('2d');g.globalAlpha=alpha;g.drawImage(img,0,0,px,px);res(cv.toDataURL('image/png'))};img.onerror=()=>rej(new Error('Could not draw the logo'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(logoSvg(px))})}
@@ -768,7 +769,7 @@ function pdfDocHTML(o,diagrams){const cfg=S.cfg,title=document.title;
       +`<ul>${(s.what||[]).map(w=>`<li>${rt(w)}</li>`).join('')}</ul>${resHTML(s)}`+(s.say?`<div class="psay"><b>Teaching note:</b> ${rt(s.say)}</div>`:'')+`</div>`;});}
   h+=noticeHTML();
   const lab=(document.title.split('·')[0]||'').trim(),dt=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-  const head=`<div class="prun"><div class="prl"><span>${logoSvg(30)}</span><div><b>AHSAAN LABS</b><i>${esc(lab).toUpperCase()}</i></div></div><div class="pri">DOCUMENT ID<strong>${esc(_docId)}</strong>Version ${DOC_VER} · ${dt}</div></div>`;
+  const head=`<div class="prun"><div class="prl"><span>${logoSvg(40)}</span><div><b>AHSAAN LABS</b><i>${esc(lab).toUpperCase()}</i></div></div><div class="pri">DOCUMENT ID<strong>${esc(_docId)}</strong>Version ${DOC_VER} · ${dt}</div></div>`;
   return`<div class="pdoc">${cover}<table class="pdsheet"><thead><tr><td>${head}</td></tr></thead><tbody><tr><td>${h}</td></tr></tbody></table></div>`;}
 function openPdf(){const old=document.getElementById('pdfroot');if(old)old.remove();_docId=newDocId();
   if(!document.getElementById('psvgcss')){const st=document.createElement('style');st.id='psvgcss';st.textContent=svgCss().split('}').filter(x=>x.trim()).map(x=>'#pdfpage .psvg '+x.trim()+'}').join('\n');document.head.appendChild(st);}/* diagram labels need these styles outside the live lab */
