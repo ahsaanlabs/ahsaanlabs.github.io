@@ -1052,19 +1052,32 @@ function buildSteps(){
     T(560,284,'÷ '+d+' because n − 1 = '+n+' − 1',{fs:13.5,w:600,fill:'#475569'}),
     L('cov','Covariance','How two variables vary together: the average of (x − x̄)(y − ȳ).','Positive: they rise together. Negative: one rises while the other falls. Zero: no linear link.')
     .concat(L('covm','Covariance matrix','A table with the variances on the diagonal and the covariances off the diagonal.','Its eigenvectors are the principal axes and its eigenvalues are the variances along them.')));
-  /* 6 */
-  const disc=r.disc;
-  step('F','Step 4: the eigenvalues','Solve det(C − λI) = 0',
-    ['An **eigenvalue** $\\lambda$ of $C$ is a number for which $\\det(C-\\lambda I)=0$.','For a 2×2 matrix this gives the quadratic $\\lambda^2-(\\text{trace})\\lambda+\\det(C)=0$.',`The two roots are $\\lambda_1=${fx(r.l1)}$ and $\\lambda_2=${fx(r.l2)}$. Each eigenvalue is the **variance along its own axis**.`],
-    [String.raw`\det(C-\lambda I)=(${fx(r.sxx)}-\lambda)(${fx(r.syy)}-\lambda)-(${fx(r.sxy)})^2=0`,String.raw`\lambda^2-${fx(r.tr)}\lambda+${fx(r.det)}=0`,String.raw`\lambda=\dfrac{${fx(r.tr)}\pm\sqrt{${fx(r.tr)}^2-4(${fx(r.det)})}}{2}=\dfrac{${fx(r.tr)}\pm${fx(r.disc)}}{2}`,String.raw`\lambda_1=${fx(r.l1)},\qquad\lambda_2=${fx(r.l2)}`],
-    `Quick check: $\\lambda_1+\\lambda_2$ must equal the trace ${fx(r.tr)}, and $\\lambda_1\\lambda_2$ must equal the determinant ${fx(r.det)}.`,
-    T(30,40,'Two numbers from C',{fs:16,w:700,fill:'#334155'})+box(30,56,420,170,'#F8FAFC','#CBD5E1')+mat2(50,76,fx(r.sxx),fx(r.sxy),fx(r.sxy),fx(r.syy),'#334155')+T(236,116,'trace = '+fx(r.sxx)+' + '+fx(r.syy)+' = '+fx(r.tr),{fs:14.5,w:700,fill:TEAL})+T(236,144,'det = '+fx(r.sxx)+'·'+fx(r.syy)+' − '+fx(r.sxy)+'² = '+fx(r.det),{fs:14.5,w:700,fill:TEAL})+T(50,206,'λ² − '+fx(r.tr)+'λ + '+fx(r.det)+' = 0',{fs:17,w:800,fill:'#334155'})+
-    T(30,264,'The roots',{fs:16,w:700,fill:'#334155'})+T(30,290,'λ = ('+fx(r.tr)+' ± √'+fx(r.tr*r.tr-4*r.det)+') ÷ 2',{fs:14.5,w:600,fill:'#475569'})+
-    box(520,56,420,90,'#EFF6FF',C1)+T(540,88,'λ₁ (larger)',{fs:13,w:800,fill:C1})+T(540,126,fx(r.l1),{fs:30,w:800,fill:C1})+T(700,110,'variance along PC1',{fs:13.5,w:600,fill:'#475569'})+
-    box(520,160,420,90,'#FFF7ED',C2)+T(540,192,'λ₂ (smaller)',{fs:13,w:800,fill:C2})+T(540,230,fx(r.l2),{fs:30,w:800,fill:C2})+T(700,214,'variance along PC2',{fs:13.5,w:600,fill:'#475569'})+
-    T(520,290,'Check: λ₁ + λ₂ = '+fx(r.l1+r.l2)+' = trace',{fs:14,w:700,fill:'#15803D'})+T(520,314,'Check: λ₁ · λ₂ = '+fx(r.l1*r.l2)+' = det',{fs:14,w:700,fill:'#15803D'}),
-    L('eigval','Eigenvalue','A number λ that tells how much a direction is stretched by the matrix.','For the covariance matrix, an eigenvalue is the variance of the data along that direction.')
-    .concat(L('trdet','Trace and determinant','Trace = sum of the diagonal. Determinant for 2×2: ad − bc.','The eigenvalues must add up to the trace and multiply to the determinant. A free check.')));
+  /* 6: eigenvalues in two detailed steps: build the equation, then solve it */
+  {const sa=fx(r.sxx),sb=fx(r.sxy),sc=fx(r.syy),tr=fx(r.tr),det=fx(r.det),ac=fx(r.sxx*r.syy),bb=fx(r.sxy*r.sxy),D=fx(r.tr*r.tr-4*r.det),sq_=fx(r.disc),l1=fx(r.l1),l2=fx(r.l2);
+  const M=(a,b,c,d)=>String.raw`\begin{bmatrix}${a}&${b}\\${c}&${d}\end{bmatrix}`;
+  const lineCard=(head,lines,col)=>T(30,40,head,{fs:16,w:700,fill:'#334155'})+box(30,56,900,40+lines.length*38,'#F8FAFC','#CBD5E1')+lines.map((s,i)=>T(52,92+i*38,s,{fs:16,w:i===lines.length-1?800:600,fill:i===lines.length-1?col:'#334155'})).join('');
+  step('F','Step 4a: form the characteristic equation','Start from C − λI and take the determinant',
+    ['An **eigenvalue** $\\lambda$ is found from $\\det(C-\\lambda I)=0$. $I$ is the identity matrix (1 on the diagonal, 0 elsewhere).','So $\\lambda I$ subtracts $\\lambda$ **only from the diagonal** of $C$.','For a 2×2 matrix the determinant is **(top left × bottom right) − (top right × bottom left)**.','Open the brackets carefully and collect the $\\lambda$ terms. The result is a quadratic equation.'],
+    [String.raw`\det(C-\lambda I)=0`,M(sa,sb,sb,sc)+String.raw`-\lambda`+M(1,0,0,1),'='+M(sa,sb,sb,sc)+'-'+M(String.raw`\lambda`,0,0,String.raw`\lambda`),'='+M(sa+String.raw`-\lambda`,sb,sb,sc+String.raw`-\lambda`),
+      String.raw`(${sa}-\lambda)(${sc}-\lambda)-(${sb})(${sb})=0`,String.raw`${ac}-${sa}\lambda-${sc}\lambda+\lambda^2-${bb}=0`,String.raw`\lambda^2-${tr}\lambda+(${ac}-${bb})=0`,String.raw`\lambda^2-${tr}\lambda+${det}=0`],
+    'Do not round in the middle: keep '+bb+' and '+det+' exactly as they are.',
+    lineCard('From C − λI to the quadratic',[
+      'det(C − λI) = 0',
+      '('+sa+' − λ)('+sc+' − λ) − ('+sb+')('+sb+') = 0',
+      ac+' − '+sa+'λ − '+sc+'λ + λ² − '+bb+' = 0',
+      'λ² − ('+sa+' + '+sc+')λ + ('+ac+' − '+bb+') = 0',
+      'λ² − '+tr+'λ + '+det+' = 0'],TEAL),
+    L('eigval','Eigenvalue','A number λ that tells how much a direction is stretched by the matrix.','For the covariance matrix, an eigenvalue is the variance of the data along that direction.'));
+  step('F','Step 4b: solve for the eigenvalues','Use the quadratic formula',
+    [`Compare $\\lambda^2-${tr}\\lambda+${det}=0$ with $a\\lambda^2+b\\lambda+c=0$: here $a=1$, $b=-${tr}$, $c=${det}$.`,'Put them in the **quadratic formula**. The $+$ sign gives $\\lambda_1$ (the larger one) and the $-$ sign gives $\\lambda_2$.','Each eigenvalue is the **variance along its own axis**.'],
+    [String.raw`\lambda=\dfrac{-b\pm\sqrt{b^2-4ac}}{2a}`,String.raw`a=1,\quad b=-${tr},\quad c=${det}`,String.raw`\lambda=\dfrac{${tr}\pm\sqrt{(-${tr})^2-4(1)(${det})}}{2(1)}`,String.raw`\lambda=\dfrac{${tr}\pm\sqrt{${fx(r.tr*r.tr)}-${fx(4*r.det)}}}{2}=\dfrac{${tr}\pm\sqrt{${D}}}{2}=\dfrac{${tr}\pm${sq_}}{2}`,
+      String.raw`\lambda_1=\dfrac{${tr}+${sq_}}{2}=\dfrac{${fx(r.tr+r.disc)}}{2}=${l1}`,String.raw`\lambda_2=\dfrac{${tr}-${sq_}}{2}=\dfrac{${fx(r.tr-r.disc)}}{2}=${l2}`,String.raw`\text{Check: }\lambda_1+\lambda_2=${fx(r.l1+r.l2)}=\text{trace},\quad\lambda_1\lambda_2=${fx(r.l1*r.l2)}=\text{det}`],
+    `Quick check: $\\lambda_1+\\lambda_2$ must equal the trace ${tr}, and $\\lambda_1\\lambda_2$ must equal the determinant ${det}.`,
+    T(30,40,'Quadratic formula',{fs:16,w:700,fill:'#334155'})+box(30,56,900,90,'#F8FAFC','#CBD5E1')+T(52,92,'λ = ('+tr+' ± √('+fx(r.tr*r.tr)+' − '+fx(4*r.det)+')) ÷ 2',{fs:17,w:700,fill:'#334155'})+T(52,128,'λ = ('+tr+' ± '+sq_+') ÷ 2',{fs:17,w:800,fill:TEAL})+
+    box(30,166,440,110,'#EFF6FF',C1)+T(50,198,'λ₁ = ('+tr+' + '+sq_+') ÷ 2',{fs:14,w:700,fill:C1})+T(50,246,l1,{fs:32,w:800,fill:C1})+T(230,240,'variance along PC1',{fs:13.5,w:600,fill:'#475569'})+
+    box(490,166,440,110,'#FFF7ED',C2)+T(510,198,'λ₂ = ('+tr+' − '+sq_+') ÷ 2',{fs:14,w:700,fill:C2})+T(510,246,l2,{fs:32,w:800,fill:C2})+T(690,240,'variance along PC2',{fs:13.5,w:600,fill:'#475569'})+
+    T(30,312,'Check: λ₁ + λ₂ = '+fx(r.l1+r.l2)+' = trace',{fs:14,w:700,fill:'#15803D'})+T(30,338,'Check: λ₁ · λ₂ = '+fx(r.l1*r.l2)+' = det',{fs:14,w:700,fill:'#15803D'}),
+    L('trdet','Trace and determinant','Trace = sum of the diagonal. Determinant for 2×2: ad − bc.','The eigenvalues must add up to the trace and multiply to the determinant. A free check.'));}
   /* 7: eigenvectors, one per step: C V = lambda V, expand, solve with Y = 1, normalise */
   const colM=(p,q)=>String.raw`\begin{bmatrix}`+p+String.raw`\\`+q+String.raw`\end{bmatrix}`;
   const CM2=String.raw`\begin{bmatrix}${fx(r.sxx)}&${fx(r.sxy)}\\${fx(r.sxy)}&${fx(r.syy)}\end{bmatrix}`;
