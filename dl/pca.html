@@ -1035,7 +1035,10 @@ function buildSteps(){
   /* 4 */
   step('F','Step 2: centre the data','Subtract the mean from every value',
     ['**Centre** the data: subtract $\\bar x$ from every x and $\\bar y$ from every y.','After centring, the mean of both columns is **0**, so the cloud sits on the origin.','The **shape** of the cloud does not change, only its position.'],
-    [String.raw`x_i-\bar x=${fx(r.pts[0][0])}-${Qn(r.mx)}=${fx(cx[0])}`,String.raw`y_i-\bar y=${fx(r.pts[0][1])}-${Qn(r.my)}=${fx(cy[0])}\quad\text{(point 1 as an example)}`],
+    [String.raw`\bar x=${fx(r.mx)},\qquad\bar y=${fx(r.my)}`,
+      ...r.pts.flatMap((p,i)=>[String.raw`\textbf{Point ${i+1}: }(${fx(p[0])},\,${fx(p[1])})`,String.raw`x-\bar x=${fx(p[0])}-${Qn(r.mx)}=${fx(cx[i])}`,String.raw`y-\bar y=${fx(p[1])}-${Qn(r.my)}=${fx(cy[i])}`]),
+      String.raw`\sum(x-\bar x)=${cx.map(Qn).join('+')}=${fx(cx.reduce((a,b)=>a+b,0))}`,String.raw`\sum(y-\bar y)=${cy.map(Qn).join('+')}=${fx(cy.reduce((a,b)=>a+b,0))}`,
+      String.raw`D_c=\begin{bmatrix}${r.cen.map(c=>fx(c[0])+'&'+fx(c[1])).join(String.raw`\\`)}\end{bmatrix}`],
     'Check yourself: each centred column must add up to 0. If it does not, there is an arithmetic slip.',
     pcPlot(r,{cen:true,title:'Centred data (mean at the origin)'})+T(530,40,'Centred values',{fs:16,w:700,fill:'#334155'})+
     pcTable(530,52,[{h:'Point',w:64},{h:'x',w:84},{h:'y',w:84},{h:'x − x̄',w:92,col:TEAL},{h:'y − ȳ',w:92,col:TEAL}],r.pts.map((p,i)=>[i+1,fx(p[0]),fx(p[1]),fx(cx[i]),fx(cy[i])]).concat([['Sum','','',fx(cx.reduce((a,b)=>a+b,0)),fx(cy.reduce((a,b)=>a+b,0))]]),{rh:32,total:1}),
