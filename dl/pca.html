@@ -999,6 +999,9 @@ const box=(x,y,w,h,fill,stroke)=>rect(x,y,w,h,fill,stroke,{rx:10,sw:1.6});
 const mat2=(x,y,a,b,c,d,col)=>`<path d="M${x+6} ${y} H${x} V${y+66} H${x+6}" fill="none" stroke="#334155" stroke-width="2"/><path d="M${x+150} ${y} H${x+156} V${y+66} H${x+150}" fill="none" stroke="#334155" stroke-width="2"/>`+T(x+40,y+27,a,{a:'middle',fs:17,w:700,fill:col})+T(x+116,y+27,b,{a:'middle',fs:17,w:700,fill:col})+T(x+40,y+56,c,{a:'middle',fs:17,w:700,fill:col})+T(x+116,y+56,d,{a:'middle',fs:17,w:700,fill:col});
 const dots=(r)=>r.n;
 
+/* a ruled table inside the working box */
+const texTable=(cols,head,rows)=>String.raw`\footnotesize\def\arraystretch{1.6}\begin{array}{|${cols}|}\hline `+[head].concat(rows).map(r=>r.join(' & ')+String.raw` \\ \hline `).join('')+String.raw`\end{array}`;
+
 function buildSteps(){
   const r=pcaRun(PCQ[QI].pts),n=r.n,d=r.d,ls=makeLearn(),L=ls.L,st=[];
   const step=(ph,title,path,what,res,say,svg,lr)=>st.push({ph,title,path,what,res,say,svg,lr:lr||[],ops:{key:[]}});
@@ -1036,8 +1039,8 @@ function buildSteps(){
   step('F','Step 2: centre the data','Subtract the mean from every value',
     ['**Centre** the data: subtract $\\bar x$ from every x and $\\bar y$ from every y.','After centring, the mean of both columns is **0**, so the cloud sits on the origin.','The **shape** of the cloud does not change, only its position.'],
     [String.raw`\bar x=${fx(r.mx)},\qquad\bar y=${fx(r.my)}`,
-      ...r.pts.flatMap((p,i)=>[String.raw`\textbf{Point ${i+1}: }(${fx(p[0])},\,${fx(p[1])})`,String.raw`x-\bar x=${fx(p[0])}-${Qn(r.mx)}=${fx(cx[i])}`,String.raw`y-\bar y=${fx(p[1])}-${Qn(r.my)}=${fx(cy[i])}`]),
-      String.raw`\sum(x-\bar x)=${cx.map(Qn).join('+')}=${fx(cx.reduce((a,b)=>a+b,0))}`,String.raw`\sum(y-\bar y)=${cy.map(Qn).join('+')}=${fx(cy.reduce((a,b)=>a+b,0))}`,
+      ...[['x',0,r.mx,cx],['y',1,r.my,cy]].map(([v,k,m,c])=>texTable('c|c|c|c',[String.raw`\textbf{Point}`,v,String.raw`${v}-\bar ${v}`,String.raw`\textbf{Answer}`],
+        r.pts.map((p,i)=>[i+1,fx(p[k]),`${fx(p[k])}-${Qn(m)}`,fx(c[i])]).concat([[String.raw`\textbf{Sum}`,fx(r.pts.reduce((s,p)=>s+p[k],0)),c.map(Qn).join('+'),fx(c.reduce((a,b)=>a+b,0))]]))),
       String.raw`D_c=\begin{bmatrix}${r.cen.map(c=>fx(c[0])+'&'+fx(c[1])).join(String.raw`\\`)}\end{bmatrix}`],
     'Check yourself: each centred column must add up to 0. If it does not, there is an arithmetic slip.',
     pcPlot(r,{cen:true,title:'Centred data (mean at the origin)'})+T(530,40,'Centred values',{fs:16,w:700,fill:'#334155'})+
@@ -1138,7 +1141,10 @@ function buildSteps(){
     L('featm','Feature vector matrix','The matrix whose columns are the eigenvectors, largest eigenvalue first.','Multiplying the centred data by it gives the coordinates of every point on the new axes.'));
   step('F','Step 7b: calculate the projection of each point','Row of Dc times each column of W',
     ['Take **one point at a time**: multiply its centred values with the PC1 column, then with the PC2 column.',`$PC_1=(x-\\bar x)(${W[0][0]})+(y-\\bar y)(${W[1][0]})$`,`$PC_2=(x-\\bar x)(${W[0][1]})+(y-\\bar y)(${W[1][1]})$`],
-    r.cen.flatMap((c,i)=>[String.raw`\textbf{Point ${i+1}: }(${fx(c[0])},\,${fx(c[1])})`,...[1,2].map(k=>{const v=k===1?r.v1:r.v2,z=k===1?r.z1[i]:r.z2[i];return String.raw`PC_${k}=(${fx(c[0])})(${fx(v[0])})+(${fx(c[1])})(${fx(v[1])})=${fx(z)}`;})]),
+    [1,2].flatMap(k=>{const v=k===1?r.v1:r.v2,z=k===1?r.z1:r.z2;return[
+      String.raw`PC_${k}=(x-\bar x)(${fx(v[0])})+(y-\bar y)(${fx(v[1])})`,
+      texTable('c|c|c|c',[String.raw`\textbf{Point}`,String.raw`\textbf{Put the values}`,String.raw`\textbf{Multiply}`,String.raw`PC_${k}`],
+        r.cen.map((c,i)=>[i+1,`(${fx(c[0])})(${fx(v[0])})+(${fx(c[1])})(${fx(v[1])})`,`${Qn(c[0]*v[0])}+${Qn(c[1]*v[1])}`,fx(z[i])]))];}),
     'Show both multiplications and the sum for every point: each line earns marks.',
     T(30,40,'Projection of every point',{fs:16,w:700,fill:'#334155'})+pcTable(30,52,[{h:'Point',w:60},{h:'centred (x, y)',w:120},{h:'PC1 calculation',w:250},{h:'PC1',w:90,col:C1},{h:'PC2 calculation',w:260},{h:'PC2',w:90,col:C2}],
       r.cen.map((c,i)=>[i+1,'('+fx(c[0])+', '+fx(c[1])+')',Qn(c[0])+'×'+Qn(r.v1[0])+' + '+Qn(c[1])+'×'+Qn(r.v1[1]),fx(r.z1[i]),Qn(c[0])+'×'+Qn(r.v2[0])+' + '+Qn(c[1])+'×'+Qn(r.v2[1]),fx(r.z2[i])]),{rh:34,fs:13}),

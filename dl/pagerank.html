@@ -1005,17 +1005,42 @@ function buildSteps(){
   const run=o=>prRun(nodes,E,o);
   const R1=run({d:1}),Rd=run({d:.85});
   const edgesTxt=E.map(e=>e[0]+'→'+e[1]).join(', ');
+  /* ---------- hand working, never skipped: formula, symbols, numbers put in, arithmetic, answer ---------- */
+  const n5=v=>fx(v,5);
+  const work=(R,h,k,o={})=>{const d=R.d,hasT=d<1,dm=R.dang==='uniform'?R.dangling:[],old=k?`^{(${k-1})}`:'',now=k?`^{(${k})}`:'';
+    const gen=(hasT?String.raw`\dfrac{1-d}{N}+d\left(`:'')+String.raw`\sum_{i\to j}\dfrac{r_i${old}}{o_i}`+(dm.length?String.raw`+\dfrac{1}{N}\sum_{\text{dangling}}r${old}`:'')+(hasT?String.raw`\right)`:'');
+    const out=[String.raw`\textbf{Formula: }r_j${now}=${gen}`];
+    if(hasT)out.push(String.raw`d=${d},\quad\dfrac{1-d}{N}=\dfrac{1-${d}}{${N}}=\dfrac{${fx(1-d)}}{${N}}=${n5((1-d)/N)}`);
+    nodes.forEach(j=>{const links=R.inn[j],val=hasT||links.length||dm.length;
+      const sym=links.map(i=>String.raw`\dfrac{r_{${i}}}{o_{${i}}}`).concat(dm.map(x=>String.raw`\dfrac{r_{${x}}}{N}`));
+      const num=links.map(i=>String.raw`\dfrac{${n5(h[i])}}{${R.out[i]}}`).concat(dm.map(x=>String.raw`\dfrac{${n5(h[x])}}{${N}}`));
+      const part=links.map(i=>h[i]/R.out[i]).concat(dm.map(x=>h[x]/N)),S=part.reduce((a,b)=>a+b,0);
+      const res=(1-d)/N+d*S;
+      out.push(String.raw`\textbf{Page ${j}: }`+(links.length?String.raw`\text{links coming in from }${links.join(', ')}`:String.raw`\text{no page links to }${j}`));
+      if(links.length)out.push(links.map(i=>String.raw`o_{${i}}=${R.out[i]}`).join(String.raw`,\ \ `)+String.raw`\quad\text{(out-links of the incoming pages)}`);
+      if(!sym.length){out.push(String.raw`r_{${j}}${now}=`+(hasT?String.raw`${n5((1-d)/N)}+${d}\times 0=${n5(res)}`:String.raw`0\quad\text{(nothing to add)}`));return;}
+      const wrap=s=>hasT?String.raw`${n5((1-d)/N)}+${d}\left(${s}\right)`:s;
+      out.push(String.raw`r_{${j}}${now}=`+(hasT?String.raw`\dfrac{1-d}{N}+d\left(${sym.join('+')}\right)`:sym.join('+')));
+      out.push('='+wrap(num.join('+')));
+      if(part.length>1)out.push('='+wrap(part.map(n5).join('+')));
+      if(hasT){out.push('='+n5((1-d)/N)+String.raw`+${d}\times ${n5(S)}`);out.push('='+n5((1-d)/N)+'+'+n5(d*S));}
+      out.push((o.approx?String.raw`\approx `:'=')+String.raw`\boxed{${n5(res)}}`);});
+    const nx=nodes.map(j=>(1-d)/N+d*(R.inn[j].reduce((a,i)=>a+h[i]/R.out[i],0)+dm.reduce((a,x)=>a+h[x]/N,0))),tot=nx.reduce((a,b)=>a+b,0);
+    out.push(String.raw`\textbf{Check the total: }`+nx.map(n5).join('+')+(o.approx?String.raw`\approx `:'=')+fx(tot,4));
+    return out;};
+  /* converged answers: put them back into the formula; the same numbers must come out */
+  const proof=R=>[String.raw`\textbf{Check the answer: put the final ranks back into the formula}`].concat(work(R,R.fin,0,{approx:true}));
+  const sumLine=(label,R,v)=>String.raw`\text{${label}: }`+nodes.map(n=>fx(v[n],4)).join('+')+'='+fx(nodes.reduce((a,n)=>a+v[n],0),4);
   /* one hand iteration: formulas for every page + a before/after table */
   function itStep(ph,title,path,k,R,what,say,lr,extra){
     const h0=R.hist[k-1],h1=R.hist[k],d=R.d,hasT=d<1,dmN=R.dang==='uniform'?R.dangling:[];
-    const eq=nodes.map(j=>{const t=prTerms(R,j,k).map(x=>fx(x.v)).concat(dmN.map(n=>fx(h0[n]/N)));const sum=t.length?t.join('+'):'0';
-      return String.raw`r_{${j}}^{(${k})}=`+(hasT?`${fx((1-d)/N)}+${d}\\left(${sum}\\right)`:sum)+`=${fx(h1[j])}`;});
+    const eq=work(R,h0,k);
     const lost=1-R.sums[k];
     const svg=prGraph(R,pos,{vals:h1,hl:R.dangling.length&&R.dang==='leak'?R.dangling:[]})+
       T(500,40,'Iteration '+k+': old → new',{fs:16,w:700,fill:'#334155'})+
       pcTable(500,52,[{h:'Page',w:90},{h:'r ('+(k-1)+')',w:170},{h:'r ('+k+')',w:170,col:TEAL}],nodes.map(j=>[j,fx(h0[j],4),fx(h1[j],4)]).concat([['Sum',fx(R.sums[k-1],4),fx(R.sums[k],4)]]),{rh:34,total:1,bad:()=>lost>1e-9})+
       (lost>1e-9?box(500,52+36+(N+1)*34+14,430,54,'#FEF2F2',RED)+T(518,52+36+(N+1)*34+38,'Information lost this round: '+fx(lost,4),{fs:15,w:800,fill:RED})+T(518,52+36+(N+1)*34+56,'The total should stay 1',{fs:12.5,w:600,fill:'#7F1D1D'}):(extra||''));
-    step(ph,title,path,what,eq,say,svg,lr);}
+    step(ph,title,path,['**How to do it:** for each page (1) write who links to it, (2) take that page\u2019s **old** rank, (3) divide by its number of out-links, (4) add the pieces.'].concat(what),eq,say,svg,lr);}
   const L_pr=L('pagerank','PageRank','A score for each page: a page is important if important pages link to it.','It ranks pages without reading them, only from the link structure.');
   const L_rank=L('vote','Rank splits equally','Every page divides its rank equally among the pages it links to.','A page with 2 out-links gives half of its rank to each.');
   const L_stoch=L('conserve','The total stays 1','All the rank in the web always adds up to 1. A correct step only moves rank around.','If the sum drops below 1, rank (information) has been lost: something is wrong.');
@@ -1035,7 +1060,8 @@ function buildSteps(){
     [`The pages are ${nodes.join(', ')} and the links are ${edgesTxt}. $N=${N}$.`,'The table counts the out-links $o_i$ of every page: the number we divide by.',
      dang.length?`**Look at ${dang.join(', ')}**: it has **no out-links** ($o=0$). Division by zero, and its rank has nowhere to go. This is a **dangling page**.`:
      XI===2?'**Look at B and C**: they link only to each other. Rank can enter this pair but can never leave it. This is a **spider trap**.':'Every page has at least one out-link and every page can reach the others, so nothing special can go wrong.'],
-    [String.raw`N=${N},\qquad r_i^{(0)}=\dfrac{1}{N}=${fx(1/N)}`],
+    [String.raw`N=\text{number of pages}=${N}`,String.raw`r_i^{(0)}=\dfrac{1}{N}=\dfrac{1}{${N}}=${fx(1/N)}`,String.raw`o_i=\text{number of links going out of page }i`,
+      ...outList(R1).map(([n,to,c])=>String.raw`o_{${n}}=${c}\quad`+(c?String.raw`(${n}\to ${to})`:String.raw`\text{(no out-link)}`))],
     dang.length?'Spot the page with no out-links before you start. It is the first thing the examiner looks for.':XI===2?'A group of pages that only link among themselves is a trap, even if each page has links.':'Always write the out-link count of every page first. Mistakes start here.',
     prGraph(R1,pos,{vals:R1.hist[0],hl:dang})+T(500,40,'Out-links',{fs:16,w:700,fill:'#334155'})+
     pcTable(500,52,[{h:'Page',w:80},{h:'Links to',w:220},{h:'Out-links o',w:130,col:TEAL}],outList(R1).map(([n,t,c])=>[n,t,c]),{rh:36,bad:i=>false})+
@@ -1052,13 +1078,13 @@ function buildSteps(){
       'Do not mix old and new values inside one iteration: the whole column is computed from the previous column.');
     step('F','Keep iterating until it settles','Convergence',
       [`After about ${Math.min(R1.steps,40)} rounds the values stop changing. This is the **PageRank vector**.`,`$A$ and $C$ end equal at ${fx(R1.fin.A)}, $B$ gets half of that, and **$D$ ends at 0** because nobody links to it.`,'Stop when the change between two rounds is tiny (for example below 0.001).'],
-      [String.raw`r=\left[${nodes.map(n=>fx(R1.fin[n],3)).join(',\ ')}\right],\qquad \sum=${fx(R1.sums[R1.steps],3)}`],
+      proof(R1),
       'In an exam, 4 to 6 iterations are enough to show the trend; say that it converges to the vector above.',
       prGraph(R1,pos,{vals:R1.fin,share:false})+T(500,40,'Iterations',{fs:16,w:700,fill:'#334155'})+histTable(R1,500,52,6,{final:1}),
       L('powit','Power iteration','Multiplying the rank vector by the link matrix again and again until it stops changing.','It is the simple way to find the PageRank vector.'));
     step('F','Problem: D gets 0','Why we add damping',
       ['$D$ has rank 0 only because no page links to it. That is harsh: a page should not vanish.','**Damping**: with probability $d=0.85$ the surfer follows a link, with probability $1-d$ he **jumps to a random page**.',String.raw`New rule: $r_j=\dfrac{1-d}{N}+d\sum_{i\to j} r_i/o_i$. Every page now gets at least $\dfrac{1-d}{N}=${fx(.15/N)}$.`],
-      [String.raw`r_j=\dfrac{1-d}{N}+d\sum_{i\to j}\dfrac{r_i}{o_i},\qquad d=0.85`],
+      [String.raw`r_j=\dfrac{1-d}{N}+d\sum_{i\to j}\dfrac{r_i}{o_i}`,String.raw`d=0.85\quad(\text{chance of following a link})`,String.raw`1-d=1-0.85=0.15\quad(\text{chance of jumping})`,String.raw`\dfrac{1-d}{N}=\dfrac{0.15}{${N}}=${fx(.15/N,5)}`],
       'The teleport term (1 − d)/N is what you add on every line. d = 0.85 is the standard value.',
       prGraph(Rd,pos,{vals:Rd.fin,share:false})+box(500,52,440,150,'#F0FDFA',TEAL)+T(520,82,'Random surfer',{fs:16,w:800,fill:TEAL})+T(520,112,'85%: follow one of the links on the page',{fs:14.5,w:600,fill:'#334155'})+T(520,138,'15%: jump to any page, chosen at random',{fs:14.5,w:600,fill:'#334155'})+T(520,170,'(1 − d)/N = 0.15/'+N+' = '+fx(.15/N),{fs:15,w:800,fill:AMB})+
       T(500,240,'Final ranks with d = 0.85',{fs:16,w:700,fill:'#334155'})+pcTable(500,252,[{h:'Page',w:110},{h:'No damping',w:160},{h:'d = 0.85',w:160,col:TEAL}],nodes.map(n=>[n,fx(R1.fin[n],4),fx(Rd.fin[n],4)]),{rh:30}),
@@ -1068,7 +1094,7 @@ function buildSteps(){
       'Write: teleport + d × (sum of shares). Check that the total is still 1.');
     step('F','Final ranking','Ranks with d = 0.85',
       [`Converged after ${Rd.steps} rounds. The ranking is **${Rd.rank.join(' > ')}**.`,'The sum is exactly 1, so no information was lost.','$D$ is no longer 0: it keeps the teleport share.'],
-      [String.raw`r=\left[${nodes.map(n=>fx(Rd.fin[n],3)).join(',\ ')}\right],\qquad \sum=${fx(Rd.sums[Rd.steps],3)}`],
+      proof(Rd),
       'State the ranking in words: "C is the most important because it receives links from three pages".',
       prGraph(Rd,pos,{vals:Rd.fin,share:false})+bars(Rd,500,40,440),L_stoch);
   }
@@ -1083,7 +1109,7 @@ function buildSteps(){
       'The loss is not a one-off. It happens at every iteration.');
     step('F','All the rank drains away','What the loss does in the end',
       [`Keep going and **every** rank goes to 0: after ${Math.min(Rl.steps,60)} rounds the sum is ${fx(Rl.sums[Rl.steps],4)}.`,'The ranking is meaningless: all pages end with (almost) nothing.','We need a rule for the dangling page.'],
-      [String.raw`\sum_j r_j^{(k)}\to 0\quad\text{(the total keeps shrinking)}`],
+      [String.raw`\textbf{Add the ranks of every round}`,...[0,1,2,3,4].filter(k=>k<=Rl.steps).map(k=>sumLine('Round '+k,Rl,Rl.hist[k])),String.raw`\sum_j r_j^{(k)}\to 0\quad\text{(the total keeps shrinking)}`],
       'A correct PageRank always keeps the total at 1, so a vanishing total proves a leak.',
       prGraph(Rl,pos,{vals:Rl.hist[Math.min(8,Rl.steps)],hl:dang,share:false})+T(500,40,'Total rank per round',{fs:16,w:700,fill:'#334155'})+histTable(Rl,500,52,6,{final:1}));
     itStep('F','Fix 1: the dangling page links to everyone','Share its rank equally',1,Ru,
@@ -1092,27 +1118,27 @@ function buildSteps(){
       L('uniform','Uniform redistribution','A dangling page shares its rank equally with all N pages.','It is the standard fix: the total stays 1.'));
     step('F','Fix 1: the result','Ranks stay meaningful',
       [`With fix 1 (no damping) the ranks converge to ${nodes.map(n=>n+' = '+fx(Ru.fin[n],3)).join(', ')}.`,`The sum is ${fx(Ru.sums[Ru.steps],3)}: all rank is kept.`,'Fix 1 repairs the leak. We can also add damping on top.'],
-      [String.raw`r=\left[${nodes.map(n=>fx(Ru.fin[n],3)).join(',\ ')}\right],\qquad \sum=${fx(Ru.sums[Ru.steps],3)}`],
+      proof(Ru),
       'Compare with the leak: same graph, but now the total is 1.',
       prGraph(Ru,pos,{vals:Ru.fin,share:false})+T(500,40,'Fix 1 over the rounds',{fs:16,w:700,fill:'#334155'})+histTable(Ru,500,52,5,{final:1}));
     step('F','Fix 2: damping alone','Only a partial cure',
       [`Damping with $d=0.85$ gives every page the teleport share, but if the dangling page still passes nothing the total stays **below 1**: the final sum is ${fx(Rt.sums[Rt.steps],3)}.`,'The ranks are positive, so the answer is usable, but they no longer add up to 1.','Damping solves the zero ranks, not the leak. We combine both fixes.'],
-      [String.raw`r_j=\dfrac{1-d}{N}+d\sum\dfrac{r_i}{o_i},\quad\text{but}\ \sum_j r_j=${fx(Rt.sums[Rt.steps],3)}<1`],
+      proof(Rt).concat([String.raw`\text{The total is less than 1: damping alone does not stop the leak}`]),
       'A common wrong answer: "damping fixes dangling pages". It does not by itself.',
       prGraph(Rt,pos,{vals:Rt.fin,hl:dang,share:false})+T(500,40,'Damping alone (d = 0.85)',{fs:16,w:700,fill:'#334155'})+histTable(Rt,500,52,5,{final:1}));
     step('F','Fix 3: the standard solution','Damping + uniform redistribution',
       ['Use **both**: teleport $(1-d)/N$ for everybody, and the dangling page shares its rank with all pages.','This is what real PageRank does.',`Result: ${nodes.map(n=>n+' = '+fx(Rs.fin[n],3)).join(', ')} with sum ${fx(Rs.sums[Rs.steps],3)}. Ranking: **${Rs.rank.join(' > ')}**.`],
-      [String.raw`r_j=\dfrac{1-d}{N}+d\left(\sum_{i\to j}\dfrac{r_i}{o_i}+\dfrac{1}{N}\sum_{i\ \text{dangling}} r_i\right)`],
+      proof(Rs),
       'If asked for the one correct method, give this formula.',
       prGraph(Rs,pos,{vals:Rs.fin,share:false})+bars(Rs,500,40,440,'Fix 3: ranks (sum = 1)'));
     step('F','Fix 4: a link to itself','Another simple solution',
       ['Give the dangling page a **self-link**: it keeps its own rank ($C\\to C$).',`With $d=1$ this makes $C$ a trap: it absorbs everything (C = ${fx(Rsf.fin.C,3)}). With damping it works: ${nodes.map(n=>n+' = '+fx(Rf.fin[n],3)).join(', ')}.`,'It is simple, but it favours the dangling page more than the uniform fix does. A third option is to remove dangling pages first.'],
-      [String.raw`C\to C\ \text{added},\quad d=0.85`],
+      [String.raw`\text{Add the link }C\to C,\ \text{so }o_C=1`].concat(proof(Rf)),
       'Name the trade-off: the self-link keeps the sum at 1 but pushes rank towards C.',
       prGraph(Rf,pos,{vals:Rf.fin,share:false})+T(500,40,'Self-link, with and without damping',{fs:16,w:700,fill:'#334155'})+cmpTable(500,52,R1,[['Self-link, d = 1',Rsf],['Self-link, d = 0.85',Rf]]));
     step('F','Compare the fixes','Which one to use?',
       ['The leak makes everything vanish. All fixes keep ranks positive; the ones that keep the sum at 1 are correct.','**Best**: damping + uniform redistribution (Fix 3).','Damping alone leaks. Self-link biases towards the dead end.'],
-      [String.raw`\text{keep }\sum_j r_j=1`],
+      [String.raw`\textbf{Add the ranks of each method; a correct one gives 1}`,sumLine('No fix',Rl,Rl.fin),sumLine('Fix 1',Ru,Ru.fin),sumLine('Fix 2',Rt,Rt.fin),sumLine('Fix 3',Rs,Rs.fin),sumLine('Fix 4',Rf,Rf.fin)],
       'Know the table: leak → total shrinks; uniform → total 1; damping → no zeros; both → standard.',
       T(30,40,'Final ranks of every method',{fs:16,w:700,fill:'#334155'})+
       pcTable(30,52,[{h:'Method',w:300},...nodes.map(n=>({h:n,w:96,col:TEAL})),{h:'Sum',w:100,col:AMB}],[['No fix (d = 1)',Rl],['Fix 1: uniform (d = 1)',Ru],['Fix 2: damping only',Rt],['Fix 3: damping + uniform',Rs],['Fix 4: self-link, d = 0.85',Rf]].map(([l,R])=>[l,...nodes.map(n=>fx(R.fin[n],4)),fx(R.sums[R.steps],3)]),{rh:48,fs:14,bad:()=>false}));
@@ -1129,7 +1155,7 @@ function buildSteps(){
       'Count the out-links leaving the group: zero means a trap.');
     step('F','The trap swallows everything','Converged result without damping',
       [`After ${Rt.steps} rounds: $B=${fx(Rt.fin.B,3)}$, $C=${fx(Rt.fin.C,3)}$ and $A=D=0$.`,'The sum is still 1, but all the rank is inside the trap.',`$A$ and $D$ lose **all** their importance, even though $A$ and $D$ link to the trap and are linked to each other. The ranking cannot tell them apart. This is the information loss here.`],
-      [String.raw`r=\left[${nodes.map(n=>fx(Rt.fin[n],3)).join(',\ ')}\right]`],
+      proof(Rt),
       'A rank vector with exact zeros and a tied pair is the sign of a trap.',
       prGraph(Rt,pos,{vals:Rt.fin,hl:trap,share:false})+T(500,40,'Iterations',{fs:16,w:700,fill:'#334155'})+histTable(Rt,500,52,6,{final:1}));
     itStep('F','Fix: damping, iteration 1','The surfer can jump out',1,Rd85,
@@ -1137,12 +1163,12 @@ function buildSteps(){
       'This is the standard cure for spider traps: teleportation.',L('tele','Teleportation','The random jump with probability 1 − d.','It gives rank to every page and lets the surfer leave a trap.'));
     step('F','Fix: the converged result','Pages A and D get their rank back',
       [`With $d=0.85$: ${nodes.map(n=>n+' = '+fx(Rd85.fin[n],3)).join(', ')} (sum ${fx(Rd85.sums[Rd85.steps],3)}).`,'The trap pages are still on top, which is right (they receive many links), but **A and D are no longer 0**.','The ranking is meaningful again.'],
-      [String.raw`r=\left[${nodes.map(n=>fx(Rd85.fin[n],3)).join(',\ ')}\right]`],
+      proof(Rd85),
       'Quote the sum and say the ranks are all positive.',
       prGraph(Rd85,pos,{vals:Rd85.fin,hl:[],share:false})+bars(Rd85,500,40,440,'With damping d = 0.85'));
     step('F','Effect of the damping factor','Choosing d',
       ['A **smaller d** jumps more: the trap takes less rank, but the ranks follow the links less.','A **larger d** follows the links more (closer to the real structure) but the trap takes more.','$d=0.85$ is the usual compromise.'],
-      [String.raw`d\downarrow:\ \text{more equal ranks}\qquad d\uparrow:\ \text{trap takes more}`],
+      [String.raw`\textbf{Teleport share }\dfrac{1-d}{N}\textbf{ for each }d`,...[1,.95,.85,.7,.5].map(d=>String.raw`d=${d}:\ \dfrac{1-${d}}{${N}}=\dfrac{${fx(1-d)}}{${N}}=${fx((1-d)/N,5)}`),String.raw`d\downarrow:\ \text{more equal ranks}\qquad d\uparrow:\ \text{trap takes more}`],
       'You may be asked: "what happens when d = 1 / d = 0?". At d = 1 there is no teleport, at d = 0 every page gets 1/N.',
       T(30,40,'Final ranks for different damping values',{fs:16,w:700,fill:'#334155'})+
       pcTable(30,52,[{h:'d',w:180},...nodes.map(n=>({h:n,w:120,col:TEAL})),{h:'Sum',w:120,col:AMB}],[['1 (no damping)',Rt],['0.95',Rd95],['0.85',Rd85],['0.7',Rd7],['0.5',Rd5]].map(([l,R])=>[l,...nodes.map(n=>fx(R.fin[n],4)),fx(R.sums[R.steps],3)]),{rh:48,fs:14,bad:()=>false}));
