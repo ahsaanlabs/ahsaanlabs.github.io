@@ -940,8 +940,9 @@ function pcaRun(pts,o={}){
   const tr=sxx+syy,det=sxx*syy-sxy*sxy,disc=Math.sqrt(Math.max(0,tr*tr-4*det));
   const l1=(tr+disc)/2,l2=(tr-disc)/2,flat=Math.abs(sxy)<1e-12;
   let v1;if(flat)v1=sxx>=syy?[1,0]:[0,1];else{const a=sxy,b=l1-sxx,L=Math.hypot(a,b);v1=[a/L,b/L];}
-  if(v1[0]<-1e-12||(Math.abs(v1[0])<1e-12&&v1[1]<0))v1=[-v1[0],-v1[1]];
-  let v2=[-v1[1],v1[0]];if(flat&&(v2[0]<-1e-12||(Math.abs(v2[0])<1e-12&&v2[1]<0)))v2=[-v2[0],-v2[1]];   /* PC2 is PC1 turned 90 degrees anticlockwise */
+  /* signs follow the hand method: take Y = 1, so both eigenvectors have a positive y (axis-aligned data: positive direction) */
+  const up=v=>(flat?(v[0]<-1e-12||(Math.abs(v[0])<1e-12&&v[1]<0)):v[1]<0)?[-v[0],-v[1]]:v;
+  v1=up(v1);const v2=up([-v1[1],v1[0]]);
   const k=flat?null:(l1-sxx)/sxy;                       /* v1 is proportional to (1, k) */
   const z1=cen.map(c=>c[0]*v1[0]+c[1]*v1[1]),z2=cen.map(c=>c[0]*v2[0]+c[1]*v2[1]);
   const rec=z1.map(z=>[mx+z*v1[0],my+z*v1[1]]);
@@ -1064,18 +1065,40 @@ function buildSteps(){
     T(520,290,'Check: λ₁ + λ₂ = '+fx(r.l1+r.l2)+' = trace',{fs:14,w:700,fill:'#15803D'})+T(520,314,'Check: λ₁ · λ₂ = '+fx(r.l1*r.l2)+' = det',{fs:14,w:700,fill:'#15803D'}),
     L('eigval','Eigenvalue','A number λ that tells how much a direction is stretched by the matrix.','For the covariance matrix, an eigenvalue is the variance of the data along that direction.')
     .concat(L('trdet','Trace and determinant','Trace = sum of the diagonal. Determinant for 2×2: ad − bc.','The eigenvalues must add up to the trace and multiply to the determinant. A free check.')));
-  /* 7 */
-  const eigTxt=(l,v,i)=>r.flat?String.raw`\text{axis-aligned: }v_${i}=\begin{bmatrix}${fx(v[0])}\\${fx(v[1])}\end{bmatrix}`:String.raw`(${fx(r.sxx)}-${Qn(l)})a+${Qn(r.sxy)}b=0\Rightarrow b=\dfrac{${fx(l)}-${Qn(r.sxx)}}{${Qn(r.sxy)}}a=${fx((l-r.sxx)/r.sxy)}\,a`;
-  step('F','Step 5: the eigenvectors','Directions of the principal components',
-    ['An **eigenvector** $v$ for $\\lambda$ solves $(C-\\lambda I)v=0$. It is the direction of the axis.',r.flat?'Here the covariance is 0, so the eigenvectors are simply the x and y axes.':`For $\\lambda_1$ take $a=1$: then $b=${fx(r.k)}$. We **normalise** the vector to length 1.`,`$v_1=(${fx(r.v1[0])},\\,${fx(r.v1[1])})$ is **PC1**. $v_2=(${fx(r.v2[0])},\\,${fx(r.v2[1])})$ is **PC2**. They are at right angles.`],
-    [eigTxt(r.l1,r.v1,1),r.flat?String.raw`v_2=\begin{bmatrix}${fx(r.v2[0])}\\${fx(r.v2[1])}\end{bmatrix}`:String.raw`v_1=\dfrac{(1,\,${fx(r.k)})}{\sqrt{1+${Qn(r.k)}^2}}=\dfrac{(1,\,${fx(r.k)})}{${fx(Math.hypot(1,r.k))}}=(${fx(r.v1[0])},\,${fx(r.v1[1])})`,String.raw`v_2\perp v_1:\quad v_2=(${fx(r.v2[0])},\,${fx(r.v2[1])}),\qquad v_1\cdot v_2=${fx(r.v1[0]*r.v2[0]+r.v1[1]*r.v2[1])}`],
-    'Normalise: divide by the length so that the vector has length 1. Forgetting this is the most common lost mark.',
-    pcPlot(r,{cen:true,pcs:true,title:'Principal axes (centred data)',legend:[[C1,'PC1'],[C2,'PC2']]})+T(530,40,'The two eigenvectors',{fs:16,w:700,fill:'#334155'})+
-    box(530,56,410,100,'#EFF6FF',C1)+T(548,84,'PC1   v₁ for λ₁ = '+fx(r.l1),{fs:14,w:800,fill:C1})+T(548,118,'v₁ = ('+fx(r.v1[0])+', '+fx(r.v1[1])+')',{fs:21,w:800,fill:C1})+T(548,144,r.flat?'axis-aligned':'slope b/a = '+fx(r.k),{fs:13,w:600,fill:'#475569'})+
-    box(530,170,410,100,'#FFF7ED',C2)+T(548,198,'PC2   v₂ for λ₂ = '+fx(r.l2),{fs:14,w:800,fill:C2})+T(548,232,'v₂ = ('+fx(r.v2[0])+', '+fx(r.v2[1])+')',{fs:21,w:800,fill:C2})+T(548,258,'perpendicular to v₁',{fs:13,w:600,fill:'#475569'})+
-    T(530,306,'Length of each: 1',{fs:13.5,w:700,fill:'#334155'})+T(530,328,'v₁ · v₂ = '+fx(r.v1[0]*r.v2[0]+r.v1[1]*r.v2[1])+'  (orthogonal)',{fs:13.5,w:700,fill:'#334155'}),
-    L('eigvec','Eigenvector','A direction that the matrix only stretches (it does not turn it).','For the covariance matrix the eigenvectors are the principal axes of the data cloud.')
-    .concat(L('pc','Principal component','An eigenvector of the covariance matrix, ordered by its eigenvalue (largest first).','PC1 is the direction of largest variance, PC2 the largest of what is left, and so on.')));
+  /* 7: eigenvectors, one per step: C V = lambda V, expand, solve with Y = 1, normalise */
+  const colM=(p,q)=>String.raw`\begin{bmatrix}`+p+String.raw`\\`+q+String.raw`\end{bmatrix}`;
+  const CM2=String.raw`\begin{bmatrix}${fx(r.sxx)}&${fx(r.sxy)}\\${fx(r.sxy)}&${fx(r.syy)}\end{bmatrix}`;
+  const eig=[1,2].map(k=>{const l=k===1?r.l1:r.l2,v=k===1?r.v1:r.v2;
+    const X=r.flat?v[0]:(l-r.syy)===0&&(l-r.sxx)===0?1:r.sxy/(l-r.sxx),Y=r.flat?v[1]:1,len=Math.hypot(X,Y);return{k,l,v,X,Y,len};});
+  eig.forEach(e=>{
+    const{k,l,v,X,Y,len}=e,Xk=`X_${k}`,Yk=`Y_${k}`,a_=fx(r.sxx),b_=fx(r.sxy),c_=fx(r.syy),lm=fx(l);
+    const tex=[String.raw`CV_${k}=\lambda_${k}V_${k}`,CM2+colM(Xk,Yk)+'='+lm+colM(Xk,Yk),
+      String.raw`${a_}${Xk}+${Qn(r.sxy)}${Yk}=${lm}${Xk}\quad(1)`,String.raw`${b_}${Xk}+${Qn(r.syy)}${Yk}=${lm}${Yk}\quad(2)`];
+    const lines=['CV = λV  with  λ = '+lm,a_+' X + '+Qn(r.sxy)+' Y = '+lm+' X    (1)',b_+' X + '+Qn(r.syy)+' Y = '+lm+' Y    (2)'];
+    if(r.flat){tex.push(String.raw`V_${k}=`+colM(fx(X),fx(Y)));lines.push('covariance is 0: the eigenvector is an axis');}
+    else{
+      if(k===1){tex.push(String.raw`\text{From (1):}`,String.raw`${b_}${Yk}=${lm}${Xk}-${a_}${Xk}`,String.raw`${b_}${Yk}=${fx(l-r.sxx)}${Xk}`,String.raw`${Xk}=\dfrac{${b_}}{${fx(l-r.sxx)}}${Yk}=${fx(X)}\,${Yk}`);
+        lines.push('From (1):  '+b_+' Y = '+lm+' X − '+a_+' X',b_+' Y = '+fx(l-r.sxx)+' X');}
+      else{tex.push(String.raw`\text{From (1):}`,String.raw`${a_}${Xk}-${lm}${Xk}=-${Qn(r.sxy)}${Yk}`,String.raw`${fx(r.sxx-l)}${Xk}=${fx(-r.sxy)}${Yk}`,String.raw`${Xk}=\dfrac{${fx(-r.sxy)}}{${fx(r.sxx-l)}}${Yk}=${fx(X)}\,${Yk}`);
+        lines.push('From (1):  '+a_+' X − '+lm+' X = −'+Qn(r.sxy)+' Y',fx(r.sxx-l)+' X = '+fx(-r.sxy)+' Y');}
+      lines.push('X = '+fx(X)+' · Y','Assume Y = 1,  so  X = '+fx(X));
+      tex.push(String.raw`\text{Assume }${Yk}=1\ \Rightarrow\ ${Xk}=${fx(X)}`,String.raw`V_${k}=`+colM(fx(X),'1')+String.raw`\quad\text{(not yet normalised)}`);
+    }
+    tex.push(String.raw`\|V_${k}\|=\sqrt{${Qn(X)}^2+${Qn(Y)}^2}=${fx(len)}`,String.raw`PC_${k}=`+colM(String.raw`\dfrac{${fx(X)}}{${fx(len)}}`,String.raw`\dfrac{${fx(Y)}}{${fx(len)}}`)+'='+colM(fx(v[0]),fx(v[1])));
+    const col=k===1?C1:C2,bg=k===1?'#EFF6FF':'#FFF7ED';
+    const left=T(30,40,'Solve for the eigenvector of λ'+(k===1?'₁':'₂'),{fs:16,w:700,fill:'#334155'})+box(30,56,520,330,'#F8FAFC','#CBD5E1')+lines.map((s,i)=>T(50,90+i*40,s,{fs:16,w:i===0?800:600,fill:i===0?col:'#334155'})).join('');
+    const right=box(575,56,365,150,bg,col)+T(595,86,'Normalise: divide by the length',{fs:14,w:800,fill:col})+T(595,118,'V = ('+fx(X)+', '+fx(Y)+')',{fs:16,w:700,fill:'#334155'})+T(595,146,'length = √('+Qn(X)+'² + '+Qn(Y)+'²) = '+fx(len),{fs:14,w:600,fill:'#475569'})+T(595,186,'PC'+k+' = ('+fx(v[0])+', '+fx(v[1])+')',{fs:21,w:800,fill:col})+
+      (k===2?T(595,250,'Check: PC1 · PC2 = '+fx(r.v1[0]*r.v2[0]+r.v1[1]*r.v2[1]),{fs:14,w:700,fill:'#15803D'})+T(595,274,'(they are at right angles)',{fs:13.5,w:600,fill:'#475569'}):'');
+    step('F','Step 5'+(k===1?'a':'b')+': eigenvector for PC'+k,'Solve C V = λ V with λ'+(k===1?'₁':'₂')+' = '+lm,
+      [k===1?'An **eigenvector** satisfies $CV=\\lambda V$, which is the same as $(C-\\lambda I)V=0$. It gives the **direction** of the axis.':'Repeat the same method with the second eigenvalue $\\lambda_2$.',
+       'Multiply out the matrix to get **two equations**, then use equation (1) to write $X$ in terms of $Y$.',
+       r.flat?'Here the covariance is 0, so the eigenvectors are simply the x and y axes.':'**Assume $Y=1$** and read off $X$. Any other value gives the same direction.',
+       `**Normalise**: divide by the length so that the vector has length 1. The result is **PC${k}**.`],
+      tex,'Normalise: divide by the length so that the vector has length 1. Forgetting this is the most common lost mark.',
+      left+right,
+      k===1?L('eigvec','Eigenvector','A direction that the matrix only stretches (it does not turn it).','For the covariance matrix the eigenvectors are the principal axes of the data cloud.')
+        :L('pc','Principal component','An eigenvector of the covariance matrix, ordered by its eigenvalue (largest first).','PC1 is the direction of largest variance, PC2 the largest of what is left, and so on.'));
+  });
   /* 8 */
   step('F','Step 6: how much does each one explain?','Explained variance ratio',
     ['The share of the total variance kept by a component is its eigenvalue divided by the **sum of all eigenvalues**.',`PC1 explains **${fx(r.r1*100,1)}%** and PC2 explains **${fx(r.r2*100,1)}%**.`,r.r1>=.9?'PC1 alone keeps more than 90% of the information, so we can safely drop PC2.':'PC1 keeps most of the information; check whether the remaining share is acceptable before dropping PC2.'],
