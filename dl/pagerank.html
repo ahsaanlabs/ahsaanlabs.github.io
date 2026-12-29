@@ -999,6 +999,11 @@ function cmpTable(x,y,R0,rows){
   const cols=[{h:'Method',w:190}].concat(nodes.map(n=>({h:n,w,col:TEAL}))).concat([{h:'Sum',w:70,col:AMB}]);
   return pcTable(x,y,cols,rows.map(([l,R])=>[l].concat(nodes.map(n=>fx(R.fin[n],4))).concat([fx(R.sums[R.steps],3)])),{rh:36,fs:12.5,bad:()=>false});}
 
+/* put a chain of "=" steps on one line while it fits; only then continue on the next line */
+const texW=s=>{let t=s;for(let i=0;i<4;i++)t=t.replace(/\\dfrac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g,(m,a,b)=>a.length>b.length?a:b);
+  return t.replace(/\\begin\{bmatrix\}[\s\S]*?\\end\{bmatrix\}/g,'[000000]').replace(/[_^]\{[^{}]*\}|[_^]./g,'x').replace(/\\(textbf|text|boxed|left|right|sqrt)/g,'').replace(/\\[a-zA-Z]+|\\./g,'x').replace(/[{} ]/g,'').length;};
+const chain=(head,parts,max=39)=>{const out=[];let line=head;parts.forEach(p=>{if(line&&texW(line+p)>max){out.push(line);line=p;}else line+=p;});out.push(line);return out;};
+
 function buildSteps(){
   const X=PRX[XI],ls=makeLearn(),L=ls.L,st=[],nodes=X.nodes,E=X.edges,pos=X.pos,N=nodes.length;
   const step=(ph,title,path,what,res,say,svg,lr)=>st.push({ph,title,path,what,res,say,svg,lr:lr||[],ops:{key:[]}});
@@ -1016,20 +1021,20 @@ function buildSteps(){
       const num=links.map(i=>String.raw`\dfrac{${n5(h[i])}}{${R.out[i]}}`).concat(dm.map(x=>String.raw`\dfrac{${n5(h[x])}}{${N}}`));
       const part=links.map(i=>h[i]/R.out[i]).concat(dm.map(x=>h[x]/N)),S=part.reduce((a,b)=>a+b,0);
       const res=(1-d)/N+d*S;
-      out.push(String.raw`\textbf{Page ${j}: }`+(links.length?String.raw`\text{links coming in from }${links.join(', ')}`:String.raw`\text{no page links to }${j}`));
-      if(links.length)out.push(links.map(i=>String.raw`o_{${i}}=${R.out[i]}`).join(String.raw`,\ \ `)+String.raw`\quad\text{(out-links of the incoming pages)}`);
-      if(!sym.length){out.push(String.raw`r_{${j}}${now}=`+(hasT?String.raw`${n5((1-d)/N)}+${d}\times 0=${n5(res)}`:String.raw`0\quad\text{(nothing to add)}`));return;}
+      out.push(String.raw`\textbf{Page ${j}}\ `+(links.length?String.raw`(\text{in: }${links.join(', ')};\ \ ${links.map(i=>String.raw`o_{${i}}=${R.out[i]}`).join(String.raw`,\ `)})`:String.raw`(\text{no page links to it})`));
+      const lhs=String.raw`r_{${j}}${now}`;
+      if(!sym.length){out.push(lhs+(hasT?String.raw`=${n5((1-d)/N)}+${d}\times 0=\boxed{${n5(res)}}`:String.raw`=0\quad\text{(nothing to add)}`));return;}
       const wrap=s=>hasT?String.raw`${n5((1-d)/N)}+${d}\left(${s}\right)`:s;
-      out.push(String.raw`r_{${j}}${now}=`+(hasT?String.raw`\dfrac{1-d}{N}+d\left(${sym.join('+')}\right)`:sym.join('+')));
-      out.push('='+wrap(num.join('+')));
-      if(part.length>1)out.push('='+wrap(part.map(n5).join('+')));
-      if(hasT){out.push('='+n5((1-d)/N)+String.raw`+${d}\times ${n5(S)}`);out.push('='+n5((1-d)/N)+'+'+n5(d*S));}
-      out.push((o.approx?String.raw`\approx `:'=')+String.raw`\boxed{${n5(res)}}`);});
+      const parts=['='+(hasT?String.raw`\dfrac{1-d}{N}+d\left(${sym.join('+')}\right)`:sym.join('+')),'='+wrap(num.join('+'))];
+      if(part.length>1)parts.push('='+wrap(part.map(n5).join('+')));
+      if(hasT){parts.push('='+n5((1-d)/N)+String.raw`+${d}\times ${n5(S)}`);parts.push('='+n5((1-d)/N)+'+'+n5(d*S));}
+      parts.push((o.approx?String.raw`\approx `:'=')+String.raw`\boxed{${n5(res)}}`);
+      out.push(...chain(lhs,parts));});
     const nx=nodes.map(j=>(1-d)/N+d*(R.inn[j].reduce((a,i)=>a+h[i]/R.out[i],0)+dm.reduce((a,x)=>a+h[x]/N,0))),tot=nx.reduce((a,b)=>a+b,0);
     out.push(String.raw`\textbf{Check the total: }`+nx.map(n5).join('+')+(o.approx?String.raw`\approx `:'=')+fx(tot,4));
     return out;};
   /* converged answers: put them back into the formula; the same numbers must come out */
-  const proof=R=>[String.raw`\textbf{Check the answer: put the final ranks back into the formula}`].concat(work(R,R.fin,0,{approx:true}));
+  const proof=R=>[String.raw`\textbf{Check: put the final ranks back in}`].concat(work(R,R.fin,0,{approx:true}));
   const sumLine=(label,R,v)=>String.raw`\text{${label}: }`+nodes.map(n=>fx(v[n],4)).join('+')+'='+fx(nodes.reduce((a,n)=>a+v[n],0),4);
   /* one hand iteration: formulas for every page + a before/after table */
   function itStep(ph,title,path,k,R,what,say,lr,extra){
@@ -1060,8 +1065,8 @@ function buildSteps(){
     [`The pages are ${nodes.join(', ')} and the links are ${edgesTxt}. $N=${N}$.`,'The table counts the out-links $o_i$ of every page: the number we divide by.',
      dang.length?`**Look at ${dang.join(', ')}**: it has **no out-links** ($o=0$). Division by zero, and its rank has nowhere to go. This is a **dangling page**.`:
      XI===2?'**Look at B and C**: they link only to each other. Rank can enter this pair but can never leave it. This is a **spider trap**.':'Every page has at least one out-link and every page can reach the others, so nothing special can go wrong.'],
-    [String.raw`N=\text{number of pages}=${N}`,String.raw`r_i^{(0)}=\dfrac{1}{N}=\dfrac{1}{${N}}=${fx(1/N)}`,String.raw`o_i=\text{number of links going out of page }i`,
-      ...outList(R1).map(([n,to,c])=>String.raw`o_{${n}}=${c}\quad`+(c?String.raw`(${n}\to ${to})`:String.raw`\text{(no out-link)}`))],
+    [String.raw`N=\text{number of pages}=${N},\qquad r_i^{(0)}=\dfrac{1}{N}=\dfrac{1}{${N}}=${fx(1/N)}`,String.raw`o_i=\text{number of links going out of page }i`,
+      ...chain('',outList(R1).map(([n,to,c])=>String.raw`o_{${n}}=${c}\ `+(c?String.raw`(${n}\to ${to})`:String.raw`\text{(none)}`)+String.raw`\quad `))],
     dang.length?'Spot the page with no out-links before you start. It is the first thing the examiner looks for.':XI===2?'A group of pages that only link among themselves is a trap, even if each page has links.':'Always write the out-link count of every page first. Mistakes start here.',
     prGraph(R1,pos,{vals:R1.hist[0],hl:dang})+T(500,40,'Out-links',{fs:16,w:700,fill:'#334155'})+
     pcTable(500,52,[{h:'Page',w:80},{h:'Links to',w:220},{h:'Out-links o',w:130,col:TEAL}],outList(R1).map(([n,t,c])=>[n,t,c]),{rh:36,bad:i=>false})+
@@ -1084,7 +1089,7 @@ function buildSteps(){
       L('powit','Power iteration','Multiplying the rank vector by the link matrix again and again until it stops changing.','It is the simple way to find the PageRank vector.'));
     step('F','Problem: D gets 0','Why we add damping',
       ['$D$ has rank 0 only because no page links to it. That is harsh: a page should not vanish.','**Damping**: with probability $d=0.85$ the surfer follows a link, with probability $1-d$ he **jumps to a random page**.',String.raw`New rule: $r_j=\dfrac{1-d}{N}+d\sum_{i\to j} r_i/o_i$. Every page now gets at least $\dfrac{1-d}{N}=${fx(.15/N)}$.`],
-      [String.raw`r_j=\dfrac{1-d}{N}+d\sum_{i\to j}\dfrac{r_i}{o_i}`,String.raw`d=0.85\quad(\text{chance of following a link})`,String.raw`1-d=1-0.85=0.15\quad(\text{chance of jumping})`,String.raw`\dfrac{1-d}{N}=\dfrac{0.15}{${N}}=${fx(.15/N,5)}`],
+      [String.raw`r_j=\dfrac{1-d}{N}+d\sum_{i\to j}\dfrac{r_i}{o_i}`,String.raw`d=0.85\ (\text{follow a link}),\quad 1-d=1-0.85=0.15\ (\text{jump})`,String.raw`\dfrac{1-d}{N}=\dfrac{0.15}{${N}}=${fx(.15/N,5)}`],
       'The teleport term (1 − d)/N is what you add on every line. d = 0.85 is the standard value.',
       prGraph(Rd,pos,{vals:Rd.fin,share:false})+box(500,52,440,150,'#F0FDFA',TEAL)+T(520,82,'Random surfer',{fs:16,w:800,fill:TEAL})+T(520,112,'85%: follow one of the links on the page',{fs:14.5,w:600,fill:'#334155'})+T(520,138,'15%: jump to any page, chosen at random',{fs:14.5,w:600,fill:'#334155'})+T(520,170,'(1 − d)/N = 0.15/'+N+' = '+fx(.15/N),{fs:15,w:800,fill:AMB})+
       T(500,240,'Final ranks with d = 0.85',{fs:16,w:700,fill:'#334155'})+pcTable(500,252,[{h:'Page',w:110},{h:'No damping',w:160},{h:'d = 0.85',w:160,col:TEAL}],nodes.map(n=>[n,fx(R1.fin[n],4),fx(Rd.fin[n],4)]),{rh:30}),

@@ -1000,7 +1000,12 @@ const mat2=(x,y,a,b,c,d,col)=>`<path d="M${x+6} ${y} H${x} V${y+66} H${x+6}" fil
 const dots=(r)=>r.n;
 
 /* a ruled table inside the working box */
-const texTable=(cols,head,rows)=>String.raw`\footnotesize\def\arraystretch{1.6}\begin{array}{|${cols}|}\hline `+[head].concat(rows).map(r=>r.join(' & ')+String.raw` \\ \hline `).join('')+String.raw`\end{array}`;
+const texTable=(cols,head,rows,size='footnotesize')=>'\\'+size+String.raw`\def\arraycolsep{3pt}\def\arraystretch{1.6}\begin{array}{|${cols}|}\hline `+[head].concat(rows).map(r=>r.join(' & ')+String.raw` \\ \hline `).join('')+String.raw`\end{array}`;
+
+/* put a chain of "=" steps on one line while it fits; only then continue on the next line */
+const texW=s=>{let t=s;for(let i=0;i<4;i++)t=t.replace(/\\dfrac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}/g,(m,a,b)=>a.length>b.length?a:b);
+  return t.replace(/\\begin\{bmatrix\}[\s\S]*?\\end\{bmatrix\}/g,'[000000]').replace(/[_^]\{[^{}]*\}|[_^]./g,'x').replace(/\\(textbf|text|boxed|left|right|sqrt)/g,'').replace(/\\[a-zA-Z]+|\\./g,'x').replace(/[{} ]/g,'').length;};
+const chain=(head,parts,max=39)=>{const out=[];let line=head;parts.forEach(p=>{if(line&&texW(line+p)>max){out.push(line);line=p;}else line+=p;});out.push(line);return out;};
 
 function buildSteps(){
   const r=pcaRun(PCQ[QI].pts),n=r.n,d=r.d,ls=makeLearn(),L=ls.L,st=[];
@@ -1028,7 +1033,7 @@ function buildSteps(){
   /* 3 */
   step('F','Step 1: the mean','Average of every variable',
     ['The first step is the **mean** of each variable: add the values and divide by $n$.',`Here $\\bar x=${fx(r.mx)}$ and $\\bar y=${fx(r.my)}$.`,'The mean is the **centre of the cloud**. It is drawn as the amber diamond.'],
-    [String.raw`\bar x=\dfrac{${sumTxt(xs)}}{${n}}=${fx(r.mx)}`,String.raw`\bar y=\dfrac{${sumTxt(ys)}}{${n}}=${fx(r.my)}`],
+    [String.raw`\bar x=\dfrac{${sumTxt(xs)}}{${n}}=\dfrac{${fx(xs.reduce((a,b)=>a+b,0))}}{${n}}=${fx(r.mx)}`,String.raw`\bar y=\dfrac{${sumTxt(ys)}}{${n}}=\dfrac{${fx(ys.reduce((a,b)=>a+b,0))}}{${n}}=${fx(r.my)}`],
     'PCA rotates the data around its mean, so we need the mean before anything else.',
     pcPlot(r,{mean:true,title:'The mean is the centre'})+T(530,40,'Means',{fs:16,w:700,fill:'#334155'})+
     box(530,56,410,70,'#FFFBEB',CM)+T(550,86,'x̄ = ('+xs.map(fx).join(' + ')+') ÷ '+n,{fs:14.5,w:600,fill:'#334155'})+T(550,112,'x̄ = '+fx(r.mx),{fs:19,w:800,fill:CM})+
@@ -1039,8 +1044,9 @@ function buildSteps(){
   step('F','Step 2: centre the data','Subtract the mean from every value',
     ['**Centre** the data: subtract $\\bar x$ from every x and $\\bar y$ from every y.','After centring, the mean of both columns is **0**, so the cloud sits on the origin.','The **shape** of the cloud does not change, only its position.'],
     [String.raw`\bar x=${fx(r.mx)},\qquad\bar y=${fx(r.my)}`,
-      ...[['x',0,r.mx,cx],['y',1,r.my,cy]].map(([v,k,m,c])=>texTable('c|c|c|c',[String.raw`\textbf{Point}`,v,String.raw`${v}-\bar ${v}`,String.raw`\textbf{Answer}`],
-        r.pts.map((p,i)=>[i+1,fx(p[k]),`${fx(p[k])}-${Qn(m)}`,fx(c[i])]).concat([[String.raw`\textbf{Sum}`,fx(r.pts.reduce((s,p)=>s+p[k],0)),c.map(Qn).join('+'),fx(c.reduce((a,b)=>a+b,0))]]))),
+      texTable('c|c|c|c|c',[String.raw`\textbf{Point}`,'x','y',String.raw`x-\bar x`,String.raw`y-\bar y`],
+        r.pts.map((p,i)=>[i+1,fx(p[0]),fx(p[1]),`${fx(p[0])}-${Qn(r.mx)}=${fx(cx[i])}`,`${fx(p[1])}-${Qn(r.my)}=${fx(cy[i])}`])
+          .concat([[String.raw`\textbf{Sum}`,fx(r.pts.reduce((s,p)=>s+p[0],0)),fx(r.pts.reduce((s,p)=>s+p[1],0)),fx(cx.reduce((a,b)=>a+b,0)),fx(cy.reduce((a,b)=>a+b,0))]])),
       String.raw`D_c=\begin{bmatrix}${r.cen.map(c=>fx(c[0])+'&'+fx(c[1])).join(String.raw`\\`)}\end{bmatrix}`],
     'Check yourself: each centred column must add up to 0. If it does not, there is an arithmetic slip.',
     pcPlot(r,{cen:true,title:'Centred data (mean at the origin)'})+T(530,40,'Centred values',{fs:16,w:700,fill:'#334155'})+
@@ -1050,7 +1056,7 @@ function buildSteps(){
   const ssx=cx.map(v=>v*v),ssy=cy.map(v=>v*v),ssp=cx.map((v,i)=>v*cy[i]),sum=a=>a.reduce((p,q)=>p+q,0);
   step('F','Step 3: the covariance matrix',`Divide by n − 1 = ${d}`,
     ['The **covariance matrix** $C$ says how the variables vary and how they vary **together**.','$s_{xx}$ and $s_{yy}$ are the **variances** (spread of x and of y). $s_{xy}$ is the **covariance**: positive means x and y rise together.',`We divide by $n-1=${d}$ (the sample covariance).`],
-    [String.raw`s_{xx}=\dfrac{${sq(cx)}}{${d}}=\dfrac{${fx(sum(ssx))}}{${d}}=${fx(r.sxx)}`,String.raw`s_{yy}=\dfrac{${sq(cy)}}{${d}}=\dfrac{${fx(sum(ssy))}}{${d}}=${fx(r.syy)}`,String.raw`s_{xy}=\dfrac{${prod(cx,cy)}}{${d}}=\dfrac{${fx(sum(ssp))}}{${d}}=${fx(r.sxy)}`,String.raw`C=\begin{bmatrix}${fx(r.sxx)}&${fx(r.sxy)}\\${fx(r.sxy)}&${fx(r.syy)}\end{bmatrix}`],
+    [String.raw`s_{xx}=\dfrac{${sq(cx)}}{${d}}=\dfrac{${fx(sum(ssx))}}{${d}}=${fx(r.sxx)}`,String.raw`s_{yy}=\dfrac{${sq(cy)}}{${d}}=\dfrac{${fx(sum(ssy))}}{${d}}=${fx(r.syy)}`,...chain(String.raw`s_{xy}=\dfrac{${prod(cx,cy)}}{${d}}`,[String.raw`=\dfrac{${fx(sum(ssp))}}{${d}}=${fx(r.sxy)}`]),String.raw`C=\begin{bmatrix}${fx(r.sxx)}&${fx(r.sxy)}\\${fx(r.sxy)}&${fx(r.syy)}\end{bmatrix}`],
     'The matrix is always symmetric: the covariance of x with y equals that of y with x. Write it in the answer.',
     T(30,40,'Products of the centred values',{fs:16,w:700,fill:'#334155'})+pcTable(30,52,[{h:'Point',w:64},{h:'(x−x̄)²',w:96,col:TEAL},{h:'(y−ȳ)²',w:96,col:TEAL},{h:'(x−x̄)(y−ȳ)',w:130,col:TEAL}],r.pts.map((p,i)=>[i+1,fx(ssx[i]),fx(ssy[i]),fx(ssp[i])]).concat([['Sum',fx(sum(ssx)),fx(sum(ssy)),fx(sum(ssp))]]),{rh:32,total:1})+
     T(560,40,'Covariance matrix C',{fs:16,w:700,fill:'#334155'})+box(550,56,390,196,'#F0FDFA',TEAL)+mat2(615,86,fx(r.sxx),fx(r.sxy),fx(r.sxy),fx(r.syy),TEAL)+
@@ -1064,7 +1070,7 @@ function buildSteps(){
   const lineCard=(head,lines,col)=>T(30,40,head,{fs:16,w:700,fill:'#334155'})+box(30,56,900,40+lines.length*38,'#F8FAFC','#CBD5E1')+lines.map((s,i)=>T(52,92+i*38,s,{fs:16,w:i===lines.length-1?800:600,fill:i===lines.length-1?col:'#334155'})).join('');
   step('F','Step 4a: form the characteristic equation','Start from C − λI and take the determinant',
     ['An **eigenvalue** $\\lambda$ is found from $\\det(C-\\lambda I)=0$. $I$ is the identity matrix (1 on the diagonal, 0 elsewhere).','So $\\lambda I$ subtracts $\\lambda$ **only from the diagonal** of $C$.','For a 2×2 matrix the determinant is **(top left × bottom right) − (top right × bottom left)**.','Open the brackets carefully and collect the $\\lambda$ terms. The result is a quadratic equation.'],
-    [String.raw`\det(C-\lambda I)=0`,M(sa,sb,sb,sc)+String.raw`-\lambda`+M(1,0,0,1),'='+M(sa,sb,sb,sc)+'-'+M(String.raw`\lambda`,0,0,String.raw`\lambda`),'='+M(sa+String.raw`-\lambda`,sb,sb,sc+String.raw`-\lambda`),
+    [String.raw`\det(C-\lambda I)=0`,M(sa,sb,sb,sc)+String.raw`-\lambda`+M(1,0,0,1)+'='+M(sa+String.raw`-\lambda`,sb,sb,sc+String.raw`-\lambda`),
       String.raw`(${sa}-\lambda)(${sc}-\lambda)-(${sb})(${sb})=0`,String.raw`${ac}-${sa}\lambda-${sc}\lambda+\lambda^2-${bb}=0`,String.raw`\lambda^2-${tr}\lambda+(${ac}-${bb})=0`,String.raw`\lambda^2-${tr}\lambda+${det}=0`],
     'Do not round in the middle: keep '+bb+' and '+det+' exactly as they are.',
     lineCard('From C − λI to the quadratic',[
@@ -1096,12 +1102,12 @@ function buildSteps(){
     const lines=['CV = λV  with  λ = '+lm,a_+' X + '+Qn(r.sxy)+' Y = '+lm+' X    (1)',b_+' X + '+Qn(r.syy)+' Y = '+lm+' Y    (2)'];
     if(r.flat){tex.push(String.raw`V_${k}=`+colM(fx(X),fx(Y)));lines.push('covariance is 0: the eigenvector is an axis');}
     else{
-      if(k===1){tex.push(String.raw`\text{From (1):}`,String.raw`${b_}${Yk}=${lm}${Xk}-${a_}${Xk}`,String.raw`${b_}${Yk}=${fx(l-r.sxx)}${Xk}`,String.raw`${Xk}=\dfrac{${b_}}{${fx(l-r.sxx)}}${Yk}=${fx(X)}\,${Yk}`);
+      if(k===1){tex.push(...chain(String.raw`\text{From (1): }${b_}${Yk}=${lm}${Xk}-${a_}${Xk}`,[String.raw`\ \Rightarrow\ ${b_}${Yk}=${fx(l-r.sxx)}${Xk}`,String.raw`\ \Rightarrow\ ${Xk}=\dfrac{${b_}}{${fx(l-r.sxx)}}${Yk}=${fx(X)}\,${Yk}`]));
         lines.push('From (1):  '+b_+' Y = '+lm+' X − '+a_+' X',b_+' Y = '+fx(l-r.sxx)+' X');}
-      else{tex.push(String.raw`\text{From (1):}`,String.raw`${a_}${Xk}-${lm}${Xk}=-${Qn(r.sxy)}${Yk}`,String.raw`${fx(r.sxx-l)}${Xk}=${fx(-r.sxy)}${Yk}`,String.raw`${Xk}=\dfrac{${fx(-r.sxy)}}{${fx(r.sxx-l)}}${Yk}=${fx(X)}\,${Yk}`);
+      else{tex.push(...chain(String.raw`\text{From (1): }${a_}${Xk}-${lm}${Xk}=-${Qn(r.sxy)}${Yk}`,[String.raw`\ \Rightarrow\ ${fx(r.sxx-l)}${Xk}=${fx(-r.sxy)}${Yk}`,String.raw`\ \Rightarrow\ ${Xk}=\dfrac{${fx(-r.sxy)}}{${fx(r.sxx-l)}}${Yk}=${fx(X)}\,${Yk}`]));
         lines.push('From (1):  '+a_+' X − '+lm+' X = −'+Qn(r.sxy)+' Y',fx(r.sxx-l)+' X = '+fx(-r.sxy)+' Y');}
       lines.push('X = '+fx(X)+' · Y','Assume Y = 1,  so  X = '+fx(X));
-      tex.push(String.raw`\text{Assume }${Yk}=1\ \Rightarrow\ ${Xk}=${fx(X)}`,String.raw`V_${k}=`+colM(fx(X),'1')+String.raw`\quad\text{(not yet normalised)}`);
+      tex.push(...chain(String.raw`\text{Assume }${Yk}=1\ \Rightarrow\ ${Xk}=${fx(X)}`,[String.raw`\ \Rightarrow\ V_${k}=`+colM(fx(X),'1')]));
     }
     tex.push(String.raw`\|V_${k}\|=\sqrt{${Qn(X)}^2+${Qn(Y)}^2}=${fx(len)}`,String.raw`PC_${k}=`+colM(String.raw`\dfrac{${fx(X)}}{${fx(len)}}`,String.raw`\dfrac{${fx(Y)}}{${fx(len)}}`)+'='+colM(fx(v[0]),fx(v[1])));
     const col=k===1?C1:C2,bg=k===1?'#EFF6FF':'#FFF7ED';
@@ -1141,10 +1147,9 @@ function buildSteps(){
     L('featm','Feature vector matrix','The matrix whose columns are the eigenvectors, largest eigenvalue first.','Multiplying the centred data by it gives the coordinates of every point on the new axes.'));
   step('F','Step 7b: calculate the projection of each point','Row of Dc times each column of W',
     ['Take **one point at a time**: multiply its centred values with the PC1 column, then with the PC2 column.',`$PC_1=(x-\\bar x)(${W[0][0]})+(y-\\bar y)(${W[1][0]})$`,`$PC_2=(x-\\bar x)(${W[0][1]})+(y-\\bar y)(${W[1][1]})$`],
-    [1,2].flatMap(k=>{const v=k===1?r.v1:r.v2,z=k===1?r.z1:r.z2;return[
-      String.raw`PC_${k}=(x-\bar x)(${fx(v[0])})+(y-\bar y)(${fx(v[1])})`,
-      texTable('c|c|c|c',[String.raw`\textbf{Point}`,String.raw`\textbf{Put the values}`,String.raw`\textbf{Multiply}`,String.raw`PC_${k}`],
-        r.cen.map((c,i)=>[i+1,`(${fx(c[0])})(${fx(v[0])})+(${fx(c[1])})(${fx(v[1])})`,`${Qn(c[0]*v[0])}+${Qn(c[1]*v[1])}`,fx(z[i])]))];}),
+    [...[1,2].map(k=>{const v=k===1?r.v1:r.v2;return String.raw`PC_${k}=(x-\bar x)(${fx(v[0])})+(y-\bar y)(${fx(v[1])})`;}),
+      texTable('c|c|c',[String.raw`\textbf{Point}`,'PC_1','PC_2'],r.cen.map((c,i)=>[i+1,...[[r.v1,r.z1],[r.v2,r.z2]].map(([v,z])=>
+        String.raw`\begin{array}{c}(${fx(c[0])})(${fx(v[0])})+(${fx(c[1])})(${fx(v[1])})\\=${Qn(c[0]*v[0])}+${Qn(c[1]*v[1])}=${fx(z[i])}\end{array}`)]),'scriptsize')],
     'Show both multiplications and the sum for every point: each line earns marks.',
     T(30,40,'Projection of every point',{fs:16,w:700,fill:'#334155'})+pcTable(30,52,[{h:'Point',w:60},{h:'centred (x, y)',w:120},{h:'PC1 calculation',w:250},{h:'PC1',w:90,col:C1},{h:'PC2 calculation',w:260},{h:'PC2',w:90,col:C2}],
       r.cen.map((c,i)=>[i+1,'('+fx(c[0])+', '+fx(c[1])+')',Qn(c[0])+'×'+Qn(r.v1[0])+' + '+Qn(c[1])+'×'+Qn(r.v1[1]),fx(r.z1[i]),Qn(c[0])+'×'+Qn(r.v2[0])+' + '+Qn(c[1])+'×'+Qn(r.v2[1]),fx(r.z2[i])]),{rh:34,fs:13}),
@@ -1160,7 +1165,7 @@ function buildSteps(){
   const z1v=sum(r.z1.map(z=>z*z))/d,z2s=r.z2.map(z=>z*z);
   step('F','Step 8: check and what we lost','Variance of the scores and reconstruction error',
     [`The variance of the PC1 scores is $\\frac{\\sum z^2}{n-1}=${fx(z1v)}$, which equals $\\lambda_1$. **This is the check that your answer is right.**`,`Going back from 1 number to 2 numbers puts each point on the PC1 line. The part we dropped is the PC2 score. Its squared lengths add up to $(n-1)\\lambda_2=${fx(r.err)}$.`,'PCA picks the axis that makes this lost distance as small as possible.'],
-    [String.raw`\dfrac{\sum z_i^2}{n-1}=\dfrac{${fx(sum(r.z1.map(z=>z*z)))}}{${d}}=${fx(z1v)}=\lambda_1`,String.raw`\sum(\text{PC2 score})^2=${z2s.map(v=>fx(v,3)).join('+')}=${fx(r.err)}=(n-1)\lambda_2=${d}\cdot${fx(r.l2)}`],
+    [String.raw`\dfrac{\sum z_i^2}{n-1}=\dfrac{${fx(sum(r.z1.map(z=>z*z)))}}{${d}}=${fx(z1v)}=\lambda_1`,...chain(String.raw`\sum(\text{PC2 score})^2=${z2s.map(v=>fx(v,3)).join('+')}`,[String.raw`=${fx(r.err)}`,String.raw`=(n-1)\lambda_2=${d}\cdot${fx(r.l2)}`])],
     'Two checks to quote: (1) variance of PC1 scores = λ₁, (2) lost squared distance = (n − 1)λ₂.',
     pcPlot(r,{pcs:true,proj:true,dim:true,mean:true,title:'Original points and their reconstruction',legend:[[C1,'PC1 line'],[C2,'error']]})+T(530,40,'The part that was dropped',{fs:16,w:700,fill:'#334155'})+
     pcTable(530,52,[{h:'Point',w:64},{h:'PC1 z',w:96,col:C1},{h:'PC2 score',w:110,col:C2},{h:'(PC2)²',w:110,col:C2}],r.pts.map((p,i)=>[i+1,fx(r.z1[i],3),fx(r.z2[i],3),fx(z2s[i],3)]).concat([['Sum','','',fx(r.err,3)]]),{rh:32,total:1})+
